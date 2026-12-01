@@ -1,0 +1,231 @@
+widget "Hololive Streams" {
+  meta {
+    owl: 17
+    persistSources: true
+    persistEverySeconds: 120
+    description: "Live, recent and upcoming Hololive streams from Holodex, with talent oshi marks."
+    version: "1.1"
+    license: "MIT"
+    category: "media"
+  }
+  size: 6x8
+  minSize: 3x4
+  background: transparent
+
+  state apiKey = null secret
+  source live = http(apiKey == null ? null : "https://holodex.net/api/v2/live?org=Hololive&status=live&type=stream&limit=50&include=live_info", {"X-APIKEY": apiKey}) every 2m timeout 15s json status
+  source upcoming = http(apiKey == null ? null : "https://holodex.net/api/v2/videos?org=Hololive&type=stream&status=upcoming&sort=start_scheduled&order=asc&limit=50&include=live_info", {"X-APIKEY": apiKey}) every 10m timeout 15s json status
+  source past = http(apiKey == null ? null : "https://holodex.net/api/v2/videos?org=Hololive&type=stream&status=past&sort=end_actual&order=desc&limit=50&include=live_info", {"X-APIKEY": apiKey}) every 10m timeout 15s json status
+  source rotation = clock every 30m
+
+  let talents = [
+    {name: "Tokino Sora", mark: "🐻💿", jp: true},
+    {name: "Roboco", mark: "🤖", jp: true},
+    {name: "Sakura Miko", mark: "🌸", jp: true},
+    {name: "AZKi", mark: "⚒️", jp: true},
+    {name: "Hoshimachi Suisei", mark: "☄️", jp: true},
+    {name: "Shirakami Fubuki", mark: "🌽", jp: true},
+    {name: "Natsuiro Matsuri", mark: "🏮", jp: true},
+    {name: "Aki Rosenthal", mark: "🌺", jp: true},
+    {name: "Akai Haato", mark: "❤️", jp: true},
+    {name: "Nakiri Ayame", mark: "😈", jp: true},
+    {name: "Yuzuki Choco", mark: "💋", jp: true},
+    {name: "Oozora Subaru", mark: "🚑", jp: true},
+    {name: "Ookami Mio", mark: "🌲", jp: true},
+    {name: "Nekomata Okayu", mark: "🍙", jp: true},
+    {name: "Inugami Korone", mark: "🥐", jp: true},
+    {name: "Usada Pekora", mark: "🐰", jp: true},
+    {name: "Shiranui Flare", mark: "🔥", jp: true},
+    {name: "Shirogane Noel", mark: "⚔️", jp: true},
+    {name: "Houshou Marine", mark: "🏴‍☠️", jp: true},
+    {name: "Tsunomaki Watame", mark: "🐏", jp: true},
+    {name: "Tokoyami Towa", mark: "👾", jp: true},
+    {name: "Himemori Luna", mark: "🍬", jp: true},
+    {name: "Yukihana Lamy", mark: "☃️", jp: true},
+    {name: "Momosuzu Nene", mark: "🥟", jp: true},
+    {name: "Shishiro Botan", mark: "♌", jp: true},
+    {name: "Omaru Polka", mark: "🎪", jp: true},
+    {name: "La+ Darknesss", mark: "🛸", jp: true},
+    {name: "Takane Lui", mark: "🦉", jp: true},
+    {name: "Hakui Koyori", mark: "🧪", jp: true},
+    {name: "Kazama Iroha", mark: "🍃", jp: true},
+    {name: "Ayunda Risu", mark: "🐿️", id: true},
+    {name: "Moona Hoshinova", mark: "🔮", id: true},
+    {name: "Airani Iofifteen", mark: "🎨", id: true},
+    {name: "Kureiji Ollie", mark: "🧟", id: true},
+    {name: "Anya Melfissa", mark: "🍂", id: true},
+    {name: "Pavolia Reine", mark: "🦚", id: true},
+    {name: "Vestia Zeta", mark: "📜", id: true},
+    {name: "Kaela Kovalskia", mark: "🔨", id: true},
+    {name: "Kobo Kanaeru", mark: "☔", id: true},
+    {name: "Mori Calliope", mark: "💀", en: true},
+    {name: "Takanashi Kiara", mark: "🐔", en: true},
+    {name: "Ninomae Ina'nis", mark: "🐙", en: true},
+    {name: "IRyS", mark: "🎼", en: true},
+    {name: "Ouro Kronii", mark: "⏳", en: true},
+    {name: "Hakos Baelz", mark: "🎲", en: true},
+    {name: "Shiori Novella", mark: "📜", en: true},
+    {name: "Koseki Bijou", mark: "🗿", en: true},
+    {name: "Nerissa Ravencroft", mark: "🎹", en: true},
+    {name: "Fuwawa Abyssgard", mark: "🐾", en: true},
+    {name: "Mococo Abyssgard", mark: "🐾", en: true},
+    {name: "Elizabeth Rose Bloodflame", mark: "💄", en: true},
+    {name: "Gigi Murin", mark: "👧", en: true},
+    {name: "Cecilia Immergreen", mark: "🍵", en: true},
+    {name: "Raora Panthera", mark: "🐱", en: true},
+    {name: "Otonose Kanade", mark: "🎹", jp: true},
+    {name: "Ichijou Ririka", mark: "🌃", jp: true},
+    {name: "Juufuutei Raden", mark: "🎭", jp: true},
+    {name: "Todoroki Hajime", mark: "🐧", jp: true},
+    {name: "Isaki Riona", mark: "🎤👑", jp: true},
+    {name: "Koganei Niko", mark: "☺️🐅", jp: true},
+    {name: "Mizumiya Su", mark: "💬🔁💙", jp: true},
+    {name: "Rindo Chihaya", mark: "🎧🔧", jp: true},
+    {name: "Kikirara Vivi", mark: "💅✨", jp: true},
+    {name: "Achichi Mela", mark: "🧯", jp: true},
+    {name: "Sorashina Sopia", mark: "📡", jp: true},
+    {name: "Suzuna Tsuzuri", mark: "🐐💌", jp: true},
+    {name: "Hyakuto Kyoko", mark: "👮📢", jp: true}
+  ]
+
+  let jpNames = talents.filter(t => t.jp == true).map(t => lower(t.name))
+  let idNames = talents.filter(t => t.id == true).map(t => lower(t.name))
+  let enNames = talents.filter(t => t.en == true).map(t => lower(t.name))
+  let liveStreams = live.ok == true ? (live.out ?? []).filter(v => v.channel.org == "Hololive" && !contains(lower(v.channel.name ?? ""), "holostars") && !contains(lower(v.channel.suborg ?? ""), "holostars")) : []
+  let jpLiveStreams = liveStreams.filter(v => v.channel.lang == "ja" || len(jpNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let idLiveStreams = liveStreams.filter(v => v.channel.lang == "id" || len(idNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let enLiveStreams = liveStreams.filter(v => v.channel.lang == "en" || len(enNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let upcomingStreams = upcoming.ok == true ? (upcoming.out ?? []).filter(v => v.channel.org == "Hololive" && !contains(lower(v.channel.name ?? ""), "holostars") && !contains(lower(v.channel.suborg ?? ""), "holostars")).sortBy(v => parseTime(v.start_scheduled ?? v.available_at)) : []
+  let jpUpcomingStreams = upcomingStreams.filter(v => v.channel.lang == "ja" || len(jpNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let idUpcomingStreams = upcomingStreams.filter(v => v.channel.lang == "id" || len(idNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let enUpcomingStreams = upcomingStreams.filter(v => v.channel.lang == "en" || len(enNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let pastStreams = past.ok == true ? (past.out ?? []).filter(v => v.channel.org == "Hololive" && !contains(lower(v.channel.name ?? ""), "holostars") && !contains(lower(v.channel.suborg ?? ""), "holostars")).sortBy(v => -parseTime(v.end_actual ?? v.available_at)) : []
+  let jpPastStreams = pastStreams.filter(v => v.channel.lang == "ja" || len(jpNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let idPastStreams = pastStreams.filter(v => v.channel.lang == "id" || len(idNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let enPastStreams = pastStreams.filter(v => v.channel.lang == "en" || len(enNames.filter(n => contains(lower(v.channel.name ?? ""), n) || contains(lower(v.channel.english_name ?? ""), n))) > 0)
+  let jpStream = len(jpLiveStreams) > 0 ? jpLiveStreams[floor((rotation ?? 0) / 1800) % len(jpLiveStreams)] : len(jpUpcomingStreams) > 0 ? first(jpUpcomingStreams) : len(jpPastStreams) > 0 ? first(jpPastStreams) : null
+  let jpKind = len(jpLiveStreams) > 0 ? "live" : len(jpUpcomingStreams) > 0 ? "upcoming" : "past"
+  let idStream = len(idLiveStreams) > 0 ? idLiveStreams[floor((rotation ?? 0) / 1800) % len(idLiveStreams)] : len(idUpcomingStreams) > 0 ? first(idUpcomingStreams) : len(idPastStreams) > 0 ? first(idPastStreams) : null
+  let idKind = len(idLiveStreams) > 0 ? "live" : len(idUpcomingStreams) > 0 ? "upcoming" : "past"
+  let enStream = len(enLiveStreams) > 0 ? enLiveStreams[floor((rotation ?? 0) / 1800) % len(enLiveStreams)] : len(enUpcomingStreams) > 0 ? first(enUpcomingStreams) : len(enPastStreams) > 0 ? first(enPastStreams) : null
+  let enKind = len(enLiveStreams) > 0 ? "live" : len(enUpcomingStreams) > 0 ? "upcoming" : "past"
+
+  component StreamRow(item, kind, region) {
+    let isPast = startsWith(kind, "past")
+    let streamTime = isPast ? parseTime(item.end_actual ?? item.available_at) : parseTime(item.start_scheduled ?? item.available_at)
+    let talent = first(talents.filter(t => contains(lower(item.channel.name ?? ""), lower(t.name)) || contains(lower(item.channel.english_name ?? ""), lower(t.name))))
+    let oshiMark = talent == null ? "" : talent.mark
+    let status = kind == "live" ? "LIVE" : kind == "past" ? "LAST STREAM" : "UP NEXT"
+    Row {
+      gap: 7
+      align: top
+      onTap: url("https://www.youtube.com/watch?v=${enc(item.id)}")
+      Column {
+        width: 80
+        gap: 4
+        Image {
+          src: "https://img.youtube.com/vi/${enc(item.id)}/mqdefault.jpg"
+          width: 80
+          height: 45
+          fit: cover
+          radius: 8 * corners
+          border: 1
+          borderColor: border
+        }
+        Text { text: oshiMark; fontSize: 18; align: center; maxLines: 1; visible: oshiMark != "" }
+      }
+      Column {
+        weight: 1
+        Text {
+          text: "${region} · ${status}"
+          style: small
+          color: bright_foreground
+          maxLines: 1
+        }
+        Text { text: item.channel.name; style: small; color: bright_foreground; maxLines: 1 }
+        Text { text: item.title; style: small; fontSize: 11; color: bright_foreground; maxLines: 4 }
+        if kind != "live" {
+          Text {
+            text: fmtTime(streamTime, "d.M HH:mm")
+            style: small
+            fontSize: 11
+            color: bright_foreground
+            maxLines: 1
+          }
+        }
+      }
+    }
+  }
+
+  component Feed() {
+    Column {
+      fill: true
+      scroll: true
+      onPull: refresh()
+      gap: 5
+      padding: [10, 0]
+      background: transparent
+
+      Row {
+        gap: 8
+        Text { text: "HOLOLIVE STREAMS RN"; style: title; color: bright_foreground; weight: 1; onTap: screen() }
+        Text { text: "EN · ID · JP"; style: small; color: bright_foreground; onTap: screen() }
+      }
+
+      if apiKey == null {
+        Text { text: "Add a Holodex API key to load streams."; style: muted; color: bright_foreground }
+        Button { text: "SET UP"; color: bright_foreground; onTap: screen() }
+      } else if live.ok == false || upcoming.ok == false || past.ok == false {
+        Text {
+          text: live.code == 403 || upcoming.code == 403 || past.code == 403 ? "Holodex rejected the API key. Check it in settings." : "Couldn't load streams (HTTP ${live.code}, ${upcoming.code}, ${past.code}). Pull down to refresh."
+          color: bright_foreground
+          style: small
+        }
+        Text { text: "API key settings"; color: bright_foreground; style: small; onTap: screen() }
+      } else if live.ok != true || upcoming.ok != true || past.ok != true {
+        Text { text: "Loading Hololive streams…"; style: muted; color: bright_foreground }
+      } else {
+        if jpStream != null {
+          StreamRow { item: jpStream; kind: jpKind; region: "JP" }
+        }
+        if idStream != null {
+          if jpStream != null {
+            Box { fill: width; height: 1; background: border }
+          }
+          StreamRow { item: idStream; kind: idKind; region: "ID" }
+        }
+        if enStream != null {
+          if jpStream != null || idStream != null {
+            Box { fill: width; height: 1; background: border }
+          }
+          StreamRow { item: enStream; kind: enKind; region: "EN" }
+        }
+      }
+    }
+  }
+
+  Feed { }
+
+  screen {
+    title: "Hololive Streams"
+    Column {
+      fill: true
+      padding: 12
+      gap: 10
+      background: transparent
+      if apiKey == null {
+        Text { text: "Connect to Holodex"; style: title; color: bright_foreground }
+        Text { text: "Create a personal API key in Holodex settings, then enter it here. The key is stored encrypted on your device and never included in the widget file."; style: muted; color: bright_foreground }
+        Text { text: "Open Holodex settings"; color: bright_foreground; onTap: url("https://holodex.net/settings") }
+        Input { placeholder: "Holodex API key"; color: bright_foreground; password: true; focus: true; onSubmit: { if trim(value) != "" { apiKey = trim(value); close() } } }
+      } else {
+        Text { text: "Connected to Holodex"; style: title; color: bright_foreground }
+        Text { text: "The key is stored encrypted on your device. Enter a new key to replace it."; style: muted; color: bright_foreground }
+        Input { placeholder: "New API key"; color: bright_foreground; password: true; onSubmit: { if trim(value) != "" { apiKey = trim(value); close() } } }
+        Button { text: "Remove API key"; color: bright_foreground; onTap: { apiKey = null; close() } }
+      }
+      Spacer { weight: 1 }
+      Button { text: "Close"; color: bright_foreground; onTap: close() }
+    }
+  }
+}

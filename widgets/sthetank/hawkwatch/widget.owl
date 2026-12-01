@@ -1,11 +1,14 @@
+// HawkWatch: generated from TeamWatch (teamwatch/teams/hawkwatch.json).
+// See teamwatch/AGENTS.md before editing (data/config vs core UI code).
 widget "hawkwatch" {
   meta {
-    description: "Real-time Seattle Seahawks dashboard: live score, live betting odds, ESPN win probability, schedule, NFC West standings, and breaking news"
-    version: "1.3"
+    description: "Real-time Seattle Seahawks dashboard: live score, live betting odds, ESPN win probability, stats, schedule, NFC West standings, and breaking news"
+    version: "1.7.1"
     license: "MIT"
     category: "sport"
     owl: 19
   }
+
 
   size: 6x4
   minSize: 3x3
@@ -13,21 +16,34 @@ widget "hawkwatch" {
 
   source now = clock every 1m
   source modes = android.modes
-  source scoreboard = http("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard") every 1m json timeout 20s
-  source schedule = http("https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/schedule") every 10m json timeout 20s
-  source standings = http("https://site.api.espn.com/apis/v2/sports/football/nfl/standings") every 30m json timeout 20s
-  source rss = http("https://www.seahawks.com/rss/news") every 10m timeout 20s
-  source espnNews = http("https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?team=26") every 10m json timeout 20s
-  source foxRss = http("https://api.foxsports.com/v2/content/optimized-rss?partnerKey=MB0Wehpmuj2lUhuRhQaafhBjAJqaPU244mlTDK1i&size=15&tags=seattle-seahawks") every 10m timeout 20s status
-  source fgRss = http("https://www.fieldgulls.com/rss/current.xml") every 10m timeout 20s
+  source schedule = http("https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/schedule") every 1h json timeout 20s
+  source standings = http("https://site.api.espn.com/apis/v2/sports/football/nfl/standings") every 1h json timeout 20s
+  source teamStats = http("https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/statistics") every 1h json timeout 20s status
+  source rss = http("https://www.seahawks.com/rss/news") every 1h timeout 20s
+  source espnNews = http("https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?team=26") every 1h json timeout 20s
+  source foxRss = http("https://api.foxsports.com/v2/content/optimized-rss?partnerKey=MB0Wehpmuj2lUhuRhQaafhBjAJqaPU244mlTDK1i&size=15&tags=seattle-seahawks") every 1h timeout 20s status
+  source fgRss = http("https://www.fieldgulls.com/rss/current.xml") every 1h timeout 20s
 
   state tab = "score"
   state screenTab = "game"
   state newsFilter = "all"
   state lastLiveProb = null
+  state skippedFinalId = "" persist
+  state confirmSkip = false
 
-  let seaGreen = #69be28
-  let winGreen = #4ade80
+  // Team theme palette
+  let primaryColor    = #69BE28
+  let secondaryColor  = #A5ACAF
+  let accentColor     = #69BE28
+  let winColor        = #69BE28
+
+  // Auto-derived UI tokens
+  let tabActiveBg     = alpha(primaryColor, 0.25)
+  let tabActiveBorder = accentColor
+  let tabActiveText   = accentColor
+  let highlightBg     = alpha(primaryColor, 0.30)
+  let barFillColor    = accentColor
+  let liveColor       = accentColor
 
   let teamInfo = schedule.team ?? {}
   let recordStr = teamInfo.recordSummary ?? "–"
@@ -41,6 +57,14 @@ widget "hawkwatch" {
   let nextSchedGame = first(futureGames)
   let liveSchedGames = schedEvents.filter(e => e.competitions[0].status.type.state == 'in')
 
+  // Smart game-window polling (1m during game window, 30m idle)
+  let nextSchedTs = parseTime(nextSchedGame.date)
+  let lastSchedTs = parseTime(lastGame.date)
+  let isGameWindow = len(liveSchedGames) > 0 || (nextSchedTs != null && now >= nextSchedTs - 900 && now <= nextSchedTs + 18000) || (lastSchedTs != null && now >= lastSchedTs && now <= lastSchedTs + 18000)
+  source scoreboardLive = http(isGameWindow ? "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" : null) every 15s json timeout 20s
+  source scoreboardIdle = http(!isGameWindow ? "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" : null) every 30m json timeout 20s
+  let scoreboard = (isGameWindow ? scoreboardLive : scoreboardIdle) ?? scoreboardLive ?? scoreboardIdle
+
   // Live scoreboard
   let sbEvents = scoreboard.events ?? []
   let sbSeaGame = sbEvents.find(e => contains(e.shortName ?? '', 'SEA'))
@@ -52,8 +76,58 @@ widget "hawkwatch" {
   let showRecentFinal = recentFinalCandidate != null && recentFinalTs != null && now >= recentFinalTs && (now - recentFinalTs) < 86400
   let liveGame = isSbLive ? sbSeaGame : (!isSbFinal ? first(liveSchedGames) : null)
   // Featured game: live game first, then a final game within 24h of kickoff (~20h post-game), then next upcoming matchup, fallback to last game
-  let featuredGame = liveGame ?? (showRecentFinal ? recentFinalCandidate : null) ?? nextSchedGame ?? lastGame ?? sbSeaGame
+  let recentFinalId = recentFinalCandidate != null && recentFinalCandidate.id != null ? str(recentFinalCandidate.id) : ""
+  let isFinalSkipped = recentFinalId != "" && skippedFinalId == recentFinalId
+  let canSkipFinal = showRecentFinal && !isFinalSkipped && nextSchedGame != null
+  let featuredGame = liveGame ?? (showRecentFinal && !isFinalSkipped ? recentFinalCandidate : null) ?? nextSchedGame ?? lastGame ?? sbSeaGame
   let prevGame = lastGame
+
+  // Team Season Stats & Individual Player Leaders
+  let tsOffCats = (teamStats != null && teamStats.ok ? teamStats.out.results.stats.categories : []) ?? []
+  let tsOppCats = (teamStats != null && teamStats.ok ? teamStats.out.results.opponent : []) ?? []
+  let offPassStats = (tsOffCats.find(c => c.name == "passing").stats) ?? []
+  let offRushStats = (tsOffCats.find(c => c.name == "rushing").stats) ?? []
+  let offMiscStats = (tsOffCats.find(c => c.name == "miscellaneous").stats) ?? []
+  let offDefStats = (tsOffCats.find(c => c.name == "defensive").stats) ?? []
+  let offIntStats = (tsOffCats.find(c => c.name == "defensiveInterceptions").stats) ?? []
+  let oppPassStats = (tsOppCats.find(c => c.name == "passing").stats) ?? []
+  let oppRushStats = (tsOppCats.find(c => c.name == "rushing").stats) ?? []
+  let oppMiscStats = (tsOppCats.find(c => c.name == "miscellaneous").stats) ?? []
+  let oppDefStats = (tsOppCats.find(c => c.name == "defensive").stats) ?? []
+  let oppIntStats = (tsOppCats.find(c => c.name == "defensiveInterceptions").stats) ?? []
+  let statOffPpg = offPassStats.find(st => st.name == "totalPointsPerGame").displayValue ?? "–"
+  let statOppPpg = oppPassStats.find(st => st.name == "totalPointsPerGame").displayValue ?? "–"
+  let statOffYpg = offPassStats.find(st => st.name == "yardsPerGame").displayValue ?? "–"
+  let statOppYpg = oppPassStats.find(st => st.name == "yardsPerGame").displayValue ?? "–"
+  let statOffPass = offPassStats.find(st => st.name == "netPassingYardsPerGame").displayValue ?? "–"
+  let statOppPass = oppPassStats.find(st => st.name == "netPassingYardsPerGame").displayValue ?? "–"
+  let statOffRush = offRushStats.find(st => st.name == "rushingYardsPerGame").displayValue ?? "–"
+  let statOppRush = oppRushStats.find(st => st.name == "rushingYardsPerGame").displayValue ?? "–"
+  let statOff3rd = offMiscStats.find(st => st.name == "thirdDownConvPct").displayValue ?? "–"
+  let statOpp3rd = oppMiscStats.find(st => st.name == "thirdDownConvPct").displayValue ?? "–"
+  let statDefSacks = offDefStats.find(st => st.name == "sacks").displayValue ?? "–"
+  let statOppSacks = oppDefStats.find(st => st.name == "sacks").displayValue ?? "–"
+  let statDefInts = offIntStats.find(st => st.name == "interceptions").displayValue ?? "–"
+  let statOffInts = oppIntStats.find(st => st.name == "interceptions").displayValue ?? "–"
+  let statToDiff = offMiscStats.find(st => st.name == "turnOverDifferential").displayValue ?? "–"
+  let teamStatRows = [
+    {label: "Points / G", team: statOffPpg, opp: statOppPpg},
+    {label: "Total Yds / G", team: statOffYpg, opp: statOppYpg},
+    {label: "Pass Yds / G", team: statOffPass, opp: statOppPass},
+    {label: "Rush Yds / G", team: statOffRush, opp: statOppRush},
+    {label: "3rd Down %", team: statOff3rd != "–" ? "${statOff3rd}%" : "–", opp: statOpp3rd != "–" ? "${statOpp3rd}%" : "–"},
+    {label: "Sacks", team: statDefSacks, opp: statOppSacks},
+    {label: "Interceptions", team: statDefInts, opp: statOffInts}
+  ]
+  let sbTeamComp = sbSeaGame != null ? (sbSeaGame.competitions[0].competitors ?? []).find(c => (c.team.abbreviation ?? "") == "SEA") : null
+  let seasonLeaders = (sbTeamComp.leaders ?? []).map(ld => ({
+    cat: replace(ld.shortDisplayName ?? ld.displayName ?? "", " Leader", ""),
+    name: ld.leaders[0].athlete.displayName ?? "–",
+    pos: ld.leaders[0].athlete.position.abbreviation ?? "",
+    line: ld.leaders[0].displayValue ?? "",
+    headshot: ld.leaders[0].athlete.headshot.href ?? ld.leaders[0].athlete.headshot ?? "",
+    url: ld.leaders[0].athlete.links[0].href ?? ""
+  })).filter(x => x.name != "–" && x.line != "")
 
   // NFC & AFC Standings for 32 team records lookup
   let nfcEntries = standings.children[1].standings.entries ?? []
@@ -106,13 +180,44 @@ widget "hawkwatch" {
   let fgSit = fgComp.situation
   let fgDownDist = fgSit != null ? (fgSit.downDistanceText ?? fgSit.shortDownDistanceText ?? '') : ''
   let fgIsRedZone = fgSit != null && fgSit.isRedZone == true
+  let fgPossId = fgSit != null && fgSit.possession != null ? str(fgSit.possession) : ""
+  let awayHasBall = fgIsLive && fgPossId != "" && fgPossId == str(fgAway.team.id ?? "")
+  let homeHasBall = fgIsLive && fgPossId != "" && fgPossId == str(fgHome.team.id ?? "")
+  let possTeamAbbr = awayHasBall ? (fgAway.team.abbreviation ?? "") : (homeHasBall ? (fgHome.team.abbreviation ?? "") : "")
+  let teamHasBall = fgIsLive && (possTeamAbbr == "SEA")
 
   // Live & pregame betting odds + ESPN win probability
   let fgId = featuredGame.id != null ? str(featuredGame.id) : ""
   let espnCore = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl"
-  source liveOdds = http(fgIsLive && fgId != "" ? "${espnCore}/events/${enc(fgId)}/competitions/${enc(fgId)}/odds" : null) every 30s json timeout 15s status
-  source preOdds = http(!fgIsLive && fgId != "" ? "${espnCore}/events/${enc(fgId)}/competitions/${enc(fgId)}/odds" : null) every 15m json timeout 15s status
-  source gamePredictor = http(fgId != "" ? "${espnCore}/events/${enc(fgId)}/competitions/${enc(fgId)}/predictor" : null) every 30m json timeout 15s status
+  source liveOdds = http(fgIsLive && fgId != "" ? "${espnCore}/events/${enc(fgId)}/competitions/${enc(fgId)}/odds" : null) every 20s json timeout 15s status
+  source preOdds = http(!fgIsLive && fgId != "" ? "${espnCore}/events/${enc(fgId)}/competitions/${enc(fgId)}/odds" : null) every 1h json timeout 15s status
+  source gamePredictor = http(fgId != "" ? "${espnCore}/events/${enc(fgId)}/competitions/${enc(fgId)}/predictor" : null) every 1h json timeout 15s status
+  source liveSummary = http(fgIsLive && fgId != "" ? "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${enc(fgId)}" : null) every 2m json timeout 20s status
+  source finalSummary = http(fgIsFinal && fgId != "" ? "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${enc(fgId)}" : null) every 1h json timeout 20s status
+  let gameSummary = fgIsLive ? liveSummary : (finalSummary ?? liveSummary)
+  let gsTeamEntry = (gameSummary != null && gameSummary.ok ? gameSummary.out.leaders : []) .find(t => str(t.team.id ?? "") == "26")
+  let gsLeaders = (gsTeamEntry.leaders ?? []).map(ld => ({
+    cat: replace(ld.shortDisplayName ?? ld.displayName ?? "", " Yards", ""),
+    name: ld.leaders[0].athlete.displayName ?? "–",
+    pos: ld.leaders[0].athlete.position.abbreviation ?? "",
+    line: ld.leaders[0].displayValue ?? "",
+    headshot: ld.leaders[0].athlete.headshot.href ?? ld.leaders[0].athlete.headshot ?? "",
+    url: ld.leaders[0].athlete.links[0].href ?? ""
+  })).filter(x => x.name != "–" && x.line != "")
+  let sbCompLeaders = (sbSeaGame != null ? (sbSeaGame.competitions[0].leaders ?? []) : [])
+    .filter(ld => str(ld.leaders[0].team.id ?? "") == "26")
+    .map(ld => ({
+      cat: replace(ld.shortDisplayName ?? ld.displayName ?? "", " Leader", ""),
+      name: ld.leaders[0].athlete.displayName ?? "–",
+      pos: ld.leaders[0].athlete.position.abbreviation ?? "",
+      line: ld.leaders[0].displayValue ?? "",
+      headshot: ld.leaders[0].athlete.headshot.href ?? ld.leaders[0].athlete.headshot ?? "",
+      url: ld.leaders[0].athlete.links[0].href ?? ""
+    })).filter(x => x.name != "–" && x.line != "")
+  let gameLeaders = len(gsLeaders) > 0 ? gsLeaders : sbCompLeaders
+  let showingGameLeaders = (fgIsLive || fgIsFinal) && len(gameLeaders) > 0
+  let teamLeaders = showingGameLeaders ? gameLeaders : seasonLeaders
+  let leadersLabel = showingGameLeaders ? "THIS GAME LEADERS" : "SEASON LEADERS"
 
   let gameOdds = fgIsLive ? (liveOdds ?? preOdds) : preOdds
   let oddsItems = (gameOdds != null && gameOdds.ok ? gameOdds.out.items : null) ?? []
@@ -139,7 +244,7 @@ widget "hawkwatch" {
   let oddsMlCompact = oddsAwayMl != "" && oddsHomeMl != "" ? "${fgAwayAbbr} ${oddsAwayMl} / ${fgHomeAbbr} ${oddsHomeMl}" : (oddsAwayMl != "" ? "${fgAwayAbbr} ${oddsAwayMl}" : (oddsHomeMl != "" ? "${fgHomeAbbr} ${oddsHomeMl}" : ""))
 
   let oddsSpreadHeadline = oddsDetails != "" ? oddsDetails : (oddsHomeSpread != "" ? "${fgHomeAbbr} ${oddsHomeSpread}" : "")
-  let oddsBadgeText = hasLiveOdds ? "● LIVE" : (fgIsFinal || fgIsLive ? "CLOSE" : "ODDS")
+  let oddsBadgeText = hasLiveOdds ? "LIVE ODDS" : (fgIsFinal || fgIsLive ? "CLOSE" : "ODDS")
 
   let preCloseDetails = preOddsItem.details ?? ""
   let preCloseOu = preOddsItem.overUnder != null ? "O/U ${preOddsItem.overUnder}" : ""
@@ -197,66 +302,52 @@ widget "hawkwatch" {
   let ngDate = parseTime(nextSchedGame.date)
   let ngWhen = ngDate != null ? fmtTime(ngDate, "EEE, M/d h:mma") : (ngComp.status.type.shortDetail ?? 'TBD')
 
-  let seaItems = take(matchAll(rss ?? "", "<item>[\\s\\S]*?<title>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</title>[\\s\\S]*?<description>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</description>[\\s\\S]*?<link>([^<]+)</link>[\\s\\S]*?<pubDate>([^<]+)</pubDate>")
+  // Dynamic N-source news aggregation
+  let newsItems_0 = take(matchAll(rss ?? "", "<item>[\\s\\S]*?<title>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</title>[\\s\\S]*?<link>([^<]+)</link>[\\s\\S]*?<pubDate>([^<]+)</pubDate>")
     .map(m => ({
-      id: "sea-${trim(m[2])}",
+      id: "rss-${trim(m[1])}",
       src: "Seahawks.com",
-      title: trim(m[0]),
-      desc: trim(m[1]),
-      link: trim(m[2]),
-      ts: parseTime(trim(m[3]))
-    })), 15)
-
-  let espnItems = (espnNews.articles ?? []).map(a => ({
-    id: "espn-${a.id}",
-    src: "ESPN",
-    title: trim(a.headline ?? ""),
-    desc: trim(a.description ?? ""),
-    link: a.links.web.href ?? "https://www.espn.com/nfl/team/_/name/sea/seattle-seahawks",
-    ts: parseTime(a.published)
-  }))
-
-  let foxItems = matchAll((foxRss != null && foxRss.ok ? foxRss.out : "") ?? "", "<item>[\\s\\S]*?<title>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</title>[\\s\\S]*?<link>\\s*([^<]+?)\\s*</link>[\\s\\S]*?<category>([^<]+)</category>[\\s\\S]*?<description>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</description>[\\s\\S]*?<pubDate>\\s*([^<]+?)\\s*</pubDate>")
-    .filter(m => trim(m[2]) == "nfl")
-    .map(m => ({
-      id: "fox-${trim(m[1])}",
-      src: "Fox Sports",
-      title: trim(m[0]),
-      desc: trim(m[3]),
-      link: trim(m[1]),
-      ts: parseTime(trim(m[4]))
-    }))
-
-  let fgItems = matchAll(fgRss ?? "", "<entry>[\\s\\S]*?<title[^>]*>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</title>[\\s\\S]*?<link[^>]*href=\"([^\"]+)\"[\\s\\S]*?<published>([^<]+)</published>[\\s\\S]*?<summary[^>]*>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</summary>")
-    .map(m => ({
-      id: "fg-${trim(m[1])}",
-      src: "Field Gulls",
-      title: trim(m[0]),
-      desc: trim(m[3]),
+      title: replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(m[0]), "&amp;", "&"), "&#038;", "&"), "&#39;", "'"), "&apos;", "'"), "&quot;", "\""), "&#8217;", "'"), "&#8216;", "'"), "&#8220;", "\""), "&#8221;", "\""), "&#8211;", "-"), "&#8212;", "-"),
+      desc: "",
       link: trim(m[1]),
       ts: parseTime(trim(m[2]))
-    }))
-
-  let allArticles = flatten([seaItems, espnItems, foxItems, fgItems])
+    })), 15)
+  let newsItems_1 = (espnNews.articles ?? []).map(a => ({
+    id: "espnNews-${a.id ?? a.headline}",
+    src: "ESPN",
+    title: a.headline ?? "",
+    desc: a.description ?? "",
+    link: a.links.web.href ?? "",
+    ts: parseTime(a.published)
+  }))
+  let newsItems_2 = take(matchAll((foxRss != null && foxRss.ok ? foxRss.out : "") ?? "", "<item>[\\s\\S]*?<title>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</title>[\\s\\S]*?<link>([^<]+)</link>[\\s\\S]*?<pubDate>([^<]+)</pubDate>")
+    .map(m => ({
+      id: "foxRss-${trim(m[1])}",
+      src: "FOX Sports",
+      title: replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(m[0]), "&amp;", "&"), "&#038;", "&"), "&#39;", "'"), "&apos;", "'"), "&quot;", "\""), "&#8217;", "'"), "&#8216;", "'"), "&#8220;", "\""), "&#8221;", "\""), "&#8211;", "-"), "&#8212;", "-"),
+      desc: "",
+      link: trim(m[1]),
+      ts: parseTime(trim(m[2]))
+    })), 15)
+  let newsItems_3 = take(matchAll(fgRss ?? "", "<entry>[\\s\\S]*?<title[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</title>[\\s\\S]*?<link[^>]*href=\"([^\"]+)\"[\\s\\S]*?<published>([^<]+)</published>")
+    .map(m => ({
+      id: "fgRss-${trim(m[1])}",
+      src: "Field Gulls",
+      title: replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(m[0]), "&amp;", "&"), "&#038;", "&"), "&#39;", "'"), "&apos;", "'"), "&quot;", "\""), "&#8217;", "'"), "&#8216;", "'"), "&#8220;", "\""), "&#8221;", "\""), "&#8211;", "-"), "&#8212;", "-"),
+      desc: "",
+      link: trim(m[1]),
+      ts: parseTime(trim(m[2]))
+    })), 15)
+  let allArticles = flatten([newsItems_0, newsItems_1, newsItems_2, newsItems_3])
     .filter(a => a.title != "" && a.link != "")
-    .map(a => ({
-      id: a.id,
-      src: a.src,
-      title: replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(a.title, "&amp;", "&"), "&#038;", "&"), "&#039;", "'"), "&#8217;", "'"), "&#8216;", "'"), "&#8220;", "\""), "&#8221;", "\""), "&quot;", "\""), "&#8211;", "-"), "&#8212;", "-"),
-      desc: replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(join(matchAll(a.desc ?? "", "(?:^|>)([^<]+)").map(x => x[0]), "")), "&amp;", "&"), "&#038;", "&"), "&#039;", "'"), "&#8217;", "'"), "&#8216;", "'"), "&#8220;", "\""), "&#8221;", "\""), "&quot;", "\""), "&#8230;", "..."), "&#8211;", "-"), "&#8212;", "-"), "&mdash;", "-"),
-      link: a.link,
-      ts: a.ts
-    }))
     .sortBy(a => -(a.ts ?? 0))
-
   let newsSources = [
     {id: "all", label: "All", w: 2},
-    {id: "Seahawks.com", label: "Seahawks", w: 4},
-    {id: "ESPN", label: "ESPN", w: 3},
-    {id: "Fox Sports", label: "Fox", w: 2},
-    {id: "Field Gulls", label: "Field Gulls", w: 5}
+    {id: "Seahawks.com", label: "Seahawks", w: 3},
+    {id: "ESPN", label: "ESPN", w: 2},
+    {id: "FOX Sports", label: "FOX", w: 2},
+    {id: "Field Gulls", label: "Field Gulls", w: 3}
   ]
-
   let articles = newsFilter == "all" ? allArticles : allArticles.filter(a => a.src == newsFilter)
 
   // Responsive tile scaling (adapts to tile size and visible content strips)
@@ -305,33 +396,6 @@ widget "hawkwatch" {
   let nfcwStripNarrow = seaInTop1 ? take(nfcWest, 2) : (seaStandingsEntry != null ? flatten([nfcwTop1, [seaStandingsEntry]]) : nfcwTop1)
   let nfcwQuickStrip = isNarrowTile ? nfcwStripNarrow : (isTightWidth ? nfcwStripTight : nfcWest)
 
-  component NewsFilterBar(padY = 3, chipRadius = 6) {
-    Row {
-      fill: width
-      gap: 4
-      for f in newsSources key f.id {
-        let active = newsFilter == f.id
-        Box {
-          weight: f.w
-          padding: [padY, 4]
-          radius: chipRadius * corners
-          background: active ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
-          border: 1
-          borderColor: active ? seaGreen : border
-          onTap: { haptic(); newsFilter = f.id }
-          Text {
-            text: f.label
-            style: label
-            bold: active
-            color: active ? seaGreen : muted
-            align: center
-            maxLines: 1
-          }
-        }
-      }
-    }
-  }
-
   component TeamLogo(abbr, px = 20, plate = false) {
     let a = lower(abbr ?? '')
     let code = a == 't' ? 'ten' : a
@@ -361,6 +425,34 @@ widget "hawkwatch" {
           width: w
           height: px
           fit: contain
+        }
+      }
+    }
+  }
+
+  // ── Shared UI Components (from teamwatch/engine/ui_shared.owl.tmpl) ──
+  component NewsFilterBar(padY = 3, chipRadius = 6) {
+    Row {
+      fill: width
+      gap: 4
+      for f in newsSources key f.id {
+        let active = newsFilter == f.id
+        Box {
+          weight: f.w
+          padding: [padY, 4]
+          radius: chipRadius * corners
+          background: active ? tabActiveBg : alpha(surface, 0.4)
+          border: 1
+          borderColor: active ? tabActiveBorder : border
+          onTap: { haptic(); newsFilter = f.id }
+          Text {
+            text: f.label
+            style: label
+            bold: active
+            color: active ? tabActiveText : muted
+            align: center
+            maxLines: 1
+          }
         }
       }
     }
@@ -463,6 +555,7 @@ widget "hawkwatch" {
     }
   }
 
+
   component ScoreFeaturedCard(expand = false) {
     Column {
       fill: width
@@ -471,7 +564,7 @@ widget "hawkwatch" {
       radius: 8 * corners
       background: alpha(surface, 0.6)
       border: 1
-      borderColor: fgIsLive ? seaGreen : border
+      borderColor: fgIsLive ? accentColor : border
       gap: cardGap
 
       Row {
@@ -479,32 +572,87 @@ widget "hawkwatch" {
         align: center
         gap: 6
         Text {
-          text: fgIsLive ? "LIVE GAME" : (fgIsFinal ? (fgVenue != "" ? "FINAL • W${fgWeekNum ?? ''} • ${fgVenue}" : "FINAL • WEEK ${fgWeekNum ?? ''}") : (fgVenue != "" ? "W${fgWeekNum ?? ''} • ${fgVenue}" : "UPCOMING • WEEK ${fgWeekNum ?? ''}"))
+          text: fgIsFinal ? (fgVenue != "" ? "FINAL • W${fgWeekNum ?? ''} • ${fgVenue}" : "FINAL • WEEK ${fgWeekNum ?? ''}") : (fgVenue != "" ? "W${fgWeekNum ?? ''} • ${fgVenue}" : "WEEK ${fgWeekNum ?? ''}")
           style: small
           bold: true
-          color: fgIsLive ? seaGreen : (fgIsFinal ? (fgSea.winner == true ? seaGreen : muted) : seaGreen)
+          color: fgIsLive ? accentColor : (fgIsFinal ? (fgSea.winner == true ? accentColor : muted) : accentColor)
           weight: 1
           maxLines: 1
+        }
+        if canSkipFinal {
+          Box {
+            padding: [5, 1]
+            radius: 3 * corners
+            background: alpha(surface, 0.7)
+            border: 1
+            borderColor: border
+            onTap: { haptic(); confirmSkip = !confirmSkip }
+            Text { text: "Next ▸"; style: label; bold: true; color: foreground }
+          }
         }
         if fgIsFinal {
           Text {
             text: fgSea.winner == true ? "WIN" : (fgOpp.winner == true ? "LOSS" : "TIE")
             style: label
             bold: true
-            color: fgSea.winner == true ? winGreen : (fgOpp.winner == true ? red : muted)
+            color: fgSea.winner == true ? winColor : (fgOpp.winner == true ? red : muted)
             padding: [4, 1]
             radius: 3 * corners
-            background: fgSea.winner == true ? alpha(winGreen, 0.2) : (fgOpp.winner == true ? alpha(red, 0.2) : alpha(muted, 0.2))
+            background: fgSea.winner == true ? alpha(winColor, 0.2) : (fgOpp.winner == true ? alpha(red, 0.2) : alpha(muted, 0.2))
           }
         } else if fgBroadcast != "" {
           Text {
             text: fgBroadcast
             style: label
             bold: true
-            color: seaGreen
+            color: accentColor
             padding: [4, 1]
             radius: 3 * corners
-            background: alpha(seaGreen, 0.18)
+            background: alpha(accentColor, 0.18)
+          }
+        }
+      }
+
+      if confirmSkip && canSkipFinal {
+        Box {
+          fill: width
+          padding: [7, 5]
+          radius: 6 * corners
+          background: alpha(orange, 0.14)
+          border: 1
+          borderColor: alpha(orange, 0.55)
+          Column {
+            fill: width
+            gap: 4
+            Text {
+              text: "Skip to next matchup? Clears this week's game stats and shows season stats."
+              style: label
+              color: orange
+              maxLines: 2
+            }
+            Row {
+              fill: width
+              gap: 6
+              Spacer { weight: 1 }
+              Box {
+                padding: [8, 2]
+                radius: 4 * corners
+                background: alpha(surface, 0.7)
+                border: 1
+                borderColor: border
+                onTap: { haptic(); confirmSkip = false }
+                Text { text: "Cancel"; style: label; color: muted }
+              }
+              Box {
+                padding: [8, 2]
+                radius: 4 * corners
+                background: alpha(orange, 0.25)
+                border: 1
+                borderColor: orange
+                onTap: { haptic(); skippedFinalId = recentFinalId; confirmSkip = false }
+                Text { text: "Skip"; style: label; bold: true; color: orange }
+              }
+            }
           }
         }
       }
@@ -527,7 +675,7 @@ widget "hawkwatch" {
             align: center
             if awayIsWinner {
               if seaWonFeatured {
-                WinnerAura { w: auraW; h: logoSlotH; col: seaGreen }
+                WinnerAura { w: auraW; h: logoSlotH; col: accentColor }
               } else {
                 BooAura { w: auraW; h: logoSlotH }
               }
@@ -538,7 +686,7 @@ widget "hawkwatch" {
             }
           }
           Text {
-            text: fgAway.team.abbreviation
+            text: (awayHasBall ? "🏈 " : "") + (fgAway.team.abbreviation ?? "")
             bold: true
             style: small
             color: fgIsFinal && !fgAway.winner ? muted : foreground
@@ -557,7 +705,7 @@ widget "hawkwatch" {
           if fgIsPre {
             Text { text: "AT"; style: label; color: muted; bold: true; align: center }
             Text { text: fgKickDate; style: small; color: foreground; bold: true; align: center }
-            Text { text: fgKickTime; style: small; color: seaGreen; align: center; bold: true }
+            Text { text: fgKickTime; style: small; color: accentColor; align: center; bold: true }
           } else {
             Row {
               gap: 6
@@ -579,7 +727,7 @@ widget "hawkwatch" {
             Text {
               text: fgStatusText
               style: small
-              color: fgIsLive ? seaGreen : muted
+              color: fgIsLive ? accentColor : muted
               bold: fgIsLive
               align: center
               maxLines: 1
@@ -598,7 +746,7 @@ widget "hawkwatch" {
             align: center
             if homeIsWinner {
               if seaWonFeatured {
-                WinnerAura { w: auraW; h: logoSlotH; col: seaGreen }
+                WinnerAura { w: auraW; h: logoSlotH; col: accentColor }
               } else {
                 BooAura { w: auraW; h: logoSlotH }
               }
@@ -609,7 +757,7 @@ widget "hawkwatch" {
             }
           }
           Text {
-            text: fgHome.team.abbreviation
+            text: (fgHome.team.abbreviation ?? "") + (homeHasBall ? " 🏈" : "")
             bold: true
             style: small
             color: fgIsFinal && !fgHome.winner ? muted : foreground
@@ -621,12 +769,22 @@ widget "hawkwatch" {
         }
       }
 
-      // Live down & distance
+      // Live down & distance (aligned under the possessing team)
       if fgIsLive && fgDownDist != "" {
         Row {
+          fill: width
           align: center
-          gap: 6
-          Text { text: "🏈 ${fgDownDist}"; style: small; bold: true; color: seaGreen }
+          gap: 5
+          if !awayHasBall {
+            Spacer { weight: 1 }
+          }
+          Text {
+            text: "🏈 ${fgDownDist}"
+            style: small
+            bold: true
+            color: teamHasBall ? accentColor : orange
+            maxLines: 1
+          }
           if fgIsRedZone {
             Text {
               text: "RED ZONE"
@@ -637,6 +795,9 @@ widget "hawkwatch" {
               radius: 3
               background: alpha(red, 0.2)
             }
+          }
+          if !homeHasBall {
+            Spacer { weight: 1 }
           }
         }
       }
@@ -659,7 +820,7 @@ widget "hawkwatch" {
               text: oddsBadgeText
               style: label
               bold: true
-              color: hasLiveOdds ? red : (fgIsPre || fgIsFinal ? seaGreen : muted)
+              color: hasLiveOdds ? red : (fgIsPre || fgIsFinal ? accentColor : muted)
             }
             if oddsSpreadHeadline != "" {
               Text { text: oddsSpreadHeadline; style: label; bold: true; color: foreground; maxLines: 1 }
@@ -687,21 +848,21 @@ widget "hawkwatch" {
               text: "${fgAwayAbbr} ${awayWinPctStr}%"
               style: label
               bold: !fgIsHome || awayWinPct >= homeWinPct
-              color: !fgIsHome ? seaGreen : (awayWinPct >= homeWinPct ? foreground : muted)
+              color: !fgIsHome ? accentColor : (awayWinPct >= homeWinPct ? foreground : muted)
             }
             Spacer { weight: 1 }
             Text {
-              text: isNarrowTile ? (hasLiveProb ? "● LIVE" : (fgIsFinal ? "PREGAME" : "WIN PROB")) : (hasLiveProb ? "● ESPN LIVE" : (fgIsFinal ? "PREGAME WIN PROB" : "ESPN WIN PROB"))
+              text: isNarrowTile ? (fgIsFinal ? "PREGAME" : "WIN PROB") : (fgIsFinal ? "PREGAME WIN PROB" : "ESPN WIN PROB")
               style: label
               bold: hasLiveProb
-              color: hasLiveProb ? red : muted
+              color: muted
             }
             Spacer { weight: 1 }
             Text {
               text: "${fgHomeAbbr} ${homeWinPctStr}%"
               style: label
               bold: fgIsHome || homeWinPct >= awayWinPct
-              color: fgIsHome ? seaGreen : (homeWinPct >= awayWinPct ? foreground : muted)
+              color: fgIsHome ? accentColor : (homeWinPct >= awayWinPct ? foreground : muted)
             }
           }
           Row {
@@ -713,12 +874,12 @@ widget "hawkwatch" {
             Box {
               weight: clamp(awayWinPct, 2, 98)
               height: barH
-              background: !fgIsHome ? seaGreen : alpha(foreground, 0.32)
+              background: !fgIsHome ? accentColor : alpha(secondaryColor, 0.45)
             }
             Box {
               weight: clamp(homeWinPct, 2, 98)
               height: barH
-              background: fgIsHome ? seaGreen : alpha(foreground, 0.32)
+              background: fgIsHome ? accentColor : alpha(secondaryColor, 0.45)
             }
           }
         }
@@ -750,10 +911,10 @@ widget "hawkwatch" {
               text: pgWon ? "W" : "L"
               style: small
               bold: true
-              color: pgWon ? winGreen : red
+              color: pgWon ? winColor : red
               padding: [4, 1]
               radius: 3 * corners
-              background: pgWon ? alpha(winGreen, 0.2) : alpha(red, 0.2)
+              background: pgWon ? alpha(winColor, 0.2) : alpha(red, 0.2)
             }
             TeamLogo { abbr: pgOppAbbr; px: 16; plate: true }
             Text {
@@ -789,7 +950,7 @@ widget "hawkwatch" {
               bold: true
             }
             Spacer { weight: 1 }
-            Text { text: ngWhen; style: label; color: seaGreen; maxLines: 1 }
+            Text { text: ngWhen; style: label; color: accentColor; maxLines: 1 }
           }
         }
       }
@@ -830,14 +991,14 @@ widget "hawkwatch" {
                 text: "${entry.team.abbreviation} ${rec}"
                 style: label
                 bold: isSea
-                color: isSea ? seaGreen : muted
+                color: isSea ? accentColor : muted
               }
               if isSea {
                 Box {
                   width: 4
                   height: 4
                   radius: 2 * corners
-                  background: seaGreen
+                  background: accentColor
                 }
               }
             }
@@ -849,7 +1010,7 @@ widget "hawkwatch" {
     }
   }
 
-  fps: fgHasWinner ? (modes.saver ? 5 : 15) : 1
+  fps: fgHasWinner && showRecentFinal && tab == "score" ? (modes.saver ? 5 : 15) : 1
   onTap: { haptic(); screen() }
 
   Column {
@@ -877,10 +1038,10 @@ widget "hawkwatch" {
             text: recordStr
             style: small
             bold: true
-            color: seaGreen
+            color: accentColor
             padding: [4, 1]
             radius: 4 * corners
-            background: alpha(seaGreen, 0.2)
+            background: highlightBg
           }
         }
         Text { text: standingStr; style: label; color: muted; maxLines: 1 }
@@ -912,15 +1073,15 @@ widget "hawkwatch" {
         weight: 1
         padding: [0, tabPadY]
         radius: 6 * corners
-        background: tab == "score" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+        background: tab == "score" ? tabActiveBg : alpha(surface, 0.4)
         border: 1
-        borderColor: tab == "score" ? seaGreen : border
+        borderColor: tab == "score" ? accentColor : border
         onTap: { haptic(); tab = "score" }
         Text {
           text: "Score"
           style: small
           bold: tab == "score"
-          color: tab == "score" ? seaGreen : muted
+          color: tab == "score" ? accentColor : muted
           align: center
         }
       }
@@ -928,31 +1089,49 @@ widget "hawkwatch" {
         weight: 1
         padding: [0, tabPadY]
         radius: 6 * corners
-        background: tab == "standings" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+        background: tab == "standings" ? tabActiveBg : alpha(surface, 0.4)
         border: 1
-        borderColor: tab == "standings" ? seaGreen : border
+        borderColor: tab == "standings" ? accentColor : border
         onTap: { haptic(); tab = "standings" }
         Text {
-          text: "Division"
+          text: "NFCW"
           style: small
           bold: tab == "standings"
-          color: tab == "standings" ? seaGreen : muted
+          color: tab == "standings" ? accentColor : muted
           align: center
+          maxLines: 1
         }
       }
       Box {
         weight: 1
         padding: [0, tabPadY]
         radius: 6 * corners
-        background: tab == "news" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+        background: tab == "stats" ? tabActiveBg : alpha(surface, 0.4)
         border: 1
-        borderColor: tab == "news" ? seaGreen : border
+        borderColor: tab == "stats" ? accentColor : border
+        onTap: { haptic(); tab = "stats" }
+        Text {
+          text: "Stats"
+          style: small
+          bold: tab == "stats"
+          color: tab == "stats" ? accentColor : muted
+          align: center
+          maxLines: 1
+        }
+      }
+      Box {
+        weight: 1
+        padding: [0, tabPadY]
+        radius: 6 * corners
+        background: tab == "news" ? tabActiveBg : alpha(surface, 0.4)
+        border: 1
+        borderColor: tab == "news" ? accentColor : border
         onTap: { haptic(); tab = "news" }
         Text {
           text: "News"
           style: small
           bold: tab == "news"
-          color: tab == "news" ? seaGreen : muted
+          color: tab == "news" ? accentColor : muted
           align: center
         }
       }
@@ -960,16 +1139,17 @@ widget "hawkwatch" {
         weight: 1
         padding: [0, tabPadY]
         radius: 6 * corners
-        background: tab == "schedule" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+        background: tab == "schedule" ? tabActiveBg : alpha(surface, 0.4)
         border: 1
-        borderColor: tab == "schedule" ? seaGreen : border
+        borderColor: tab == "schedule" ? accentColor : border
         onTap: { haptic(); tab = "schedule" }
         Text {
-          text: "Schedule"
+          text: "Sched"
           style: small
           bold: tab == "schedule"
-          color: tab == "schedule" ? seaGreen : muted
+          color: tab == "schedule" ? accentColor : muted
           align: center
+          maxLines: 1
         }
       }
     }
@@ -1035,7 +1215,7 @@ widget "hawkwatch" {
                 gap: 8
                 padding: [4, 3]
                 radius: 4 * corners
-                background: isSea ? alpha(seaGreen, 0.15) : rgb(0, 0, 0, 0)
+                background: isSea ? highlightBg : rgb(0, 0, 0, 0)
 
                 Text { text: "${i + 1}"; style: small; color: muted; width: 14 }
                 TeamLogo { abbr: entry.team.abbreviation; px: 18; plate: true }
@@ -1043,7 +1223,7 @@ widget "hawkwatch" {
                   text: entry.team.shortDisplayName ?? entry.team.displayName
                   style: small
                   bold: isSea
-                  color: isSea ? seaGreen : foreground
+                  color: isSea ? accentColor : foreground
                   weight: 1
                   maxLines: 1
                 }
@@ -1051,7 +1231,7 @@ widget "hawkwatch" {
                   text: rec
                   style: small
                   bold: true
-                  color: isSea ? seaGreen : foreground
+                  color: isSea ? accentColor : foreground
                   width: 44
                   align: end
                 }
@@ -1065,7 +1245,7 @@ widget "hawkwatch" {
                 Text {
                   text: strk
                   style: small
-                  color: startsWith(strk, 'W') ? winGreen : (startsWith(strk, 'L') ? red : muted)
+                  color: startsWith(strk, 'W') ? winColor : (startsWith(strk, 'L') ? red : muted)
                   width: 36
                   align: end
                 }
@@ -1075,6 +1255,88 @@ widget "hawkwatch" {
                   color: muted
                   width: 42
                   align: end
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if tab == "stats" {
+        Column {
+          fill: width
+          gap: 6
+
+          // Compact Team Season Averages Strip
+          Row {
+            fill: width
+            gap: 4
+            for m in [
+              {k: "PPG", v: statOffPpg, o: statOppPpg},
+              {k: "YPG", v: statOffYpg, o: statOppYpg},
+              {k: "PASS", v: statOffPass, o: statOppPass},
+              {k: "RUSH", v: statOffRush, o: statOppRush}
+            ] {
+              Box {
+                weight: 1
+                padding: [4, 4]
+                radius: 6 * corners
+                background: alpha(surface, 0.55)
+                border: 1
+                borderColor: border
+                Column {
+                  align: center
+                  gap: 0
+                  Text { text: m.k; style: label; color: muted; align: center }
+                  Text { text: m.v; style: small; bold: true; color: accentColor; align: center; maxLines: 1 }
+                  Text { text: "vs ${m.o}"; style: label; color: muted; align: center; maxLines: 1 }
+                }
+              }
+            }
+          }
+
+          // Player Leaders
+          if len(teamLeaders) == 0 {
+            Text { text: "No player leaders available yet"; style: small; color: muted; padding: [0, 8] }
+          } else {
+            for pl in teamLeaders {
+              Box {
+                fill: width
+                padding: [6, 5]
+                radius: 6 * corners
+                background: alpha(surface, 0.5)
+                border: 1
+                borderColor: border
+                onTap: { if pl.url != "" { haptic(); url(pl.url) } }
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  if pl.headshot != "" {
+                    Box {
+                      size: 28
+                      radius: 14
+                      clip: true
+                      background: alpha(foreground, 0.12)
+                      Image { src: pl.headshot; size: 28; fit: cover }
+                    }
+                  }
+                  Column {
+                    weight: 1
+                    gap: 1
+                    Row {
+                      fill: width
+                      align: center
+                      gap: 5
+                      Text { text: pl.name; style: small; bold: true; color: foreground; maxLines: 1 }
+                      if pl.pos != "" {
+                        Text { text: pl.pos; style: label; color: muted }
+                      }
+                      Spacer { weight: 1 }
+                      Text { text: upper(pl.cat); style: label; bold: true; color: accentColor }
+                    }
+                    Text { text: pl.line; style: label; color: secondaryColor; maxLines: 1 }
+                  }
                 }
               }
             }
@@ -1107,7 +1369,7 @@ widget "hawkwatch" {
                     width: 4
                     height: 14
                     radius: 2
-                    background: seaGreen
+                    background: accentColor
                     offset: [0, 3]
                   }
                   Column {
@@ -1122,7 +1384,7 @@ widget "hawkwatch" {
                     Row {
                       gap: 6
                       if item.ts != null && item.ts > 0 {
-                        Text { text: fmtAgo(item.ts, now); style: label; color: seaGreen }
+                        Text { text: fmtAgo(item.ts, now); style: label; color: accentColor }
                       }
                       Text { text: item.src; style: label; color: muted }
                     }
@@ -1153,22 +1415,22 @@ widget "hawkwatch" {
             fill: width
             padding: [4, 2]
             radius: 4 * corners
-            background: isCurrent ? alpha(seaGreen, 0.12) : rgb(0, 0, 0, 0)
+            background: isCurrent ? alpha(accentColor, 0.12) : rgb(0, 0, 0, 0)
             border: isCurrent ? 1 : 0
-            borderColor: seaGreen
+            borderColor: accentColor
 
             Row {
               fill: width
               align: center
               gap: 6
 
-              Text { text: "W${g.week.number}"; style: small; color: isCurrent ? seaGreen : muted; width: 28; bold: isCurrent }
+              Text { text: "W${g.week.number}"; style: small; color: isCurrent ? accentColor : muted; width: 28; bold: isCurrent }
               TeamLogo { abbr: gOppAbbr; px: 18 }
               Text {
                 text: "${gOpp.homeAway == 'home' ? '@' : 'vs'} ${gOppAbbr}"
                 style: small
                 bold: isCurrent || gState == 'in'
-                color: gState == 'in' ? seaGreen : foreground
+                color: gState == 'in' ? accentColor : foreground
               }
               Spacer { weight: 1 }
               if isDone {
@@ -1176,11 +1438,11 @@ widget "hawkwatch" {
                   text: "${gWon ? 'W' : 'L'} ${scSea}-${scOpp}"
                   style: small
                   bold: true
-                  color: gWon ? winGreen : red
+                  color: gWon ? winColor : red
                   align: end
                 }
               } else if gState == 'in' {
-                Text { text: "LIVE"; style: small; bold: true; color: seaGreen; align: end }
+                Text { text: "LIVE"; style: small; bold: true; color: red; align: end }
               } else {
                 Text {
                   text: dt != null ? fmtTime(dt, "M/d h:mma") : (gc.status.type.shortDetail ?? 'TBD')
@@ -1215,7 +1477,7 @@ widget "hawkwatch" {
         radius: 10 * corners
         background: alpha(surface, 0.6)
         border: 1
-        borderColor: seaGreen
+        borderColor: accentColor
 
         Row {
           fill: width
@@ -1237,7 +1499,7 @@ widget "hawkwatch" {
             align: end
             width: 72
             gap: 1
-            Text { text: recordStr; style: title; bold: true; color: seaGreen; align: end }
+            Text { text: recordStr; style: title; bold: true; color: accentColor; align: end }
             Text { text: "RECORD"; style: label; color: muted; align: end }
           }
         }
@@ -1251,15 +1513,15 @@ widget "hawkwatch" {
           weight: 1
           padding: [0, 8]
           radius: 8 * corners
-          background: screenTab == "game" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+          background: screenTab == "game" ? tabActiveBg : alpha(surface, 0.4)
           border: 1
-          borderColor: screenTab == "game" ? seaGreen : border
+          borderColor: screenTab == "game" ? accentColor : border
           onTap: { haptic(); screenTab = "game" }
           Text {
-            text: "Game Center"
+            text: "Game"
             style: small
             bold: screenTab == "game"
-            color: screenTab == "game" ? seaGreen : muted
+            color: screenTab == "game" ? accentColor : muted
             align: center
           }
         }
@@ -1267,15 +1529,31 @@ widget "hawkwatch" {
           weight: 1
           padding: [0, 8]
           radius: 8 * corners
-          background: screenTab == "news" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+          background: screenTab == "stats" ? tabActiveBg : alpha(surface, 0.4)
           border: 1
-          borderColor: screenTab == "news" ? seaGreen : border
+          borderColor: screenTab == "stats" ? accentColor : border
+          onTap: { haptic(); screenTab = "stats" }
+          Text {
+            text: "Stats"
+            style: small
+            bold: screenTab == "stats"
+            color: screenTab == "stats" ? accentColor : muted
+            align: center
+          }
+        }
+        Box {
+          weight: 1
+          padding: [0, 8]
+          radius: 8 * corners
+          background: screenTab == "news" ? tabActiveBg : alpha(surface, 0.4)
+          border: 1
+          borderColor: screenTab == "news" ? accentColor : border
           onTap: { haptic(); screenTab = "news" }
           Text {
-            text: "Breaking News"
+            text: "News"
             style: small
             bold: screenTab == "news"
-            color: screenTab == "news" ? seaGreen : muted
+            color: screenTab == "news" ? accentColor : muted
             align: center
           }
         }
@@ -1283,15 +1561,15 @@ widget "hawkwatch" {
           weight: 1
           padding: [0, 8]
           radius: 8 * corners
-          background: screenTab == "schedule" ? alpha(seaGreen, 0.25) : alpha(surface, 0.4)
+          background: screenTab == "schedule" ? tabActiveBg : alpha(surface, 0.4)
           border: 1
-          borderColor: screenTab == "schedule" ? seaGreen : border
+          borderColor: screenTab == "schedule" ? accentColor : border
           onTap: { haptic(); screenTab = "schedule" }
           Text {
-            text: "Full Schedule"
+            text: "Schedule"
             style: small
             bold: screenTab == "schedule"
-            color: screenTab == "schedule" ? seaGreen : muted
+            color: screenTab == "schedule" ? accentColor : muted
             align: center
           }
         }
@@ -1303,7 +1581,7 @@ widget "hawkwatch" {
           gap: 10
           fill: width
 
-          Text { text: fgIsLive ? "LIVE GAME" : (fgIsFinal ? "FINAL RESULT" : "NEXT MATCHUP"); style: label; color: muted }
+          Text { text: fgIsLive ? "CURRENT GAME" : (fgIsFinal ? "FINAL RESULT" : "NEXT MATCHUP"); style: label; color: muted }
 
           Box {
             fill: width
@@ -1311,7 +1589,7 @@ widget "hawkwatch" {
             radius: 10 * corners
             background: alpha(surface, 0.6)
             border: 1
-            borderColor: fgIsLive ? seaGreen : border
+            borderColor: fgIsLive ? accentColor : border
 
             Column {
               gap: 12
@@ -1321,10 +1599,10 @@ widget "hawkwatch" {
                 fill: width
                 align: center
                 Text {
-                  text: fgIsLive ? "● LIVE IN PROGRESS" : (fgIsFinal ? "FINAL SCORE" : "WEEK ${featuredGame.week.number ?? ''} MATCHUP")
+                  text: fgIsLive ? "● LIVE" : (fgIsFinal ? "FINAL SCORE" : "WEEK ${featuredGame.week.number ?? ''} MATCHUP")
                   style: small
                   bold: true
-                  color: seaGreen
+                  color: accentColor
                 }
                 Spacer { weight: 1 }
                 if fgIsFinal {
@@ -1332,19 +1610,19 @@ widget "hawkwatch" {
                     text: fgSea.winner == true ? "WIN" : (fgOpp.winner == true ? "LOSS" : "TIE")
                     style: small
                     bold: true
-                    color: fgSea.winner == true ? winGreen : (fgOpp.winner == true ? red : muted)
+                    color: fgSea.winner == true ? winColor : (fgOpp.winner == true ? red : muted)
                     padding: [6, 2]
                     radius: 4 * corners
-                    background: fgSea.winner == true ? alpha(winGreen, 0.2) : (fgOpp.winner == true ? alpha(red, 0.2) : alpha(muted, 0.2))
+                    background: fgSea.winner == true ? alpha(winColor, 0.2) : (fgOpp.winner == true ? alpha(red, 0.2) : alpha(muted, 0.2))
                   }
                 } else if fgBroadcast != "" {
                   Text {
                     text: "TV: ${fgBroadcast}"
                     style: small
-                    color: seaGreen
+                    color: accentColor
                     padding: [6, 2]
                     radius: 4 * corners
-                    background: alpha(seaGreen, 0.16)
+                    background: highlightBg
                   }
                 }
               }
@@ -1365,7 +1643,7 @@ widget "hawkwatch" {
                     align: center
                     if awayIsWinner {
                       if seaWonFeatured {
-                        WinnerAura { w: screenAuraW; h: screenLogoSlotH; col: seaGreen }
+                        WinnerAura { w: screenAuraW; h: screenLogoSlotH; col: accentColor }
                       } else {
                         BooAura { w: screenAuraW; h: screenLogoSlotH }
                       }
@@ -1376,7 +1654,7 @@ widget "hawkwatch" {
                     }
                   }
                   Text {
-                    text: fgAway.team.shortDisplayName ?? fgAway.team.displayName ?? fgAway.team.abbreviation
+                    text: (awayHasBall ? "🏈 " : "") + (fgAway.team.shortDisplayName ?? fgAway.team.displayName ?? fgAway.team.abbreviation ?? "")
                     fontSize: 13
                     bold: true
                     color: fgHasWinner && !fgAway.winner ? muted : foreground
@@ -1400,7 +1678,7 @@ widget "hawkwatch" {
                   if fgIsPre {
                     Text { text: "AT"; style: title; color: muted; bold: true; align: center }
                     Text { text: fgKickDate; style: small; color: foreground; align: center; bold: true }
-                    Text { text: fgKickTime; style: small; color: seaGreen; align: center; bold: true }
+                    Text { text: fgKickTime; style: small; color: accentColor; align: center; bold: true }
                   } else {
                     Row {
                       gap: 6
@@ -1422,19 +1700,9 @@ widget "hawkwatch" {
                     Text {
                       text: fgStatusText
                       style: small
-                      color: fgIsLive ? seaGreen : muted
+                      color: fgIsLive ? accentColor : muted
                       bold: true
                       align: center
-                    }
-                    if fgDownDist != "" {
-                      Row {
-                        align: center
-                        gap: 4
-                        Text { text: "🏈 ${fgDownDist}"; style: small; bold: true; color: seaGreen }
-                        if fgIsRedZone {
-                          Text { text: "RED ZONE"; style: label; bold: true; color: red }
-                        }
-                      }
                     }
                   }
                 }
@@ -1450,7 +1718,7 @@ widget "hawkwatch" {
                     align: center
                     if homeIsWinner {
                       if seaWonFeatured {
-                        WinnerAura { w: screenAuraW; h: screenLogoSlotH; col: seaGreen }
+                        WinnerAura { w: screenAuraW; h: screenLogoSlotH; col: accentColor }
                       } else {
                         BooAura { w: screenAuraW; h: screenLogoSlotH }
                       }
@@ -1461,7 +1729,7 @@ widget "hawkwatch" {
                     }
                   }
                   Text {
-                    text: fgHome.team.shortDisplayName ?? fgHome.team.displayName ?? fgHome.team.abbreviation
+                    text: (fgHome.team.shortDisplayName ?? fgHome.team.displayName ?? fgHome.team.abbreviation ?? "") + (homeHasBall ? " 🏈" : "")
                     fontSize: 13
                     bold: true
                     color: fgHasWinner && !fgHome.winner ? muted : foreground
@@ -1473,6 +1741,47 @@ widget "hawkwatch" {
                     style: small
                     color: muted
                     align: center
+                  }
+                }
+              }
+
+              // Live down & distance (full width, aligned under the possessing team)
+              if fgIsLive && fgDownDist != "" {
+                Box {
+                  fill: width
+                  padding: [10, 6]
+                  radius: 6 * corners
+                  background: teamHasBall ? highlightBg : alpha(orange, 0.14)
+                  border: 1
+                  borderColor: teamHasBall ? accentColor : alpha(orange, 0.5)
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 6
+                    if !awayHasBall {
+                      Spacer { weight: 1 }
+                    }
+                    Text {
+                      text: "🏈 ${fgDownDist}"
+                      style: small
+                      bold: true
+                      color: teamHasBall ? accentColor : orange
+                      maxLines: 1
+                    }
+                    if fgIsRedZone {
+                      Text {
+                        text: "RED ZONE"
+                        style: label
+                        bold: true
+                        color: red
+                        padding: [5, 1]
+                        radius: 4 * corners
+                        background: alpha(red, 0.2)
+                      }
+                    }
+                    if !homeHasBall {
+                      Spacer { weight: 1 }
+                    }
                   }
                 }
               }
@@ -1509,20 +1818,77 @@ widget "hawkwatch" {
                 }
               }
 
+              if canSkipFinal {
+                if confirmSkip {
+                  Box {
+                    fill: width
+                    padding: [10, 8]
+                    radius: 6 * corners
+                    background: alpha(orange, 0.14)
+                    border: 1
+                    borderColor: alpha(orange, 0.55)
+                    Column {
+                      fill: width
+                      gap: 6
+                      Text {
+                        text: "Skip to next matchup? This hides this week's game recap and switches Stats to season leaders."
+                        style: small
+                        color: orange
+                      }
+                      Row {
+                        fill: width
+                        gap: 8
+                        Box {
+                          weight: 1
+                          padding: [8, 6]
+                          radius: 6 * corners
+                          background: alpha(surface, 0.7)
+                          border: 1
+                          borderColor: border
+                          onTap: { haptic(); confirmSkip = false }
+                          Text { text: "Cancel"; style: small; color: muted; align: center }
+                        }
+                        Box {
+                          weight: 1
+                          padding: [8, 6]
+                          radius: 6 * corners
+                          background: alpha(orange, 0.25)
+                          border: 1
+                          borderColor: orange
+                          onTap: { haptic(); skippedFinalId = recentFinalId; confirmSkip = false }
+                          Text { text: "Skip to Next"; style: small; bold: true; color: orange; align: center }
+                        }
+                      }
+                    }
+                  }
+                } else {
+                  Box {
+                    fill: width
+                    padding: [10, 7]
+                    radius: 6 * corners
+                    background: alpha(surface, 0.55)
+                    border: 1
+                    borderColor: border
+                    onTap: { haptic(); confirmSkip = true }
+                    Text { text: "Skip to Next Matchup ▸"; style: small; bold: true; color: foreground; align: center }
+                  }
+                }
+              }
+
               // ESPN Gamecast button
               Box {
                 fill: width
                 padding: [12, 9]
                 radius: 6 * corners
-                background: alpha(seaGreen, 0.12)
+                background: alpha(accentColor, 0.12)
                 border: 1
-                borderColor: alpha(seaGreen, 0.6)
+                borderColor: alpha(accentColor, 0.6)
                 onTap: { haptic(); url("https://www.espn.com/nfl/game/_/gameId/${featuredGame.id}") }
                 Text {
                   text: fgIsLive ? "ESPN Live Gamecast ↗" : (fgIsFinal ? "ESPN Box Score & Recap ↗" : "ESPN Matchup Preview ↗")
                   style: small
                   bold: true
-                  color: seaGreen
+                  color: accentColor
                   align: center
                 }
               }
@@ -1542,7 +1908,7 @@ widget "hawkwatch" {
               radius: 10 * corners
               background: alpha(surface, 0.6)
               border: 1
-              borderColor: (hasLiveOdds || hasLiveProb) ? seaGreen : border
+              borderColor: (hasLiveOdds || hasLiveProb) ? accentColor : border
 
               Column {
                 gap: 10
@@ -1556,22 +1922,11 @@ widget "hawkwatch" {
                       fill: width
                       align: center
                       gap: 6
-                      if hasLiveProb {
-                        Text {
-                          text: "● LIVE"
-                          style: label
-                          bold: true
-                          color: red
-                          padding: [4, 1]
-                          radius: 3 * corners
-                          background: alpha(red, 0.2)
-                        }
-                      }
                       Text {
                         text: hasLiveProb ? "ESPN Win Probability" : (fgIsFinal ? "ESPN Pregame Win Probability" : "ESPN Matchup Predictor")
                         style: small
                         bold: true
-                        color: hasLiveProb ? red : foreground
+                        color: foreground
                       }
                       Spacer { weight: 1 }
                       Text { text: "ESPN Analytics"; style: label; color: muted }
@@ -1586,14 +1941,14 @@ widget "hawkwatch" {
                         text: "${fgAwayName} ${awayWinPctStr}%"
                         style: small
                         bold: !fgIsHome || awayWinPct >= homeWinPct
-                        color: !fgIsHome ? seaGreen : (awayWinPct >= homeWinPct ? foreground : muted)
+                        color: !fgIsHome ? accentColor : (awayWinPct >= homeWinPct ? foreground : muted)
                       }
                       Spacer { weight: 1 }
                       Text {
                         text: "${homeWinPctStr}% ${fgHomeName}"
                         style: small
                         bold: fgIsHome || homeWinPct >= awayWinPct
-                        color: fgIsHome ? seaGreen : (homeWinPct >= awayWinPct ? foreground : muted)
+                        color: fgIsHome ? accentColor : (homeWinPct >= awayWinPct ? foreground : muted)
                       }
                       TeamLogo { abbr: fgHomeAbbr; px: 18; plate: true }
                     }
@@ -1607,12 +1962,12 @@ widget "hawkwatch" {
                       Box {
                         weight: clamp(awayWinPct, 2, 98)
                         height: 8
-                        background: !fgIsHome ? seaGreen : alpha(foreground, 0.32)
+                        background: !fgIsHome ? accentColor : alpha(secondaryColor, 0.45)
                       }
                       Box {
                         weight: clamp(homeWinPct, 2, 98)
                         height: 8
-                        background: fgIsHome ? seaGreen : alpha(foreground, 0.32)
+                        background: fgIsHome ? accentColor : alpha(secondaryColor, 0.45)
                       }
                     }
                   }
@@ -1634,32 +1989,21 @@ widget "hawkwatch" {
                       fill: width
                       align: center
                       gap: 6
-                      if hasLiveOdds {
-                        Text {
-                          text: "● LIVE"
-                          style: label
-                          bold: true
-                          color: red
-                          padding: [4, 1]
-                          radius: 3 * corners
-                          background: alpha(red, 0.2)
-                        }
-                      }
                       Text {
                         text: hasLiveOdds ? "Live Betting Lines" : (fgIsLive ? "Closing Lines (Live Paused)" : (fgIsFinal ? "Closing Pregame Lines" : "Game Lines"))
                         style: small
                         bold: true
-                        color: hasLiveOdds ? red : foreground
+                        color: foreground
                       }
                       Spacer { weight: 1 }
                       Text {
                         text: oddsProvider
                         style: label
                         bold: true
-                        color: seaGreen
+                        color: accentColor
                         padding: [5, 2]
                         radius: 4 * corners
-                        background: alpha(seaGreen, 0.16)
+                        background: highlightBg
                       }
                     }
 
@@ -1680,13 +2024,13 @@ widget "hawkwatch" {
                       gap: 6
                       padding: [6, 5]
                       radius: 4 * corners
-                      background: !fgIsHome ? alpha(seaGreen, 0.15) : rgb(0, 0, 0, 0)
+                      background: !fgIsHome ? highlightBg : rgb(0, 0, 0, 0)
                       TeamLogo { abbr: fgAwayAbbr; px: 18; plate: true }
                       Text {
                         text: fgAwayName
                         style: small
                         bold: !fgIsHome
-                        color: !fgIsHome ? seaGreen : foreground
+                        color: !fgIsHome ? accentColor : foreground
                         weight: 1
                         maxLines: 1
                       }
@@ -1702,7 +2046,7 @@ widget "hawkwatch" {
                         text: oddsAwayMl != "" ? oddsAwayMl : "–"
                         fontSize: 11
                         bold: true
-                        color: !fgIsHome ? seaGreen : foreground
+                        color: !fgIsHome ? accentColor : foreground
                         width: 44
                         align: end
                         maxLines: 1
@@ -1723,13 +2067,13 @@ widget "hawkwatch" {
                       gap: 6
                       padding: [6, 5]
                       radius: 4 * corners
-                      background: fgIsHome ? alpha(seaGreen, 0.15) : rgb(0, 0, 0, 0)
+                      background: fgIsHome ? highlightBg : rgb(0, 0, 0, 0)
                       TeamLogo { abbr: fgHomeAbbr; px: 18; plate: true }
                       Text {
                         text: fgHomeName
                         style: small
                         bold: fgIsHome
-                        color: fgIsHome ? seaGreen : foreground
+                        color: fgIsHome ? accentColor : foreground
                         weight: 1
                         maxLines: 1
                       }
@@ -1745,7 +2089,7 @@ widget "hawkwatch" {
                         text: oddsHomeMl != "" ? oddsHomeMl : "–"
                         fontSize: 11
                         bold: true
-                        color: fgIsHome ? seaGreen : foreground
+                        color: fgIsHome ? accentColor : foreground
                         width: 44
                         align: end
                         maxLines: 1
@@ -1815,7 +2159,7 @@ widget "hawkwatch" {
                   gap: 6
                   padding: [6, 4]
                   radius: 4 * corners
-                  background: isSea ? alpha(seaGreen, 0.15) : rgb(0, 0, 0, 0)
+                  background: isSea ? highlightBg : rgb(0, 0, 0, 0)
 
                   Text { text: "${i + 1}"; style: small; color: muted; width: 14 }
                   TeamLogo { abbr: entry.team.abbreviation; px: 18; plate: true }
@@ -1823,7 +2167,7 @@ widget "hawkwatch" {
                     text: entry.team.shortDisplayName ?? entry.team.displayName
                     style: small
                     bold: isSea
-                    color: isSea ? seaGreen : foreground
+                    color: isSea ? accentColor : foreground
                     weight: 1
                     maxLines: 1
                   }
@@ -1831,7 +2175,7 @@ widget "hawkwatch" {
                     text: rec
                     style: small
                     bold: true
-                    color: isSea ? seaGreen : foreground
+                    color: isSea ? accentColor : foreground
                     width: 38
                     align: end
                     maxLines: 1
@@ -1847,7 +2191,7 @@ widget "hawkwatch" {
                   Text {
                     text: strk
                     style: small
-                    color: startsWith(strk, 'W') ? winGreen : (startsWith(strk, 'L') ? red : muted)
+                    color: startsWith(strk, 'W') ? winColor : (startsWith(strk, 'L') ? red : muted)
                     width: 34
                     align: end
                     maxLines: 1
@@ -1885,10 +2229,10 @@ widget "hawkwatch" {
                   text: pgWon ? "WIN" : "LOSS"
                   style: small
                   bold: true
-                  color: pgWon ? winGreen : red
+                  color: pgWon ? winColor : red
                   padding: [6, 3]
                   radius: 4 * corners
-                  background: pgWon ? alpha(winGreen, 0.2) : alpha(red, 0.2)
+                  background: pgWon ? alpha(winColor, 0.2) : alpha(red, 0.2)
                 }
                 TeamLogo { abbr: pgOppAbbr; px: 28; plate: true }
                 Column {
@@ -1908,6 +2252,120 @@ widget "hawkwatch" {
       }
 
       // Screen Tab 2: All News
+      if screenTab == "stats" {
+        Column {
+          gap: 10
+          fill: width
+
+          Text { text: leadersLabel; style: label; color: muted }
+          Box {
+            fill: width
+            padding: 12
+            radius: 10 * corners
+            background: alpha(surface, 0.6)
+            border: 1
+            borderColor: border
+            Column {
+              gap: 8
+              fill: width
+              if len(teamLeaders) == 0 {
+                Text { text: "Player leaders not available for this week"; style: small; color: muted }
+              } else {
+                for pl in teamLeaders {
+                  Box {
+                    fill: width
+                    padding: [8, 8]
+                    radius: 8 * corners
+                    background: alpha(surface, 0.5)
+                    border: 1
+                    borderColor: border
+                    onTap: { if pl.url != "" { haptic(); url(pl.url) } }
+                    Row {
+                      fill: width
+                      align: center
+                      gap: 10
+                      if pl.headshot != "" {
+                        Box {
+                          size: 38
+                          radius: 19
+                          clip: true
+                          background: alpha(foreground, 0.12)
+                          Image { src: pl.headshot; size: 38; fit: cover }
+                        }
+                      }
+                      Column {
+                        weight: 1
+                        gap: 2
+                        Row {
+                          fill: width
+                          align: center
+                          gap: 6
+                          Text { text: pl.name; style: body; bold: true; color: foreground; maxLines: 1 }
+                          if pl.pos != "" {
+                            Text { text: pl.pos; style: label; color: muted }
+                          }
+                          Spacer { weight: 1 }
+                          Text {
+                            text: upper(pl.cat)
+                            style: label
+                            bold: true
+                            color: accentColor
+                            padding: [5, 2]
+                            radius: 4 * corners
+                            background: highlightBg
+                          }
+                        }
+                        Text { text: pl.line; style: small; color: secondaryColor; maxLines: 1 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          Row {
+            fill: width
+            align: center
+            Text { text: "TEAM SEASON STATS"; style: label; color: muted }
+            Spacer { weight: 1 }
+            if statToDiff != "–" {
+              Text { text: "TO DIFF ${statToDiff}"; style: label; bold: true; color: startsWith(statToDiff, "-") ? red : winColor }
+            }
+          }
+          Box {
+            fill: width
+            padding: 12
+            radius: 10 * corners
+            background: alpha(surface, 0.6)
+            border: 1
+            borderColor: border
+            Column {
+              gap: 6
+              fill: width
+              Row {
+                fill: width
+                padding: [4, 2]
+                Text { text: "STAT"; style: label; color: muted; weight: 1 }
+                Text { text: "SEA"; style: label; bold: true; color: accentColor; width: 64; align: end }
+                Text { text: "OPP"; style: label; color: muted; width: 64; align: end }
+              }
+              Box { fill: width; height: 1; background: border }
+              for r in teamStatRows {
+                Row {
+                  fill: width
+                  align: center
+                  padding: [4, 4]
+                  Text { text: r.label; style: small; color: foreground; weight: 1 }
+                  Text { text: r.team; style: small; bold: true; color: accentColor; width: 64; align: end }
+                  Text { text: r.opp; style: small; color: muted; width: 64; align: end }
+                }
+              }
+            }
+          }
+        }
+      }
+
       if screenTab == "news" {
         Column {
           gap: 8
@@ -1938,7 +2396,7 @@ widget "hawkwatch" {
                     gap: 6
                     align: center
                     if item.ts != null && item.ts > 0 {
-                      Text { text: fmtAgo(item.ts, now); style: label; color: seaGreen; bold: true }
+                      Text { text: fmtAgo(item.ts, now); style: label; color: accentColor; bold: true }
                       Text { text: "•"; style: label; color: muted }
                     }
                     Text { text: item.src; style: label; color: muted }
@@ -1997,16 +2455,16 @@ widget "hawkwatch" {
               fill: width
               padding: [8, 6]
               radius: 6 * corners
-              background: isCurrent ? alpha(seaGreen, 0.15) : (gState == 'in' ? alpha(seaGreen, 0.15) : alpha(surface, 0.6))
+              background: isCurrent ? highlightBg : (gState == 'in' ? highlightBg : alpha(surface, 0.6))
               border: 1
-              borderColor: (isCurrent || gState == 'in') ? seaGreen : border
+              borderColor: (isCurrent || gState == 'in') ? accentColor : border
 
               Row {
                 fill: width
                 align: center
                 gap: 8
 
-                Text { text: "W${g.week.number}"; style: small; color: isCurrent ? seaGreen : muted; width: 32; bold: isCurrent }
+                Text { text: "W${g.week.number}"; style: small; color: isCurrent ? accentColor : muted; width: 32; bold: isCurrent }
                 TeamLogo { abbr: gOppAbbr; px: 22 }
                 Column {
                   gap: 1
@@ -2015,7 +2473,7 @@ widget "hawkwatch" {
                     text: "${gOpp.homeAway == 'home' ? '@' : 'vs'} ${gOpp.team.displayName ?? gOppAbbr}"
                     style: small
                     bold: true
-                    color: (isCurrent || gState == 'in') ? seaGreen : foreground
+                    color: (isCurrent || gState == 'in') ? accentColor : foreground
                   }
                   if dt != null {
                     Text {
@@ -2031,20 +2489,20 @@ widget "hawkwatch" {
                     text: "${gWon ? 'W' : 'L'} ${scSea}-${scOpp}"
                     style: small
                     bold: true
-                    color: gWon ? winGreen : red
+                    color: gWon ? winColor : red
                     padding: [6, 2]
                     radius: 4
-                    background: gWon ? alpha(winGreen, 0.2) : alpha(red, 0.2)
+                    background: gWon ? alpha(winColor, 0.2) : alpha(red, 0.2)
                   }
                 } else if gState == 'in' {
                   Text {
                     text: "LIVE"
                     style: small
                     bold: true
-                    color: seaGreen
+                    color: accentColor
                     padding: [6, 2]
                     radius: 4
-                    background: alpha(seaGreen, 0.2)
+                    background: highlightBg
                   }
                 } else {
                   Text {

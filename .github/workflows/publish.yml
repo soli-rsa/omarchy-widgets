@@ -2,10 +2,13 @@ name: publish
 
 # Builds index.json from the reviewed widgets on main, faces.json from the faces and apps.json from
 # the apps, and publishes the store to GitHub Pages. Faces and apps have catalogs of their own so
-# launchers from before them never see one.
+# launchers from before them never see one. Also publishes themes.json, the launcher's community theme
+# store, and runs every 6 hours to keep its stars and new themes current.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -31,9 +34,9 @@ jobs:
           java-version: 21
       - name: Order
         # The ids order.txt lists keep their place, and every other widget, face and app goes before
-        # its "...": the widgets rank.txt rates best first and the apps rank-apps.txt does (tools/rank.py),
-        # so "all" and every category tab open on the best, and in their middle whatever it hasn't rated
-        # yet, faces with the widgets, in a new shuffled order for every push. Seeded by the commit, so
+        # its "...": the widgets rank.txt rates best first, the faces rank-faces.txt does and the apps
+        # rank-apps.txt does (tools/rank.py), so "all" and every category tab open on the best, and in
+        # their middle whatever it hasn't rated yet, in a new shuffled order for every push. Seeded by the commit, so
         # re-running a push publishes the same order.
         run: |
           listed=$(sed 's/#.*//; s/[[:space:]]//g; /^$/d' order.txt)
@@ -46,7 +49,7 @@ jobs:
             half=$(( $(echo "$ranked" | grep -c . || true) / 2 ))
             { echo "$ranked" | head -n "$half"; echo "$unranked"; echo "$ranked" | tail -n +$((half + 1)); }
           }
-          rest=$({ place rank.txt widgets/*/*/ faces/*/*/; place rank-apps.txt apps/*/*/; } | grep .)
+          rest=$({ place rank.txt widgets/*/*/; place rank-faces.txt faces/*/*/; place rank-apps.txt apps/*/*/; } | grep .)
           grep -qx '\.\.\.' order.txt || echo ... >> order.txt
           { sed '/^\.\.\.$/,$d' order.txt; echo "$rest"; sed -n '/^\.\.\.$/,$p' order.txt; } > order.tmp
           mv order.tmp order.txt
@@ -55,10 +58,19 @@ jobs:
           java -jar tools/owl.jar index .
           java -jar tools/owl.jar index . --faces
           java -jar tools/owl.jar index . --apps
+      - name: Themes
+        # omarchy.org/themes with GitHub's stars, dates and files (tools/themes.py). Only repos whose head
+        # moved since the published copy are read again; when the site or GitHub fails, that copy stays.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -o themes-published.json https://simonschubert.github.io/omarchy-widgets/themes.json || rm -f themes-published.json
+          python3 tools/themes.py themes.json --previous themes-published.json || { [ -f themes-published.json ] && cp themes-published.json themes.json; } || true
       - name: Site
         run: |
           mkdir _site
           cp -r index.json faces.json apps.json announcements.json widgets faces apps w _site/
+          if [ -f themes.json ]; then cp themes.json _site/; fi
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

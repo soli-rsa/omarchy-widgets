@@ -1,0 +1,560 @@
+app "Omarchy Real" {
+  meta { owl: 16; description: "Sets up and controls a nested Omarchy session: installs its own scripts, then launches and stops only that session"; version: "1.4.1"; license: "MIT"; category: "system" }
+  title: str.appTitle
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1A1B26"/>
+    <rect x="44" y="72" width="160" height="120" rx="16" fill="#11121A"/>
+    <rect x="40" y="60" width="160" height="120" rx="16" fill="#2A3148"/>
+    <rect x="56" y="76" width="160" height="120" rx="16" fill="#3A445F"/>
+    <path d="M56 92a16 16 0 0 1 16-16h128a16 16 0 0 1 16 16v16H56z" fill="#7AA2F7"/>
+    <path d="M56 92a16 16 0 0 1 16-16h128a16 16 0 0 1 16 16v8H56z" fill="#A9C1FF"/>
+    <circle cx="76" cy="100" r="6" fill="#F7768E"/>
+    <circle cx="96" cy="100" r="6" fill="#7AA2F7"/>
+    <circle cx="116" cy="100" r="6" fill="currentColor"/>
+    <rect x="76" y="132" width="72" height="12" rx="6" fill="#A9C1FF"/>
+    <rect x="76" y="156" width="112" height="12" rx="6" fill="#7AA2F7"/>
+    <rect x="76" y="180" width="48" height="12" rx="6" fill="#565B78"/>
+  </svg>"""
+
+  strings {
+    en {
+      appTitle: "Omarchy Real"
+      heading: "real Omarchy"
+      subtitle: "Hyprland + Omarchy shell in a nested Wayland session"
+      session: "session"
+      screensaver: "screensaver"
+      scripts: "scripts"
+      installed: "installed"
+      missing: "tap install"
+      compositor: "compositor"
+      compositorMissing: "missing – see README"
+      checking: "checking…"
+      setup: "install / refresh default scripts"
+      setupHint: "Writes session.sh, screensaver.sh, input-refresh.sh and hyprland.lua into ~/.local/share/omarchy-real/ and uses them by default."
+      launch: "launch / restart Omarchy"
+      startSaver: "start landscape screensaver"
+      closeSaver: "close screensaver"
+      stop: "stop session"
+      confirmStop: "Stop only this session and its screensaver? Its apps will close too."
+      cancel: "cancel"
+      stopNow: "stop now"
+      hint: "The desktop opens as a window on the launcher. If it is hidden, reopen this app and launch again."
+    }
+  }
+
+  requires { pacman: ["util-linux", "socat"] }
+
+  // Everything the app runs is written out here. The setup button installs
+  // these exact files under ~/.local/share/omarchy-real/; no values are typed
+  // in and no personal paths ship in this file.
+  let setupCmd = """
+    APP="$HOME/.local/share/omarchy-real"
+    mkdir -p "$APP/etc/hypr"
+    cat > "$APP/session.sh" <<'OMARCHY_REAL_SESSION_EOF'
+#!/bin/bash
+# Nested Omarchy session, written by the Omarchy Real app.
+set -euo pipefail
+APP="$HOME/.local/share/omarchy-real"
+R=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+D=$R/omarchy-real
+mkdir -p "$D" "$APP"
+
+# Replace only the session this script started before.
+if [ "${OMARCHY_REAL_DETACHED:-}" != 1 ]; then
+  old=$(cat "$D/session.pid" 2>/dev/null || true)
+  if [ -n "$old" ] && kill -0 "$old" 2>/dev/null; then
+    kill -TERM -- -"$old" 2>/dev/null || true
+    sleep 1
+  fi
+fi
+
+# Detach once: the compositor must outlive the launcher action or shell.
+if [ "${OMARCHY_REAL_DETACHED:-}" != 1 ]; then
+  export OMARCHY_REAL_DETACHED=1
+  setsid nohup "$0" "$@" >"$D/session.log" 2>&1 </dev/null &
+  echo $! > "$D/session.pid"
+  exit 0
+fi
+
+echo $$ > "$D/session.pid"
+
+# Free only our previous socket, not the launcher's Wayland display.
+oldsock=$(cat "$D/session.socket" 2>/dev/null || true)
+[ -n "$oldsock" ] && rm -f "$R/$oldsock" "$R/$oldsock.lock" 2>/dev/null || true
+# Clear only Hyprland instance dirs whose compositor is gone.
+for d in "$R"/hypr/*; do
+  [ -f "$d/hyprland.lock" ] || continue
+  hp=$(head -n1 "$d/hyprland.lock" 2>/dev/null || true)
+  if [ -z "$hp" ] || ! kill -0 "$hp" 2>/dev/null; then
+    rm -rf "$d" 2>/dev/null || true
+  fi
+done
+
+n=1
+while [ -e "$R/wayland-$n" ] || [ -e "$R/wayland-$n.lock" ]; do n=$((n + 1)); done
+SOCKET="wayland-$n"
+printf '%s\n' "$SOCKET" > "$D/session.socket"
+
+PREFIX=${OMARCHY_REAL_PREFIX:-$APP}
+export OMARCHY_PATH=${OMARCHY_REAL_OMARCHY_PATH:-$PREFIX/share/omarchy}
+if [ ! -d "$OMARCHY_PATH" ] && [ -d "$APP/share/omarchy" ]; then
+  export OMARCHY_PATH="$APP/share/omarchy"
+fi
+export PATH="$PREFIX/bin:$OMARCHY_PATH/bin:$PATH"
+export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+export XDG_RUNTIME_DIR=$R
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Hyprland
+export QT_QPA_PLATFORM=wayland
+export QT_QUICK_BACKEND=software
+export QSG_RENDER_LOOP=basic
+export LIBGL_ALWAYS_SOFTWARE=1
+export GALLIUM_DRIVER=llvmpipe
+export HYPRLAND_EGL_SURFACELESS=1
+export AQ_NO_KMS_REQUIREMENT=1
+export HYPRLAND_ANDROID_DMABUF=0
+export HYPRLAND_GL_DMABUF_EXPORT=0
+export HYPRLAND_SHM_DAMAGE=0
+export HYPRLAND_SHM_GLFINISH=1
+export HYPRLAND_NO_SD_NOTIFY=1
+if [ -n "${OMARCHY_REAL_WIDTH:-}" ] && [ -n "${OMARCHY_REAL_HEIGHT:-}" ]; then
+  export OMARCHY_OUTPUT_WIDTH=$OMARCHY_REAL_WIDTH
+  export OMARCHY_OUTPUT_HEIGHT=$OMARCHY_REAL_HEIGHT
+  export OMARCHY_REFRESH_MHZ=${OMARCHY_REAL_REFRESH_MHZ:-60000}
+  export OMARCHY_SCALE=1
+fi
+
+# Aquamarine waits for an xdg configure some launchers never send. Once IPC
+# is up, create and remove one throwaway Wayland output to flush it.
+(
+  for d in "$R"/hypr/*; do
+    [ -f "$d/hyprland.lock" ] || continue
+    HYPRLAND_INSTANCE_SIGNATURE=${d##*/}
+    export HYPRLAND_INSTANCE_SIGNATURE
+    break
+  done
+  for i in $(seq 1 100); do
+    hyprctl version >/dev/null 2>&1 && break
+    sleep 0.1
+  done
+  before=$(hyprctl monitors -j 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort)
+  hyprctl output create wayland >/dev/null 2>&1 || exit 0
+  sleep 1
+  after=$(hyprctl monitors -j 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort)
+  new=$(comm -13 <(printf '%s\n' "$before") <(printf '%s\n' "$after") | head -n1)
+  [ -n "$new" ] && hyprctl output remove "$new" >/dev/null 2>&1 || true
+) >/dev/null 2>&1 </dev/null &
+
+exec "$PREFIX/bin/Hyprland" --i-am-really-stupid \
+  -c "$APP/etc/hypr/hyprland.lua" "$@"
+OMARCHY_REAL_SESSION_EOF
+    cat > "$APP/input-refresh.sh" <<'OMARCHY_REAL_INPUT_REFRESH_EOF'
+#!/bin/bash
+# Repaint the nested desktop after a click/tap or a swipe/drag. With vfr on,
+# an undamaged nested output is not presented again until something damages it.
+# Written by the Omarchy Real app.
+set -u
+
+APP="$HOME/.local/share/omarchy-real"
+R=${XDG_RUNTIME_DIR:-}
+[ -n "$R" ] || R=/run/user/$(id -u)
+export XDG_RUNTIME_DIR=$R
+PREFIX=${OMARCHY_REAL_PREFIX:-}
+[ -n "$PREFIX" ] || PREFIX=$APP
+export PATH="$PREFIX/bin:$APP/bin:$PATH"
+LOG=$R/omarchy-real/input-refresh.log
+mkdir -p "$R/omarchy-real"
+
+log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true; }
+debug() { [ -n "${OMARCHY_REAL_INPUT_REFRESH_DEBUG:-}" ] && log "$@" || true; }
+
+# Wait for the live nested compositor and its event socket.
+SOCKET=""
+for i in $(seq 1 200); do
+  for d in "$R"/hypr/*; do
+    [ -f "$d/hyprland.lock" ] || continue
+    pid=$(head -n1 "$d/hyprland.lock" 2>/dev/null || true)
+    kill -0 "$pid" 2>/dev/null || continue
+    [ -S "$d/.socket2.sock" ] || continue
+    HYPRLAND_INSTANCE_SIGNATURE=$(basename "$d")
+    export HYPRLAND_INSTANCE_SIGNATURE
+    SOCKET=$d/.socket2.sock
+    break 2
+  done
+  sleep 0.1
+done
+[ -n "$SOCKET" ] || { log "no live Omarchy Real session; exiting"; exit 0; }
+
+# One watcher per session; a new session gets a new signature and a new lock.
+LOCK=$R/omarchy-real/input-refresh.$HYPRLAND_INSTANCE_SIGNATURE.lock
+exec 9>"$LOCK"
+flock -n 9 || exit 0
+
+# Announce taps/clicks and wheel swipes without swallowing the click.
+hyprctl eval 'hl.bind("mouse:272", hl.dsp.event("omarchy-real:click"), { non_consuming = true })' >/dev/null 2>&1 || true
+hyprctl eval 'hl.bind("mouse_down", hl.dsp.event("omarchy-real:scroll_down"), { non_consuming = true })' >/dev/null 2>&1 || true
+hyprctl eval 'hl.bind("mouse_up", hl.dsp.event("omarchy-real:scroll_up"), { non_consuming = true })' >/dev/null 2>&1 || true
+
+# Re-setting a config key to its current value still queues its refresh.
+rounding=$(hyprctl -j getoption decoration:rounding 2>/dev/null | sed -n 's/.*"int"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p')
+[ -n "$rounding" ] || rounding=0
+
+refresh() {
+  if ! hyprctl eval "return (function() hl.config({decoration={rounding=$rounding}}); hl.exec_scheduled_prop_refresh_immediately() end)()" >/dev/null 2>&1; then
+    hyprctl dispatch 'hl.dsp.force_renderer_reload()' >/dev/null 2>&1 || true
+  fi
+}
+
+last=0
+maybe_refresh() {
+  now=$(date +%s%3N)
+  if [ "$((now - last))" -ge 150 ]; then
+    last=$now
+    debug "refresh ($1)"
+    refresh
+  fi
+}
+
+# Connecting to socket2 subscribes; no subscribe command is needed.
+exec {ev}< <(socat -U - "UNIX-CONNECT:$SOCKET" 2>/dev/null)
+log "watching $HYPRLAND_INSTANCE_SIGNATURE for clicks, swipes and cursor movement"
+
+pos=""
+while :; do
+  if read -r -t 0.2 -u "$ev" line; then
+    case "$line" in
+      "custom>>omarchy-real:"*) maybe_refresh "input $line" ;;
+    esac
+    continue
+  else
+    rc=$?
+  fi
+  if [ "$rc" -lt 128 ]; then
+    log "IPC socket closed; exiting"
+    exit 0
+  fi
+  # Drag/swipe motion has no IPC event, so notice pointer movement by polling.
+  p=$(hyprctl cursorpos 2>/dev/null) || p=""
+  case "$p" in
+    *","*)
+      if [ -n "$pos" ] && [ "$p" != "$pos" ]; then maybe_refresh "cursor $pos -> $p"; fi
+      pos=$p
+      ;;
+  esac
+done
+OMARCHY_REAL_INPUT_REFRESH_EOF
+    cat > "$APP/screensaver.sh" <<'OMARCHY_REAL_SAVER_EOF'
+#!/bin/bash
+# Landscape Omarchy screensaver, written by the Omarchy Real app.
+set -euo pipefail
+APP="$HOME/.local/share/omarchy-real"
+R=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+D=$R/omarchy-real
+mkdir -p "$D"
+
+# Detach once so closing the launcher action does not stop the screensaver.
+if [ "${OMARCHY_REAL_SAVER_DETACHED:-}" != 1 ]; then
+  # Replace only the screensaver this script started before.
+  old=$(cat "$D/saver.pid" 2>/dev/null || true)
+  if [ -n "$old" ] && kill -0 "$old" 2>/dev/null; then
+    kill -TERM -- -"$old" 2>/dev/null || true
+    sleep 1
+  fi
+  export OMARCHY_REAL_SAVER_DETACHED=1
+  setsid nohup "$0" "$@" >"$D/saver.log" 2>&1 </dev/null &
+  echo $! > "$D/saver.pid"
+  exit 0
+fi
+
+echo $$ > "$D/saver.pid"
+export XDG_RUNTIME_DIR=$R
+export WAYLAND_DISPLAY=$(cat "$D/session.socket" 2>/dev/null || printf wayland-1)
+for d in "$R"/hypr/*; do
+  [ -f "$d/hyprland.lock" ] || continue
+  HYPRLAND_INSTANCE_SIGNATURE=${d##*/}
+  export HYPRLAND_INSTANCE_SIGNATURE
+  break
+done
+PREFIX=${OMARCHY_REAL_PREFIX:-$APP}
+export OMARCHY_PATH=${OMARCHY_REAL_OMARCHY_PATH:-$PREFIX/share/omarchy}
+if [ ! -d "$OMARCHY_PATH" ] && [ -d "$APP/share/omarchy" ]; then
+  export OMARCHY_PATH="$APP/share/omarchy"
+fi
+export PATH="$PREFIX/bin:$OMARCHY_PATH/bin:$PATH"
+export QT_QPA_PLATFORM=wayland
+export QT_QUICK_BACKEND=software
+omarchy-launch-screensaver force
+
+# The stock launcher exits once it has opened the foot window. Stay alive as
+# the process group leader until that window closes, so the app's PID check
+# and the stop button describe the screensaver that is actually on screen.
+while hyprctl clients -j 2>/dev/null | grep -q 'org.omarchy.screensaver'; do
+  sleep 2
+done
+OMARCHY_REAL_SAVER_EOF
+    cat > "$APP/etc/hypr/hyprland.lua" <<'OMARCHY_REAL_HYPR_EOF'
+-- Nested Hyprland config, written by the Omarchy Real app.
+-- Boots the real Omarchy shell when its source tree is installed; otherwise
+-- it still gives you a working nested desktop.
+local home = os.getenv("HOME") or ""
+local app = home .. "/.local/share/omarchy-real"
+local prefix = os.getenv("OMARCHY_REAL_PREFIX") or app
+local omarchy = os.getenv("OMARCHY_PATH") or (prefix .. "/share/omarchy")
+local bootstrap = omarchy .. "/default/hypr/bootstrap.lua"
+local file = io.open(bootstrap, "r")
+local hasOmarchy = file ~= nil
+if file then file:close() end
+package.path = omarchy .. "/?.lua;" .. omarchy .. "/?/init.lua;" .. package.path
+
+if hasOmarchy then
+  dofile(bootstrap)
+  require("default.hypr.helpers")
+  require("default.hypr.envs")
+  require("default.hypr.looknfeel")
+  require("default.hypr.windows")
+  require("default.hypr.input")
+  require("default.hypr.bindings")
+  require("default.hypr.autostart")
+end
+
+local width = tonumber(os.getenv("OMARCHY_OUTPUT_WIDTH"))
+local height = tonumber(os.getenv("OMARCHY_OUTPUT_HEIGHT"))
+local refresh = tonumber(os.getenv("OMARCHY_REFRESH_MHZ")) or 60000
+local mode = (width and height)
+  and string.format("%dx%d@%.3f", width, height, refresh / 1000)
+  or "preferred"
+hl.monitor({ output = "", mode = mode, position = "auto",
+  scale = tonumber(os.getenv("OMARCHY_SCALE")) or 1, transform = 0 })
+
+-- Nested compositing presents a shared-memory buffer into the parent display.
+hl.config({
+  decoration = { blur = { enabled = false }, shadow = { enabled = false } },
+  render = { direct_scanout = false },
+  cursor = {
+    no_hardware_cursors = true,
+    use_cpu_buffer      = true,
+    hide_on_key_press   = false,
+    hide_on_touch       = false,
+    inactive_timeout    = 0,
+  },
+  xwayland = { enabled = false },
+  animations = { enabled = false },
+  misc = { disable_hyprland_logo = true },
+  debug = { damage_tracking = 1, vfr = true, enable_stdout_logs = false },
+})
+
+-- VFR only presents damaged frames. Android taps and swipes do not always
+-- damage the nested surface, so a detached watcher forces a full-damage frame
+-- on input without consuming the click.
+hl.on("hyprland.start", function()
+  hl.exec_cmd("setsid " .. app .. "/input-refresh.sh >/dev/null 2>&1 < /dev/null &")
+end)
+OMARCHY_REAL_HYPR_EOF
+    chmod +x "$APP/session.sh" "$APP/screensaver.sh" "$APP/input-refresh.sh"
+  """
+
+  let stopSessionCmd = """
+    R=$XDG_RUNTIME_DIR
+    [ -n "$R" ] || R=/run/user/$(id -u)
+    P=$R/omarchy-real/session.pid
+    pid=$(cat "$P" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+    fi
+    rm -f "$P" "$R/omarchy-real/session.socket"
+  """
+  let closeSaverCmd = """
+    R=$XDG_RUNTIME_DIR
+    [ -n "$R" ] || R=/run/user/$(id -u)
+    P=$R/omarchy-real/saver.pid
+    pid=$(cat "$P" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+    fi
+    rm -f "$P"
+  """
+
+  source status = cmd("""
+    R=$XDG_RUNTIME_DIR
+    [ -n "$R" ] || R=/run/user/$(id -u)
+    D=$R/omarchy-real
+    pid=$(cat "$D/session.pid" 2>/dev/null || true)
+    sock=$(cat "$D/session.socket" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && [ -n "$sock" ] && [ -S "$R/$sock" ]; then
+      printf running
+    else
+      printf stopped
+    fi
+  """) every 10s
+  source saver = cmd("""
+    R=$XDG_RUNTIME_DIR
+    [ -n "$R" ] || R=/run/user/$(id -u)
+    P=$R/omarchy-real/saver.pid
+    pid=$(cat "$P" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      printf running
+    else
+      printf stopped
+    fi
+  """) every 10s
+  source installed = cmd("""
+    A="$HOME/.local/share/omarchy-real"
+    [ -x "$A/session.sh" ] && [ -x "$A/screensaver.sh" ] && printf yes || printf no
+  """) every 10s
+  source compositor = cmd("""
+    [ -x "${OMARCHY_REAL_PREFIX:-$HOME/.local/share/omarchy-real}/bin/Hyprland" ] && printf yes || printf no
+  """) every 10s
+
+  state confirm = ""
+
+  Column {
+    gap: 10
+    padding: [16, 0]
+
+    Column {
+      gap: 2
+      padding: [16, 16]
+      radius: 14 * corners
+      background: surface
+      Text { text: str.heading; fontSize: 20; fontWeight: 700; color: accent }
+      Text { text: str.subtitle; fontSize: 11; color: muted }
+      Row {
+        gap: 6
+        Text { text: str.session; font: mono; fontSize: 10; color: muted }
+        Text { text: status ?? str.checking; font: mono; fontSize: 10; color: status != null && status == "running" ? accent : muted; weight: 1 }
+      }
+      Row {
+        gap: 6
+        Text { text: str.screensaver; font: mono; fontSize: 10; color: muted }
+        Text { text: saver ?? str.checking; font: mono; fontSize: 10; color: saver == "running" ? accent : muted; weight: 1 }
+      }
+      Row {
+        gap: 6
+        Text { text: str.scripts; font: mono; fontSize: 10; color: muted }
+        Text { text: installed == "yes" ? str.installed : str.missing; font: mono; fontSize: 10; color: installed == "yes" ? green : muted; weight: 1 }
+      }
+      Row {
+        gap: 6
+        Text { text: str.compositor; font: mono; fontSize: 10; color: muted }
+        Text { text: compositor == "yes" ? str.installed : str.compositorMissing; font: mono; fontSize: 10; color: compositor == "yes" ? green : muted; weight: 1 }
+      }
+    }
+
+    Column {
+      gap: 8
+
+      Column {
+        gap: 4
+        padding: [12, 16]
+        radius: 8 * corners
+        background: surface
+        Text { text: str.setupHint; fontSize: 10; color: muted; maxLines: 3 }
+      }
+      Box {
+        padding: [14, 16]
+        radius: 8 * corners
+        background: surface
+        border: 1
+        borderColor: border
+        onTap: run(setupCmd)
+        Row {
+          gap: 8
+          align: center
+          Text { text: "⚙"; fontSize: 15; color: accent }
+          Text { text: str.setup; fontSize: 13; color: foreground; weight: 1 }
+        }
+      }
+
+      Box {
+        padding: [14, 16]
+        radius: 8 * corners
+        background: accent
+        onTap: run("\"$HOME/.local/share/omarchy-real/session.sh\"")
+        Row {
+          gap: 8
+          align: center
+          Text { text: "▶"; fontSize: 16; color: background }
+          Text { text: str.launch; fontSize: 14; fontWeight: 600; color: background; weight: 1 }
+        }
+      }
+      Box {
+        padding: [14, 16]
+        radius: 8 * corners
+        background: surface
+        border: 1
+        borderColor: border
+        onTap: run("\"$HOME/.local/share/omarchy-real/screensaver.sh\"")
+        Row {
+          gap: 8
+          align: center
+          Text { text: "✦"; fontSize: 15; color: accent }
+          Text { text: str.startSaver; fontSize: 13; color: foreground; weight: 1 }
+        }
+      }
+      Box {
+        padding: [14, 16]
+        radius: 8 * corners
+        background: surface
+        border: 1
+        borderColor: border
+        onTap: confirm = "saver"
+        Row {
+          gap: 8
+          align: center
+          Text { text: "×"; fontSize: 15; color: muted }
+          Text { text: str.closeSaver; fontSize: 13; color: foreground; weight: 1 }
+        }
+      }
+      Box {
+        padding: [14, 16]
+        radius: 8 * corners
+        background: surface
+        border: 1
+        borderColor: border
+        onTap: confirm = "session"
+        Row {
+          gap: 8
+          align: center
+          Text { text: "■"; fontSize: 13; color: muted }
+          Text { text: str.stop; fontSize: 13; color: foreground; weight: 1 }
+        }
+      }
+
+      if confirm != "" {
+        Column {
+          gap: 6
+          padding: [12, 16]
+          radius: 8 * corners
+          background: surface
+          Text { text: str.confirmStop; fontSize: 12; color: foreground }
+          Row {
+            gap: 8
+            Box {
+              padding: [8, 12]
+              radius: 3 * corners
+              background: alpha(border, 0.5)
+              onTap: confirm = ""
+              Text { text: str.cancel; fontSize: 12; color: foreground }
+            }
+            Box {
+              padding: [8, 12]
+              radius: 3 * corners
+              background: red
+              onTap: { run(confirm == "session" ? stopSessionCmd : closeSaverCmd); confirm = "" }
+              Text { text: str.stopNow; fontSize: 12; color: background }
+            }
+          }
+        }
+      }
+    }
+
+    Text {
+      text: str.hint
+      fontSize: 10
+      color: muted
+      maxLines: 3
+    }
+  }
+}
