@@ -1,0 +1,1508 @@
+face "air raid alert" {
+  page: -6
+  meta {
+    owl: 24
+    description: "Air raid alerts by city across Ukraine: status, type and direction of the threat, a rough arrival time and the Air Force's summary. Data: siren.pp.ua, @kpszsu. In Russian"
+    version: "1.0.3"
+    license: "MIT"
+    category: "news"
+  }
+
+  // Состояние интерфейса (liveMode объявлен до источников, чтобы переключать опрос 300с / онлайн)
+  state liveMode = false persist // false: обновление раз в 300с | true: ручной онлайн-мониторинг
+  state lastSyncAt = 0
+  state cityId = "kyiv" persist
+  state tab = "threats"        // "threats" | "eta" | "regions"
+  state mapMode = "city"       // "city" | "ua"
+  state cityZoom = 10          // 8 (регион) | 10 (город) | 11 (районы)
+  state threatScope = "all"    // "all" | "city"
+  state axisId = "auto"        // "auto" | "north" | "east" | "southeast" | "south" | "belarus"
+  state pickerOpen = false
+  state searchQ = ""
+  state notifyOn = true persist
+
+  // Источники данных (нативный HTTP без Linux и без API-ключей)
+  // По умолчанию обновляются раз в 300 с; при ручном включении онлайн-мониторинга — каждые 15–60 с.
+  source now = clock every 1s
+  source modes = android.modes
+  source sirenSlow = http(liveMode ? null : "https://siren.pp.ua/api/v3/alerts") every 300s timeout 10s json status
+  source oblastsSlow = http(liveMode ? null : "https://ubilling.net.ua/aerialalerts/") every 300s timeout 10s json status
+  source psSlow = http(liveMode ? null : "https://t.me/s/kpszsu") every 300s timeout 10s status
+  source sirenLive = http(liveMode ? "https://siren.pp.ua/api/v3/alerts" : null) every 30s timeout 10s json status
+  source oblastsLive = http(liveMode ? "https://ubilling.net.ua/aerialalerts/" : null) every 60s timeout 10s json status
+  source psLive = http(liveMode ? "https://t.me/s/kpszsu" : null) every 60s timeout 10s status
+
+  let siren = liveMode ? (sirenLive ?? sirenSlow) : (sirenSlow ?? sirenLive)
+  let oblasts = liveMode ? (oblastsLive ?? oblastsSlow) : (oblastsSlow ?? oblastsLive)
+  let ps = liveMode ? (psLive ?? psSlow) : (psSlow ?? psLive)
+
+  // Справочник городов Украины с координатами, ключами siren.pp.ua и основами для @kpszsu
+  let cities = [
+    { id: "kyiv", name: "Киев", oblast: "м. Київ", altOblast: "Київська область", siren: ["м. Київ", "Київська"], stems: ["київ", "киев", "київщин", "бровар", "борисп", "ірпін", "буч"], lat: 50.45, lon: 30.52 },
+    { id: "kharkiv", name: "Харьков", oblast: "Харківська область", altOblast: "", siren: ["м. Харків", "Харківський", "Харківська"], stems: ["харків", "харьков", "харківщин", "чугуїв", "богодух"], lat: 49.99, lon: 36.23 },
+    { id: "dnipro", name: "Днепр", oblast: "Дніпропетровська область", altOblast: "", siren: ["м. Дніпро", "Дніпровський", "Дніпропетровська"], stems: ["дніпр", "днепр", "дніпропетров", "кам'янськ", "самар", "новомоск"], lat: 48.46, lon: 35.05 },
+    { id: "odesa", name: "Одесса", oblast: "Одеська область", altOblast: "", siren: ["м. Одеса", "Одеський", "Одеська"], stems: ["одес", "одещин", "чорноморськ", "південн", "южне"], lat: 46.48, lon: 30.72 },
+    { id: "zaporizhzhia", name: "Запорожье", oblast: "Запорізька область", altOblast: "", siren: ["м. Запоріжжя", "Запорізький", "Запорізька"], stems: ["запоріж", "запорож", "запорізьк"], lat: 47.84, lon: 35.14 },
+    { id: "lviv", name: "Львов", oblast: "Львівська область", altOblast: "", siren: ["м. Львів", "Львівський", "Львівська"], stems: ["львів", "львов", "львівщин", "стрий", "дрогоб"], lat: 49.84, lon: 24.03 },
+    { id: "kryvyi_rih", name: "Кривой Рог", oblast: "Дніпропетровська область", altOblast: "", siren: ["Криворізький", "Кривий Ріг", "Дніпропетровська"], stems: ["кривий ріг", "криворіз", "кривой рог", "дніпропетров"], lat: 47.91, lon: 33.39 },
+    { id: "mykolaiv", name: "Николаев", oblast: "Миколаївська область", altOblast: "", siren: ["м. Миколаїв", "Миколаївський", "Миколаївська"], stems: ["миколаїв", "николаев", "миколаївщин", "очаків"], lat: 46.97, lon: 31.99 },
+    { id: "sumy", name: "Сумы", oblast: "Сумська область", altOblast: "", siren: ["м. Суми", "Сумський", "Сумська"], stems: ["суми", "сумщин", "сумськ", "конотоп", "шостк", "охтир"], lat: 50.91, lon: 34.80 },
+    { id: "chernihiv", name: "Чернигов", oblast: "Чернігівська область", altOblast: "", siren: ["м. Чернігів", "Чернігівський", "Чернігівська"], stems: ["чернігів", "чернигов", "чернігівщин", "ніжин", "борзн", "прилук"], lat: 51.50, lon: 31.30 },
+    { id: "poltava", name: "Полтава", oblast: "Полтавська область", altOblast: "", siren: ["м. Полтава", "Полтавський", "Полтавська"], stems: ["полтав", "полтавщин", "миргород", "лубн"], lat: 49.59, lon: 34.55 },
+    { id: "kremenchuk", name: "Кременчуг", oblast: "Полтавська область", altOblast: "", siren: ["Кременчуцький", "Кременчук", "Полтавська"], stems: ["кременчук", "кременчуг", "полтавщин"], lat: 49.07, lon: 33.41 },
+    { id: "vinnytsia", name: "Винница", oblast: "Вінницька область", altOblast: "", siren: ["м. Вінниця", "Вінницький", "Вінницька"], stems: ["вінниц", "винниц", "вінниччин"], lat: 49.23, lon: 28.47 },
+    { id: "kherson", name: "Херсон", oblast: "Херсонська область", altOblast: "", siren: ["м. Херсон", "Херсонський", "Херсонська"], stems: ["херсон", "херсонщин", "берислав"], lat: 46.64, lon: 32.62 },
+    { id: "cherkasy", name: "Черкассы", oblast: "Черкаська область", altOblast: "", siren: ["м. Черкаси", "Черкаський", "Черкаська"], stems: ["черкас", "черкащин", "умань", "сміл"], lat: 49.44, lon: 32.06 },
+    { id: "zhytomyr", name: "Житомир", oblast: "Житомирська область", altOblast: "", siren: ["м. Житомир", "Житомирський", "Житомирська"], stems: ["житомир", "житомирщин", "бердич", "коростен"], lat: 50.25, lon: 28.66 },
+    { id: "khmelnytskyi", name: "Хмельницкий", oblast: "Хмельницька область", altOblast: "", siren: ["м. Хмельницький", "Хмельницький", "Хмельницька"], stems: ["хмельниц", "хмельниччин", "старокост"], lat: 49.42, lon: 26.98 },
+    { id: "kropyvnytskyi", name: "Кропивницкий", oblast: "Кіровоградська область", altOblast: "", siren: ["Кропивницький", "Кіровоградська"], stems: ["кропивниц", "кіровоград", "кировоград"], lat: 48.51, lon: 32.26 },
+    { id: "rivne", name: "Ровно", oblast: "Рівненська область", altOblast: "", siren: ["м. Рівне", "Рівненський", "Рівненська"], stems: ["рівн", "ровно", "рівненщин", "дубно"], lat: 50.62, lon: 26.25 },
+    { id: "ternopil", name: "Тернополь", oblast: "Тернопільська область", altOblast: "", siren: ["м. Тернопіль", "Тернопільський", "Тернопільська"], stems: ["тернопіл", "тернопол", "тернопільщин"], lat: 49.55, lon: 25.59 },
+    { id: "ivano_frankivsk", name: "Ивано-Франковск", oblast: "Івано-Франківська область", altOblast: "", siren: ["Івано-Франківський", "Івано-Франківська"], stems: ["франків", "франков", "прикарпат", "коломи"], lat: 48.92, lon: 24.71 },
+    { id: "lutsk", name: "Луцк", oblast: "Волинська область", altOblast: "", siren: ["Луцький", "Волинська"], stems: ["луцьк", "луцк", "волин"], lat: 50.75, lon: 25.33 },
+    { id: "chernivtsi", name: "Черновцы", oblast: "Чернівецька область", altOblast: "", siren: ["Чернівецький", "Чернівецька"], stems: ["чернівц", "черновц", "буковин"], lat: 48.29, lon: 25.93 },
+    { id: "uzhhorod", name: "Ужгород", oblast: "Закарпатська область", altOblast: "", siren: ["Ужгородський", "Закарпатська"], stems: ["ужгород", "закарпат", "мукачев"], lat: 48.62, lon: 22.29 },
+    { id: "kramatorsk", name: "Краматорск", oblast: "Донецька область", altOblast: "", siren: ["Краматорський", "Донецька"], stems: ["краматор", "слов'янськ", "славянск", "донеччин", "донецьк", "покровськ"], lat: 48.74, lon: 37.58 },
+    { id: "nikopol", name: "Никополь", oblast: "Дніпропетровська область", altOblast: "", siren: ["м. Нікополь", "Нікопольський", "Дніпропетровська"], stems: ["нікопол", "никопол", "марганец", "дніпропетров"], lat: 47.57, lon: 34.40 },
+    { id: "pavlohrad", name: "Павлоград", oblast: "Дніпропетровська область", altOblast: "", siren: ["Павлоградський", "Синельниківський", "Дніпропетровська"], stems: ["павлоград", "синельник", "дніпропетров"], lat: 48.53, lon: 35.87 },
+    { id: "bila_tserkva", name: "Белая Церковь", oblast: "Київська область", altOblast: "", siren: ["Білоцерківський", "Київська"], stems: ["біла церкв", "белая церк", "білоцерк", "київщин"], lat: 49.80, lon: 30.12 },
+    { id: "izmail", name: "Измаил", oblast: "Одеська область", altOblast: "", siren: ["Ізмаїльський", "Одеська"], stems: ["ізмаїл", "измаил", "рені", "кілія", "одещин"], lat: 45.35, lon: 28.84 },
+    { id: "simferopol", name: "Симферополь", oblast: "Севастополь", altOblast: "", siren: ["Крим", "Севастополь"], stems: ["крим", "крым", "севастопол"], lat: 44.95, lon: 34.10 }
+  ]
+
+  // Рубежи пуска / направления для расчёта подлётного времени и векторов
+  let corridors = [
+    { id: "north", name: "Север (Брянск / Курск)", short: "Север", lat: 52.35, lon: 34.20 },
+    { id: "east", name: "Восток (Белгород / Воронеж)", short: "Восток", lat: 50.40, lon: 37.30 },
+    { id: "southeast", name: "Юго-Восток (Донбасс / Азов)", short: "Юго-Восток", lat: 47.40, lon: 38.10 },
+    { id: "south", name: "Юг (Крым / Чёрное море)", short: "Юг (Крым)", lat: 45.35, lon: 33.90 },
+    { id: "belarus", name: "Северо-Запад (Беларусь)", short: "Беларусь", lat: 52.00, lon: 29.10 }
+  ]
+
+  // Упрощённый географический контур Украины [lon, lat]
+  let uaOutline = [
+    [23.6, 51.5], [24.2, 51.9], [26.6, 51.9], [28.0, 51.6], [29.5, 51.4],
+    [30.6, 51.5], [31.3, 52.1], [32.5, 52.35], [34.0, 52.2], [34.5, 51.3],
+    [35.4, 50.8], [36.2, 50.3], [37.5, 50.3], [38.5, 49.9], [39.9, 49.6],
+    [40.2, 49.2], [39.8, 48.3], [38.8, 47.8], [38.2, 47.1], [37.5, 47.05],
+    [36.6, 46.7], [35.3, 46.4], [34.9, 46.1], [35.6, 45.4], [36.5, 45.35],
+    [36.3, 45.05], [35.2, 44.9], [34.1, 44.4], [33.4, 44.55], [33.5, 45.1],
+    [32.5, 45.4], [33.3, 45.9], [33.6, 46.15], [32.7, 46.1], [31.5, 46.6],
+    [30.7, 46.45], [30.2, 45.9], [29.6, 45.3], [28.3, 45.45], [28.9, 46.3],
+    [29.8, 46.5], [29.1, 47.6], [28.2, 48.2], [26.6, 48.4], [25.2, 47.8],
+    [24.2, 47.9], [23.0, 48.0], [22.15, 48.4], [22.4, 49.0], [22.9, 49.5],
+    [23.6, 50.2], [24.0, 50.7]
+  ]
+
+  // Русло Днепра для ориентира на карте
+  let dniproRiver = [
+    [30.6, 51.4], [30.52, 50.45], [31.5, 49.75], [32.1, 49.45],
+    [33.4, 49.07], [35.05, 48.46], [35.14, 47.84], [34.4, 47.55],
+    [33.4, 46.9], [32.62, 46.64]
+  ]
+
+  // Выбранный город
+  let city = find(cities, c => c.id == cityId) ?? cities[0]
+
+  // Сырые данные источников
+  let sirenOk = siren != null && siren.ok && siren.out != null
+  let sirenList = sirenOk ? siren.out : []
+  let ubStates = (oblasts != null && oblasts.ok && oblasts.out != null) ? (oblasts.out.states ?? {}) : {}
+  let dataLoaded = sirenOk || (oblasts != null && oblasts.ok)
+  let onlineErr = (siren != null && !siren.ok) && (oblasts != null && !oblasts.ok)
+
+  // Обогащаем каждый город актуальным статусом тревоги (уровень Red/Yellow, тип, время начала)
+  let cityRaw = cities.map(c => {
+    id: c.id,
+    name: c.name,
+    oblast: c.oblast,
+    lat: c.lat,
+    lon: c.lon,
+    stems: c.stems,
+    alerts: flatten(
+      sirenList
+        .filter(r =>
+          (r.regionType == "State" && lower(r.regionName ?? "") == lower(c.oblast))
+          || any(c.siren, k => contains(lower(r.regionName ?? ""), lower(k)) && !endsWith(lower(k), "ська") && !endsWith(lower(k), "цька"))
+        )
+        .map(r => (r.activeAlerts ?? []).map(a => {
+          type: a.type ?? "AIR",
+          level: (a.activeAlertLevels != null && len(a.activeAlertLevels) > 0) ? (a.activeAlertLevels[0].alertLevel ?? "Red") : "Red",
+          since: parseTime((a.activeAlertLevels != null && len(a.activeAlertLevels) > 0) ? (a.activeAlertLevels[0].createdAt ?? a.lastUpdate ?? r.lastUpdate) : (a.lastUpdate ?? r.lastUpdate)),
+          region: r.regionName ?? c.oblast
+        }))
+    ),
+    ub: get(ubStates, c.oblast, null),
+    ubAlt: c.altOblast != "" ? get(ubStates, c.altOblast, null) : null
+  })
+
+  let cityStates = cityRaw.map(c => {
+    id: c.id,
+    name: c.name,
+    oblast: c.oblast,
+    lat: c.lat,
+    lon: c.lon,
+    stems: c.stems,
+    active: sirenOk ? len(c.alerts) > 0 : (c.ub != null && c.ub.alertnow == true),
+    level: !(sirenOk ? len(c.alerts) > 0 : (c.ub != null && c.ub.alertnow == true))
+      ? "clear"
+      : (any(c.alerts, a => a.level == "Red") || (!sirenOk && c.ub != null && c.ub.alertnow == true))
+        ? "red"
+        : "yellow",
+    hasAir: any(c.alerts, a => a.type == "AIR") || (!sirenOk && c.ub != null && c.ub.alertnow == true),
+    hasArtillery: any(c.alerts, a => a.type == "ARTILLERY"),
+    hasUrban: any(c.alerts, a => a.type == "URBAN_FIGHTS"),
+    since: len(c.alerts.filter(a => a.since != null)) > 0
+      ? min(c.alerts.filter(a => a.since != null).map(a => a.since))
+      : (c.ub != null && c.ub.changed != null ? parseTime(c.ub.changed, "yyyy-MM-dd HH:mm:ss", "Europe/Kyiv") : null),
+    matchedArea: len(c.alerts) > 0 ? c.alerts[0].region : c.oblast,
+    alertCount: len(c.alerts),
+    altActive: c.ubAlt != null && c.ubAlt.alertnow == true
+  })
+
+  let curState = find(cityStates, s => s.id == city.id) ?? cityStates[0]
+  let activeCities = cityStates.filter(s => s.active)
+  let ubOblastsCount = count(entries(ubStates), e => e.value.alertnow == true)
+  let activeOblastsCount = ubOblastsCount > 0 ? ubOblastsCount : len(activeCities)
+
+  // Парсинг живой ленты Воздушных Сил Украины (@kpszsu)
+  let psHtml = (ps != null && ps.ok && ps.out != null) ? ps.out : ""
+  let rawBubbles = psHtml != "" ? drop(split(psHtml, "tgme_widget_message_bubble\">"), 1) : []
+  let feedStep1 = reverse(rawBubbles).take(16).map((b, idx) => {
+    id: match(b, "t\\.me/kpszsu/(\\d+)") != null ? match(b, "t\\.me/kpszsu/(\\d+)")[0] : str(idx),
+    ts: match(b, "datetime=\"([^\"]+)\"") != null ? parseTime(match(b, "datetime=\"([^\"]+)\"")[0]) : null,
+    rawBody: len(split(b, "js-message_text\" dir=\"auto\">")) > 1
+      ? split(split(b, "js-message_text\" dir=\"auto\">")[1], "</div>")[0]
+      : ""
+  })
+  let feedStep2 = feedStep1.map(m => {
+    id: m.id,
+    ts: m.ts,
+    text: trim(
+      replace(
+        replace(
+          replace(
+            replace(
+              replace(
+                join(
+                  split(replace(replace(m.rawBody, "<br/>", " · "), "<br>", " · "), "<")
+                    .map(p => len(split(p, ">")) > 1 ? join(drop(split(p, ">"), 1), ">") : p),
+                  ""
+                ),
+                "&nbsp;", " "
+              ),
+              "&quot;", "\""
+            ),
+            "&amp;", "&"
+          ),
+          "&#39;", "'"
+        ),
+        "  ", " "
+      )
+    )
+  }).filter(m => m.text != "")
+
+  let feedStep3 = feedStep2.map(m => {
+    id: m.id,
+    ts: m.ts,
+    text: m.text,
+    lo: lower(m.text),
+    ageSec: m.ts != null ? max(0, now - m.ts) : 99999,
+    targetCity: find(cities, c => any(c.stems, st => contains(lower(m.text), st)))
+  })
+
+  let feedStep4 = feedStep3.map(m => {
+    id: m.id,
+    ts: m.ts,
+    text: m.text,
+    lo: m.lo,
+    ageSec: m.ageSec,
+    targetCity: m.targetCity,
+    kind: (contains(m.lo, "відбій") || contains(m.lo, "отбой")) ? "clear"
+      : (contains(m.lo, "міг-31") || contains(m.lo, "миг-31") || contains(m.lo, "кинджал") || contains(m.lo, "кинжал")) ? "mig"
+      : (contains(m.lo, "баліст") || contains(m.lo, "баллист") || contains(m.lo, "швидкісн") || contains(m.lo, "іскандер") || contains(m.lo, "с-300") || contains(m.lo, "с-400")) ? "ballistic"
+      : (contains(m.lo, "крилат") || contains(m.lo, "ракет") || contains(m.lo, "калібр") || contains(m.lo, "ту-95")) ? "cruise"
+      : (contains(m.lo, "реактивн") && (contains(m.lo, "бпла") || contains(m.lo, "дрон"))) ? "jet_uav"
+      : (contains(m.lo, "каб") || contains(m.lo, "керованих авіацій") || contains(m.lo, "авіабомб") || contains(m.lo, "тактичною авіацією")) ? "kab"
+      : (contains(m.lo, "бпла") || contains(m.lo, "шахед") || contains(m.lo, "дрон")) ? "uav"
+      : "info",
+    fromNE: contains(m.lo, "північно-схід") || contains(m.lo, "северо-вост"),
+    fromSE: contains(m.lo, "південно-схід") || contains(m.lo, "юго-вост"),
+    fromNW: contains(m.lo, "північно-захід") || contains(m.lo, "северо-зап"),
+    fromSW: contains(m.lo, "південно-захід") || contains(m.lo, "юго-зап"),
+    fromWest: contains(m.lo, "із заходу") || contains(m.lo, "з заходу") || contains(m.lo, "с запада"),
+    fromCrimea: contains(m.lo, "крим") || contains(m.lo, "крым") || contains(m.lo, "чорн") || contains(m.lo, "з півдня") || contains(m.lo, "із півдня") || contains(m.lo, "с юга"),
+    fromNorth: contains(m.lo, "брянськ") || contains(m.lo, "курськ") || contains(m.lo, "з півноч") || contains(m.lo, "із півноч") || contains(m.lo, "с севера"),
+    fromEast: contains(m.lo, "білгород") || contains(m.lo, "воронеж") || contains(m.lo, "зі сходу") || contains(m.lo, "з сходу") || contains(m.lo, "таганрог") || contains(m.lo, "ростов") || contains(m.lo, "с востока"),
+    fromBelarus: contains(m.lo, "білорус") || contains(m.lo, "беларус")
+  })
+
+  let feedStep5 = feedStep4.map(m => {
+    id: m.id,
+    ts: m.ts,
+    text: m.text,
+    lo: m.lo,
+    ageSec: m.ageSec,
+    kind: m.kind,
+    kindLabel: m.kind == "clear" ? "ОТБОЙ" : m.kind == "mig" ? "МиГ-31К" : m.kind == "ballistic" ? "БАЛЛИСТИКА" : m.kind == "cruise" ? "РАКЕТЫ" : m.kind == "jet_uav" ? "РЕАКТ. БпЛА" : m.kind == "kab" ? "КАБ / АВИА" : m.kind == "uav" ? "БпЛА / ШАХЕД" : "СВОДКА",
+    speedKmh: m.kind == "mig" ? 9500 : m.kind == "ballistic" ? 7200 : m.kind == "cruise" ? 850 : m.kind == "kab" ? 750 : m.kind == "jet_uav" ? 450 : m.kind == "uav" ? 185 : 0,
+    targetName: m.targetCity != null ? m.targetCity.name : null,
+    targetLat: m.targetCity != null ? m.targetCity.lat : null,
+    targetLon: m.targetCity != null ? m.targetCity.lon : null,
+    originLat: m.fromCrimea ? 45.35 : m.fromNorth ? 52.35 : m.fromEast ? 50.40 : m.fromBelarus ? 52.00 : (m.targetCity != null ? m.targetCity.lat : null),
+    originLon: m.fromCrimea ? 33.90 : m.fromNorth ? 34.20 : m.fromEast ? 37.30 : m.fromBelarus ? 29.10 : (m.targetCity != null ? m.targetCity.lon : null),
+    explicitBearing: m.fromNE ? 45 : m.fromSE ? 135 : m.fromNW ? 315 : m.fromSW ? 225 : m.fromWest ? 270 : m.fromCrimea ? 180 : m.fromNorth ? 0 : m.fromEast ? 90 : m.fromBelarus ? 330 : null,
+    fromCrimea: m.fromCrimea,
+    fromNorth: m.fromNorth,
+    fromEast: m.fromEast,
+    dirText: m.fromNE ? "С северо-востока"
+      : m.fromSE ? "С юго-востока"
+      : m.fromNW ? "С северо-запада"
+      : m.fromSW ? "С юго-запада"
+      : m.fromWest ? "С запада"
+      : m.fromCrimea ? "С юга (Крым)"
+      : m.fromNorth ? "С севера (Брянск/Курск)"
+      : m.fromEast ? "С востока (Белгород/РФ)"
+      : m.fromBelarus ? "Со стороны Беларуси"
+      : (contains(m.lo, "на захід") || contains(m.lo, "західн")) ? "Курс: на запад"
+      : contains(m.lo, "на північ") ? "Курс: на север"
+      : contains(m.lo, "на південь") ? "Курс: на юг"
+      : contains(m.lo, "на схід") ? "Курс: на восток"
+      : (m.targetCity != null ? "Район: ${m.targetCity.name}" : "Общий мониторинг"),
+    mentionsSelected: any(city.stems, st => contains(m.lo, st)) || m.kind == "mig" || (m.kind == "ballistic" && m.targetCity == null)
+  })
+
+  let parsedFeed = feedStep5.map(m => {
+    id: m.id,
+    text: m.text,
+    ts: m.ts,
+    ageSec: m.ageSec,
+    kind: m.kind,
+    kindLabel: m.kindLabel,
+    speedKmh: m.speedKmh,
+    targetName: m.targetName,
+    targetLat: m.targetLat,
+    targetLon: m.targetLon,
+    originLat: m.originLat,
+    originLon: m.originLon,
+    dirText: m.dirText,
+    distKm: (m.explicitBearing != null && m.mentionsSelected && m.targetLat != null && abs(m.targetLat - city.lat) < 0.08 && abs(m.targetLon - city.lon) < 0.08)
+      ? 35
+      : (m.originLat != null ? round(sqrt(pow((city.lat - m.originLat) * 111.2, 2) + pow((city.lon - m.originLon) * 73.0, 2))) : null),
+    rawFlightSec: (m.speedKmh > 0 && m.originLat != null)
+      ? round(max(25, sqrt(pow((city.lat - m.originLat) * 111.2, 2) + pow((city.lon - m.originLon) * 73.0, 2))) / m.speedKmh * 3600)
+      : null,
+    etaRemainSec: (m.speedKmh > 0 && m.originLat != null)
+      ? max(0, round(max(25, sqrt(pow((city.lat - m.originLat) * 111.2, 2) + pow((city.lon - m.originLon) * 73.0, 2))) / m.speedKmh * 3600) - m.ageSec)
+      : null,
+    bearing: m.explicitBearing != null
+      ? m.explicitBearing
+      : ((m.originLat != null && (abs(m.originLat - city.lat) > 0.05 || abs(m.originLon - city.lon) > 0.05))
+        ? round((deg(atan2((m.originLon - city.lon) * 73.0, (m.originLat - city.lat) * 111.2)) + 360) % 360)
+        : null),
+    mentionsSelected: m.mentionsSelected,
+    isRecent: m.ageSec < 5400
+  })
+
+  // Проверяем, был ли отбой баллистики/МиГ позже последнего предупреждения
+  let lastBallisticClearTs = max(flatten([parsedFeed.filter(m => m.kind == "clear" && (contains(lower(m.text), "баліст") || contains(lower(m.text), "ракет"))).map(m => m.ts ?? 0), [0]]))
+  let activeThreats = parsedFeed.filter(m => m.kind != "clear" && m.kind != "info" && m.isRecent && !(m.kind == "ballistic" && (m.ts ?? 0) < lastBallisticClearTs))
+  let cityThreats = activeThreats.filter(m => m.mentionsSelected || (m.distKm != null && m.distKm < 160))
+  let shownFeed = threatScope == "city"
+    ? (len(cityThreats) > 0 ? cityThreats : parsedFeed.take(10))
+    : sortBy(parsedFeed.take(12), m => (m.mentionsSelected && m.kind != "clear" && m.isRecent) ? 0 : 1)
+  let freshCityThreat = find(cityThreats, m => m.ageSec < 1800)
+  let primaryThreat = curState.active
+    ? (len(cityThreats) > 0 ? cityThreats[0] : (len(activeThreats) > 0 ? activeThreats[0] : null))
+    : freshCityThreat
+
+  // Расчёт расстояний и азимутов от всех рубежей пуска до выбранного города
+  let compassDirs = ["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"]
+  let corridorRaw = corridors.map(cr => {
+    id: cr.id,
+    name: cr.name,
+    short: cr.short,
+    lat: cr.lat,
+    lon: cr.lon,
+    dx: (cr.lon - city.lon) * 73.0,
+    dy: (cr.lat - city.lat) * 111.2
+  })
+  let corridorStats = corridorRaw.map(cr => {
+    id: cr.id,
+    name: cr.name,
+    short: cr.short,
+    lat: cr.lat,
+    lon: cr.lon,
+    distKm: round(sqrt(cr.dx * cr.dx + cr.dy * cr.dy)),
+    bearing: round((deg(atan2(cr.dx, cr.dy)) + 360) % 360),
+    sector: compassDirs[floor((((deg(atan2(cr.dx, cr.dy)) + 360) % 360 + 22.5) % 360) / 45)]
+  })
+  let nearestCorridor = sortBy(corridorStats, c => c.distKm)[0]
+  let selectedCorridor = axisId == "auto" ? nearestCorridor : (find(corridorStats, c => c.id == axisId) ?? nearestCorridor)
+
+  // Таблица подлётного времени для выбранного города и рубежа
+  let etaWeapons = [
+    { id: "kinzhal", name: "Кинжал (МиГ-31К)", speed: 9500, color: red, note: "аэробаллистика", sec: round(selectedCorridor.distKm / 9500 * 3600), maxRange: 2000 },
+    { id: "ballistic", name: "Баллистика (Искандер)", speed: 7200, color: red, note: "баллистическая", sec: round(selectedCorridor.distKm / 7200 * 3600), maxRange: 750 },
+    { id: "cruise", name: "Крылатая ракета", speed: 850, color: orange, note: "Х-101 / Калибр", sec: round(selectedCorridor.distKm / 850 * 3600), maxRange: 2500 },
+    { id: "kab", name: "КАБ (тактич. авиация)", speed: 750, color: orange, note: selectedCorridor.distKm <= 115 ? "в зоне досягаемости" : "вне радиуса (>115 км)", sec: selectedCorridor.distKm <= 115 ? round(min(85, selectedCorridor.distKm) / 750 * 3600) : null, maxRange: 115 },
+    { id: "jet_uav", name: "Реактивный БпЛА", speed: 450, color: yellow, note: "скоростной дрон", sec: round(selectedCorridor.distKm / 450 * 3600), maxRange: 1500 },
+    { id: "shahed", name: "БпЛА «Шахед»", speed: 185, color: yellow, note: "ударный дрон", sec: round(selectedCorridor.distKm / 185 * 3600), maxRange: 2000 }
+  ]
+
+  // Главный статус, цвет и длительность тревоги (без данных — не «чисто»)
+  // Карта всегда на тёмной подложке, поэтому её подписи светлые в любой теме
+  let mapFg = "#e6e6e6"
+  let mapMuted = "#9aa0a6"
+  let mapLand = "#2a2e35"
+  let alertColor = !dataLoaded ? muted : curState.level == "red" ? red : curState.level == "yellow" ? yellow : green
+  let alertHeadline = !dataLoaded ? (onlineErr ? "НЕТ ДАННЫХ" : "ЗАГРУЗКА…") : curState.level == "red" ? "ВОЗДУШНАЯ ТРЕВОГА" : curState.level == "yellow" ? "УГРОЗА БпЛА" : "НЕТ ТРЕВОГИ"
+  let alertBadge = !dataLoaded ? "—" : curState.level == "red" ? "КРАСНЫЙ" : curState.level == "yellow" ? "ЖЁЛТЫЙ" : "ЧИСТО"
+  let durationSec = curState.since != null ? floor(max(0, now - curState.since)) : null
+  let durH = durationSec != null ? floor(durationSec / 3600) : 0
+  let durM = durationSec != null ? floor((durationSec % 3600) / 60) : 0
+  let durS = durationSec != null ? floor(durationSec % 60) : 0
+  let durText = durationSec == null ? "—" : durH > 0 ? "${durH}ч ${pad(durM, 2, "0")}м ${pad(durS, 2, "0")}с" : "${pad(durM, 2, "0")}м ${pad(durS, 2, "0")}с"
+
+  // Главный тип угрозы, направление и подлётное время для шапки
+  let heroThreatType = !curState.active
+    ? (primaryThreat != null ? primaryThreat.kindLabel : "Нет угроз")
+    : curState.hasArtillery
+      ? "Артиллерия"
+      : primaryThreat != null
+        ? primaryThreat.kindLabel
+        : curState.level == "yellow" ? "Ударные БпЛА" : "Тип не уточнён"
+  let heroDirection = primaryThreat != null
+    ? primaryThreat.dirText
+    : "${selectedCorridor.sector} · ${selectedCorridor.short}"
+  let heroDirSub = primaryThreat != null && primaryThreat.bearing != null
+    ? "азимут ${primaryThreat.bearing}°"
+    : "азимут ${selectedCorridor.bearing}°"
+  let heroEtaSec = primaryThreat != null && primaryThreat.etaRemainSec != null && primaryThreat.etaRemainSec > 0
+    ? primaryThreat.etaRemainSec
+    : null
+  let heroEtaLabel = primaryThreat == null || (heroEtaSec == null && primaryThreat.etaRemainSec != 0)
+    ? "—"
+    : (primaryThreat != null && primaryThreat.etaRemainSec != null && primaryThreat.etaRemainSec == 0 && primaryThreat.ageSec < 900
+      ? "В зоне цели"
+      : heroEtaSec == null
+        ? "—"
+        : heroEtaSec < 60
+        ? "< 1 мин"
+        : heroEtaSec < 3600
+          ? "~${round(heroEtaSec / 60)} мин"
+          : "~${floor(heroEtaSec / 3600)}ч ${round((heroEtaSec % 3600) / 60)}м")
+  let heroEtaSub = primaryThreat != null && primaryThreat.distKm != null && primaryThreat.distKm > 5
+    ? "~${primaryThreat.distKm} км"
+    : (!curState.active ? "баллист. · ${selectedCorridor.distKm}км" : "${selectedCorridor.distKm} км (${selectedCorridor.sector})")
+
+  // Список для поиска городов
+  let filteredCities = trim(searchQ) == ""
+    ? sortBy(cityStates, s => s.id == city.id ? -3 : s.level == "red" ? -2 : s.level == "yellow" ? -1 : 0)
+    : cityStates.filter(s => contains(lower(s.name), lower(trim(searchQ))) || contains(lower(s.oblast), lower(trim(searchQ))) || any(s.stems, st => contains(st, lower(trim(searchQ)))))
+
+  // Список регионов для вкладки "Регионы" (с резервным выводом из siren.pp.ua)
+  let regionRaw = len(entries(ubStates)) > 0
+    ? entries(ubStates).map(e => {
+        name: e.key,
+        ubOn: e.value.alertnow == true,
+        linked: find(cityStates, cs => cs.oblast == e.key),
+        since: e.value.changed != null ? parseTime(e.value.changed, "yyyy-MM-dd HH:mm:ss", "Europe/Kyiv") : null
+      })
+    : sirenList.map(r => {
+        name: r.regionName ?? "Регион",
+        ubOn: true,
+        linked: find(cityStates, cs => contains(lower(r.regionName ?? ""), lower(cs.name)) || lower(r.regionName ?? "") == lower(cs.oblast)),
+        since: parseTime(r.lastUpdate)
+      })
+  let regionRows = sortBy(
+    regionRaw.map(r => {
+      name: r.name,
+      active: r.ubOn || (r.linked != null && r.linked.active),
+      level: r.linked != null ? r.linked.level : (r.ubOn ? "red" : "clear"),
+      cityId: r.linked != null ? r.linked.id : null,
+      cityName: r.linked != null ? r.linked.name : null,
+      since: r.since
+    }),
+    r => r.level == "red" ? 0 : r.level == "yellow" ? 1 : 2
+  )
+
+  // Статус режима обновления (авто 300с / ручной онлайн-мониторинг)
+  let syncAgeSec = lastSyncAt > 0 ? floor(max(0, now - lastSyncAt)) : null
+  let nextSyncSec = (!liveMode && syncAgeSec != null) ? max(0, 300 - (syncAgeSec % 300)) : null
+  let nextSyncM = nextSyncSec != null ? floor(nextSyncSec / 60) : 0
+  let nextSyncS = nextSyncSec != null ? floor(nextSyncSec % 60) : 0
+  let syncStatusText = liveMode
+    ? "ОНЛАЙН · 30–60с"
+    : (nextSyncSec != null ? "АВТО 300с · след. ${nextSyncM}:${pad(nextSyncS, 2, "0")}" : "АВТО 300с · раз в 5 мин")
+
+  // Адаптивная геометрия и FPS (экономия батареи)
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let short = (tileHeight ?? 900) < 620
+  let cardBg = alpha(background, max(0.72, tileOpacity))
+  let panelBg = alpha(surface, 0.72)
+
+  fps: modes.saver ? 4 : (curState.active || liveMode ? 18 : 6)
+
+  // Фиксируем время синхронизации источников
+  on sirenSlow first { if value != null && value.ok { lastSyncAt = now } }
+  on sirenLive first { if value != null && value.ok { lastSyncAt = now } }
+  on psSlow first { if value != null && value.ok { lastSyncAt = now } }
+  on psLive first { if value != null && value.ok { lastSyncAt = now } }
+  on oblastsSlow first { if value != null && value.ok { lastSyncAt = now } }
+  on oblastsLive first { if value != null && value.ok { lastSyncAt = now } }
+  every 300s { if !liveMode && dataLoaded { lastSyncAt = now } }
+  every 30s { if liveMode && dataLoaded { lastSyncAt = now } }
+
+  // Уведомление при включении/отбое тревоги в выбранном городе
+  on curState.active {
+    if notifyOn && dataLoaded {
+      if value {
+        notify("Тревога: ${city.name}", "${heroThreatType} · ${heroDirection}")
+      } else {
+        notify("Отбой: ${city.name}", "Воздушная тревога завершена")
+      }
+    }
+  }
+
+  // Тёмная тактическая подложка с мягким оттенком текущего статуса
+  background: linear(0, 0, 0, 1, [
+    mix(alpha(background, 0.92), alpha(alertColor, 0.24), curState.active ? 0.55 : 0.15),
+    alpha(background, 0.88),
+    alpha(background, 0.95)
+  ])
+  padding: 0
+
+  component MetricBox(label, val, tint = foreground, sub = "") {
+    Column {
+      gap: 2
+      padding: [10, 8]
+      background: alpha(surface, 0.55)
+      border: 1
+      borderColor: alpha(tint, 0.22)
+      radius: 10 * corners
+      Text { text: label; style: label; color: muted; maxLines: 1 }
+      Text { text: val; style: small; bold: true; color: tint; maxLines: 1 }
+      if sub != "" {
+        Text { text: sub; fontSize: 10; color: muted; maxLines: 1 }
+      }
+    }
+  }
+
+  // Шапка статуса и выбранного города
+  component HeroCard() {
+    Column {
+      gap: 10
+      padding: [14, 12]
+      frost: tileFrost
+      background: cardBg
+      border: 1
+      borderColor: alpha(alertColor, curState.active ? 0.65 : 0.3)
+      radius: 16 * corners
+
+      // Верхняя строка: выбор города, счётчик по Украине, уведомления, обновить
+      Row {
+        gap: 8
+        align: center
+        Row {
+          gap: 6
+          align: center
+          padding: [10, 6]
+          background: alpha(alertColor, 0.16)
+          border: 1
+          borderColor: alpha(alertColor, 0.45)
+          radius: 10 * corners
+          onTap: { haptic("light"); pickerOpen = true }
+          Box { size: 8; radius: 4; background: alertColor }
+          Text { text: city.name; bold: true; fontSize: 15; maxLines: 1 }
+          Text { text: "▾"; color: muted; fontSize: 13 }
+        }
+        Spacer { weight: 1 }
+        Text {
+          text: activeOblastsCount > 0 ? "${activeOblastsCount} обл." : "0 обл."
+          style: label
+          color: activeOblastsCount > 0 ? red : green
+          padding: [8, 5]
+          background: alpha(activeOblastsCount > 0 ? red : green, 0.14)
+          radius: 8 * corners
+          onTap: { haptic("light"); tab = "regions" }
+        }
+        Text {
+          text: notifyOn ? "🔔" : "🔕"
+          fontSize: 14
+          padding: [7, 4]
+          background: alpha(surface, 0.65)
+          radius: 8 * corners
+          onTap: { haptic("light"); notifyOn = !notifyOn }
+        }
+        Text {
+          text: "↻"
+          fontSize: 15
+          bold: true
+          color: accent
+          padding: [8, 4]
+          background: alpha(surface, 0.65)
+          radius: 8 * corners
+          onTap: { haptic("light"); lastSyncAt = now; refresh() }
+        }
+      }
+
+      // Главный статус тревоги + таймер
+      Row {
+        gap: 10
+        align: center
+        Column {
+          gap: 2
+          weight: 1
+          Row {
+            gap: 8
+            align: center
+            Text { text: alertHeadline; fontSize: short ? 17 : 20; bold: true; color: alertColor; maxLines: 1 }
+            Text {
+              text: alertBadge
+              fontSize: 10
+              bold: true
+              color: background
+              padding: [6, 2]
+              background: alertColor
+              radius: 6 * corners
+            }
+          }
+          Text {
+            text: curState.active
+              ? "${curState.matchedArea} · идёт ${durText}"
+              : (dataLoaded ? "${city.oblast} · без тревоги (${fmtTime(now, "HH:mm:ss")})" : "Загрузка данных радара…")
+            style: small
+            color: muted
+            maxLines: 1
+          }
+        }
+      }
+
+      // Переключатель режима мониторинга: 300с (по умолчанию) / Онлайн (вручную)
+      Row {
+        gap: 8
+        align: center
+        padding: [9, 5]
+        background: liveMode ? alpha(accent, 0.14) : alpha(surface, 0.52)
+        border: 1
+        borderColor: liveMode ? alpha(accent, 0.5) : alpha(border, 0.45)
+        radius: 10 * corners
+
+        Box { size: 7; radius: 4; background: liveMode ? accent : muted }
+        Text {
+          text: syncStatusText
+          fontSize: 11
+          bold: liveMode
+          color: liveMode ? accent : muted
+          weight: 1
+          maxLines: 1
+          onTap: {
+            haptic(liveMode ? "light" : "medium")
+            liveMode = !liveMode
+            lastSyncAt = now
+          }
+        }
+        Row {
+          gap: 3
+          padding: 2
+          background: alpha(surface, 0.85)
+          radius: 8 * corners
+          Text {
+            text: "300с"
+            fontSize: 11
+            bold: !liveMode
+            color: !liveMode ? foreground : muted
+            padding: [8, 3]
+            background: !liveMode ? alpha(foreground, 0.16) : transparent
+            radius: 6 * corners
+            onTap: {
+              if liveMode {
+                haptic("light")
+                liveMode = false
+                lastSyncAt = now
+              }
+            }
+          }
+          Text {
+            text: "Онлайн"
+            fontSize: 11
+            bold: liveMode
+            color: liveMode ? background : muted
+            padding: [8, 3]
+            background: liveMode ? accent : transparent
+            radius: 6 * corners
+            onTap: {
+              if !liveMode {
+                haptic("medium")
+                liveMode = true
+                lastSyncAt = now
+              }
+            }
+          }
+        }
+      }
+
+      // 3 ключевые карточки: Тип угрозы, Направление, Подлётное время
+      Row {
+        gap: 6
+        MetricBox {
+          weight: 1
+          label: "ТИП УГРОЗЫ"
+          val: heroThreatType
+          tint: curState.active ? alertColor : foreground
+          sub: curState.hasArtillery ? "обстрел + воздух" : (primaryThreat != null ? "ПС ЗСУ · ${fmtAgo(primaryThreat.ts, now)}" : "небо чистое")
+        }
+        MetricBox {
+          weight: 1
+          label: "НАПРАВЛЕНИЕ"
+          val: heroDirection
+          tint: curState.active ? orange : accent
+          sub: heroDirSub
+        }
+        MetricBox {
+          weight: 1
+          label: "ПОДЛЁТ ≈"
+          val: heroEtaLabel
+          tint: curState.active ? red : cyan
+          sub: heroEtaSub
+        }
+      }
+    }
+  }
+
+  // Подготавливаем траектории угроз для карты выбранного города (Web Mercator проекция)
+  let zoomN = pow(2, cityZoom)
+  let citySin = sin(rad(city.lat))
+  let cityU = (citySin - 0.75) / (1 - 0.75 * citySin)
+  let cityArtanh = 0.9729550745 + cityU + pow(cityU, 3) / 3 + pow(cityU, 5) / 5
+  let cityTileFx = (city.lon + 180) / 360 * zoomN
+  let cityTileFy = (1 - cityArtanh / pi) / 2 * zoomN
+  let cityTx0 = floor(cityTileFx)
+  let cityTy0 = floor(cityTileFy)
+  let cityOffX = cityTileFx - cityTx0
+  let cityOffY = cityTileFy - cityTy0
+  let mapTileDp = 180
+  let kmPerDp = (40075 * cos(rad(city.lat)) / zoomN) / mapTileDp
+  let ringNearKm = cityZoom >= 11 ? 5 : (cityZoom == 10 ? 10 : 40)
+  let ringFarKm = cityZoom >= 11 ? 10 : (cityZoom == 10 ? 20 : 80)
+
+  // Список угроз, траектории которых строятся на карте выбранного города
+  let mapTrajectoriesRaw = (len(cityThreats) > 0 ? cityThreats : activeThreats.filter(t => t.distKm != null && t.distKm <= 380)).take(4)
+  let mapTrajectories = mapTrajectoriesRaw.map((t, idx) => {
+    id: t.id,
+    idx: idx,
+    kind: t.kind,
+    label: t.kindLabel,
+    dirText: t.dirText,
+    bearing: t.bearing ?? selectedCorridor.bearing,
+    distKm: t.distKm ?? selectedCorridor.distKm,
+    etaSec: t.etaRemainSec,
+    mentionsSelected: t.mentionsSelected,
+    ageSec: t.ageSec,
+    speedKmh: t.speedKmh
+  })
+
+  // Интерактивная карта выбранного города с траекториями угроз + обзорная карта Украины
+  component RadarCard() {
+    Column {
+      gap: 6
+      padding: [12, 10]
+      frost: tileFrost
+      background: cardBg
+      border: 1
+      borderColor: alpha(curState.active ? alertColor : border, curState.active ? 0.5 : 0.7)
+      radius: 16 * corners
+
+      Row {
+        gap: 6
+        align: center
+        Text {
+          text: mapMode == "city" ? "КАРТА · ${upper(city.name)}" : "КАРТА УКРАИНЫ"
+          style: label
+          color: accent
+          weight: 1
+          maxLines: 1
+        }
+        if mapMode == "city" {
+          Row {
+            gap: 3
+            padding: 2
+            background: alpha(surface, 0.7)
+            radius: 7 * corners
+            Text {
+              text: "−"
+              fontSize: 12
+              bold: true
+              color: cityZoom > 8 ? foreground : muted
+              padding: [7, 2]
+              onTap: {
+                haptic("light")
+                cityZoom = cityZoom >= 11 ? 10 : 8
+              }
+            }
+            Text {
+              text: cityZoom >= 11 ? "5км" : (cityZoom == 10 ? "10км" : "40км")
+              fontSize: 10
+              color: muted
+              padding: [3, 3]
+            }
+            Text {
+              text: "+"
+              fontSize: 12
+              bold: true
+              color: cityZoom < 11 ? foreground : muted
+              padding: [7, 2]
+              onTap: {
+                haptic("light")
+                cityZoom = cityZoom <= 8 ? 10 : 11
+              }
+            }
+          }
+        }
+        Row {
+          gap: 3
+          padding: 2
+          background: alpha(surface, 0.7)
+          radius: 8 * corners
+          Text {
+            text: "Город"
+            fontSize: 11
+            bold: mapMode == "city"
+            color: mapMode == "city" ? background : muted
+            padding: [8, 3]
+            background: mapMode == "city" ? accent : transparent
+            radius: 6 * corners
+            onTap: { haptic("light"); mapMode = "city" }
+          }
+          Text {
+            text: "Украина"
+            fontSize: 11
+            bold: mapMode == "ua"
+            color: mapMode == "ua" ? background : muted
+            padding: [8, 3]
+            background: mapMode == "ua" ? accent : transparent
+            radius: 6 * corners
+            onTap: { haptic("light"); mapMode = "ua" }
+          }
+        }
+      }
+
+      Box {
+        height: short ? 175 : (wide ? 280 : 246)
+        fill: width
+        radius: 12 * corners
+        clip: true
+        background: alpha(dark_background, 0.92)
+        border: 1
+        borderColor: alpha(alertColor, 0.3)
+
+        // В режиме "Украина" тап по карте выбирает ближайший город и открывает его карту
+        onTap: {
+          if mapMode == "ua" {
+            let cw = max(1, (wide ? (tileWidth ?? 360) / 2 : (tileWidth ?? 360)) - 52)
+            let ch = short ? 175 : (wide ? 280 : 246)
+            let padX = 14
+            let padY = 12
+            let clickLon = 21.6 + clamp((x - padX) / max(1, cw - padX * 2), 0, 1) * 19.2
+            let clickLat = 52.8 - clamp((y - padY) / max(1, ch - padY * 2), 0, 1) * 8.9
+            let closest = sortBy(cities, c => pow((c.lon - clickLon) * 0.7, 2) + pow(c.lat - clickLat, 2))[0]
+            if closest != null {
+              haptic("light")
+              cityId = closest.id
+              mapMode = "city"
+            }
+          }
+        }
+
+        Canvas {
+          fill: true
+          let padX = 14
+          let padY = 12
+          let drawW = width - padX * 2
+          let drawH = height - padY * 2
+          let pulse = 0.5 + 0.5 * sin(time * (curState.active ? 4.2 : 1.8))
+
+          if mapMode == "city" {
+            let cx = width / 2
+            let cy = height / 2
+
+            // Реальная тёмная карта выбранного города (Esri Dark Gray Canvas + слой подписей, 3x3 тайла)
+            for oy in [-1, 0, 1] {
+              for ox in [-1, 0, 1] {
+                let tx = cityTx0 + ox
+                let ty = cityTy0 + oy
+                let tileX = cx + (ox - cityOffX) * mapTileDp
+                let tileY = cy + (oy - cityOffY) * mapTileDp
+                image("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${int(cityZoom)}/${int(ty)}/${int(tx)}", tileX, tileY, mapTileDp + 0.8, mapTileDp + 0.8)
+              }
+            }
+            for oy in [-1, 0, 1] {
+              for ox in [-1, 0, 1] {
+                let tx = cityTx0 + ox
+                let ty = cityTy0 + oy
+                let tileX = cx + (ox - cityOffX) * mapTileDp
+                let tileY = cy + (oy - cityOffY) * mapTileDp
+                image("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${int(cityZoom)}/${int(ty)}/${int(tx)}", tileX, tileY, mapTileDp + 0.8, mapTileDp + 0.8)
+              }
+            }
+
+            // Лёгкая тактическая вуаль поверх карты, чтобы векторы и подписи читались идеально
+            rect(0, 0, width, height, fill: radial(cx, cy, max(width, height) * 0.68, [alpha(dark_background, 0.12), alpha(dark_background, 0.38)]))
+
+            // Масштабные кольца дальности вокруг города (реальные км!)
+            let rNear = clamp(ringNearKm / kmPerDp, 38, min(width, height) * 0.34)
+            let rFar = clamp(ringFarKm / kmPerDp, 76, min(width, height) * 0.47)
+            circle(cx, cy, rNear, stroke: alpha(alertColor, 0.45), width: 1.1)
+            circle(cx, cy, rFar, stroke: alpha(alertColor, 0.28), width: 1)
+            line(cx - rFar, cy, cx + rFar, cy, stroke: alpha(mapFg, 0.12), width: 1)
+            line(cx, cy - rFar, cx, cy + rFar, stroke: alpha(mapFg, 0.12), width: 1)
+            text("${ringNearKm} км", cx + 4, cy - rNear + 8, size: 9, align: start, color: alpha(mapFg, 0.72))
+            text("${ringFarKm} км", cx + 4, cy - rFar + 8, size: 9, align: start, color: alpha(mapFg, 0.65))
+
+            // Вращающийся луч радара
+            let sweepA = (time * (curState.active ? 76 : 28)) % 360
+            arc(cx, cy, rFar, sweepA - 44, 44, fill: alpha(alertColor, curState.active ? 0.16 : 0.08))
+
+            // Ориентир основного рубежа подлёта (тонкий сектор)
+            let baseAng = rad(selectedCorridor.bearing - 90)
+            let baseLen = min(width, height) * 0.46
+            let bx = cx + cos(baseAng) * baseLen
+            let by = cy + sin(baseAng) * baseLen
+            line(bx, by, cx, cy, stroke: alpha(mapMuted, 0.35), width: 1.1)
+            circle(bx, by, 2.8, fill: alpha(mapMuted, 0.65))
+
+            // Живые траектории угроз, направленные к городу
+            let edgeR = min(width * 0.45, height * 0.44)
+            for tr in mapTrajectories {
+              let tCol = (tr.kind == "ballistic" || tr.kind == "mig" || tr.kind == "cruise") ? red : (tr.kind == "kab" ? orange : yellow)
+              // Небольшой угловой разнос, если 2 угрозы идут с одного азимута
+              let angDeg = tr.bearing + (tr.idx == 0 ? 0 : (tr.idx % 2 == 1 ? 11 : -11)) * ceil(tr.idx / 2)
+              let aRad = rad(angDeg - 90)
+              let cosA = cos(aRad)
+              let sinA = sin(aRad)
+              let perpX = -sinA
+              let perpY = cosA
+              let startX = cx + cosA * edgeR
+              let startY = cy + sinA * edgeR
+              // Прогноз продолжения траектории через город
+              let passX = cx - cosA * (rNear * 0.65)
+              let passY = cy - sinA * (rNear * 0.65)
+
+              // Конус угрозы
+              path([[startX + perpX * 14, startY + perpY * 14], [startX - perpX * 14, startY - perpY * 14], [cx, cy]], closed: true, fill: alpha(tCol, tr.mentionsSelected ? 0.16 : 0.09))
+
+              // Линия траектории (пунктирные сегменты к цели + прогноз)
+              line(cx, cy, passX, passY, stroke: alpha(tCol, 0.28), width: 1.2)
+              for seg in range(7) {
+                let f0 = seg / 7
+                let f1 = (seg + 0.58) / 7
+                line(
+                  lerp(startX, cx, f0), lerp(startY, cy, f0),
+                  lerp(startX, cx, f1), lerp(startY, cy, f1),
+                  stroke: alpha(tCol, tr.mentionsSelected ? 0.92 : 0.68),
+                  width: tr.mentionsSelected ? 2.4 : 1.7,
+                  cap: round
+                )
+              }
+
+              // Анимированная движущаяся цель со стрелкой-шевроном по вектору к городу
+              let speedFac = (tr.kind == "ballistic" || tr.kind == "mig") ? 0.85 : (tr.kind == "cruise" || tr.kind == "kab" ? 0.55 : 0.32)
+              let prog = (time * speedFac + tr.idx * 0.27) % 1
+              let mx = lerp(startX, cx, prog)
+              let my = lerp(startY, cy, prog)
+              let tipX = mx - cosA * 7
+              let tipY = my - sinA * 7
+              let tailX = mx + cosA * 5
+              let tailY = my + sinA * 5
+              circle(mx, my, 6 + pulse * 3, fill: alpha(tCol, 0.26))
+              path([[tipX, tipY], [tailX + perpX * 4.5, tailY + perpY * 4.5], [tailX - perpX * 4.5, tailY - perpY * 4.5]], closed: true, fill: tCol)
+
+              // Точка входа на границе радара + подпись типа угрозы и подлёта (с разнесением по радиусу и тёмной подложкой)
+              circle(startX, startY, 3.8, fill: tCol, stroke: dark_background, width: 1)
+              let tagEta = tr.etaSec == null ? "${tr.distKm}км" : (tr.etaSec == 0 ? "в зоне" : (tr.etaSec < 60 ? "<1м" : "~${round(tr.etaSec / 60)}м"))
+              let tagStr = "${tr.label} · ${tagEta}"
+              let lblDist = edgeR * (0.82 - (tr.idx % 2) * 0.28)
+              let lblX = clamp(cx + cosA * lblDist + (cosA >= 0 ? 18 : -18), 72, width - 72)
+              let lblY = clamp(cy + sinA * lblDist + (tr.idx % 2 == 0 ? -12 : 14), 24, height - 26)
+              let pillW = clamp(len(tagStr) * 6.4 + 12, 68, 138)
+              rect(lblX - pillW / 2, lblY - 8, pillW, 16, radius: 4, fill: alpha(dark_background, 0.82), stroke: alpha(tCol, 0.55), width: 1)
+              text(tagStr, lblX, lblY, size: 9.5, bold: true, align: center, color: tCol)
+            }
+
+            // Если в городе активная тревога, но @kpszsu не дал отдельный вектор — рисуем основной вектор с рубежа
+            if curState.active && len(mapTrajectories) == 0 {
+              let aRad = rad(selectedCorridor.bearing - 90)
+              let cosA = cos(aRad)
+              let sinA = sin(aRad)
+              let sx = cx + cosA * edgeR
+              let sy = cy + sinA * edgeR
+              line(sx, sy, cx, cy, stroke: alpha(alertColor, 0.85), width: 2.2, cap: round)
+              let mx = lerp(sx, cx, (time * 0.45) % 1)
+              let my = lerp(sy, cy, (time * 0.45) % 1)
+              circle(mx, my, 5, fill: alertColor)
+              text("${heroThreatType} · ${heroEtaLabel}", clamp(cx + cosA * edgeR * 0.65, 60, width - 60), clamp(cy + sinA * edgeR * 0.65 - 10, 22, height - 24), size: 10, bold: true, align: center, color: alertColor)
+            }
+
+            // Перекрестье и маяк центра выбранного города
+            circle(cx, cy, 8 + pulse * 6, stroke: alpha(alertColor, 0.85 - pulse * 0.45), width: 1.8)
+            circle(cx, cy, 5, fill: alertColor, stroke: dark_background, width: 1.5)
+            line(cx - 12, cy, cx - 6, cy, stroke: mapFg, width: 1.2)
+            line(cx + 6, cy, cx + 12, cy, stroke: mapFg, width: 1.2)
+            line(cx, cy - 12, cx, cy - 6, stroke: mapFg, width: 1.2)
+            line(cx, cy + 6, cx, cy + 12, stroke: mapFg, width: 1.2)
+
+            // Стороны света и подписи статуса в углах
+            text("С", cx, 11, size: 9, bold: true, align: center, color: alpha(mapFg, 0.7))
+            text("Ю", cx, height - 10, size: 9, bold: true, align: center, color: alpha(mapFg, 0.7))
+            text("З", 10, cy, size: 9, bold: true, align: center, color: alpha(mapFg, 0.7))
+            text("В", width - 10, cy, size: 9, bold: true, align: center, color: alpha(mapFg, 0.7))
+            text("${fixed(city.lat, 2)}°N ${fixed(city.lon, 2)}°E", 10, 12, size: 9, align: start, color: alpha(mapMuted, 0.9))
+            text(len(mapTrajectories) > 0 ? "траекторий: ${len(mapTrajectories)}" : "рубеж ${selectedCorridor.sector}: ${selectedCorridor.distKm}км", width - 10, 12, size: 9, align: end, color: len(mapTrajectories) > 0 ? alertColor : alpha(mapMuted, 0.9))
+            text("© Esri, HERE, Garmin, OSM", 10, height - 10, size: 9, align: start, color: alpha(mapMuted, 0.85))
+            text("рубеж ${selectedCorridor.sector} · ${selectedCorridor.distKm}км", width - 10, height - 10, size: 9, align: end, color: alpha(mapMuted, 0.85))
+          } else {
+            // Сетка координат (режим: карта всей Украины)
+            for gx in range(1, 6) {
+              line(padX + drawW * gx / 6, 0, padX + drawW * gx / 6, height, stroke: alpha(mapMuted, 0.1), width: 1)
+            }
+            for gy in range(1, 4) {
+              line(0, padY + drawH * gy / 4, width, padY + drawH * gy / 4, stroke: alpha(mapMuted, 0.1), width: 1)
+            }
+
+            // Контур Украины и Днепр
+            let uaPts = uaOutline.map(p => [padX + (p[0] - 21.6) / 19.2 * drawW, padY + (52.8 - p[1]) / 8.9 * drawH])
+            path(uaPts, closed: true, fill: alpha(mapLand, 0.55), stroke: alpha(mapFg, 0.32), width: 1.3)
+            let rivPts = dniproRiver.map(p => [padX + (p[0] - 21.6) / 19.2 * drawW, padY + (52.8 - p[1]) / 8.9 * drawH])
+            path(rivPts, stroke: alpha(cyan, 0.25), width: 1.5, cap: round)
+
+            // Координаты выбранного города на карте
+            let selX = padX + (city.lon - 21.6) / 19.2 * drawW
+            let selY = padY + (52.8 - city.lat) / 8.9 * drawH
+
+            // Дальномерные кольца и луч радара вокруг выбранного города
+            circle(selX, selY, drawW * 0.08, stroke: alpha(alertColor, 0.24), width: 1)
+            circle(selX, selY, drawW * 0.18, stroke: alpha(alertColor, 0.14), width: 1)
+            let sweepA = (time * (curState.active ? 72 : 30)) % 360
+            arc(selX, selY, drawW * 0.18, sweepA - 42, 42, fill: alpha(alertColor, 0.12))
+
+            // Векторы живых угроз из @kpszsu
+            for t in activeThreats.take(5) {
+              if t.originLat != null && (t.targetLat != null || t.mentionsSelected) {
+                let ox = padX + (t.originLon - 21.6) / 19.2 * drawW
+                let oy = padY + (52.8 - t.originLat) / 8.9 * drawH
+                let tx = padX + ((t.targetLon ?? city.lon) - 21.6) / 19.2 * drawW
+                let ty = padY + (52.8 - (t.targetLat ?? city.lat)) / 8.9 * drawH
+                let tCol = (t.kind == "ballistic" || t.kind == "mig" || t.kind == "cruise") ? red : (t.kind == "kab" ? orange : yellow)
+                if abs(ox - tx) > 3 || abs(oy - ty) > 3 {
+                  line(ox, oy, tx, ty, stroke: alpha(tCol, 0.72), width: 1.8, cap: round)
+                  let prog = (time * 0.55) % 1
+                  let mx = lerp(ox, tx, prog)
+                  let my = lerp(oy, ty, prog)
+                  circle(mx, my, 3.2, fill: tCol)
+                } else {
+                  circle(tx, ty, 7 + pulse * 5, stroke: alpha(tCol, 0.6), width: 1.5)
+                }
+              }
+            }
+
+            // Точки всех городов (красные/жёлтые/спокойные)
+            for s in cityStates {
+              let cx = padX + (s.lon - 21.6) / 19.2 * drawW
+              let cy = padY + (52.8 - s.lat) / 8.9 * drawH
+              let dotCol = s.level == "red" ? red : s.level == "yellow" ? yellow : alpha(mapMuted, 0.55)
+              if s.active {
+                circle(cx, cy, 8 + pulse * 4, fill: alpha(dotCol, 0.18))
+                circle(cx, cy, 4.2, fill: dotCol)
+              } else {
+                circle(cx, cy, 2.3, fill: dotCol)
+              }
+            }
+
+            // Маркер выбранного города + перекрестье
+            circle(selX, selY, 7 + pulse * 6, stroke: alpha(alertColor, 0.75 - pulse * 0.4), width: 1.6)
+            circle(selX, selY, 4.8, fill: alertColor, stroke: dark_background, width: 1.4)
+            line(selX - 10, selY, selX - 5, selY, stroke: mapFg, width: 1)
+            line(selX + 5, selY, selX + 10, selY, stroke: mapFg, width: 1)
+            line(selX, selY - 10, selX, selY - 5, stroke: mapFg, width: 1)
+            line(selX, selY + 5, selX, selY + 10, stroke: mapFg, width: 1)
+            let labelAlign = selX > width * 0.74 ? "end" : "start"
+            let labelX = selX > width * 0.74 ? selX - 10 : selX + 10
+            text(city.name, labelX, selY - 10, size: 11, bold: true, align: labelAlign, color: mapFg)
+
+            // Легенда в углах с цветными точками
+            text("нажмите на город — открыть его карту", 10, height - 9, size: 9, align: start, color: alpha(mapMuted, 0.85))
+            circle(width - 134, height - 9, 3, fill: red)
+            text("ракета", width - 128, height - 9, size: 9, align: start, color: alpha(mapMuted, 0.9))
+            circle(width - 82, height - 9, 3, fill: yellow)
+            text("БпЛА", width - 76, height - 9, size: 9, align: start, color: alpha(mapMuted, 0.9))
+            circle(width - 42, height - 9, 3, fill: alpha(mapMuted, 0.7))
+            text("чисто", width - 36, height - 9, size: 9, align: start, color: alpha(mapMuted, 0.9))
+          }
+        }
+      }
+    }
+  }
+
+  // Переключатель вкладок
+  component TabBar() {
+    Row {
+      gap: 6
+      padding: 4
+      frost: tileFrost
+      background: cardBg
+      border: 1
+      borderColor: alpha(border, 0.65)
+      radius: 12 * corners
+
+      Text {
+        text: "Угрозы (${len(activeThreats)})"
+        weight: 1
+        align: center
+        style: small
+        bold: tab == "threats"
+        color: tab == "threats" ? background : foreground
+        padding: [8, 7]
+        background: tab == "threats" ? accent : transparent
+        radius: 9 * corners
+        onTap: { haptic("light"); tab = "threats" }
+      }
+      Text {
+        text: "Подлёт"
+        weight: 1
+        align: center
+        style: small
+        bold: tab == "eta"
+        color: tab == "eta" ? background : foreground
+        padding: [8, 7]
+        background: tab == "eta" ? accent : transparent
+        radius: 9 * corners
+        onTap: { haptic("light"); tab = "eta" }
+      }
+      Text {
+        text: "Регионы (${activeOblastsCount})"
+        weight: 1
+        align: center
+        style: small
+        bold: tab == "regions"
+        color: tab == "regions" ? background : foreground
+        padding: [8, 7]
+        background: tab == "regions" ? accent : transparent
+        radius: 9 * corners
+        onTap: { haptic("light"); tab = "regions" }
+      }
+    }
+  }
+
+  // Вкладка 1: Живая лента угроз (@kpszsu)
+  component ThreatsPanel() {
+    Column {
+      gap: 8
+      padding: [12, 10]
+      frost: tileFrost
+      background: cardBg
+      border: 1
+      borderColor: alpha(border, 0.65)
+      radius: 16 * corners
+      weight: 1
+
+      Row {
+        gap: 6
+        align: center
+        Text { text: "СВОДКА ПС ЗСУ (@kpszsu)"; style: label; color: accent; weight: 1; maxLines: 1 }
+        Text {
+          text: threatScope == "city" ? "Город (${len(cityThreats)})" : "Вся Украина"
+          fontSize: 11
+          color: foreground
+          padding: [8, 3]
+          background: alpha(surface, 0.85)
+          border: 1
+          borderColor: alpha(border, 0.6)
+          radius: 7 * corners
+          onTap: { haptic("light"); threatScope = threatScope == "city" ? "all" : "city" }
+        }
+        Text {
+          text: "↗"
+          fontSize: 12
+          bold: true
+          color: accent
+          padding: [6, 3]
+          background: alpha(surface, 0.75)
+          radius: 7 * corners
+          onTap: url("https://t.me/s/kpszsu")
+        }
+      }
+
+      if len(shownFeed) == 0 {
+        Column {
+          gap: 6
+          weight: 1
+          justify: center
+          align: center
+          Text { text: onlineErr ? "Нет связи с сервером сводок" : "Свежих сообщений об угрозах нет"; style: small; color: muted; align: center }
+          Button { text: "Обновить"; onTap: { lastSyncAt = now; refresh() } }
+        }
+      } else {
+        Column {
+          gap: 7
+          weight: 1
+          scroll: true
+          onPull: { lastSyncAt = now; refresh() }
+          for item in shownFeed key item.id {
+            let tCol = item.kind == "clear" ? green : (item.kind == "ballistic" || item.kind == "mig" || item.kind == "cruise") ? red : item.kind == "kab" ? orange : (item.kind == "uav" || item.kind == "jet_uav") ? yellow : accent
+            let itemEta = item.etaRemainSec == null ? "" : item.etaRemainSec == 0 ? "в зоне" : item.etaRemainSec < 60 ? "<1 мин" : "~${round(item.etaRemainSec / 60)} мин"
+            Column {
+              gap: 4
+              padding: [10, 8]
+              background: alpha(surface, item.mentionsSelected ? 0.78 : 0.45)
+              border: 1
+              borderColor: alpha(tCol, item.mentionsSelected ? 0.55 : 0.22)
+              radius: 10 * corners
+              onTap: url("https://t.me/kpszsu/${enc(item.id)}")
+              Row {
+                gap: 6
+                align: center
+                Text {
+                  text: item.kindLabel
+                  fontSize: 10
+                  bold: true
+                  color: background
+                  padding: [6, 2]
+                  background: tCol
+                  radius: 5 * corners
+                }
+                Text {
+                  text: item.dirText
+                  fontSize: 11
+                  bold: true
+                  color: foreground
+                  weight: 1
+                  maxLines: 1
+                }
+                if itemEta != "" && item.kind != "clear" && item.isRecent {
+                  Text {
+                    text: "⏱ ${itemEta}"
+                    fontSize: 10
+                    bold: true
+                    color: tCol
+                    maxLines: 1
+                  }
+                }
+                Text {
+                  text: item.ts != null ? fmtAgo(item.ts, now) : ""
+                  fontSize: 10
+                  color: muted
+                  maxLines: 1
+                }
+              }
+              Text { text: item.text; style: small; color: alpha(foreground, 0.88); maxLines: 3 }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Вкладка 2: Калькулятор подлётного времени
+  component EtaPanel() {
+    Column {
+      gap: 8
+      padding: [12, 10]
+      frost: tileFrost
+      background: cardBg
+      border: 1
+      borderColor: alpha(border, 0.65)
+      radius: 16 * corners
+      weight: 1
+
+      Row {
+        gap: 6
+        align: center
+        Text { text: "ПОДЛЁТНОЕ ВРЕМЯ · ${upper(city.name)}"; style: label; color: accent; weight: 1; maxLines: 1 }
+        Text { text: "${selectedCorridor.distKm} км · ${selectedCorridor.sector} (${selectedCorridor.bearing}°)"; style: label; color: muted; maxLines: 1 }
+      }
+      Text { text: "Грубая оценка по прямой и средней скорости, не официальные данные. Действуйте по сигналу тревоги."; fontSize: 10; color: muted }
+
+      // Выбор направления/рубежа пуска
+      Row {
+        gap: 5
+        scroll: true
+        Text {
+          text: "Авто (${nearestCorridor.short})"
+          fontSize: 11
+          bold: axisId == "auto"
+          color: axisId == "auto" ? background : foreground
+          padding: [8, 4]
+          background: axisId == "auto" ? accent : alpha(surface, 0.7)
+          radius: 7 * corners
+          onTap: { haptic("light"); axisId = "auto" }
+        }
+        for cr in corridorStats key cr.id {
+          Text {
+            text: "${cr.short} · ${cr.distKm}км"
+            fontSize: 11
+            bold: axisId == cr.id
+            color: axisId == cr.id ? background : foreground
+            padding: [8, 4]
+            background: axisId == cr.id ? accent : alpha(surface, 0.7)
+            radius: 7 * corners
+            onTap: { haptic("light"); axisId = cr.id }
+          }
+        }
+      }
+
+      Column {
+        gap: 7
+        weight: 1
+        scroll: true
+        for w in etaWeapons key w.id {
+          let timeStr = w.sec == null
+            ? "вне зоны"
+            : w.sec < 60
+              ? "~${w.sec} сек"
+              : w.sec < 3600
+                ? "~${round(w.sec / 60)} мин"
+                : "~${floor(w.sec / 3600)}ч ${round((w.sec % 3600) / 60)}м"
+          let urgencyPct = w.sec == null ? 0 : clamp(100 - (w.sec / 3600) * 65, 12, 100)
+          Column {
+            gap: 4
+            padding: [10, 7]
+            background: alpha(surface, 0.5)
+            border: 1
+            borderColor: alpha(w.sec == null ? muted : w.color, 0.25)
+            radius: 10 * corners
+            Row {
+              gap: 8
+              align: center
+              Column {
+                gap: 0
+                weight: 1
+                Text { text: w.name; style: small; bold: true; maxLines: 1 }
+                Text { text: "${w.note} · ~${w.speed} км/ч"; fontSize: 10; color: muted; maxLines: 1 }
+              }
+              Text {
+                text: timeStr
+                fontSize: 14
+                bold: true
+                color: w.sec == null ? muted : w.color
+                maxLines: 1
+              }
+            }
+            if w.sec != null {
+              Progress { value: urgencyPct; color: w.color; track: alpha(foreground, 0.12); fill: width; height: 4 }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Вкладка 3: Все регионы Украины
+  component RegionsPanel() {
+    Column {
+      gap: 8
+      padding: [12, 10]
+      frost: tileFrost
+      background: cardBg
+      border: 1
+      borderColor: alpha(border, 0.65)
+      radius: 16 * corners
+      weight: 1
+
+      Row {
+        gap: 8
+        align: center
+        Text { text: "ОБЛАСТИ УКРАИНЫ"; style: label; color: accent; weight: 1 }
+        Text { text: "тревога: ${activeOblastsCount} из ${len(regionRows)}"; style: label; color: activeOblastsCount > 0 ? red : green }
+      }
+
+      Column {
+        gap: 5
+        weight: 1
+        scroll: true
+        onPull: { lastSyncAt = now; refresh() }
+        for r in regionRows key r.name {
+          let rCol = r.level == "red" ? red : r.level == "yellow" ? yellow : green
+          Row {
+            gap: 10
+            align: center
+            padding: [10, 7]
+            background: alpha(surface, r.active ? 0.65 : 0.35)
+            border: 1
+            borderColor: alpha(rCol, r.active ? 0.45 : 0.14)
+            radius: 9 * corners
+            onTap: {
+              if r.cityId != null {
+                haptic("light")
+                cityId = r.cityId
+                mapMode = "city"
+                tab = "threats"
+              }
+            }
+            Box { size: 8; radius: 4; background: rCol }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: r.name; style: small; bold: r.active; maxLines: 1 }
+              if r.since != null {
+                Text { text: r.active ? "с ${fmtTime(r.since, "HH:mm")} (${fmtAgo(r.since, now)})" : "тихо · обновлено ${fmtTime(r.since, "HH:mm")}"; fontSize: 10; color: muted; maxLines: 1 }
+              }
+            }
+            Text {
+              text: r.level == "red" ? "КРАСНЫЙ" : r.level == "yellow" ? "БпЛА" : "ЧИСТО"
+              fontSize: 10
+              bold: true
+              color: rCol
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Модальный выбор города
+  component CityPickerOverlay() {
+    if pickerOpen {
+      Box {
+        fill: true
+        background: alpha(dark_background, 0.78)
+        padding: [16, 20]
+        onTap: pickerOpen = false
+
+        Column {
+          gap: 10
+          fill: true
+          padding: 14
+          background: background
+          border: 1
+          borderColor: alpha(accent, 0.5)
+          radius: 18 * corners
+          onTap: pickerOpen = true
+
+          Row {
+            gap: 8
+            align: center
+            Text { text: "Выберите город"; style: title; weight: 1 }
+            Text {
+              text: "✕"
+              fontSize: 16
+              bold: true
+              color: muted
+              padding: [8, 4]
+              background: alpha(surface, 0.8)
+              radius: 8 * corners
+              onTap: { haptic("light"); pickerOpen = false; searchQ = "" }
+            }
+          }
+
+          Box {
+            padding: [10, 6]
+            background: surface
+            border: 1
+            borderColor: alpha(border, 0.8)
+            radius: 10 * corners
+            Input {
+              text: searchQ
+              placeholder: "Поиск: Киев, Харьков, Одесса, Львов…"
+              underline: false
+              onChange: searchQ = value
+            }
+          }
+
+          Column {
+            gap: 5
+            weight: 1
+            scroll: true
+            for s in filteredCities key s.id {
+              let sCol = s.level == "red" ? red : s.level == "yellow" ? yellow : green
+              Row {
+                gap: 10
+                align: center
+                padding: [10, 9]
+                background: s.id == city.id ? alpha(accent, 0.18) : alpha(surface, 0.55)
+                border: 1
+                borderColor: s.id == city.id ? accent : alpha(sCol, s.active ? 0.4 : 0.15)
+                radius: 10 * corners
+                onTap: {
+                  haptic("light")
+                  cityId = s.id
+                  mapMode = "city"
+                  pickerOpen = false
+                  searchQ = ""
+                }
+                Box { size: 9; radius: 5; background: sCol }
+                Column {
+                  gap: 0
+                  weight: 1
+                  Text { text: s.name; style: body; bold: s.id == city.id || s.active; maxLines: 1 }
+                  Text { text: s.oblast; fontSize: 11; color: muted; maxLines: 1 }
+                }
+                Text {
+                  text: s.level == "red" ? "ТРЕВОГА" : s.level == "yellow" ? "БпЛА" : "чисто"
+                  fontSize: 10
+                  bold: s.active
+                  color: sCol
+                }
+              }
+            }
+          }
+          Spacer { height: screenInset }
+        }
+      }
+    }
+  }
+
+  // Основная компоновка (портрет и широкий экран/планшет/складной)
+  Box {
+    fill: true
+
+    if wide {
+      Row {
+        gap: 14
+        fill: true
+        padding: [16, 10]
+        Column {
+          gap: 10
+          weight: 1
+          fill: height
+          HeroCard { }
+          RadarCard { }
+          Spacer { height: screenInset }
+        }
+        Column {
+          gap: 10
+          weight: 1
+          fill: height
+          TabBar { }
+          if tab == "threats" {
+            ThreatsPanel { }
+          } else if tab == "eta" {
+            EtaPanel { }
+          } else {
+            RegionsPanel { }
+          }
+          Spacer { height: screenInset }
+        }
+      }
+    } else {
+      Column {
+        gap: 10
+        fill: true
+        padding: [14, 10]
+        HeroCard { }
+        RadarCard { }
+        TabBar { }
+        if tab == "threats" {
+          ThreatsPanel { }
+        } else if tab == "eta" {
+          EtaPanel { }
+        } else {
+          RegionsPanel { }
+        }
+        Spacer { height: screenInset }
+      }
+    }
+
+    CityPickerOverlay { }
+  }
+}

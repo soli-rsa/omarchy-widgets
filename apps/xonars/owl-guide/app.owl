@@ -1,5 +1,5 @@
-app "OWL справочник" {
-  meta { owl: 11; description: "Русский справочник OWL: основы, примеры, шаблоны, версии и советы"; version: "1.5.2"; license: "MIT"; category: "dev" }
+app "OWL guide" {
+  meta { owl: 11; description: "An OWL guide in Russian: the basics, examples, templates, versions and tips"; version: "1.5.3"; license: "MIT"; category: "dev" }
   icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
     <rect width="256" height="256" rx="56" fill="#2A2346"/>
     <g transform="rotate(-6 128 128)">

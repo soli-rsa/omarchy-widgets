@@ -1,4 +1,15 @@
-# Omagara v1.9.5
+# Omagara v2.0.0
+
+## v2.0.0 development changes
+
+- Add individual contacts to the Alphabet worm from their Contact actions menu. Contacts appear under their current name, with a person icon; tap to open contact actions or hold to move/remove the entry. Only explicitly added contacts appear in Alphabet. Contacts permission and contact search must remain enabled; missing or changed contact identities are not launched. Selections persist and are included in settings exports (up to 100). Phone numbers remain hidden by default; regular typed Search and app pins/folders are unchanged.
+
+- Optional contact search by name or phone number in Search. Enable Search contacts under Apps or directly in Search and grant Contacts in Omalauncher Settings → Permissions. Typed queries combine apps and contacts by relevance; empty Search remains app-only. Contact name matching excludes weak noncontiguous fuzzy matches while retaining strong matches and literal substrings. Compact contact rows display names and per-number Dial and Message actions. Phone numbers and saved action URLs are hidden by default; enable Show contact phone numbers in Apps & search to display them. Contacts with multiple numbers use numbered labels while hidden. Phone-number search and dialing remain available. Other apps and settings exports can still reveal contact information. Tap the contact label for details. Dial opens a prefilled dialer; Message opens the conversation without sending. No direct call, call-history or SMS permission request.
+- Adaptive contact actions: Dial and SMS stay visible, with a compact overflow menu for additional services. Telegram and WhatsApp are detected from installed apps and can be explicitly added per contact number; optional +1 conversion handles local US/Canadian numbers. Other services (Signal, Discord, Messenger, Instagram, email and more) use user-provided HTTPS profile/chat links or mailto addresses, with installed-app name suggestions. Choose multiple independent quick actions per contact number. Use the up/down controls in Saved actions to change their order; the same order controls the left-to-right quick actions and which ones fit before overflow. Reordering preserves each action's visibility, destination and backup data. Centered, borderless contact controls use theme-colored phone, message and overflow drawings rather than emoji, with compact installed-app icons (or centered text fallbacks) for services. Fixed 40dp touch targets remain, and actions that do not fit stay available in the contact menu. The add-service form is collapsed until requested. No account membership lookup, account login, automatic messages or extra permissions. Saved actions are local and included in settings exports; keep backups private. Android contact IDs and numbers identify saved actions, so associations may need to be recreated after a device migration.
+- Username shortcuts: Messenger accepts Facebook usernames or direct Facebook profile URLs (including numeric profile IDs), Instagram accepts usernames or direct profile URLs, Telegram accepts usernames, and Discord accepts numeric user IDs. Other services retain explicit links. Preview and test the destination before saving; this does not verify account ownership or guarantee that a service opens a chat. Messenger share links are not resolved. Invalid inputs explain the reason and give a supported format or recovery step; valid destinations still need to be tested because format validation does not verify account membership.
+- Backup: explicit clipboard feedback and a local file fallback at `~/.config/omalauncher/omagara-settings.json`. Loading either source still uses the existing import validator.
+- Requires OWL 29 (Omalauncher v1.15.0). This private development version is not ready for the upstream store until its checker and supported language levels are updated.
+
 
 ## v1.9.5 changes
 
@@ -28,7 +39,7 @@
 
 
 
-Niagara-inspired OWL 25 home face for [Omalauncher](https://github.com/SimonSchubert/omalauncher). No additional packages required.
+Niagara-inspired OWL 29 home face for [Omalauncher](https://github.com/SimonSchubert/omalauncher). No additional packages required.
 
 ## Features
 

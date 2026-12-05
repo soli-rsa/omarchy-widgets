@@ -1,7 +1,7 @@
 widget "Zvuk" {
   size: 6x3
   minSize: 3x2
-  meta { description: "A remote for Zvuk: cover, progress, play/pause, skip, seek, speed, volume, a sleep timer and the app's own buttons. Tap to open Zvuk"; version: "1.3.1"; license: "MIT"; category: "media"; owl: 23 }
+  meta { description: "A remote for Zvuk: cover, progress, play/pause, skip, seek, volume, a sleep timer and the app's own buttons. Tap to open Zvuk"; version: "1.6"; license: "MIT"; category: "media"; owl: 23 }
   fps: show && m.playing == true ? 10 : 0
 
   strings {
@@ -18,7 +18,6 @@ widget "Zvuk" {
       otherApp: app => "Now playing in ${app}"
       actions: "Buttons from Zvuk"
       volume: "Volume"; sleep: "Sleep"; sleepOff: "Off"
-      speed: "Speed"; speedX: s => "${s}×"
       sleepMin: m => "${m} min"
     }
     ru {
@@ -34,7 +33,6 @@ widget "Zvuk" {
       otherApp: app => "Сейчас играет ${app}"
       actions: "Кнопки Звука"
       volume: "Громкость"; sleep: "Сон"; sleepOff: "Выкл"
-      speed: "Скорость"; speedX: s => "${s}×"
       sleepMin: m => "${m} мин"
     }
   }
@@ -58,11 +56,16 @@ widget "Zvuk" {
   let actions = m != null && m.actions != null ? m.actions : []
   let likeAction = first(actions.filter(a => (contains(lower(a.title ?? ""), "like") || contains(lower(a.title ?? ""), "нрав") || contains(lower(a.title ?? ""), "любим")) && !contains(lower(a.title ?? ""), "dislike") && !contains(lower(a.title ?? ""), "палец вниз")))
   let dislikeAction = first(actions.filter(a => contains(lower(a.title ?? ""), "dislike") || contains(lower(a.title ?? ""), "палец вниз") || contains(lower(a.title ?? ""), "thumb down") || contains(lower(a.title ?? ""), "вниз")))
-  let otherActions = actions.filter(a => (likeAction == null || a.id != likeAction.id) && (dislikeAction == null || a.id != dislikeAction.id))
+  // Zvuk's own seek buttons (podcasts: back 15 s, ahead 30 s), drawn like the widget's own.
+  let seekActions = actions.filter(a => contains(lower(a.id ?? ""), "rewind") || contains(lower(a.title ?? ""), "перемот"))
+  let backAction = first(seekActions.filter(a => contains(lower(a.id ?? ""), "prev") || contains(lower(a.id ?? ""), "back") || contains(lower(a.title ?? ""), "назад")))
+  let aheadAction = first(seekActions.filter(a => contains(lower(a.id ?? ""), "next") || contains(lower(a.id ?? ""), "forward") || contains(lower(a.title ?? ""), "вперёд") || contains(lower(a.title ?? ""), "вперед")))
+  let backSecs = backAction == null ? null : match(backAction.id ?? "", "(\\d+)S")
+  let aheadSecs = aheadAction == null ? null : match(aheadAction.id ?? "", "(\\d+)S")
+  let otherActions = actions.filter(a => (likeAction == null || a.id != likeAction.id) && (dislikeAction == null || a.id != dislikeAction.id) && !contains(seekActions.map(x => x.id), a.id))
   let narrow = tileWidth != null && tileWidth < 280
   let art = clamp((tileHeight ?? 130) - 26, 40, 132)
   let sleepChoices = [15, 30, 60]
-  let speeds = [0.75, 1, 1.25, 1.5, 2]
 
   onTap: screen()
 
@@ -87,9 +90,9 @@ widget "Zvuk" {
     }
   }
 
-  component Control(kind, big = false) {
+  component Control(kind, big = false, d0 = 0) {
     Box {
-      size: big ? 40 : 34
+      size: d0 > 0 ? d0 : (big ? 40 : 34)
       onTap: media(kind)
       Canvas {
         let cx = width / 2
@@ -112,39 +115,43 @@ widget "Zvuk" {
     }
   }
 
-  component SkipIcon(forward = true) {
+  component SkipIcon(forward = true, secs = 10, action = null) {
     Box {
       size: 46
       radius: 23
       align: center
       background: alpha(foreground, 0.06)
-      onTap: media("seek", clamp(pos + (forward ? 10 : -10), 0, dur))
+      onTap: { if action != null { media("action", action.id) } else { media("seek", clamp(pos + (forward ? secs : -secs), 0, dur)) } }
       Canvas {
         width: 46
         height: 46
         let cx = width / 2
         let cy = height / 2
-        let r = 14
-        let a = forward ? 330 : 30
-        let ex = cx + r * sin(rad(a))
-        let ey = cy - r * cos(rad(a))
-        let tx = (forward ? 1 : -1) * cos(rad(a))
-        let ty = (forward ? 1 : -1) * sin(rad(a))
-        arc(cx, cy, r, forward ? 30 : 330, forward ? 300 : -300, stroke: accent, width: 2.2, cap: round)
-        path([[ex + tx * 3.5, ey + ty * 3.5], [ex - tx * 2 - ty * 4.5, ey - ty * 2 + tx * 4.5], [ex - tx * 2 + ty * 4.5, ey - ty * 2 - tx * 4.5]], closed: true, fill: accent)
-        text("10", cx, cy + 0.5, size: 11, align: center, color: accent, bold: true)
+        let r = 13
+        let dir = forward ? 1 : -1
+        path(range(36).map(i => [cx + dir * r * sin(rad(45 + i * 9)), cy - r * cos(rad(45 + i * 9))]), stroke: accent, width: 2.2, cap: round)
+        path([[cx + dir * 4, cy - r], [cx - dir * 2, cy - r - 4.5], [cx - dir * 2, cy - r + 4.5]], closed: true, fill: accent)
+        text("${secs}", cx, cy + 1, size: 10, align: center, color: accent, bold: true)
       }
     }
   }
 
-  component Thumb(action, down = false) {
+  component Dislike(action) {
     Box {
-      size: 44
-      radius: 22
+      size: 46
+      radius: 23
       align: center
       background: alpha(foreground, 0.06)
       onTap: media("action", action.id)
-      Text { text: down ? "👎" : "👍"; fontSize: 22; color: down ? muted : accent }
+      Canvas {
+        width: 46
+        height: 46
+        let cx = width / 2
+        let cy = height / 2
+        rect(cx - 11, cy - 9, 5, 12, radius: 1.5, fill: foreground)
+        rect(cx - 4, cy - 9, 14, 12, radius: 4, fill: foreground)
+        rect(cx - 4, cy - 1, 6, 11, radius: 3, fill: foreground)
+      }
     }
   }
 
@@ -396,57 +403,40 @@ widget "Zvuk" {
         }
         Row {
           align: center
-          gap: 10
-          Spacer { weight: 1 }
-          if dislikeAction != null { Thumb { action: dislikeAction; down: true } }
-          Control { kind: "previous" }
-          Control { kind: "toggle"; big: true }
-          Control { kind: "next" }
-          if likeAction != null { Thumb { action: likeAction } }
-          Spacer { weight: 1 }
-        }
-        if m.canSeek == true && dur > 0 {
-          Row {
-            align: center
-            gap: 18
-            Spacer { weight: 1 }
+          if backAction != null {
+            SkipIcon { forward: false; secs: backSecs == null ? "" : last(backSecs); action: backAction }
+          } else if m.canSeek == true && dur > 0 {
             SkipIcon { forward: false }
-            SkipIcon { forward: true }
-            Spacer { weight: 1 }
-          }
-        }
-        Row {
-          align: center
-          gap: 8
-          Text { text: str.speed; style: label; color: muted }
-          for s in speeds {
-            Text {
-              text: str.speedX(s)
-              style: label
-              color: abs((m.speed ?? 1) - s) < 0.02 ? accent : muted
-              padding: [10, 8]
-              radius: 8
-              background: alpha(foreground, 0.06)
-              onTap: media("speed", s)
-            }
           }
           Spacer { weight: 1 }
+          Control { kind: "previous"; d0: 44 }
+          Spacer { weight: 1 }
+          Control { kind: "toggle"; d0: 68 }
+          Spacer { weight: 1 }
+          Control { kind: "next"; d0: 44 }
+          Spacer { weight: 1 }
+          if aheadAction != null {
+            SkipIcon { forward: true; secs: aheadSecs == null ? "" : last(aheadSecs); action: aheadAction }
+          } else if m.canSeek == true && dur > 0 {
+            SkipIcon { forward: true }
+          }
         }
         Row {
           align: center
           gap: 10
-          Text { text: str.volume; style: label; color: muted; width: 100 }
+          Text { text: str.volume; style: label; color: muted }
           Slider {
-            value: vol == null ? 0 : (vol.level ?? 0)
+            value: vol == null || vol.muted == true ? 0 : (vol.level ?? 0)
             min: 0
             max: 100
-            height: 28
+            height: 32
+            live: true
             color: accent
             track: alpha(muted, 0.2)
             weight: 1
-            onChange: volume(round(value))
+            onChange: { if value > 0 && vol != null && vol.muted == true { volume("toggle") }; volume(round(value)) }
           }
-          Text { text: vol == null ? "" : "${vol.level ?? 0}"; style: label; color: muted; width: 32; align: end }
+          Text { text: vol == null ? "" : (vol.muted == true ? "0" : "${vol.level ?? 0}"); style: label; color: muted; width: 32; align: end }
         }
         Row {
           gap: 8
@@ -455,6 +445,9 @@ widget "Zvuk" {
           for mins in sleepChoices {
             Text {
               text: str.sleepMin(mins)
+              weight: 1
+              align: center
+              maxLines: 1
               style: label
               color: sleepChoice == mins ? accent : muted
               padding: [12, 8]
@@ -465,6 +458,9 @@ widget "Zvuk" {
           }
           Text {
             text: str.sleepOff
+            weight: 1
+            align: center
+            maxLines: 1
             style: label
             color: sleepChoice == 0 ? accent : muted
             padding: [12, 8]
@@ -472,7 +468,6 @@ widget "Zvuk" {
             background: alpha(foreground, 0.06)
             onTap: { sleepAt = 0; sleepChoice = 0 }
           }
-          Spacer { weight: 1 }
         }
         if len(otherActions) > 0 {
           Text { text: str.actions; style: label; color: muted }
@@ -482,6 +477,7 @@ widget "Zvuk" {
           gap: 12
           align: center
           Spacer { weight: 1 }
+          if dislikeAction != null { Dislike { action: dislikeAction } }
           OpenIcon { }
           ShareIcon { }
           Spacer { weight: 1 }

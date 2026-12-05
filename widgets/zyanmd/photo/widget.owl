@@ -5,8 +5,8 @@ widget "photo" {
 
   meta {
     owl: 8
-    description: "Widget foto dinamis home-screen dengan slideshow transisi fade, galeri storage, dan input URL web."
-    version: "1.3"
+    description: "A home-screen photo widget: a slideshow with fade transitions, photos from storage, or a web URL. In Indonesian"
+    version: "1.3.1"
     license: "MIT"
     category: "media"
     author: "zyanmd"

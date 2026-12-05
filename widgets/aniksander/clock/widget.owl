@@ -1,0 +1,131 @@
+widget "clock" {
+  size: 6x3
+  minSize: 3x2
+  padding: 12
+
+  meta { owl: 18; description: "A dot-matrix clock: round dot-matrix numerals in black, white and red on a dot grid, with the date and next alarm."; version: "2.0.1"; license: "MIT"; category: "productivity" }
+
+  strings {
+    en { alarm: "ALARM" }
+    ru { alarm: "БУДИЛЬНИК" }
+  }
+
+  // No Linux and no commands: the phone's clock and alarm, and one web font
+  // for the small text. DotGothic16 is a dot-matrix face with Cyrillic too.
+  source now = clock every 1s
+  source a = android.alarm
+
+  // Nothing's palette: pure black, white, grey and one red accent.
+  let ink = "#FFFFFF"
+  let dim = "#8C8C8C"
+  let brandRed = "#D71920"
+
+  let matrix = "https://raw.githubusercontent.com/google/fonts/main/ofl/dotgothic16/DotGothic16-Regular.ttf"
+
+  let midnight = parseTime(fmtTime(now, "yyyy-MM-dd"))
+  let dayEnd = midnight + 86400
+
+  let compact = (tileHeight ?? 400) < 190
+  let contentW = max(48, (tileWidth ?? 370) - 24)
+  let contentH = max(48, (tileHeight ?? 400) - 24)
+  // The dot clock is 25 x 7 dots plus a margin: as wide as the tile allows,
+  // and never taller than the space left for the rest.
+  let timeH = min(contentH * 0.52, (contentW - 4) / 25 * 7 + 4)
+  let showAlarm = a.set && a.time != null && (tileHeight == null || tileHeight >= 185)
+
+  // The brand's dot-matrix digits: 5 x 7 round dots each, the colon in red.
+  let glyphs = {
+    "0": "01110\n10001\n10011\n10101\n11001\n10001\n01110",
+    "1": "00100\n01100\n00100\n00100\n00100\n00100\n01110",
+    "2": "01110\n10001\n00001\n00010\n00100\n01000\n11111",
+    "3": "11111\n00010\n00100\n00010\n00001\n10001\n01110",
+    "4": "00010\n00110\n01010\n10010\n11111\n00010\n00010",
+    "5": "11111\n10000\n11110\n00001\n00001\n10001\n01110",
+    "6": "00110\n01000\n10000\n11110\n10001\n10001\n01110",
+    "7": "11111\n00001\n00010\n00100\n01000\n01000\n01000",
+    "8": "01110\n10001\n10001\n01110\n10001\n10001\n01110",
+    "9": "01110\n10001\n10001\n01111\n00001\n00010\n01100",
+    ":": "0\n0\n1\n0\n1\n0\n0"
+  }
+
+  component DotClock(h = 60) {
+    Canvas {
+      fill: width
+      height: h
+      let t = fmtTime(now, "HHmm")
+      let seq = [sub(t, 0, 1), sub(t, 1, 2), ":", sub(t, 2, 3), sub(t, 3, 4)]
+      let slot = [0, 6, 12, 14, 20]
+      let pitch = max(2, min((width - 4) / 25, (height - 4) / 7))
+      let rr = pitch * 0.34
+      let ox = (width - (24 * pitch + 2 * rr)) / 2 + rr
+      let oy = (height - (6 * pitch + 2 * rr)) / 2 + rr
+      for k in range(5) {
+        let glyph = seq[k]
+        let rows = lines(get(glyphs, glyph))
+        let cols = glyph == ":" ? 1 : 5
+        for yy in range(7) {
+          for xx in range(cols) {
+            if sub(rows[yy], xx, xx + 1) == "1" {
+              circle(ox + (slot[k] + xx) * pitch, oy + yy * pitch, rr, color: glyph == ":" ? brandRed : ink)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    background: "#000000"
+
+    // Nothing's dot grid, kept sparse enough to stay under the drawing limit.
+    Canvas {
+      fill: true
+      let step = max(10, sqrt(width * height / 2500))
+      for gx in range(int(width / step) + 1) {
+        for gy in range(int(height / step) + 1) {
+          circle(gx * step, gy * step, 0.6, color: alpha(ink, 0.07))
+        }
+      }
+    }
+
+    Column {
+      fill: true
+      align: center
+      justify: center
+      gap: 7
+
+      DotClock { h: timeH }
+
+      // Sixty dots for the seconds: past in white, now in red, the rest waiting.
+      Canvas {
+        fill: width
+        height: 9
+        let sec = num(fmtTime(now, "ss"))
+        let pitch = width / 60
+        let r = min(1.3, pitch * 0.32)
+        for i in range(60) {
+          circle(pitch * (i + 0.5), height / 2, i == sec ? r * 1.5 : r, color: i == sec ? brandRed : i < sec ? alpha(ink, 0.8) : alpha(ink, 0.18))
+        }
+      }
+
+      Row {
+        gap: 6
+        align: center
+        justify: center
+        Box { size: 5; radius: 2.5; background: alpha(ink, 0.7) }
+        Text { text: upper(fmtTime(now, "EEEE, d MMM")); font: matrix; fontSize: compact ? 9 : 11; letterSpacing: 1.5; color: dim; maxLines: 1; align: center }
+      }
+
+      if showAlarm {
+        Row {
+          gap: 6
+          align: center
+          justify: center
+          Box { size: 4; radius: 2; background: alpha(ink, 0.45) }
+          Text { text: "${str.alarm} ${upper(fmtTime(a.time, a.time < dayEnd ? "HH:mm" : "EEE HH:mm"))}"; font: matrix; fontSize: compact ? 8 : 10; letterSpacing: 1.2; color: alpha(ink, 0.55); maxLines: 1; align: center }
+        }
+      }
+    }
+  }
+}

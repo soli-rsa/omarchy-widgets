@@ -5,8 +5,8 @@ widget "agent face" {
 
   meta {
     owl: 23
-    description: "Rosto ASCII em pixel art dos agentes em execução, com olhinhos para cada subagent; animado e carente de carinho"
-    version: "1.2.1"
+    description: "A pixel-art ASCII face for the running agents, with little eyes for each subagent; animated, and it wants some affection"
+    version: "1.2.2"
     license: "MIT"
     category: "productivity"
   }

@@ -1,12 +1,12 @@
-widget "cronômetro" {
+widget "stopwatch" {
   page: 1
   order: 9
   size: 6x3
   minSize: 3x3
   meta {
     owl: 11
-    description: "Cronômetro de produtividade: mede o tempo por tarefa, soma o dia contra uma meta, lembra de fazer pausas e guarda o histórico da semana"
-    version: "1.0"
+    description: "Productivity stopwatch: times each task, adds up the day against a goal, reminds you to take breaks and keeps the week's history. In Portuguese"
+    version: "1.0.1"
     license: "MIT"
     category: "productivity"
   }

@@ -2,7 +2,7 @@ widget "IMASA" {
   size: 6x3
   minSize: 6x3
   requires { pacman: [] }
-  meta { description: "IMASA: jam sistem, kalender KHGT, jadwal shalat Muhammadiyah dengan cache dan notifikasi"; version: "0.21.1"; license: "MIT"; category: "time"; owl: 11 }
+  meta { description: "IMASA: system clock, the KHGT Hijri calendar and Muhammadiyah prayer times, with a cache and notifications. In Indonesian"; version: "0.21.2"; license: "MIT"; category: "time"; owl: 11 }
 
   state city = "" persist
   state lat = 0 persist

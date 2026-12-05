@@ -1,0 +1,14 @@
+widget "x" {
+  meta { owl: 29 }
+  source log = android.calls
+  source texts = android.sms
+  state pasted = ""
+  Column {
+    for c in log.calls ?? [] { Button { text: c.name; onTap: calls("call", c) } }
+    if !log.granted { Button { text: "allow calls"; onTap: calls("request") } }
+    if !texts.granted { Button { text: "allow texts"; onTap: sms("request") } }
+    Input { font: "mono"; onSubmit: sms("send", "+15550100", value) }
+    Button { text: "paste"; onTap: pasted = paste() }
+    Text { text: pasted }
+  }
+}

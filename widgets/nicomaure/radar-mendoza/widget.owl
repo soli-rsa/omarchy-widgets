@@ -1,8 +1,8 @@
 widget "Radar Mendoza" {
   meta {
     owl: 18
-    description: "Radar de tormentas y granizo en vivo de la DACC (Mendoza) por zona, sobre mapa con localidades, avisos de tormenta fuerte cerca, animación y viento."
-    version: "5.2"
+    description: "Live storm and hail radar from the DACC (Mendoza) by zone, on a map with towns: warnings of strong storms nearby, animation and wind. In Spanish"
+    version: "5.2.1"
     license: "MIT"
     category: "world"
   }

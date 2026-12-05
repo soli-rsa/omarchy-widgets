@@ -1,0 +1,9 @@
+# The tile, then the settings screen and the demo frames of the widget's test
+# mode (screens 3-6: the tile pictures were drawn pinned to demo frames
+# 0, 1, 4 and 19 — day, night before New Year, the New Year greeting, ghosts).
+wait = 0
+screen = true
+screen = false; testOn = true
+testOn = true
+testOn = true
+testOn = true

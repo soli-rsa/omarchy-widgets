@@ -1,8 +1,8 @@
-widget "ártico · agentes" {
+widget "arctic · agents" {
   meta {
     owl: 19
-    description: "Ecossistema ártico em pixel art: uma raposa por sessão ativa do Codex ou OpenCode, vida silvestre permanente, clima e luz conforme o UTC"
-    version: "2.1"
+    description: "A pixel-art arctic ecosystem: a fox for each active Codex or OpenCode session, wildlife that stays, and weather and light by UTC"
+    version: "2.1.1"
     license: "MIT"
     category: "fun"
   }

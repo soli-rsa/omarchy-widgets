@@ -1,7 +1,7 @@
-widget "fútbol" {
+widget "football" {
   size: 6x4
   minSize: 4x3
-  meta { description: "Live scores, standings, top scorers and news from ESPN for 60 football leagues and cups, plus the NFL, NBA, MLB and NHL. Favourite leagues, a team to follow with its results and next match, filters"; version: "2.3"; license: "MIT"; category: "sport"; owl: 16 }
+  meta { description: "Live scores, standings, top scorers and news from ESPN for 60 football leagues and cups, plus the NFL, NBA, MLB and NHL. Favourite leagues, a team to follow with its results and next match, filters"; version: "2.3.1"; license: "MIT"; category: "sport"; owl: 16 }
 
   strings {
     en {

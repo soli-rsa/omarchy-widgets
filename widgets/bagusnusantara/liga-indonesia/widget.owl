@@ -1,5 +1,5 @@
 widget "liga indonesia" {
-  meta { owl: 5; description: "Klub favoritmu (default Persik Kediri) di Super League Indonesia: posisi, form, laga berikutnya dan klasemen, dari FotMob"; version: "2.3.1"; license: "MIT"; category: "sport" }
+  meta { owl: 5; description: "Your favorite club (Persik Kediri by default) in Indonesia's Super League: position, form, next match and the table, from FotMob. In Indonesian"; version: "2.3.2"; license: "MIT"; category: "sport" }
   size: 6x5
   minSize: 3x3
 

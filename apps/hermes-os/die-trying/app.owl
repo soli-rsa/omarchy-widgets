@@ -1,0 +1,595 @@
+app "die trying" {
+  meta { owl: 23; description: "A precision platformer: run, jump and wall-jump through ten rooms of spikes and saws. Die and you're straight back at the start. Each room keeps your best time."; version: "1.0"; license: "MIT"; category: "games" }
+  // Die Trying: run, jump and wall-jump through ten rooms to the way out. Dying puts you back at the room's start at
+  // once and leaves a splat where it happened. Each room keeps its best time; playing from room 1 through all ten
+  // without going back to the rooms sets a run time. The physics is in `every frame` below, in tiles and seconds. The
+  // rooms were made with a simulator of the same physics and a solver bot that beats every room, which also wrote
+  // them in (see rooms:begin).
+  title: ""
+  statusBar: false
+  edge: true
+  fps: mode == "play" || mode == "clear" ? 60 : (modes.saver ? 15 : 30)
+  // Back pauses a room being played, and from there (or a room just cleared) goes to the rooms; from the rooms it
+  // leaves the game
+  back: mode != "rooms"
+  onBack: {
+    if mode == "play" {
+      mode = "pause"
+    } else {
+      running = false
+      mode = "rooms"
+    }
+  }
+  source modes = android.modes
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+    <clipPath id="t"><rect width="256" height="256" rx="56"/></clipPath>
+    <g clip-path="url(#t)">
+      <rect width="256" height="256" fill="#1A1B26"/>
+      <path fill="#2A2D42" d="M0 0h256v20h-256zM0 20h20v236h-20zM236 20h20v236h-20z"/>
+      <path fill="#C0CAF5" d="M44 60h6v6h-6zM200 96h6v6h-6zM58 150h6v6h-6zM196 40h6v6h-6zM214 150h4v4h-4zM40 104h4v4h-4z"/>
+      <path fill="#E5484D" d="M29 138h36v18h-36zM11 120h24v18h-24z"/>
+      <path fill="#0B0C12" d="M101 30h54v18h-54zM83 48h18v18h-18zM155 48h18v18h-18zM65 66h18v18h-18zM173 66h18v18h-18zM65 84h18v18h-18zM173 84h18v18h-18zM65 102h18v18h-18zM173 102h18v18h-18zM65 120h18v18h-18zM173 120h18v18h-18zM65 138h18v18h-18zM173 138h18v18h-18zM83 156h18v18h-18zM155 156h18v18h-18zM83 174h36v18h-36zM137 174h36v18h-36z"/>
+      <path fill="#F7C948" d="M101 48h54v18h-54zM83 66h90v18h-90zM83 84h54v18h-54zM83 102h54v18h-54zM83 120h90v18h-90zM101 156h54v18h-54z"/>
+      <path fill="#FFFFFF" d="M137 84h18v18h-18zM137 102h18v18h-18z"/>
+      <path fill="#14151C" d="M155 84h18v18h-18zM155 102h18v18h-18z"/>
+      <path fill="#E5484D" d="M83 138h90v18h-90z"/>
+      <path fill="#E5484D" d="M20 256l18-46l18 46zM56 256l18-46l18 46zM92 256l18-46l18 46zM128 256l18-46l18 46zM164 256l18-46l18 46zM200 256l18-46l18 46z"/>
+    </g>
+  </svg>"""
+
+  // ── what's being shown, and the game's state ──
+  state mode = "rooms"
+  // set by the store's screenshots (screens.txt) to hold a scene still while it's drawn in each theme
+  state still = false
+  state room = 0
+  state px = 1
+  state py = 1
+  state vx = 0
+  state vy = 0
+  state ground = true
+  state coyote = 0
+  state jbuf = 0
+  state wlock = 0
+  state wdir = 0
+  // after a wall jump, with no arrow held, the player keeps its speed across to the other wall
+  state carry = false
+  state facing = 1
+  // the controls, from onTouch: held directions and jump, a jump just pressed, and the fingers already down
+  state inL = false
+  state inR = false
+  state inJ = false
+  state jpress = false
+  state ids = []
+  // gt runs while the face shows; rt is the time since the room last started, what the saws move by and its timer
+  state gt = 0
+  state rt = 0
+  state runT = 0
+  state running = false
+  state respawn = false
+  state deadAt = -1
+  state enterAt = 0
+  state clearAt = 0
+  state landAt = -10
+  state lastTime = 0
+  state newBest = false
+  state runDone = false
+  state parts = []
+  // what's kept: each room's best time (0 none yet), how many rooms are open, deaths, the best full run,
+  // and where you died in each room
+  state best = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] persist
+  state deaths = 0 persist
+  state bestRun = 0 persist
+  state stains = [[], [], [], [], [], [], [], [], [], []] persist
+  // a room opens once the one before it is cleared
+  let unlocked = min(10, reduce(best, (open, b, i) => b > 0 ? max(open, i + 2) : open, 1))
+
+  // ── the physics, in tiles and seconds (the same numbers as phys.py) ──
+  let RUN = 7.5
+  let ACC_G = 75
+  let ACC_A = 48
+  let G = 55
+  let JV = 18.8
+  let CUT = 2.6
+  let FALL = 17
+  let SLIDE = 3.2
+  let WJV = 16.5
+  let WJX = 7.6
+  let WLOCK = 0.14
+  let COY = 0.08
+  let JBUF = 0.12
+  let PW = 0.62
+  let PH = 0.82
+  let TAU = 6.2832
+  // a spike's sharp half within its tile: x0, y0, x1, y1
+  let SPK = {"^": [0.12, 0.45, 0.88, 1], "v": [0.12, 0, 0.88, 0.55], "<": [0.45, 0.12, 1, 0.88], ">": [0, 0.12, 0.55, 0.88]}
+
+  // rooms:begin (written by the room tools: the map is what the physics reads, the rest is for drawing)
+  let ROOMS = [
+    {name: "FIRST STEPS", sx: 1.19, sy: 20.18, ox: 13.5, oy: 3.5, map: ["################", "#..............#", "#..............#", "#..............#", "#..........#####", "#..............#", "#..............#", "#.......###....#", "#..............#", "#..............#", "#...###........#", "#..............#", "#..............#", "#.......###....#", "#..............#", "#..............#", "#...........##.#", "#..............#", "#..............#", "#.......###....#", "#....^^........#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w..............w", "w............o.w", "w..........wwwww", "w..............w", "w..............w", "w.......www....w", "w..............w", "w..............w", "w...www........w", "w..............w", "w..............w", "w.......www....w", "w..............w", "w..............w", "w...........ww.w", "w..............w", "w..............w", "w.......www....w", "wp...ss........w", "wwwwwwwwwwwwwwww"], saws: [], fill: [[0, 0, 16, 1], [15, 1, 1, 3], [11, 4, 5, 1], [8, 7, 3, 1], [4, 10, 3, 1], [8, 13, 3, 1], [12, 16, 2, 1], [8, 19, 3, 1], [0, 1, 1, 20], [15, 5, 1, 16], [0, 21, 16, 1]], floors: [[11, 4, 15, 4], [8, 7, 11, 7], [4, 10, 7, 10], [8, 13, 11, 13], [12, 16, 14, 16], [8, 19, 11, 19], [1, 21, 15, 21]], edges: [[1, 1, 15, 1], [11, 5, 15, 5], [8, 8, 11, 8], [4, 11, 7, 11], [8, 14, 11, 14], [12, 17, 14, 17], [8, 20, 11, 20], [1, 1, 1, 21], [4, 10, 4, 11], [7, 10, 7, 11], [8, 7, 8, 8], [8, 13, 8, 14], [8, 19, 8, 20], [11, 7, 11, 8], [11, 13, 11, 14], [11, 19, 11, 20], [11, 4, 11, 5], [12, 16, 12, 17], [14, 16, 14, 17], [15, 1, 15, 4], [15, 5, 15, 21]], spikes: [[[5, 21], [5.25, 20.3], [5.5, 21], [5.75, 20.3], [6, 21], [6.25, 20.3], [6.5, 21], [6.75, 20.3], [7, 21]]], ledges: []},
+    {name: "WALL HUG", sx: 13.19, sy: 20.18, ox: 2.5, oy: 3.5, map: ["################", "#..............#", "#..............#", "#..............#", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...########", "#####...#####..#", "#####...#####..#", "#####..........#", "#####..........#", "#####..........#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w..............w", "w.o............w", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwwwwww", "wwwww...wwwww..w", "wwwww...wwwww..w", "wwwww..........w", "wwwww..........w", "wwwww........p.w", "wwwwwwwwwwwwwwww"], saws: [], fill: [[0, 0, 16, 1], [0, 1, 1, 3], [15, 1, 1, 3], [8, 4, 8, 12], [8, 16, 5, 2], [0, 4, 5, 17], [15, 16, 1, 5], [0, 21, 16, 1]], floors: [[1, 4, 5, 4], [8, 4, 15, 4], [5, 21, 15, 21]], edges: [[1, 1, 15, 1], [13, 16, 15, 16], [8, 18, 13, 18], [1, 1, 1, 4], [5, 4, 5, 21], [8, 4, 8, 18], [13, 16, 13, 18], [15, 1, 15, 4], [15, 16, 15, 21]], spikes: [], ledges: []},
+    {name: "SPIKE GARDEN", sx: 1.19, sy: 19.18, ox: 1.5, oy: 3.5, map: ["################", "#..............#", "#..............#", "#..............#", "###............#", "#..............#", "#..............#", "#.^^#^^#^^.....#", "#.##########...#", "#..............#", "#..............#", "#...........##.#", "#..............#", "#..............#", "#............###", "#..............#", "#..............#", "#.........##...#", "#.....#..#..#..#", "#..^^^#^^#^^#..#", "################", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w..............w", "wo.............w", "www............w", "w..............w", "w..............w", "w.sswsswss.....w", "w.wwwwwwwwww...w", "w..............w", "w..............w", "w...........ww.w", "w..............w", "w..............w", "w............www", "w..............w", "w..............w", "w.........ww...w", "w.....w..w..w..w", "wp.ssswsswssw..w", "wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww"], saws: [], fill: [[0, 0, 16, 1], [0, 1, 1, 3], [0, 4, 3, 1], [4, 7, 1, 1], [7, 7, 1, 1], [2, 8, 10, 1], [12, 11, 2, 1], [15, 1, 1, 13], [13, 14, 3, 1], [10, 17, 2, 1], [0, 5, 1, 15], [6, 18, 1, 2], [9, 18, 1, 2], [12, 18, 1, 2], [15, 15, 1, 5], [0, 20, 16, 2]], floors: [[1, 4, 3, 4], [4, 7, 5, 7], [7, 7, 8, 7], [2, 8, 4, 8], [5, 8, 7, 8], [8, 8, 12, 8], [12, 11, 14, 11], [13, 14, 15, 14], [10, 17, 12, 17], [6, 18, 7, 18], [9, 18, 10, 18], [12, 18, 13, 18], [1, 20, 6, 20], [7, 20, 9, 20], [10, 20, 12, 20], [13, 20, 15, 20]], edges: [[1, 1, 15, 1], [1, 5, 3, 5], [2, 9, 12, 9], [12, 12, 14, 12], [13, 15, 15, 15], [10, 18, 12, 18], [1, 1, 1, 4], [1, 5, 1, 20], [2, 8, 2, 9], [3, 4, 3, 5], [4, 7, 4, 8], [5, 7, 5, 8], [6, 18, 6, 20], [7, 18, 7, 20], [7, 7, 7, 8], [8, 7, 8, 8], [9, 18, 9, 20], [10, 18, 10, 20], [10, 17, 10, 18], [12, 8, 12, 9], [12, 17, 12, 18], [12, 11, 12, 12], [12, 18, 12, 20], [13, 18, 13, 20], [13, 14, 13, 15], [14, 11, 14, 12], [15, 1, 15, 14], [15, 15, 15, 20]], spikes: [[[2, 8], [2.25, 7.3], [2.5, 8], [2.75, 7.3], [3, 8], [3.25, 7.3], [3.5, 8], [3.75, 7.3], [4, 8]], [[5, 8], [5.25, 7.3], [5.5, 8], [5.75, 7.3], [6, 8], [6.25, 7.3], [6.5, 8], [6.75, 7.3], [7, 8]], [[8, 8], [8.25, 7.3], [8.5, 8], [8.75, 7.3], [9, 8], [9.25, 7.3], [9.5, 8], [9.75, 7.3], [10, 8]], [[3, 20], [3.25, 19.3], [3.5, 20], [3.75, 19.3], [4, 20], [4.25, 19.3], [4.5, 20], [4.75, 19.3], [5, 20], [5.25, 19.3], [5.5, 20], [5.75, 19.3], [6, 20]], [[7, 20], [7.25, 19.3], [7.5, 20], [7.75, 19.3], [8, 20], [8.25, 19.3], [8.5, 20], [8.75, 19.3], [9, 20]], [[10, 20], [10.25, 19.3], [10.5, 20], [10.75, 19.3], [11, 20], [11.25, 19.3], [11.5, 20], [11.75, 19.3], [12, 20]]], ledges: []},
+    {name: "GRINDER", sx: 1.19, sy: 20.18, ox: 2.5, oy: 2.5, map: ["################", "#..............#", "#..............#", "############...#", "#..............#", "#...........#..#", "#..............#", "#............###", "#..............#", "#...############", "#..............#", "#..#...........#", "#..............#", "###............#", "#..............#", "############...#", "#..............#", "#...........#..#", "#..............#", "#............###", "#..............#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w.o............w", "wwwwwwwwwwww...w", "w..............w", "w...........w..w", "w..............w", "w............www", "w..............w", "w...wwwwwwwwwwww", "w..............w", "w..w...........w", "w..............w", "www............w", "w..............w", "wwwwwwwwwwww...w", "w..............w", "w...........w..w", "w..............w", "w............www", "wp.............w", "wwwwwwwwwwwwwwww"], saws: [{x: 5, y: 21, r: 0.8, ax: 0, ay: 0, p: 1, ph: 0}, {x: 9, y: 21, r: 0.8, ax: 0, ay: 0, p: 1, ph: 0}, {x: 9.5, y: 15, r: 0.8, ax: 0, ay: 0, p: 1, ph: 0}, {x: 5.5, y: 15, r: 0.8, ax: 0, ay: 0, p: 1, ph: 0}, {x: 8, y: 10, r: 0.7, ax: 0, ay: 0, p: 1, ph: 0}, {x: 5.8, y: 9, r: 0.8, ax: 0, ay: 0, p: 1, ph: 0}, {x: 10.8, y: 9, r: 0.8, ax: 0, ay: 0, p: 1, ph: 0}, {x: 8.5, y: 4, r: 0.7, ax: 0, ay: 0, p: 1, ph: 0}], fill: [[0, 0, 16, 1], [0, 1, 1, 2], [0, 3, 12, 1], [12, 5, 1, 1], [15, 1, 1, 6], [13, 7, 3, 1], [15, 8, 1, 1], [4, 9, 12, 1], [3, 11, 1, 1], [0, 4, 1, 9], [0, 13, 3, 1], [0, 14, 1, 1], [0, 15, 12, 1], [12, 17, 1, 1], [15, 10, 1, 9], [13, 19, 3, 1], [0, 16, 1, 5], [15, 20, 1, 1], [0, 21, 16, 1]], floors: [[1, 3, 12, 3], [12, 5, 13, 5], [13, 7, 15, 7], [4, 9, 15, 9], [3, 11, 4, 11], [1, 13, 3, 13], [1, 15, 12, 15], [12, 17, 13, 17], [13, 19, 15, 19], [1, 21, 15, 21]], edges: [[1, 1, 15, 1], [1, 4, 12, 4], [12, 6, 13, 6], [13, 8, 15, 8], [4, 10, 15, 10], [3, 12, 4, 12], [1, 14, 3, 14], [1, 16, 12, 16], [12, 18, 13, 18], [13, 20, 15, 20], [1, 1, 1, 3], [1, 4, 1, 13], [1, 14, 1, 15], [1, 16, 1, 21], [3, 13, 3, 14], [3, 11, 3, 12], [4, 11, 4, 12], [4, 9, 4, 10], [12, 3, 12, 4], [12, 15, 12, 16], [12, 5, 12, 6], [12, 17, 12, 18], [13, 5, 13, 6], [13, 17, 13, 18], [13, 7, 13, 8], [13, 19, 13, 20], [15, 1, 15, 7], [15, 8, 15, 9], [15, 10, 15, 19], [15, 20, 15, 21]], spikes: [], ledges: []},
+    {name: "CHIMNEY", sx: 1.19, sy: 20.18, ox: 10.5, oy: 2.5, map: ["################", "#..............#", "#..............#", "######...#######", "######...#######", "######...#######", "######..<#######", "######..<#######", "######...#######", "######...#######", "#######..#######", "######...#######", "######>..#######", "######>..#######", "######...#######", "######...#######", "######...#######", "######...#######", "#..............#", "#..............#", "#...^^.........#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w.........o....w", "wwwwww...wwwwwww", "wwwwww...wwwwwww", "wwwwww...wwwwwww", "wwwwww..swwwwwww", "wwwwww..swwwwwww", "wwwwww...wwwwwww", "wwwwww...wwwwwww", "wwwwwww..wwwwwww", "wwwwww...wwwwwww", "wwwwwws..wwwwwww", "wwwwwws..wwwwwww", "wwwwww...wwwwwww", "wwwwww...wwwwwww", "wwwwww...wwwwwww", "wwwwww...wwwwwww", "w..............w", "w..............w", "wp..ss.........w", "wwwwwwwwwwwwwwww"], saws: [], fill: [[0, 0, 16, 1], [0, 1, 1, 2], [15, 1, 1, 2], [0, 3, 6, 7], [0, 10, 7, 1], [0, 11, 6, 7], [9, 3, 7, 15], [0, 18, 1, 3], [15, 18, 1, 3], [0, 21, 16, 1]], floors: [[1, 3, 6, 3], [9, 3, 15, 3], [6, 10, 7, 10], [1, 21, 15, 21]], edges: [[1, 1, 15, 1], [6, 11, 7, 11], [1, 18, 6, 18], [9, 18, 15, 18], [1, 1, 1, 3], [1, 18, 1, 21], [6, 3, 6, 10], [6, 11, 6, 18], [7, 10, 7, 11], [9, 3, 9, 18], [15, 1, 15, 3], [15, 18, 15, 21]], spikes: [[[4, 21], [4.25, 20.3], [4.5, 21], [4.75, 20.3], [5, 21], [5.25, 20.3], [5.5, 21], [5.75, 20.3], [6, 21]], [[6, 12], [6.7, 12.25], [6, 12.5], [6.7, 12.75], [6, 13], [6.7, 13.25], [6, 13.5], [6.7, 13.75], [6, 14]], [[9, 6], [8.3, 6.25], [9, 6.5], [8.3, 6.75], [9, 7], [8.3, 7.25], [9, 7.5], [8.3, 7.75], [9, 8]]], ledges: []},
+    {name: "PENDULUM", sx: 1.19, sy: 20.18, ox: 1.5, oy: 2.5, map: ["################", "#..............#", "#..............#", "####...........#", "#..............#", "#..............#", "#.....######...#", "#..............#", "#..............#", "#.###......###.#", "#..............#", "#..............#", "#.....####.....#", "#..............#", "#..............#", "#.###......###.#", "#..............#", "#..............#", "#......##......#", "#..............#", "#......^^......#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "wo.............w", "wwww...........w", "w..............w", "w..............w", "w.....wwwwww...w", "w..............w", "w..............w", "w.www......www.w", "w..............w", "w..............w", "w.....wwww.....w", "w..............w", "w..............w", "w.www......www.w", "w..............w", "w..............w", "w......ww......w", "w..............w", "wp.....ss......w", "wwwwwwwwwwwwwwww"], saws: [{x: 7.5, y: 16.5, r: 0.75, ax: 3.5, ay: 0, p: 2.5, ph: 0}, {x: 7.5, y: 10.5, r: 0.75, ax: 4, ay: 0, p: 3, ph: 0.5}, {x: 8.5, y: 4.5, r: 0.75, ax: 4.5, ay: 0, p: 3, ph: 0.25}], fill: [[0, 0, 16, 1], [0, 1, 1, 2], [0, 3, 4, 1], [6, 6, 6, 1], [2, 9, 3, 1], [11, 9, 3, 1], [6, 12, 4, 1], [2, 15, 3, 1], [11, 15, 3, 1], [7, 18, 2, 1], [0, 4, 1, 17], [15, 1, 1, 20], [0, 21, 16, 1]], floors: [[1, 3, 4, 3], [6, 6, 12, 6], [2, 9, 5, 9], [11, 9, 14, 9], [6, 12, 10, 12], [2, 15, 5, 15], [11, 15, 14, 15], [7, 18, 9, 18], [1, 21, 15, 21]], edges: [[1, 1, 15, 1], [1, 4, 4, 4], [6, 7, 12, 7], [2, 10, 5, 10], [11, 10, 14, 10], [6, 13, 10, 13], [2, 16, 5, 16], [11, 16, 14, 16], [7, 19, 9, 19], [1, 1, 1, 3], [1, 4, 1, 21], [2, 9, 2, 10], [2, 15, 2, 16], [4, 3, 4, 4], [5, 9, 5, 10], [5, 15, 5, 16], [6, 6, 6, 7], [6, 12, 6, 13], [7, 18, 7, 19], [9, 18, 9, 19], [10, 12, 10, 13], [11, 9, 11, 10], [11, 15, 11, 16], [12, 6, 12, 7], [14, 9, 14, 10], [14, 15, 14, 16], [15, 1, 15, 21]], spikes: [[[7, 21], [7.25, 20.3], [7.5, 21], [7.75, 20.3], [8, 21], [8.25, 20.3], [8.5, 21], [8.75, 20.3], [9, 21]]], ledges: []},
+    {name: "LOW CEILING", sx: 1.19, sy: 20.18, ox: 1.5, oy: 5.5, map: ["################", "################", "#..vvvvvvvvvv..#", "#..............#", "#..............#", "#..^..^^..^^...#", "###########....#", "#....vvvvvvv...#", "#............###", "#............###", "#.....^^...^...#", "#...############", "#...vvvvvvvv...#", "###............#", "###............#", "#....^^...^^...#", "############...#", "#..vvvvvvvv....#", "#..............#", "#............###", "#...^^..^^...###", "################"], mini: ["wwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwww", "w..ssssssssss..w", "w..............w", "w..............w", "wo.s..ss..ss...w", "wwwwwwwwwww....w", "w....sssssss...w", "w............www", "w............www", "w.....ss...s...w", "w...wwwwwwwwwwww", "w...ssssssss...w", "www............w", "www............w", "w....ss...ss...w", "wwwwwwwwwwww...w", "w..ssssssss....w", "w..............w", "w............www", "wp..ss..ss...www", "wwwwwwwwwwwwwwww"], saws: [], fill: [[0, 0, 16, 2], [0, 2, 1, 4], [0, 6, 11, 1], [15, 2, 1, 6], [13, 8, 3, 2], [15, 10, 1, 1], [4, 11, 12, 1], [0, 7, 1, 6], [0, 13, 3, 2], [0, 15, 1, 1], [0, 16, 12, 1], [15, 12, 1, 7], [0, 17, 1, 4], [13, 19, 3, 2], [0, 21, 16, 1]], floors: [[1, 6, 11, 6], [13, 8, 15, 8], [4, 11, 15, 11], [1, 13, 3, 13], [1, 16, 12, 16], [13, 19, 15, 19], [1, 21, 13, 21]], edges: [[1, 2, 15, 2], [1, 7, 11, 7], [13, 10, 15, 10], [4, 12, 15, 12], [1, 15, 3, 15], [1, 17, 12, 17], [1, 2, 1, 6], [1, 7, 1, 13], [1, 15, 1, 16], [1, 17, 1, 21], [3, 13, 3, 15], [4, 11, 4, 12], [11, 6, 11, 7], [12, 16, 12, 17], [13, 8, 13, 10], [13, 19, 13, 21], [15, 2, 15, 8], [15, 10, 15, 11], [15, 12, 15, 19]], spikes: [[[3, 2], [3.25, 2.7], [3.5, 2], [3.75, 2.7], [4, 2], [4.25, 2.7], [4.5, 2], [4.75, 2.7], [5, 2], [5.25, 2.7], [5.5, 2], [5.75, 2.7], [6, 2], [6.25, 2.7], [6.5, 2], [6.75, 2.7], [7, 2], [7.25, 2.7], [7.5, 2], [7.75, 2.7], [8, 2], [8.25, 2.7], [8.5, 2], [8.75, 2.7], [9, 2], [9.25, 2.7], [9.5, 2], [9.75, 2.7], [10, 2], [10.25, 2.7], [10.5, 2], [10.75, 2.7], [11, 2], [11.25, 2.7], [11.5, 2], [11.75, 2.7], [12, 2], [12.25, 2.7], [12.5, 2], [12.75, 2.7], [13, 2]], [[3, 6], [3.25, 5.3], [3.5, 6], [3.75, 5.3], [4, 6]], [[6, 6], [6.25, 5.3], [6.5, 6], [6.75, 5.3], [7, 6], [7.25, 5.3], [7.5, 6], [7.75, 5.3], [8, 6]], [[10, 6], [10.25, 5.3], [10.5, 6], [10.75, 5.3], [11, 6], [11.25, 5.3], [11.5, 6], [11.75, 5.3], [12, 6]], [[5, 7], [5.25, 7.7], [5.5, 7], [5.75, 7.7], [6, 7], [6.25, 7.7], [6.5, 7], [6.75, 7.7], [7, 7], [7.25, 7.7], [7.5, 7], [7.75, 7.7], [8, 7], [8.25, 7.7], [8.5, 7], [8.75, 7.7], [9, 7], [9.25, 7.7], [9.5, 7], [9.75, 7.7], [10, 7], [10.25, 7.7], [10.5, 7], [10.75, 7.7], [11, 7], [11.25, 7.7], [11.5, 7], [11.75, 7.7], [12, 7]], [[6, 11], [6.25, 10.3], [6.5, 11], [6.75, 10.3], [7, 11], [7.25, 10.3], [7.5, 11], [7.75, 10.3], [8, 11]], [[11, 11], [11.25, 10.3], [11.5, 11], [11.75, 10.3], [12, 11]], [[4, 12], [4.25, 12.7], [4.5, 12], [4.75, 12.7], [5, 12], [5.25, 12.7], [5.5, 12], [5.75, 12.7], [6, 12], [6.25, 12.7], [6.5, 12], [6.75, 12.7], [7, 12], [7.25, 12.7], [7.5, 12], [7.75, 12.7], [8, 12], [8.25, 12.7], [8.5, 12], [8.75, 12.7], [9, 12], [9.25, 12.7], [9.5, 12], [9.75, 12.7], [10, 12], [10.25, 12.7], [10.5, 12], [10.75, 12.7], [11, 12], [11.25, 12.7], [11.5, 12], [11.75, 12.7], [12, 12]], [[5, 16], [5.25, 15.3], [5.5, 16], [5.75, 15.3], [6, 16], [6.25, 15.3], [6.5, 16], [6.75, 15.3], [7, 16]], [[10, 16], [10.25, 15.3], [10.5, 16], [10.75, 15.3], [11, 16], [11.25, 15.3], [11.5, 16], [11.75, 15.3], [12, 16]], [[3, 17], [3.25, 17.7], [3.5, 17], [3.75, 17.7], [4, 17], [4.25, 17.7], [4.5, 17], [4.75, 17.7], [5, 17], [5.25, 17.7], [5.5, 17], [5.75, 17.7], [6, 17], [6.25, 17.7], [6.5, 17], [6.75, 17.7], [7, 17], [7.25, 17.7], [7.5, 17], [7.75, 17.7], [8, 17], [8.25, 17.7], [8.5, 17], [8.75, 17.7], [9, 17], [9.25, 17.7], [9.5, 17], [9.75, 17.7], [10, 17], [10.25, 17.7], [10.5, 17], [10.75, 17.7], [11, 17]], [[4, 21], [4.25, 20.3], [4.5, 21], [4.75, 20.3], [5, 21], [5.25, 20.3], [5.5, 21], [5.75, 20.3], [6, 21]], [[8, 21], [8.25, 20.3], [8.5, 21], [8.75, 20.3], [9, 21], [9.25, 20.3], [9.5, 21], [9.75, 20.3], [10, 21]]], ledges: []},
+    {name: "ONE WAY", sx: 1.19, sy: 20.18, ox: 7.5, oy: 2.5, map: ["################", "#..............#", "#..............#", "#.....----.....#", "#..............#", "#..............#", "#.----....----.#", "#..............#", "#..............#", "#.....----.....#", "#..............#", "#..............#", "#.----....----.#", "#..............#", "#..............#", "#.....----.....#", "#..............#", "#..............#", "#.----....----.#", "#..............#", "#.....^^^^.....#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w......o.......w", "w.....llll.....w", "w..............w", "w..............w", "w.llll....llll.w", "w..............w", "w..............w", "w.....llll.....w", "w..............w", "w..............w", "w.llll....llll.w", "w..............w", "w..............w", "w.....llll.....w", "w..............w", "w..............w", "w.llll....llll.w", "w..............w", "wp....ssss.....w", "wwwwwwwwwwwwwwww"], saws: [{x: 7.5, y: 16.4, r: 0.7, ax: 5, ay: 0, p: 3, ph: 0}, {x: 7.5, y: 13.4, r: 0.7, ax: 5, ay: 0, p: 3, ph: 0.5}, {x: 7.5, y: 7.4, r: 0.7, ax: 5, ay: 0, p: 2.5, ph: 0}, {x: 12, y: 4.4, r: 0.7, ax: 0, ay: 1.2, p: 2, ph: 0}], fill: [[0, 0, 16, 1], [0, 1, 1, 20], [15, 1, 1, 20], [0, 21, 16, 1]], floors: [[1, 21, 15, 21]], edges: [[1, 1, 15, 1], [1, 1, 1, 21], [15, 1, 15, 21]], spikes: [[[6, 21], [6.25, 20.3], [6.5, 21], [6.75, 20.3], [7, 21], [7.25, 20.3], [7.5, 21], [7.75, 20.3], [8, 21], [8.25, 20.3], [8.5, 21], [8.75, 20.3], [9, 21], [9.25, 20.3], [9.5, 21], [9.75, 20.3], [10, 21]]], ledges: [[6, 3, 4], [2, 6, 4], [10, 6, 4], [6, 9, 4], [2, 12, 4], [10, 12, 4], [6, 15, 4], [2, 18, 4], [10, 18, 4]]},
+    {name: "CROSSFIRE", sx: 6.19, sy: 20.18, ox: 13.5, oy: 2.5, map: ["################", "#..............#", "#..............#", "#.......########", "#..............#", "#..............#", "#.######.......#", "#..............#", "#..............#", "#.......######.#", "#..............#", "#..............#", "#.######.......#", "#..............#", "#..............#", "#.......######.#", "#..............#", "#..............#", "#.######.......#", "#..............#", "#........^^^^^.#", "################"], mini: ["wwwwwwwwwwwwwwww", "w..............w", "w............o.w", "w.......wwwwwwww", "w..............w", "w..............w", "w.wwwwww.......w", "w..............w", "w..............w", "w.......wwwwww.w", "w..............w", "w..............w", "w.wwwwww.......w", "w..............w", "w..............w", "w.......wwwwww.w", "w..............w", "w..............w", "w.wwwwww.......w", "w..............w", "w.....p..sssss.w", "wwwwwwwwwwwwwwww"], saws: [{x: 8, y: 16.6, r: 0.7, ax: 3, ay: 0, p: 2, ph: 0}, {x: 8, y: 13.6, r: 0.7, ax: 3, ay: 0, p: 2, ph: 0.5}, {x: 8, y: 10.6, r: 0.7, ax: 3, ay: 0, p: 2, ph: 0}, {x: 8, y: 7.6, r: 0.7, ax: 3, ay: 0, p: 2, ph: 0.5}, {x: 5, y: 4.6, r: 0.7, ax: 3, ay: 0, p: 2, ph: 0.25}], fill: [[0, 0, 16, 1], [15, 1, 1, 2], [8, 3, 8, 1], [2, 6, 6, 1], [8, 9, 6, 1], [2, 12, 6, 1], [8, 15, 6, 1], [2, 18, 6, 1], [0, 1, 1, 20], [15, 4, 1, 17], [0, 21, 16, 1]], floors: [[8, 3, 15, 3], [2, 6, 8, 6], [8, 9, 14, 9], [2, 12, 8, 12], [8, 15, 14, 15], [2, 18, 8, 18], [1, 21, 15, 21]], edges: [[1, 1, 15, 1], [8, 4, 15, 4], [2, 7, 8, 7], [8, 10, 14, 10], [2, 13, 8, 13], [8, 16, 14, 16], [2, 19, 8, 19], [1, 1, 1, 21], [2, 6, 2, 7], [2, 12, 2, 13], [2, 18, 2, 19], [8, 6, 8, 7], [8, 12, 8, 13], [8, 18, 8, 19], [8, 3, 8, 4], [8, 9, 8, 10], [8, 15, 8, 16], [14, 9, 14, 10], [14, 15, 14, 16], [15, 1, 15, 3], [15, 4, 15, 21]], spikes: [[[9, 21], [9.25, 20.3], [9.5, 21], [9.75, 20.3], [10, 21], [10.25, 20.3], [10.5, 21], [10.75, 20.3], [11, 21], [11.25, 20.3], [11.5, 21], [11.75, 20.3], [12, 21], [12.25, 20.3], [12.5, 21], [12.75, 20.3], [13, 21], [13.25, 20.3], [13.5, 21], [13.75, 20.3], [14, 21]]], ledges: []},
+    {name: "LAST LEAP", sx: 1.19, sy: 20.18, ox: 1.5, oy: 4.5, map: ["################", "#...vvvv.......#", "#..............#", "#..............#", "#....^^..^^....#", "###########....#", "############...#", "############...#", "############...#", "############...#", "############>..#", "############>..#", "############...#", "############..<#", "############...#", "############...#", "#..............#", "#..............#", "#..............#", "#..............#", "#...^^^...^^^..#", "################"], mini: ["wwwwwwwwwwwwwwww", "w...ssss.......w", "w..............w", "w..............w", "wo...ss..ss....w", "wwwwwwwwwww....w", "wwwwwwwwwwww...w", "wwwwwwwwwwww...w", "wwwwwwwwwwww...w", "wwwwwwwwwwww...w", "wwwwwwwwwwwws..w", "wwwwwwwwwwwws..w", "wwwwwwwwwwww...w", "wwwwwwwwwwww..sw", "wwwwwwwwwwww...w", "wwwwwwwwwwww...w", "w..............w", "w..............w", "w..............w", "w..............w", "wp..sss...sss..w", "wwwwwwwwwwwwwwww"], saws: [{x: 7.5, y: 18.5, r: 0.8, ax: 0, ay: 1.5, p: 2, ph: 0}, {x: 8, y: 2.5, r: 0.7, ax: 0, ay: 1, p: 2, ph: 0.25}], fill: [[0, 0, 16, 1], [0, 1, 1, 4], [0, 5, 11, 1], [0, 6, 12, 10], [0, 16, 1, 5], [15, 1, 1, 20], [0, 21, 16, 1]], floors: [[1, 5, 11, 5], [11, 6, 12, 6], [1, 21, 15, 21]], edges: [[1, 1, 15, 1], [1, 16, 12, 16], [1, 1, 1, 5], [1, 16, 1, 21], [11, 5, 11, 6], [12, 6, 12, 16], [15, 1, 15, 21]], spikes: [[[4, 1], [4.25, 1.7], [4.5, 1], [4.75, 1.7], [5, 1], [5.25, 1.7], [5.5, 1], [5.75, 1.7], [6, 1], [6.25, 1.7], [6.5, 1], [6.75, 1.7], [7, 1], [7.25, 1.7], [7.5, 1], [7.75, 1.7], [8, 1]], [[5, 5], [5.25, 4.3], [5.5, 5], [5.75, 4.3], [6, 5], [6.25, 4.3], [6.5, 5], [6.75, 4.3], [7, 5]], [[9, 5], [9.25, 4.3], [9.5, 5], [9.75, 4.3], [10, 5], [10.25, 4.3], [10.5, 5], [10.75, 4.3], [11, 5]], [[4, 21], [4.25, 20.3], [4.5, 21], [4.75, 20.3], [5, 21], [5.25, 20.3], [5.5, 21], [5.75, 20.3], [6, 21], [6.25, 20.3], [6.5, 21], [6.75, 20.3], [7, 21]], [[10, 21], [10.25, 20.3], [10.5, 21], [10.75, 20.3], [11, 21], [11.25, 20.3], [11.5, 21], [11.75, 20.3], [12, 21], [12.25, 20.3], [12.5, 21], [12.75, 20.3], [13, 21]], [[12, 10], [12.7, 10.25], [12, 10.5], [12.7, 10.75], [12, 11], [12.7, 11.25], [12, 11.5], [12.7, 11.75], [12, 12]], [[15, 13], [14.3, 13.25], [15, 13.5], [14.3, 13.75], [15, 14]]], ledges: []}
+  ]
+  // rooms:end
+  let R = ROOMS[room]
+  let M = R.map
+
+  // ── the screen ──
+  let W = screenWidth ?? 400
+  let H = screenHeight ?? 800
+  let TOP = max(screenTop ?? 0, 12)
+  let BOT = screenInset ?? 0
+  let PIX = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  // the rooms screen: two columns of five
+  let cardTop = TOP + 118
+  let cardW = (W - 36) / 2
+  let cardH = min(140, (H - BOT - 60 - cardTop) / 5 - 8)
+  let mp = floor((cardH - 14) / 22 * 2) / 2
+
+  // the game screen: a bar, the room, the controls under it
+  let hudY = TOP + 46
+  let areaTop = hudY + 22
+  let T = floor(min((W - 12) / 16, (H - BOT - 150 - areaTop) / 22) * 2) / 2
+  let shake = deadAt >= 0 && gt - deadAt < 0.25 ? (1 - (gt - deadAt) / 0.25) * 4 : 0
+  let ox = (W - 16 * T) / 2
+  let oy = areaTop
+  // the room shakes for a moment as you die: an offset, which moves what's drawn without drawing it again
+  let shX = sin(gt * 80) * shake
+  let shY = cos(gt * 67) * shake * 0.6
+  let ctlTop = areaTop + 22 * T + 6
+  let ctlY = (ctlTop + H - BOT) / 2
+  let btnR = min(46, (H - BOT - ctlTop) / 2 - 8)
+  let saws = R.saws.map(s => {x: s.x + s.ax * sin(TAU * (rt / s.p + s.ph)), y: s.y + s.ay * sin(TAU * (rt / s.p + s.ph)), r: s.r, s: s})
+  let dead = deadAt >= 0
+  let runClock = "${fmtTime(floor(runT), "m:ss", "UTC")}.${pad(str(floor(runT * 100) % 100), 2, "0")}"
+  // the player's art, facing right: k outline, y body, w eye, b pupil, a scarf
+  let BODY = ["..kkk..", ".kyyyk.", "kyyyyyk", "kyyywbk", "kyyywbk", "kyyyyyk", "kaaaaak", ".kyyyk."]
+  let FEET = [".kk.kk.", "kk...kk", "..kkk.."]
+  let PPAL = {k: alpha(#000000, 0.85), y: yellow, w: #ffffff, b: #101010, a: red}
+  let MINI = {w: alpha(foreground, 0.55), s: red, l: alpha(foreground, 0.4), o: accent, p: yellow}
+  let pauseX = W - 30
+  let menuY = H * 0.36
+
+  every frame {
+    if !still {
+      gt = gt + dt
+      parts = parts.map(q => merge(q, {x: q.x + q.vx * dt, y: q.y + q.vy * dt, vy: q.vy + q.g * dt, t: q.t + dt})).filter(q => q.t < q.life)
+      if mode == "clear" && gt - clearAt > 2.2 {
+        if room < 9 {
+          room = room + 1
+          mode = "play"
+          respawn = true
+        } else {
+          mode = "done"
+        }
+      }
+      if mode == "play" {
+        let h = min(dt, 0.034)
+        if running {
+          runT = runT + h
+        }
+        if respawn || (deadAt >= 0 && gt - deadAt > 0.45) {
+          if respawn {
+            enterAt = gt
+          }
+          px = R.sx
+          py = R.sy
+          vx = 0
+          vy = 0
+          ground = true
+          coyote = COY
+          jbuf = 0
+          jpress = false
+          wlock = 0
+          wdir = 0
+          carry = false
+          facing = 1
+          rt = 0
+          deadAt = -1
+          respawn = false
+        } else if deadAt < 0 {
+          // inputs, jumps and speeds
+          let press = jpress
+          jpress = false
+          let jb0 = press ? JBUF : max(0, jbuf - h)
+          let wl0 = max(0, wlock - h)
+          let co0 = ground ? COY : max(0, coyote - h)
+          let dir = (inR ? 1 : 0) - (inL ? 1 : 0)
+          let cr0 = carry && dir == 0 && !ground
+          let acc = wl0 > 0 ? 0 : (ground ? ACC_G : (cr0 ? 0 : ACC_A))
+          let tgt = dir * RUN
+          let vxa = vx < tgt ? min(vx + acc * h, tgt) : max(vx - acc * h, tgt)
+          let canJ = jb0 > 0 && (ground || co0 > 0)
+          let canW = jb0 > 0 && !canJ && wdir != 0
+          let vy0 = canJ ? -JV : (canW ? -WJV : vy)
+          let vx0 = canW ? -wdir * WJX : vx
+          let vx1 = canW ? -wdir * WJX : vxa
+          let g = G * (vy0 < 0 && !inJ ? CUT : 1)
+          let cap = wdir != 0 && dir == wdir ? SLIDE : FALL
+          let vy1 = min(vy0 + g * h, cap)
+          let dx = (vx0 + vx1) / 2 * h
+          let dy = (min(vy0, cap) + vy1) / 2 * h
+          // across first, stopping at walls
+          let nx0 = px + dx
+          let r0 = floor(py + 0.01)
+          let r1 = floor(py + PH - 0.01)
+          let cR = floor(nx0 + PW)
+          let cL = floor(nx0)
+          let hitR = dx > 0 && (sub(M[r0], cR, cR + 1) == "#" || sub(M[r1], cR, cR + 1) == "#")
+          let hitL = dx < 0 && (sub(M[r0], cL, cL + 1) == "#" || sub(M[r1], cL, cL + 1) == "#")
+          let nx = hitR ? cR - PW - 0.001 : (hitL ? cL + 1.001 : nx0)
+          // then up or down: floors, ledges from above, ceilings
+          let ny0 = py + dy
+          let c0 = floor(nx + 0.01)
+          let c1 = floor(nx + PW - 0.01)
+          let rD = floor(ny0 + PH)
+          let d0 = sub(M[rD], c0, c0 + 1)
+          let d1 = sub(M[rD], c1, c1 + 1)
+          let land = dy > 0 && (d0 == "#" || d1 == "#" || ((d0 == "-" || d1 == "-") && py + PH <= rD + 0.001))
+          let rU = floor(ny0)
+          let bump = dy < 0 && (sub(M[rU], c0, c0 + 1) == "#" || sub(M[rU], c1, c1 + 1) == "#")
+          let ny = land ? rD - PH : (bump ? rU + 1 : ny0)
+          let vy2 = land || bump ? 0 : vy1
+          // standing on something, or against a wall
+          let rb = floor(ny + PH + 0.02)
+          let b0 = sub(M[rb], c0, c0 + 1)
+          let b1 = sub(M[rb], c1, c1 + 1)
+          let gnd = vy2 >= 0 && (b0 == "#" || b1 == "#" || ((b0 == "-" || b1 == "-") && ny + PH <= rb + 0.03))
+          let q0 = floor(ny + 0.01)
+          let q1 = floor(ny + PH - 0.01)
+          let wl = floor(nx - 0.08)
+          let wr = floor(nx + PW + 0.08)
+          let wd = gnd ? 0 : ((sub(M[q0], wl, wl + 1) == "#" || sub(M[q1], wl, wl + 1) == "#") ? -1 : ((sub(M[q0], wr, wr + 1) == "#" || sub(M[q1], wr, wr + 1) == "#") ? 1 : 0))
+          if gnd && !ground && vy > 7 {
+            landAt = gt
+            parts = take(parts + range(4).map(i => {x: nx + PW / 2, y: ny + PH, vx: (i - 1.5) * 1.6, vy: -1.2 - (i % 2) * 0.8, g: 6, t: 0, life: 0.3, c: 0}), 60)
+          }
+          if canW {
+            parts = take(parts + range(3).map(i => {x: wdir > 0 ? nx + PW : nx, y: ny + 0.3 + i * 0.2, vx: -wdir * (1 + i * 0.5), vy: 0.5, g: 2, t: 0, life: 0.3, c: 0}), 60)
+          }
+          px = nx
+          py = ny
+          vx = hitR || hitL ? 0 : vx1
+          vy = vy2
+          jbuf = canJ || canW ? 0 : jb0
+          coyote = gnd ? COY : (canJ ? 0 : co0)
+          wlock = canW ? WLOCK : wl0
+          wdir = wd
+          ground = gnd
+          carry = canW || (cr0 && !gnd)
+          facing = canW ? (vx1 > 0 ? 1 : -1) : (dir != 0 ? dir : facing)
+          rt = rt + h
+          // spikes, saws, and the way out
+          let ax0 = nx + 0.06
+          let ay0 = ny + 0.06
+          let ax1 = nx + PW - 0.06
+          let ay1 = ny + PH
+          let near = flatten([floor(ax0), floor(ax1)].map(c => [floor(ay0), floor(ay1)].map(r => {c: c, r: r, k: get(SPK, sub(M[r], c, c + 1) ?? ".", null)})))
+          let spiked = any(near, q => q.k != null && ax0 < q.c + q.k[2] && ax1 > q.c + q.k[0] && ay0 < q.r + q.k[3] && ay1 > q.r + q.k[1])
+          let sawn = any(R.saws, s => pow(clamp(s.x + s.ax * sin(TAU * (rt / s.p + s.ph)), ax0, ax1) - (s.x + s.ax * sin(TAU * (rt / s.p + s.ph))), 2)
+            + pow(clamp(s.y + s.ay * sin(TAU * (rt / s.p + s.ph)), ay0, ay1) - (s.y + s.ay * sin(TAU * (rt / s.p + s.ph))), 2) < pow(s.r * 0.82, 2))
+          if spiked || sawn || ny > 23 {
+            deadAt = gt
+            deaths = deaths + 1
+            haptic("strong")
+            let st = stains[room] ?? []
+            let mark = st + [{x: round(nx + PW / 2, 2), y: round(ny + PH / 2, 2), s: random(1000)}]
+            stains = set(stains, room, drop(mark, max(0, len(mark) - 30)))
+            parts = take(parts + range(14).map(i => {x: nx + PW / 2, y: ny + PH / 2, vx: cos(i * 0.449) * (3 + (i % 3) * 2.5), vy: sin(i * 0.449) * (3 + (i % 3) * 2.5) - 3, g: 22, t: 0, life: 0.6, c: 1}), 60)
+          } else if abs(nx + PW / 2 - R.ox) < 0.6 && abs(ny + PH / 2 - R.oy) < 0.7 {
+            mode = "clear"
+            clearAt = gt
+            lastTime = rt
+            newBest = (best[room] ?? 0) == 0 || rt < best[room]
+            if newBest {
+              best = set(best, room, round(rt, 2))
+            }
+            runDone = running && room == 9
+            if runDone && (bestRun == 0 || runT < bestRun) {
+              bestRun = round(runT, 2)
+            }
+            parts = take(parts + range(16).map(i => {x: R.ox, y: R.oy, vx: cos(i * 0.3927) * 5, vy: sin(i * 0.3927) * 5, g: 0, t: 0, life: 0.7, c: 2}), 60)
+          }
+        }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    // behind everything: stars, and a faint grid drifting by
+    Shader {
+      fill: true
+      fallback: background
+      uniforms: {
+        wdp: W,
+        bg: background,
+        fg: foreground,
+        ca: accent
+      }
+      code: """
+        uniform float wdp;
+        uniform half4 bg;
+        uniform half4 fg;
+        uniform half4 ca;
+        float h21(float2 q) { return fract(sin(dot(q, float2(127.1, 311.7))) * 43758.5453); }
+        half4 main(float2 p) {
+          float k = size.x / wdp;
+          float2 q = p / k;
+          float Hd = size.y / k;
+          half3 col = mix(bg.rgb * half(0.5), bg.rgb * half(0.95), half(q.y / Hd));
+          for (int i = 0; i < 3; i++) {
+            float fi = float(i);
+            float cell = 22.0 + fi * 12.0;
+            float sp = 2.5 * (1.0 + fi * 1.6);
+            float2 s = float2(q.x + time * sp, q.y + fi * 37.0);
+            float2 id = floor(s / cell);
+            float r = h21(id + fi * 7.0);
+            if (r > 0.6) {
+              float2 c = (id + float2(h21(id + 3.1), h21(id + 5.7))) * cell;
+              float dd = length(s - c);
+              float tw = 0.6 + 0.4 * sin(time * (2.0 + r * 4.0) + r * 50.0);
+              float sz = 0.5 + fi * 0.4;
+              col += fg.rgb * half(smoothstep(sz + 0.9, sz, dd) * tw * (0.3 + fi * 0.25));
+            }
+          }
+          float2 g = q + float2(time * 3.0, time * 1.5);
+          float gl = min(abs(fract(g.x / 30.0) - 0.5), abs(fract(g.y / 30.0) - 0.5));
+          col += ca.rgb * half(smoothstep(0.04, 0.0, gl) * 0.06);
+          return half4(col, 1.0);
+        }
+      """
+    }
+
+    // Each screen is a Box that takes the touches, over canvases that only draw: what stays put (the list, the
+    // room's walls) is in a canvas of its own, which isn't drawn anew each frame, and what moves in another.
+    if mode == "rooms" {
+      // ── the rooms ──
+      Box {
+        fill: true
+        ripple: false
+        onTap: {
+          let col = x > W / 2 ? 1 : 0
+          let i = floor((y - cardTop) / (cardH + 8)) * 2 + col
+          if y >= cardTop && i >= 0 && i < 10 && i < unlocked {
+            room = i
+            running = i == 0
+            runT = 0
+            parts = []
+            respawn = true
+            mode = "play"
+          }
+        }
+        Canvas {
+          fill: true
+          text("DIE", W / 2 - 52 + 3, TOP + 58 + 3, size: 28, align: center, color: alpha(#000000, 0.6), font: PIX)
+          text("DIE", W / 2 - 52, TOP + 58, size: 28, align: center, color: red, font: PIX)
+          text("TRYING", W / 2 + 50 + 3, TOP + 58 + 3, size: 18, align: center, color: alpha(#000000, 0.6), font: PIX)
+          text("TRYING", W / 2 + 50, TOP + 58, size: 18, align: center, color: foreground, font: PIX)
+          text("DEATHS ${deaths}    RUN ${bestRun > 0 ? fmtTime(floor(bestRun), "m:ss", "UTC") + "." + pad(str(floor(bestRun * 100) % 100), 2, "0") : "-:--.--"}", W / 2, TOP + 92, size: 8, align: center, color: muted, font: PIX)
+          for i in range(10) {
+            let cx = 12 + (i % 2) * (cardW + 12)
+            let cy = cardTop + floor(i / 2) * (cardH + 8)
+            let open = i < unlocked
+            let Rm = ROOMS[i]
+            rect(cx, cy, cardW, cardH, fill: alpha(background, open ? 0.8 : 0.55), radius: 6 * corners)
+            rect(cx, cy, cardW, cardH, stroke: best[i] > 0 ? alpha(yellow, 0.7) : alpha(foreground, open ? 0.3 : 0.12), width: best[i] > 0 ? 2 : 1, radius: 6 * corners)
+            layer(open ? 1 : 0.3) {
+              sprite(Rm.mini, cx + 7, cy + 7, mp, palette: MINI)
+              for sw in Rm.saws {
+                circle(cx + 7 + sw.x * mp, cy + 7 + sw.y * mp, sw.r * mp, fill: alpha(foreground, 0.75))
+              }
+              for st in stains[i] ?? [] {
+                rect(cx + 7 + st.x * mp - mp / 2, cy + 7 + st.y * mp - mp / 2, mp, mp, fill: alpha(yellow, 0.8))
+              }
+            }
+            let tx = cx + 16 * mp + 16
+            text(pad(str(i + 1), 2, "0"), tx, cy + 18, size: 14, color: open ? yellow : muted, font: PIX)
+            text(open ? Rm.name : "LOCKED", tx, cy + 40, size: 7, color: open ? foreground : muted, font: PIX)
+            if open && len(stains[i] ?? []) > 0 {
+              text("${len(stains[i])}${len(stains[i]) >= 30 ? "+" : ""} SPLATS", tx, cy + 56, size: 6, color: muted, font: PIX)
+            }
+            text(best[i] > 0 ? "${fixed(best[i], 2)}s" : (open ? "--.--" : ""), tx, cy + cardH - 16, size: 9, color: best[i] > 0 ? green : muted, font: PIX)
+          }
+          text("ROOM 1 ON TO 10 SETS A RUN TIME", W / 2, cardTop + 5 * (cardH + 8) + 12, size: 7, align: center, color: muted, font: PIX)
+        }
+        Canvas {
+          fill: true
+          path(flatten(range(floor(H / 6) + 1).map(i => [[-4, i * 6], [W + 4, i * 6], [W + 4, i * 6 + 3], [-4, i * 6 + 3]])), stroke: alpha(#000000, 0.14), width: 1)
+        }
+      }
+    } else {
+      // ── a room being played ──
+      Box {
+        fill: true
+        // every finger: held buttons for running and jumping, and a new finger is a press
+        onTouch: {
+          let fresh = touches.filter(f => !any(ids, i => i == f.id))
+          ids = touches.map(f => f.id)
+          inL = any(touches, f => f.y > ctlTop && f.x < W * 0.25)
+          inR = any(touches, f => f.y > ctlTop && f.x >= W * 0.25 && f.x < W * 0.5)
+          inJ = any(touches, f => f.y > ctlTop && f.x >= W * 0.5)
+          if len(fresh) > 0 {
+            let f = fresh[0]
+            if mode == "play" {
+              if any(fresh, q => q.y > ctlTop && q.x >= W * 0.5) {
+                jpress = true
+              }
+              if f.y < hudY + 18 && f.x > W - 60 {
+                mode = "pause"
+              }
+            } else if mode == "pause" {
+              let b = floor((f.y - menuY + 29) / 58)
+              if abs(f.x - W / 2) < 110 && b == 0 {
+                mode = "play"
+              } else if abs(f.x - W / 2) < 110 && b == 1 {
+                running = false
+                respawn = true
+                mode = "play"
+              } else if abs(f.x - W / 2) < 110 && b == 2 {
+                running = false
+                mode = "rooms"
+              }
+            } else if mode == "clear" && gt - clearAt > 0.5 {
+              clearAt = gt - 10
+            } else if mode == "done" {
+              let b = floor((f.y - menuY - 29) / 58)
+              if abs(f.x - W / 2) < 110 && b == 0 {
+                running = false
+                mode = "rooms"
+              } else if abs(f.x - W / 2) < 110 && b == 1 {
+                room = 0
+                running = true
+                runT = 0
+                parts = []
+                respawn = true
+                mode = "play"
+              }
+            }
+          }
+        }
+        // the room as it stands: backdrop, walls, outline, ledges, spikes, saw tracks, splats
+        Canvas {
+          fill: true
+          offset: [shX, shY]
+          rect(ox - 3, oy - 3, 16 * T + 6, 22 * T + 6, fill: alpha(#000000, 0.35), radius: 4)
+          for f in R.fill {
+            let rx = ox + f[0] * T
+            let ry = oy + f[1] * T
+            let rw = f[2] * T
+            let rh = f[3] * T
+            rect(rx, ry, rw, rh, fill: mix(background, foreground, 0.13))
+            // a hatch across the wall: one zigzag line, its turns outside the clip
+            clip(rx, ry, rw, rh) {
+              path(flatten(range(ceil((rw + rh) / (T * 0.5)) + 1).map(k => k % 2 == 0 ? [[rx + k * T * 0.5, ry - 2], [rx + k * T * 0.5 - rh - 4, ry + rh + 2]] : [[rx + k * T * 0.5 - rh - 4, ry + rh + 2], [rx + k * T * 0.5, ry - 2]])), stroke: alpha(#000000, 0.22), width: 2)
+            }
+          }
+          for e in R.edges {
+            line(ox + e[0] * T, oy + e[1] * T, ox + e[2] * T, oy + e[3] * T, stroke: alpha(foreground, 0.35), width: 2, cap: square)
+          }
+          for e in R.floors {
+            line(ox + e[0] * T, oy + e[1] * T + 1, ox + e[2] * T, oy + e[3] * T + 1, stroke: accent, width: 3, cap: square)
+          }
+          for l in R.ledges {
+            rect(ox + l[0] * T, oy + l[1] * T, l[2] * T, T * 0.28, fill: alpha(accent, 0.75), radius: 2)
+          }
+          for s in R.spikes {
+            path(s.map(p => [ox + p[0] * T, oy + p[1] * T]), closed: true, fill: red)
+          }
+          for s in R.saws {
+            if s.ax != 0 || s.ay != 0 {
+              line(ox + (s.x - s.ax) * T, oy + (s.y - s.ay) * T, ox + (s.x + s.ax) * T, oy + (s.y + s.ay) * T, stroke: alpha(foreground, 0.2), width: 3, cap: round)
+            }
+          }
+          for st in stains[room] ?? [] {
+            let sx = ox + st.x * T
+            let sy = oy + st.y * T
+            circle(sx, sy, T * 0.3, fill: alpha(yellow, 0.75))
+            for k in range(3) {
+              circle(sx + cos(hash(st.s, k) * 6.28) * T * (0.32 + hash(st.s, k, 1) * 0.3), sy + sin(hash(st.s, k) * 6.28) * T * (0.32 + hash(st.s, k, 1) * 0.3), T * (0.06 + hash(st.s, k, 2) * 0.1), fill: alpha(yellow, 0.75))
+            }
+          }
+        }
+        // what moves: the way out, the saws, the player, sparks
+        Canvas {
+          fill: true
+          offset: [shX, shY]
+          circle(ox + R.ox * T, oy + R.oy * T, T * (0.62 + sin(gt * 4) * 0.05), fill: alpha(accent, 0.25))
+          for k in range(3) {
+            arc(ox + R.ox * T, oy + R.oy * T, T * (0.22 + k * 0.14), gt * (k % 2 == 0 ? 280 : -220) + k * 70, 240, stroke: [foreground, cyan, accent][k], width: 2, cap: round)
+          }
+          for s in saws {
+            let cx = ox + s.x * T
+            let cy = oy + s.y * T
+            path(range(24).map(i => [cx + cos(i * 0.2618 + gt * 14) * s.r * T * (i % 2 == 0 ? 1 : 0.74), cy + sin(i * 0.2618 + gt * 14) * s.r * T * (i % 2 == 0 ? 1 : 0.74)]), closed: true, fill: mix(foreground, background, 0.15))
+            circle(cx, cy, s.r * T * 0.45, fill: mix(background, foreground, 0.25))
+            circle(cx, cy, s.r * T * 0.16, fill: red)
+          }
+          // the player: squashed on landing, stretched in a jump, a scarf behind
+          if !dead {
+            let bx = ox + (px + PW / 2) * T
+            let by = oy + (py + PH) * T
+            // an art pixel: the sprite is drawn a little wider than the player's box, which is what hits
+            let ap = PW * T / 6.2
+            let land = gt - landAt < 0.14 ? 1 - (gt - landAt) / 0.14 : 0
+            let st = ground ? 0 : clamp(abs(vy) / 45, 0, 0.16)
+            let sy = (1 + st) * (1 - land * 0.22)
+            let sx = (1 - st * 0.6) * (1 + land * 0.22) * (wdir != 0 && vy > 0 ? 0.88 : 1)
+            let feet = ground ? (abs(vx) > 0.5 ? floor(gt * 12) % 2 : 0) : 2
+            path([[bx - facing * ap * 2.5, by - ap * 2.5], [bx - facing * ap * 4.5, by - ap * 2.8 + sin(gt * 18) * ap * 0.8 - clamp(vy, -10, 10) * ap * 0.12], [bx - facing * ap * 6.5, by - ap * 2.2 + sin(gt * 18 + 1.5) * ap * 1.1 - clamp(vy, -10, 10) * ap * 0.25]], stroke: red, width: ap * 1.2, cap: round)
+            scale(sx * facing, sy, bx, by) {
+              sprite(BODY + [FEET[feet]], bx - 3.5 * ap, by - 9 * ap, ap, palette: PPAL)
+            }
+          }
+          for q in parts {
+            let a = 1 - q.t / q.life
+            rect(ox + q.x * T - 2, oy + q.y * T - 2, q.c == 1 ? 5 : 3, q.c == 1 ? 5 : 3, fill: alpha(q.c == 1 ? yellow : (q.c == 2 ? accent : foreground), q.c == 0 ? a * 0.6 : a))
+          }
+        }
+        // the controls, lit while held
+        Canvas {
+          fill: true
+          for b in [{x: W * 0.13, on: inL, k: -1}, {x: W * 0.37, on: inR, k: 1}] {
+            circle(b.x, ctlY, btnR, fill: alpha(foreground, b.on ? 0.3 : 0.1))
+            circle(b.x, ctlY, btnR, stroke: alpha(foreground, 0.35), width: 2)
+            path([[b.x + b.k * btnR * 0.38, ctlY], [b.x - b.k * btnR * 0.22, ctlY - btnR * 0.36], [b.x - b.k * btnR * 0.22, ctlY + btnR * 0.36]], closed: true, fill: foreground)
+          }
+          circle(W * 0.76, ctlY, btnR * 1.15, fill: alpha(accent, inJ ? 0.55 : 0.22))
+          circle(W * 0.76, ctlY, btnR * 1.15, stroke: accent, width: 2)
+          text("JUMP", W * 0.76, ctlY, size: 10, align: center, color: foreground, font: PIX)
+          rect(pauseX - 15, hudY - 13, 30, 26, fill: alpha(foreground, 0.12), radius: 5)
+          rect(pauseX - 6, hudY - 6, 4, 12, fill: foreground)
+          rect(pauseX + 2, hudY - 6, 4, 12, fill: foreground)
+          text("${pad(str(room + 1), 2, "0")} ${R.name}", 14, hudY, size: 9, color: foreground, font: PIX)
+        }
+        // the clock, the room's name as it starts, and paused, cleared or done
+        Canvas {
+          fill: true
+          text(running ? runClock : "${fixed(rt, 2)}", W - 62, hudY, size: 9, align: end, color: running ? yellow : foreground, font: PIX)
+          if best[room] > 0 {
+            text("BEST ${fixed(best[room], 2)}", W - 62, hudY + 15, size: 6, align: end, color: muted, font: PIX)
+          }
+          if mode == "play" && gt - enterAt < 1.3 && rt < 1.3 {
+            let a = clamp((1.3 - (gt - enterAt)) * 3, 0, 1)
+            rect(ox, oy + 9 * T, 16 * T, 4 * T, fill: alpha(#000000, 0.5 * a))
+            text("ROOM ${room + 1}", W / 2, oy + 10.3 * T, size: 10, align: center, color: alpha(yellow, a), font: PIX)
+            text(R.name, W / 2, oy + 11.8 * T, size: 16, align: center, color: alpha(foreground, a), font: PIX)
+          }
+          if mode == "pause" {
+            rect(0, 0, W, H, fill: alpha(#000000, 0.6))
+            text("PAUSED", W / 2, menuY - 70, size: 22, align: center, color: yellow, font: PIX)
+            for b, i in ["RESUME", "RESTART ROOM", "ROOMS"] {
+              rect(W / 2 - 110, menuY + i * 58 - 22, 220, 44, fill: alpha(background, 0.9), radius: 6 * corners)
+              rect(W / 2 - 110, menuY + i * 58 - 22, 220, 44, stroke: i == 0 ? accent : alpha(foreground, 0.3), width: 2, radius: 6 * corners)
+              text(b, W / 2, menuY + i * 58, size: 10, align: center, color: foreground, font: PIX)
+            }
+          } else if mode == "clear" {
+            let a = clamp((gt - clearAt) * 5, 0, 1)
+            rect(0, oy + 8 * T, W, 6 * T, fill: alpha(#000000, 0.6 * a))
+            text("CLEAR!", W / 2, oy + 9.6 * T, size: 22, align: center, color: alpha(green, a), font: PIX)
+            text("${fixed(lastTime, 2)}s", W / 2, oy + 11.4 * T, size: 12, align: center, color: alpha(foreground, a), font: PIX)
+            text(newBest ? (floor(gt * 5) % 2 == 0 ? "NEW BEST" : "") : "BEST ${fixed(best[room], 2)}s", W / 2, oy + 12.8 * T, size: 9, align: center, color: alpha(yellow, a), font: PIX)
+          } else if mode == "done" {
+            rect(0, 0, W, H, fill: alpha(#000000, 0.65))
+            text("YOU MADE IT", W / 2, menuY - 90, size: 18, align: center, color: green, font: PIX)
+            text(runDone ? "RUN ${runClock}" : "ALL TEN ROOMS", W / 2, menuY - 50, size: 12, align: center, color: foreground, font: PIX)
+            text(runDone && bestRun == round(runT, 2) ? "NEW BEST RUN!" : (bestRun > 0 ? "BEST RUN ${fmtTime(floor(bestRun), "m:ss", "UTC")}.${pad(str(floor(bestRun * 100) % 100), 2, "0")}" : ""), W / 2, menuY - 24, size: 9, align: center, color: yellow, font: PIX)
+            text("${deaths} DEATHS SO FAR", W / 2, menuY + 2, size: 8, align: center, color: muted, font: PIX)
+            for b, i in ["ROOMS", "PLAY AGAIN"] {
+              rect(W / 2 - 110, menuY + 58 + i * 58 - 22, 220, 44, fill: alpha(background, 0.9), radius: 6 * corners)
+              rect(W / 2 - 110, menuY + 58 + i * 58 - 22, 220, 44, stroke: alpha(foreground, 0.3), width: 2, radius: 6 * corners)
+              text(b, W / 2, menuY + 58 + i * 58, size: 10, align: center, color: foreground, font: PIX)
+            }
+          }
+        }
+      }
+    }
+  }
+}

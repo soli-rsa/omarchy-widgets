@@ -1,8 +1,8 @@
 app "bandplan-dl" {
   meta {
     owl: 10
-    description: "Amateurfunk-Bandplan für Deutschland nach IARU Region 1 und AFuV. KW, 6 m, 2 m, 70 cm und 23 cm, mit Klasse, Betriebsart und Frequenz-Check."
-    version: "1.1"
+    description: "Amateur radio band plan for Germany after IARU Region 1 and the AFuV: HF, 6 m, 2 m, 70 cm and 23 cm, with license class, mode and a frequency check. In German"
+    version: "1.1.1"
     license: "MIT"
     category: "productivity"
   }

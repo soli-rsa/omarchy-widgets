@@ -1,4 +1,4 @@
-widget "kipas angin" {
+widget "fan" {
   size: 1x1
   minSize: 1x1
   padding: 4
@@ -6,8 +6,8 @@ widget "kipas angin" {
 
   meta {
     owl: 21
-    description: "Kipas angin 1x1 yang berputar: makin panas perangkat, makin kencang putarannya."
-    version: "1.0"
+    description: "A spinning 1x1 fan: the hotter the device, the faster it spins."
+    version: "1.0.1"
     license: "MIT"
     category: "system"
   }

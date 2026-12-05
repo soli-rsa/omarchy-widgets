@@ -229,7 +229,13 @@ public class OwlOracle {
     java.lang.reflect.Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
     f.setAccessible(true);
     sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
-    java.lang.reflect.Field d = kotlin.random.Random.class.getDeclaredField("defaultRandom");
+    // Newer Kotlin keeps it in PlatformRandomKt (2.5, the jar since launcher 1.16.0), older ones in Random.
+    java.lang.reflect.Field d;
+    try {
+      d = Class.forName("kotlin.random.PlatformRandomKt").getDeclaredField("defaultRandom");
+    } catch (ClassNotFoundException | NoSuchFieldException e) {
+      d = kotlin.random.Random.class.getDeclaredField("defaultRandom");
+    }
     u.putObject(u.staticFieldBase(d), u.staticFieldOffset(d), new Fixed());
   }
 

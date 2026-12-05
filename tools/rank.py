@@ -2,12 +2,12 @@
 """Ranks the store's widgets, or with --apps its apps and --faces its faces, by pairwise
 AI judgment and writes that model's rank file, best first, with each one's Elo.
 
-Each model has its own votes and its own rank file; the store shows the average of
-each model's stars, and each model's own in the rating's dialog.
-Claude Sonnet is the default, and the one CI publishes the catalog in: rank.txt
-(rank-apps.txt, rank-faces.txt) and tools/rank-votes.jsonl (rank-apps-votes.jsonl,
-rank-faces-votes.jsonl). Another model, passed with --model, keeps its set under
-rankings/<model>/ with the same file names. The two are never fitted together.
+Each model has its own votes and its own rank file in rankings/<model>/: rank.txt
+(rank-apps.txt, rank-faces.txt) and rank-votes.jsonl (rank-apps-votes.jsonl,
+rank-faces-votes.jsonl). The store shows the average of each model's stars, and each
+model's own in the rating's dialog. Claude Sonnet is the default, and the one CI
+publishes the catalog in; another model is passed with --model. Two models' votes are
+never fitted together.
 
 The judge is shown two widgets side by side, in tokyo-night and at their real size
 next to each other, each with the full screen it opens beneath it when it has one
@@ -35,7 +35,7 @@ screen.
   tools/rank.py --faces ...                any of the above for the faces
   tools/rank.py --screens ...              pair only widgets that open a full screen (a screen block);
                                            their votes join the rest and the whole rank file is refitted
-  tools/rank.py --model grok-4.7 ...       the same, judged by Grok, into rankings/grok-4.7/
+  tools/rank.py --model grok-4.7 ...       the same, judged by Grok
 
 Runs the judge 8 at a time; a round over every widget is about 170 calls, over
 every app or face about 50. Grok sends a few pair images in one call, at low
@@ -63,7 +63,7 @@ def take_opt(flag):
     return value
 
 
-# claude-sonnet is the set CI publishes. Any grok model is a separate set under rankings/<id>/.
+# claude-sonnet is the set CI publishes. Any grok model is a separate set; each is in rankings/<id>/.
 MODEL_ID = take_opt("--model") or CLAUDE
 if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,40}", MODEL_ID):
     sys.exit(f"model id {MODEL_ID!r} should look like claude-sonnet or grok-4.7")
@@ -81,15 +81,9 @@ for flag in ("--apps", "--faces", "--screens"):
         sys.argv.remove(flag)
 KIND = "apps" if APPS else "faces" if FACES else "widgets"
 SUFFIX = "" if KIND == "widgets" else f"-{KIND}"
-if MODEL_ID == CLAUDE:
-    VOTES = f"{REPO}/tools/rank{SUFFIX}-votes.jsonl"
-    RANK = f"{REPO}/rank{SUFFIX}.txt"
-    IMG = f"{REPO}/collage/rank{SUFFIX}"
-else:
-    base = f"{REPO}/rankings/{MODEL_ID}"
-    VOTES = f"{base}/rank{SUFFIX}-votes.jsonl"
-    RANK = f"{base}/rank{SUFFIX}.txt"
-    IMG = f"{REPO}/collage/rank{SUFFIX}-{MODEL_ID}"
+VOTES = f"{REPO}/rankings/{MODEL_ID}/rank{SUFFIX}-votes.jsonl"
+RANK = f"{REPO}/rankings/{MODEL_ID}/rank{SUFFIX}.txt"
+IMG = f"{REPO}/collage/rank{SUFFIX}" + ("" if MODEL_ID == CLAUDE else f"-{MODEL_ID}")
 THEME = "tokyo-night"
 BOX = 560
 QS = ("looks", "useful")

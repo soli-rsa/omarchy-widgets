@@ -1,7 +1,7 @@
-widget "red" {
+widget "network" {
   size: 3x3
   minSize: 3x2
-  meta { owl: 5; description: "IP local, IP externa y nombre de la red. Toca una IP para copiarla; abre la pantalla para ver más y poner el nombre de la red."; version: "1.0"; license: "MIT"; category: "system" }
+  meta { owl: 5; description: "Local IP, public IP and the network's name. Tap an IP to copy it; open the screen for more and to name the network. In Spanish"; version: "1.0.1"; license: "MIT"; category: "system" }
 
   requires { pacman: ["iproute2"] }
 

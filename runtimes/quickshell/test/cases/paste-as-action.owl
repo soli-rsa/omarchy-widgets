@@ -1,0 +1,4 @@
+widget "x" {
+  meta { owl: 29 }
+  Button { text: "a"; onTap: paste() }
+}

@@ -1,5 +1,5 @@
-widget "led falante" {
-  meta { owl: 19; description: "Painel de LED estilo relógio digital: digite letras, números, palavras ou frases; aparece em LED e fala em voz alta; a voz vem do Google Tradutor (precisa de internet, o texto é enviado ao Google)"; version: "1.0.1"; license: "MIT"; category: "fun" }
+widget "talking led" {
+  meta { owl: 19; description: "An LED panel like a digital clock's: type letters, numbers, words or sentences; they show in LEDs and are read aloud by Google Translate's voice (needs internet, the text is sent to Google)"; version: "1.0.2"; license: "MIT"; category: "fun" }
   size: 6x6
   minSize: 4x5
   padding: 0

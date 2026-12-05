@@ -1,10 +1,10 @@
-widget "falar" {
+widget "speak" {
   size: 6x5
   minSize: 6x5
   meta {
     owl: 12
-    description: "Prancha de comunicação: toque nas figuras, monte a frase e dê play. Voz feminina do Google Tradutor (envia a frase ao Google, precisa de internet); masculina (espeak-ng) funciona offline."
-    version: "2.4.1"
+    description: "Communication board: tap the pictures, build the sentence and press play. A female voice from Google Translate (sends the sentence to Google, online) or a male one (espeak-ng, offline). In Portuguese"
+    version: "2.4.2"
     license: "MIT"
     category: "productivity"
   }

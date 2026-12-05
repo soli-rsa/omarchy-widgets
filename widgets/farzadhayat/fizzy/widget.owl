@@ -1,45 +1,105 @@
 widget "fizzy" {
-  // Your open Fizzy cards (fizzy.do, by 37signals), newest activity first; tap one to open it.
+  // Your open Fizzy cards (fizzy.do, by 37signals), latest activity first.
   // Token: Fizzy > your profile > API > Personal access tokens (read + write, to close and add cards).
   // It's typed in on the phone and kept encrypted, never in this file.
-  meta { description: "Open cards from your Fizzy boards, with a personal access token kept encrypted on the phone"; version: "1.0.1"; license: "MIT"; category: "dev"; owl: 12 }
+  meta { description: "Your open Fizzy cards by board and column: golden and stalled views, search, close with undo, quick add, and a demo to try it first"; version: "2.0.1"; license: "MIT"; category: "dev"; owl: 17 }
   size: 6x5
   minSize: 3x3
 
   state token = null secret
-  // Board name to show, or "" for all boards.
-  state board = ""
+  // Sample cards instead of an account: to try the widget, and for screenshots.
+  state demo = false persist
+  state demoAdded = []
+  // Which of your Fizzy accounts, when you're in several.
+  state acctIx = 0 persist
+  // Filters, kept across restarts. board is a board's name, "" for all of them.
+  state board = "" persist
+  state mine = false persist
+  // Which of Fizzy's views: "all", "golden", "stalled" or "postponing_soon".
+  state index = "all" persist
+  // A column id, or "" for any (only with a board picked).
+  state col = ""
+  state q = ""
   // Card numbers closed here, hidden at once: the next fetch may still list them.
   state done = []
-  // post's answer: {ok, code, out}. Starts at 0 so the first answer counts as a change.
+  // post's answers: {ok, code, out}. Start at 0 so the first answer counts as a change.
   state closed = 0
   state reopened = 0
-  state problem = ""
-  // Only cards assigned to me.
-  state mine = false
-  // Column id to show, or "" for any column (only with a board picked).
-  state col = ""
   state added = 0
+  state problem = ""
   // The card just closed, offered for undo: {number, title}, or null.
   state last = null
+  state lastAge = 0
 
   source now = clock every 1m
+
+  // ---- account ------------------------------------------------------------
   source me = http(token == null ? null : "https://app.fizzy.do/my/identity", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 30m json status
-  // The account slug comes as "/123456"; the digits go through enc() between fixed path parts.
-  let uid = me == null || me.out == null ? null : me.out.accounts[0].user.id
-  let acct = me == null || me.out == null ? null : replace(me.out.accounts[0].slug, "/", "")
+  let accounts = demo || me == null || me.out == null ? [] : me.out.accounts ?? []
+  let ai = clamp(acctIx, 0, max(len(accounts) - 1, 0))
+  let uid = len(accounts) == 0 ? null : accounts[ai].user.id
+  // The account slug comes as "/123456"; it goes through enc() between fixed path parts.
+  let acct = len(accounts) == 0 ? null : replace(accounts[ai].slug, "/", "")
+
+  // ---- boards and columns -------------------------------------------------
   source blist = http(acct == null ? null : "https://app.fizzy.do/${enc(acct)}/boards", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 10m json status
-  let boards = blist == null || !blist.ok ? [] : blist.out
+  // ---- the demo's made-up boards and cards ----------------------------------
+  let demoBoards = [{id: "d1", name: "Website"}, {id: "d2", name: "Mobile app"}, {id: "d3", name: "Ideas"}]
+  let demoCols = [{id: "c1", name: "Doing", color: {name: "Lime"}}, {id: "c2", name: "Review", color: {name: "Violet"}}, {id: "c3", name: "Blocked", color: {name: "Pink"}}]
+  let demoAll = demoAdded + [
+    {id: "x1", number: 42, title: "Redesign the pricing page", golden: true, mine: true, stalled: false, ago: 900, tags: ["design"], board: demoBoards[0], column: demoCols[0]},
+    {id: "x2", number: 41, title: "Fix the signup email landing in spam", golden: false, mine: true, stalled: false, ago: 7200, tags: ["bug", "email"], board: demoBoards[0], column: demoCols[2]},
+    {id: "x3", number: 39, title: "Dark mode for settings", golden: false, mine: false, stalled: false, ago: 18000, tags: ["ui"], board: demoBoards[1], column: demoCols[1]},
+    {id: "x4", number: 37, title: "Offline mode: cache the last 50 items", golden: true, mine: false, stalled: false, ago: 90000, tags: [], board: demoBoards[1], column: demoCols[0]},
+    {id: "x5", number: 35, title: "Write the launch blog post", golden: false, mine: true, stalled: true, ago: 400000, tags: ["writing"], board: demoBoards[0], column: null},
+    {id: "x6", number: 33, title: "Weekly digest email for teams", golden: false, mine: false, stalled: true, ago: 700000, tags: [], board: demoBoards[2], column: null},
+    {id: "x7", number: 31, title: "Keyboard shortcuts cheat sheet", golden: false, mine: false, stalled: false, ago: 1200000, tags: ["docs"], board: demoBoards[2], column: null}
+  ]
+
+  let boards = demo ? demoBoards : blist == null || !blist.ok ? [] : blist.out
   let bobj = board == "" ? null : boards.find(b => b.name == board)
   source cols = http(acct == null || bobj == null ? null : "https://app.fizzy.do/${enc(acct)}/boards/${enc(bobj.id)}/columns", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 10m json status
-  let colList = bobj == null || cols == null || !cols.ok ? [] : cols.out
-  let colObj = col == "" ? null : colList.find(k => k.id == col)
-  let colName = colObj == null ? null : colObj.name
-  source feed = http(acct == null ? null : mine && uid != null ? (col != "" ? "https://app.fizzy.do/${enc(acct)}/cards?assignee_ids%5B%5D=${enc(uid)}&column_ids%5B%5D=${enc(col)}" : "https://app.fizzy.do/${enc(acct)}/cards?assignee_ids%5B%5D=${enc(uid)}") : (col != "" ? "https://app.fizzy.do/${enc(acct)}/cards?column_ids%5B%5D=${enc(col)}" : "https://app.fizzy.do/${enc(acct)}/cards"), {Authorization: "Bearer ${token}", Accept: "application/json"}) every 2m json status
-  let all = feed == null || !feed.ok ? [] : feed.out.filter(c => !contains(done, c.number))
-  let cards = bobj == null ? all : all.filter(c => c.board.id == bobj.id)
-  let status = token == null ? "" : me == null ? "loading…" : me.code == 401 ? "Fizzy doesn't take this token" : feed == null ? "loading…" : feed.ok ? "${len(cards)} open" : "couldn't load (${feed.code})"
+  let colList = demo ? (bobj == null ? [] : demoCols) : bobj == null || cols == null || !cols.ok ? [] : cols.out
 
+  // ---- cards --------------------------------------------------------------
+  // Assignee and view are asked of Fizzy; board and column are picked here, so
+  // every board's chip can show its count. Fizzy hands cards out in pages (the
+  // first ones short), so the next page is asked for while the last one had any.
+  let byMe = mine && uid != null
+  source feed = http(acct == null ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=1", {Authorization: "Bearer ${token}", Accept: "application/json"}) every 5m json status
+  source p2 = http(acct == null || feed == null || !feed.ok || len(feed.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=2", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  source p3 = http(acct == null || p2 == null || !p2.ok || len(p2.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=3", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  source p4 = http(acct == null || p3 == null || !p3.ok || len(p3.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=4", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  source p5 = http(acct == null || p4 == null || !p4.ok || len(p4.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=5", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  source p6 = http(acct == null || p5 == null || !p5.ok || len(p5.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=6", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  source p7 = http(acct == null || p6 == null || !p6.ok || len(p6.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=7", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  source p8 = http(acct == null || p7 == null || !p7.ok || len(p7.out ?? []) == 0 ? null : "https://app.fizzy.do/${enc(acct)}/cards?indexed_by=${enc(index)}${byMe ? '&assignee_ids%5B%5D=' + enc(uid) : ''}&page=8", {Authorization: "Bearer ${token}", Accept: "application/json"}) json status
+  on feed { done = [] }
+
+  let demoView = demoAll.filter(c => (!mine || c.mine) && (col == "" || (c.column != null && c.column.id == col)) && (index == "golden" ? c.golden : index == "stalled" || index == "postponing_soon" ? c.stalled : true))
+  let pages = [feed, p2, p3, p4, p5, p6, p7, p8].map(r => r == null || !r.ok ? [] : r.out ?? [])
+  let fetchedAll = reduce(pages, (acc, pg) => acc + pg, [])
+  // A card can show up twice while pages shift during a refresh: keep its first.
+  let fetchedIds = fetchedAll.map(c => c.id)
+  let fetched = range(len(fetchedAll)).filter(i => indexOf(fetchedIds, fetchedIds[i]) == i).map(i => fetchedAll[i])
+  let realView = col == "" ? fetched : fetched.filter(c => c.column != null && c.column.id == col)
+  let all = (demo ? demoView : feed == null || !feed.ok ? [] : realView).filter(c => !contains(done, c.number))
+  let inBoard = bobj == null ? all : all.filter(c => c.board.id == bobj.id)
+  let cards = q == "" ? inBoard : inBoard.filter(c => contains(lower(c.title), lower(q)) || contains(str(c.number), q))
+
+  // Each board gets a theme color by its place in the list, the same everywhere.
+  let palette = [blue, magenta, green, orange, cyan, yellow]
+  let boardIds = boards.map(b => b.id)
+  // Fizzy's column colors by name, onto the theme's.
+  let colColors = {Blue: blue, Lime: green, Green: green, Aqua: cyan, Teal: cyan, Violet: magenta, Purple: magenta, Pink: red, Red: red, Orange: orange, Tan: orange, Yellow: yellow, Gray: muted}
+
+  let state = demo ? "ok" : token == null ? "token" : me == null || (me.out == null && me.code == null) ? "loading" : me.code == 401 ? "badtoken" : feed == null ? "loading" : !feed.ok ? "error" : "ok"
+  // Fizzy itself, in the browser or its app, at your account.
+  let fizzyHome = acct == null ? "https://app.fizzy.do/" : "https://app.fizzy.do/${enc(acct)}"
+  let viewName = index == "golden" ? "golden" : index == "stalled" ? "stalled" : index == "postponing_soon" ? "postponing soon" : ""
+  let subtitle = [demo ? "demo" : "", board != "" ? board : "", mine ? "mine" : "", viewName].filter(s => s != "")
+
+  // ---- answers from Fizzy -------------------------------------------------
   // A close that failed brings its card back and drops the undo offer.
   on closed {
     problem = value.ok ? "" : value.code == 403 ? "this token can't write: make one with read + write" : "couldn't close it (${value.code})"
@@ -48,151 +108,250 @@ widget "fizzy" {
       last = null
     }
   }
-
   on reopened {
     problem = value.ok ? "" : value.code == 403 ? "this token can't write: make one with read + write" : "couldn't undo it (${value.code})"
+    if value.ok { refresh() }
   }
-
   on added {
     problem = value.ok ? "" : value.code == 403 ? "this token can't write: make one with read + write" : "couldn't add it (${value.code})"
+    if value.ok { refresh() }
   }
+  // The undo offer goes after about 8 seconds.
+  every 4s { if last != null { lastAge = lastAge + 1; if lastAge >= 2 { last = null } } }
 
   onTap: screen()
 
-  // "● Board › Column", tinted by board so each board is recognisable at a glance.
-  component Tag(label, seed) {
-    Text { text: "● ${label}"; style: small; maxLines: 1; color: [blue, green, magenta, orange, cyan, yellow][int(hash(seed) * 6)] }
-  }
-
-  Column {
-    gap: 8
-    if token == null {
-      Text { text: "fizzy"; color: accent; style: title }
-      Text { text: "A Fizzy personal access token (profile > API). It's kept encrypted on this phone."; style: small; color: muted; maxLines: 3 }
-      Input { placeholder: "token"; password: true; onSubmit: token = trim(value) }
-    } else {
-      Row {
-        gap: 8
-        Text { text: "fizzy"; color: accent; style: title }
-        Text { text: board != "" && feed != null && feed.ok ? "${board} · ${len(cards)}" : status; style: small; color: (feed != null && !feed.ok) || (me != null && me.code == 401) ? red : muted; weight: 1 }
-        Text { text: "sign out"; style: small; color: muted; onTap: { token = null; done = []; last = null; board = ""; col = ""; mine = false; problem = "" } }
-      }
+  // ---- one card -----------------------------------------------------------
+  // big: the screen's version, with tags and a close button.
+  component Card(c, big) {
+    let bi = indexOf(boardIds, c.board.id)
+    let bc = palette[bi >= 0 ? bi % 6 : int(hash(c.board.name) * 6)]
+    let cc = c.column == null ? null : c.column.color
+    let ccName = cc == null ? "" : (cc.name ?? "")
+    let colTint = get(colColors, ccName, bc)
+    let age = c.ago != null ? fmtAgo(now - c.ago, now) : fmtAgo(parseTime(c.last_active_at), now)
+    Row {
+      gap: 10
+      align: center
+      padding: big ? [12, 10, 8, 10] : [10, 7, 8, 7]
+      background: alpha(foreground, 0.05)
+      radius: 10 * corners
+      Box { width: 3; height: big ? 40 : 30; background: bc; radius: 2 }
       Column {
-        scroll: true
         weight: 1
-        gap: 6
-        if feed != null && feed.ok && len(cards) == 0 { Text { text: "All clear."; style: muted } }
-        for c in cards key c.id {
-          Column {
-            gap: 2
-            padding: [10, 8]
-            radius: 10
-            background: surface
-            onTap: url(c.url)
-            Row {
-              gap: 8
-              Tag { label: "${c.board.name}${c.column.name != null ? " › ${c.column.name}" : ""}"; seed: c.board.name; weight: 1 }
-              Text { text: fmtAgo(parseTime(c.last_active_at), now); style: small; color: muted }
-            }
-            Text { text: "#${c.number} ${c.title}"; maxLines: 2 }
+        gap: 2
+        onTap: url(c.url ?? fizzyHome)
+        onLongPress: { copy(c.url ?? fizzyHome); haptic() }
+        Text { spans: c.golden ? [{text: "★ ", color: yellow}, c.title] : [c.title]; fontSize: big ? 15 : 13; bold: c.golden; maxLines: big ? 3 : 2 }
+        Row {
+          gap: 6
+          align: center
+          Text { text: "#${c.number}"; fontSize: 10; color: muted; maxLines: 1 }
+          if board == "" { Text { text: c.board.name; fontSize: 10; bold: true; color: bc; maxLines: 1 } }
+          if c.column != null && c.column.name != null {
+            Text { text: c.column.name; fontSize: 10; bold: true; color: colTint; background: alpha(colTint, 0.15); radius: 4 * corners; padding: [5, 1]; maxLines: 1 }
           }
+          if big && len(c.tags ?? []) > 0 {
+            Text { text: join((c.tags ?? []).take(3).map(t => "#" + t), " "); fontSize: 10; color: muted; maxLines: 1; weight: 1 }
+          } else {
+            Spacer { weight: 1 }
+          }
+          Text { text: age; fontSize: 10; color: muted }
+        }
+      }
+      if big {
+        // The secret goes in the header written out here: a let can't hold it.
+        Box {
+          size: 38
+          radius: 19
+          align: center
+          border: 2
+          borderColor: alpha(bc, 0.6)
+          onTap: {
+            if !demo { closed = post("https://app.fizzy.do/${enc(acct)}/cards/${int(c.number)}/closure", null, {Authorization: "Bearer ${token}", Accept: "application/json"}) }
+            done = done + [c.number]
+            last = {number: c.number, title: c.title}
+            lastAge = 0
+            haptic()
+          }
+          Text { text: "✓"; color: bc; bold: true; align: center }
         }
       }
     }
   }
 
-  screen {
-    title: "fizzy"
-    Column {
-      gap: 10
-      padding: [8, 0]
-      Flow {
-        gap: 8
-        Text { text: "all ${len(all)}"; style: small; padding: [5, 12]; radius: 14; background: board == "" ? accent : surface; color: board == "" ? background : foreground; onTap: { board = ""; col = "" } }
-        Text { text: "mine"; style: small; padding: [5, 12]; radius: 14; background: mine ? accent : surface; color: mine ? background : foreground; onTap: mine = !mine }
-        for b in boards key b.id {
-          Text { text: b.name; style: small; padding: [5, 12]; radius: 14; background: board == b.name ? accent : surface; color: board == b.name ? background : foreground; onTap: { board = b.name; col = "" } }
-        }
+  // ---- the tile -----------------------------------------------------------
+  Column {
+    gap: 8
+    Row {
+      gap: 8
+      align: center
+      Text { text: "Fizzy"; fontSize: 18; fontWeight: 700; color: accent }
+      if state == "ok" {
+        Text { text: str(len(cards)); fontSize: 11; bold: true; color: accent; background: alpha(accent, 0.15); radius: 8 * corners; padding: [7, 2] }
       }
-      if board != "" && (len(colList) > 0 || col != "") {
-        Flow {
-          gap: 6
-          Text { text: "any column"; style: small; padding: [3, 10]; radius: 12; border: 1; borderColor: col == "" ? accent : border; color: col == "" ? accent : muted; onTap: col = "" }
-          for k in colList key k.id {
-            Text { text: k.name; style: small; padding: [3, 10]; radius: 12; border: 1; borderColor: col == k.id ? accent : border; color: col == k.id ? accent : muted; onTap: col = k.id }
-          }
-        }
+      Text { text: join(subtitle, " · "); fontSize: 11; color: muted; maxLines: 1; weight: 1 }
+      if state == "ok" {
+        Text { text: "open ↗"; fontSize: 11; bold: true; color: accent; background: alpha(accent, 0.15); radius: 8 * corners; padding: [9, 3]; onTap: url(fizzyHome) }
       }
+    }
+
+    if state == "token" {
+      Text { text: "Paste a Fizzy personal access token (profile › API, read + write). It's kept encrypted on this phone."; style: small; color: muted; maxLines: 3 }
+      Input { placeholder: "token"; password: true; onSubmit: token = trim(value) }
+      Text { text: "or try it with sample cards ›"; fontSize: 12; color: accent; onTap: demo = true }
+    } else if state == "badtoken" {
+      Text { text: "Fizzy doesn't accept this token any more."; color: red; style: small }
+      Button { text: "enter a new one"; onTap: token = null }
+    } else if state == "loading" {
+      Column { weight: 1; justify: center
+        Text { text: "loading your cards…"; style: muted; align: center }
+      }
+    } else if state == "error" {
+      Column { weight: 1; justify: center; gap: 6
+        Text { text: "Couldn't reach Fizzy (${feed.code ?? 'offline'})"; style: muted; align: center }
+        Button { text: "try again"; onTap: refresh() }
+      }
+    } else {
       Column {
         scroll: true
         weight: 1
-        gap: 10
-        if feed != null && feed.ok && len(cards) == 0 { Text { text: "All clear."; style: muted } }
+        gap: 6
+        onPull: refresh()
+        if len(cards) == 0 {
+          Column { padding: [0, 20]; gap: 2
+            Text { text: "All clear"; bold: true; align: center }
+            Text { text: "nothing open here"; style: small; color: muted; align: center }
+          }
+        }
         for c in cards key c.id {
+          Card { c: c; big: false }
+        }
+      }
+    }
+  }
+
+  // ---- the screen ---------------------------------------------------------
+  screen {
+    title: "Fizzy"
+    Column {
+      gap: 10
+
+      if state != "ok" {
+        Text { text: state == "token" ? "Add a token on the tile first." : state == "badtoken" ? "Fizzy doesn't accept this token any more." : state == "error" ? "Couldn't reach Fizzy." : "loading…"; style: muted }
+        if state == "badtoken" { Button { text: "enter a new one"; onTap: token = null } }
+      } else {
+        if demo {
           Row {
-            gap: 10
-            padding: 12
-            radius: 12
-            background: surface
-            Column {
-              weight: 1
-              gap: 3
-              onTap: url(c.url)
-              Row {
-                gap: 8
-                Tag { label: "${c.board.name}${(c.column.name ?? colName) != null ? " › ${c.column.name ?? colName}" : ""}"; seed: c.board.name; weight: 1 }
-                Text { text: fmtAgo(parseTime(c.last_active_at), now); style: small; color: muted }
-              }
-              Text { text: "#${c.number} ${c.title}"; maxLines: 3 }
-              if len(c.tags ?? []) > 0 { Text { text: join(c.tags, " · "); style: small; color: muted } }
-            }
-            // The secret goes in the header written out here: a let can't hold it.
-            Box {
-              width: 40
-              height: 40
-              radius: 20
-              align: center
-              background: alpha(accent, 0.15)
-              onTap: {
-                closed = post("https://app.fizzy.do/${enc(acct)}/cards/${int(c.number)}/closure", null, {Authorization: "Bearer ${token}", Accept: "application/json"})
-                done = done + [c.number]
-                last = {number: c.number, title: c.title}
-              }
-              Text { text: "✓"; color: accent; align: center }
+            gap: 8
+            align: center
+            padding: [12, 8]
+            radius: 10 * corners
+            background: alpha(yellow, 0.14)
+            Text { text: "Demo: made-up cards, nothing reaches Fizzy"; fontSize: 12; color: yellow; weight: 1; maxLines: 2 }
+            Text { text: token == null ? "ADD TOKEN" : "LEAVE"; fontSize: 12; bold: true; color: yellow; padding: [4, 2]; onTap: { demo = false; demoAdded = []; done = []; last = null; board = ""; col = "" } }
+          }
+        }
+        // Your accounts, when there are several.
+        if len(accounts) > 1 {
+          Flow {
+            gap: 6
+            for a, i in accounts key a.id {
+              Text { text: a.name; fontSize: 12; bold: i == ai; padding: [11, 5]; radius: 14 * corners; maxLines: 1; color: i == ai ? background : foreground; background: i == ai ? alpha(accent, 0.8) : transparent; border: 1; borderColor: alpha(accent, 0.6); onTap: { acctIx = i; board = ""; col = ""; done = [] } }
             }
           }
         }
-      }
-      if last != null {
-        Row {
+        // Search the cards on show.
+        Input { text: q; placeholder: "search ${len(inBoard)} cards"; onChange: q = value; padding: [12, 10]; radius: 10 * corners; background: alpha(foreground, 0.06) }
+
+        // Boards, with their counts.
+        Flow {
+          gap: 6
+          Text { text: "All ${len(all)}"; fontSize: 12; bold: board == ""; padding: [11, 5]; radius: 14 * corners; maxLines: 1; color: board == "" ? background : foreground; background: board == "" ? accent : alpha(foreground, 0.07); onTap: { board = ""; col = "" } }
+          for b in boards key b.id {
+            Text { text: "${b.name} ${count(all, c => c.board.id == b.id)}"; fontSize: 12; bold: board == b.name; padding: [11, 5]; radius: 14 * corners; maxLines: 1; color: board == b.name ? background : foreground; background: board == b.name ? accent : alpha(foreground, 0.07); onTap: { board = b.name; col = "" } }
+          }
+        }
+
+        // Fizzy's own views, and only what's assigned to me.
+        Flow {
+          gap: 6
+          Text { text: "Mine"; fontSize: 12; bold: mine; padding: [11, 5]; radius: 14 * corners; maxLines: 1; color: mine ? background : foreground; background: mine ? accent : alpha(foreground, 0.07); onTap: mine = !mine }
+          for v in [{k: "all", n: "Open"}, {k: "golden", n: "★ Golden"}, {k: "stalled", n: "Stalled"}, {k: "postponing_soon", n: "Postponing soon"}] key v.k {
+            Text { text: v.n; fontSize: 12; bold: index == v.k; padding: [11, 5]; radius: 14 * corners; maxLines: 1; color: index == v.k ? background : foreground; background: index == v.k ? accent : alpha(foreground, 0.07); onTap: index = v.k }
+          }
+        }
+
+        // A board's columns.
+        if bobj != null && len(colList) > 0 {
+          Flow {
+            gap: 6
+            Text { text: "Any column"; fontSize: 11; padding: [9, 4]; radius: 12 * corners; border: 1; borderColor: col == "" ? accent : border; color: col == "" ? accent : muted; onTap: col = "" }
+            for k in colList key k.id {
+              Text { text: k.name; fontSize: 11; padding: [9, 4]; radius: 12 * corners; border: 1; borderColor: col == k.id ? accent : border; color: col == k.id ? accent : muted; onTap: col = k.id }
+            }
+          }
+        }
+
+        Column {
+          scroll: true
+          weight: 1
           gap: 8
-          padding: [10, 6]
-          radius: 12
-          background: alpha(accent, 0.12)
-          Text { text: "closed #${last.number}"; style: small; weight: 1; maxLines: 1 }
-          Text {
-            text: "undo"
-            color: accent
-            padding: [2, 8]
-            onTap: {
-              reopened = post("https://app.fizzy.do/${enc(acct)}/cards/${int(last.number)}/closure", null, {Authorization: "Bearer ${token}", Accept: "application/json"}, method: "DELETE")
-              done = done.filter(n => n != last.number)
-              last = null
+          onPull: refresh()
+          if len(cards) == 0 {
+            Text { text: q != "" ? "No cards match \"${q}\"." : "All clear."; style: muted; align: center; padding: [0, 24] }
+          }
+          for c in cards key c.id {
+            Card { c: c; big: true }
+          }
+          Spacer { height: 4 }
+          Text { text: "tap a card to open it, hold to copy its link"; fontSize: 10; color: muted; align: center }
+          Row {
+            gap: 8
+            justify: center
+            Button { text: "open Fizzy ↗"; onTap: url(fizzyHome) }
+            if !demo {
+              Button { text: "sign out"; onTap: { token = null; done = []; last = null; board = ""; col = ""; mine = false; index = "all"; q = ""; problem = ""; acctIx = 0 } }
             }
           }
-          Text { text: "✕"; style: small; color: muted; padding: [2, 8]; onTap: last = null }
         }
-      }
-      if problem != "" { Text { text: problem; color: red; style: small } }
-      if bobj != null {
-        // The secret goes in the header written out here: a let can't hold it.
-        Input {
-          placeholder: "add a card to ${board}"
-          clear: true
-          padding: [10, 12]
-          radius: 12
-          background: surface
-          onSubmit: if trim(value) != "" { added = post("https://app.fizzy.do/${enc(acct)}/boards/${enc(bobj.id)}/cards", {card: {title: trim(value)}}, {Authorization: "Bearer ${token}", Accept: "application/json"}) }
+
+        if last != null {
+          Row {
+            gap: 8
+            align: center
+            padding: [12, 8]
+            radius: 10 * corners
+            background: alpha(green, 0.16)
+            Text { text: "✓ closed #${last.number} ${last.title}"; fontSize: 12; weight: 1; maxLines: 1 }
+            Text {
+              text: "UNDO"
+              fontSize: 12
+              bold: true
+              color: green
+              padding: [4, 2]
+              onTap: {
+                if !demo { reopened = post("https://app.fizzy.do/${enc(acct)}/cards/${int(last.number)}/closure", null, {Authorization: "Bearer ${token}", Accept: "application/json"}, method: "DELETE") }
+                done = done.filter(n => n != last.number)
+                last = null
+              }
+            }
+          }
+        }
+        if problem != "" { Text { text: problem; color: red; style: small } }
+
+        // Adding goes to the board picked, or the first one.
+        let target = bobj ?? (len(boards) > 0 ? boards[0] : null)
+        if target != null {
+          // The secret goes in the header written out here: a let can't hold it.
+          Input {
+            placeholder: "add a card to ${target.name}"
+            clear: true
+            padding: [12, 12]
+            radius: 10 * corners
+            background: alpha(foreground, 0.06)
+            onSubmit: if trim(value) != "" && demo { demoAdded = [{id: "n${len(demoAdded)}", number: 43 + len(demoAdded), title: trim(value), golden: false, mine: true, stalled: false, ago: 0, tags: [], board: target, column: null}] + demoAdded } else if trim(value) != "" { added = post("https://app.fizzy.do/${enc(acct)}/boards/${enc(target.id)}/cards", {card: {title: trim(value)}}, {Authorization: "Bearer ${token}", Accept: "application/json"}) }
+          }
         }
       }
     }

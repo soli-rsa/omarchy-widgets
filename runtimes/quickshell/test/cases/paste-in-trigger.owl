@@ -1,0 +1,6 @@
+widget "x" {
+  meta { owl: 29 }
+  state p = ""
+  every 1m { p = paste() }
+  Text { text: p }
+}

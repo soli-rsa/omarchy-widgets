@@ -1,0 +1,141 @@
+widget "Codex limits" {
+  meta { owl: 16; description: "Shows remaining Codex usage and reset times for your signed-in account."; version: "1.0.1"; license: "MIT"; category: "dev" }
+  requires { pacman: ["python"] }
+  size: 3x3
+  minSize: 3x3
+  background: "#172321"
+
+  strings {
+    en {
+      title: "Codex limits"
+      reset: at => "Resets " + fmtTime(at, "d MMMM 'at' HH:mm", null, "en")
+      loading: "Loading…"
+      missingCodex: "Add Codex to PATH"
+      error: "Could not refresh"
+      empty: "No usage limits available"
+    }
+    ru {
+      title: "Лимиты Codex"
+      reset: at => "Сброс " + fmtTime(at, "d MMMM 'в' HH:mm", null, "ru")
+      loading: "Загрузка…"
+      missingCodex: "Добавьте Codex в PATH"
+      error: "Не удалось обновить"
+      empty: "Нет данных о лимите"
+    }
+  }
+
+  source quota = cmd("""
+python - <<'PYTHON'
+import json
+import select
+import subprocess
+import time
+
+
+def read_limits():
+    with subprocess.Popen(
+        ["codex", "app-server", "--listen", "stdio://"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    ) as server:
+        try:
+            requests = [
+                {"id": 0, "method": "initialize", "params": {
+                    "clientInfo": {"name": "omalauncher", "version": "1"}
+                }},
+                {"method": "initialized"},
+                {"id": 1, "method": "account/rateLimits/read"},
+            ]
+            server.stdin.write(b"".join(json.dumps(msg).encode() + b"\n" for msg in requests))
+            server.stdin.flush()
+
+            deadline = time.monotonic() + 8
+            pending = b""
+            while time.monotonic() < deadline:
+                if not select.select([server.stdout], [], [], max(0, deadline - time.monotonic()))[0]:
+                    break
+                chunk = server.stdout.read1(65536)
+                if not chunk:
+                    break
+                pending += chunk
+                while b"\n" in pending:
+                    line, pending = pending.split(b"\n", 1)
+                    reply = json.loads(line)
+                    if reply.get("id") == 1:
+                        return reply["result"]["rateLimits"] or {}
+        finally:
+            server.kill()
+    raise TimeoutError
+
+
+try:
+    limits = read_limits()
+    windows = [
+        {
+            "left": max(0, min(100, round(100 - window["usedPercent"]))),
+            "reset": window.get("resetsAt"),
+        }
+        for key in ("primary", "secondary")
+        if (window := limits.get(key)) and window.get("usedPercent") is not None
+    ]
+    print(json.dumps({"windows": windows}))
+except FileNotFoundError:
+    print('{"windows":[],"missingCodex":true}')
+except (OSError, ValueError, KeyError, TypeError):
+    print('{"windows":[],"error":true}')
+PYTHON
+  """) every 5m json timeout 12s
+  onTap: refresh()
+
+  Column {
+    gap: 5
+    Text { text: str.title; color: "#8ADCC3"; bold: true; fontSize: 13 }
+    for window in (quota.windows ?? []) {
+      let remaining = window.left
+      let gaugeColor = remaining <= 15 ? "#FF8080" : "#8ADCC3"
+      Column {
+        weight: 1
+        gap: 5
+        Canvas {
+          weight: 1
+          fill: width
+          let radius = max(0, min(width, height) / 2 - 4)
+          let cx = width / 2
+          let cy = height / 2
+          circle(cx, cy, radius, fill: "#283A38")
+          if remaining >= 100 {
+            circle(cx, cy, radius, fill: gaugeColor)
+          } else {
+            if remaining > 0 {
+              arc(cx, cy, radius, 0, remaining * 3.6, fill: gaugeColor)
+            }
+          }
+          circle(cx, cy, radius * 0.67, fill: "#172321")
+          text("${remaining}%", cx, cy, size: radius * 0.45, color: "#FFFFFF", bold: true, align: center)
+        }
+        if window.reset != null {
+          Text {
+            text: str.reset(window.reset)
+            color: "#B7CBC7"
+            fontSize: 10
+            align: center
+            maxLines: 1
+          }
+        }
+      }
+    }
+    if quota == null {
+      Text { text: str.loading; color: "#B7CBC7"; fontSize: 12 }
+    } else {
+      if quota.missingCodex {
+        Text { text: str.missingCodex; color: "#B7CBC7"; fontSize: 12 }
+      } else {
+        if quota.error {
+          Text { text: str.error; color: "#B7CBC7"; fontSize: 12 }
+        }
+        if !quota.error && len(quota.windows) == 0 {
+          Text { text: str.empty; color: "#B7CBC7"; fontSize: 12 }
+        }
+      }
+    }
+  }
+}

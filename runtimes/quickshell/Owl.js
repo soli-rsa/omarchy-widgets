@@ -1077,7 +1077,7 @@ var ACTIONS = {
   notification: [1, 3], screen: [0, 0], close: [0, 0], torch: [1, 1], dnd: [1, 1], share: [1, 1], haptic: [0, 1], sound: [1, 1],
   open: [1, 1], ask: [1, 2], appAction: [2, 2], workApps: [1, 1], shortcuts: [1, 1], send: [2, 2],
   pressKey: [1, 1], typeText: [1, 1], latch: [1, 2], settings: [1, 1], pickImages: [0, 0], speech: [1, 1],
-  web: [1, 1], location: [1, 1], airpods: [1, 2], calendar: [1, 2]
+  web: [1, 1], location: [1, 1], airpods: [1, 2], calendar: [1, 2], calls: [1, 2], paste: [0, 0], sms: [1, 3]
 }
 
 function Args(args, host) {
@@ -3692,7 +3692,7 @@ Scene3d.prototype = {
 
 // ---------------------------------------------------------------- compiler
 
-var LEVEL = 28
+var LEVEL = 29
 var MAX_NODES = 500
 var MAX_SCREEN_NODES = 1000
 var MAX_ASSET_BYTES = 2097152
@@ -3725,7 +3725,7 @@ var KINDS = {
   // owl 18: a live page from the web, another surface in the tile beside it.
   Browser: [["url", "js", "zoom"], "none"],
   Slider: [["value", "min", "max", "step", "color", "track", "live"], "none"],
-  Input: [["text", "placeholder", "color", "fontSize", "clear", "focus", "underline", "password", "lines"], "none"],
+  Input: [["text", "placeholder", "color", "fontSize", "font", "clear", "focus", "underline", "password", "lines"], "none"],
   // owl 10: a menu over everything else, next to the node that holds it.
   Popup: [["position", "gap", "align"], "ui"]
 }
@@ -3884,6 +3884,17 @@ SINCE["volume(\"request\")"] = 25
 SINCE["appAction(\"voice\")"] = 26
 // owl 27: a file that shows a right-to-left language's strings { } set is laid out right to left.
 var RTL_LEVEL = 27
+// owl 29: an Input in a font of its own; the phone's calls and contacts, its text messages, and the clipboard's
+// text on a tap. The desktop has none of them: the sources stay empty and the actions do nothing.
+;["Input.font", "android.calls", "calls", "paste", "android.sms", "sms"].forEach(function(k) { SINCE[k] = 29 })
+// The handlers where reading the clipboard, placing a call, sending a text or deleting calls can come from.
+var PASTE_HANDLERS = ["onTap", "onLongPress"]
+var CALL_HANDLERS = ["onTap", "onLongPress"]
+var SMS_HANDLERS = ["onTap", "onLongPress", "onSubmit"]
+var DELETE_HANDLERS = ["onTap", "onLongPress", "onDragEnd"]
+var CALLS_COMMAND = "read the phone's calls and contacts, once you allow it"
+var SMS_COMMAND = "read your text messages, once you allow it"
+var SMS_SEND_COMMAND = "send text messages when you tap"
 // The languages written right to left, by the codes strings { } and lang() use.
 var RTL_LANGUAGES = ["ar", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"]
 // What a frame's dt is at most, as on the launcher: after a pause nothing jumps.
@@ -3919,10 +3930,10 @@ var HANDLER_KINDS = { onChange: ["Slider", "Input"], onSubmit: ["Input"], onDism
   onNavigate: ["Browser"], onTitle: ["Browser"], onProgress: ["Browser"] }
 var TRIGGER_PARAMS = { on: ["value", "old"] }
 var ANDROID = ["battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes",
-  "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip"]
+  "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms"]
 // The android sources a widget asks Android's permission for, each with x("request") from a tap: never a press,
 // before the finger lifts, or a trigger, so a widget can't ask on its own.
-var ASKS = ["location", "calendar", "airpods", "volume"]
+var ASKS = ["location", "calendar", "airpods", "volume", "calls", "sms"]
 // What the store's review lists for a widget that reads or changes AirPods, from the source or airpods(...).
 var AIRPODS_COMMAND = "read and change the AirPods connected to the phone over Bluetooth, once you allow it"
 // AirPods' listening modes, as android.airpods' `mode` and `modes` name them.
@@ -3980,6 +3991,20 @@ var ACTION_WORDS = {
   calendar: words(["request", "open"], "calendar takes request or open; the events are in source x = android.calendar", false, {
     request: [1, 1, "calendar(\"request\")"],
     open: [1, 2, "calendar(\"open\"), or calendar(\"open\", event)"]
+  }),
+  sms: words(["request", "send", "open"], "sms takes request, send or open; the texts are in source x = android.sms", false, {
+    request: [1, 1, "sms(\"request\")"],
+    send: [3, 3, "sms(\"send\", number, text), or sms(\"send\", thread, text)"],
+    open: [2, 2, "sms(\"open\", number), or sms(\"open\", thread)"]
+  }),
+  calls: words(["request", "call", "open", "contact", "delete", "undo"],
+    "calls takes request, call, open, contact, delete or undo; the calls and contacts are in source x = android.calls", false, {
+    request: [1, 1, "calls(\"request\")"],
+    call: [2, 2, "calls(\"call\", number), or calls(\"call\", entry)"],
+    open: [2, 2, "calls(\"open\", entry)"],
+    contact: [2, 2, "calls(\"contact\", entry), or calls(\"contact\", number)"],
+    delete: [2, 2, "calls(\"delete\", entry)"],
+    undo: [1, 1, "calls(\"undo\")"]
   }),
   // owl 18: where a Browser goes, or how it loads where it is.
   web: words(["back", "forward", "reload", "stop"], "web takes back, forward, reload, stop"),
@@ -4634,6 +4659,8 @@ Compiler.prototype = {
       if (e.name === "speech") this.commands.push("listen through the microphone after a tap, and read what you say")
       if (e.name === "location") this.commands.push("read the phone's approximate location, once you allow it")
       if (e.name === "calendar") this.commands.push("read events in the phone's calendars, once you allow it")
+      if (e.name === "calls") this.commands.push(CALLS_COMMAND)
+      if (e.name === "sms") this.commands.push(SMS_COMMAND)
       if (e.name === "airpods") this.commands.push(AIRPODS_COMMAND)
       if (e.name === "motion") this.commands.push("read how the phone is tilted while it shows")
       src.kind = "android." + e.name
@@ -5211,12 +5238,21 @@ Compiler.prototype = {
         this.commands.push("read an app's shortcuts (the actions its long-press menu offers)")
         return function(env) { env.host.shortcutsInto(show(run(key, env)), slot) }
       }
+      if (call && call.name === "paste") {
+        if (call.args.length || call.named.length) this.fail("paste takes no values: x = paste()", call.pos)
+        this.since("paste", call.pos)
+        if (PASTE_HANDLERS.indexOf(this.handlerName) < 0)
+          this.fail("paste() reads the clipboard, so it works only in onTap or onLongPress, where you ask for it", call.pos)
+        this.commands.push("read the clipboard when you tap or long-press")
+        return function(env) { env.host.pasteInto(slot) }
+      }
       var v = this.ex(st.value, scope)
       return function(env) { env.host.write(slot, run(v, env)) }
     }
     var c = st.call
     if (c.name === "post") return this.post(c, scope, null)
     if (c.name === "send") return this.send(c, scope)
+    if (c.name === "paste") this.fail("paste() puts the clipboard's text into a state: pasted = paste()", c.pos)
     if (c.name === "shortcuts")
       this.fail("shortcuts(...) puts an app's shortcuts into a state, when they've loaded: menuShortcuts = shortcuts(a.key)", c.pos)
     var arity = ACTIONS[c.name]
@@ -5268,6 +5304,30 @@ Compiler.prototype = {
     }
     if (c.name === "web" && this.webAt === null) this.webAt = c.pos
     if (c.name === "airpods") this.commands.push(AIRPODS_COMMAND)
+    var trigger = TRIGGERS.indexOf(this.handlerName) >= 0
+    var pressed = this.handlerName === "onPress" || this.handlerName === "onRelease"
+    if (c.name === "calls" && (first === "call" || first === null)) {
+      if (pressed) this.fail("calls(\"call\", …) places a phone call over the widget before the finger lifts: put it in onTap", c.pos)
+      if (trigger) this.fail("calls(\"call\", …) places a phone call, so it works in onTap, not in a trigger", c.pos)
+      if (CALL_HANDLERS.indexOf(this.handlerName) < 0) this.fail("calls(\"call\", …) places a phone call, so it works only in onTap or onLongPress", c.pos)
+      this.commands.push("place phone calls when you tap")
+    }
+    if (c.name === "sms" && (first === "send" || first === null)) {
+      if (pressed) this.fail("sms(\"send\", …) sends a text over the widget before the finger lifts: put it in onTap", c.pos)
+      if (trigger) this.fail("sms(\"send\", …) sends a text as you, so it works in onTap or an Input's onSubmit, not in a trigger", c.pos)
+      if (SMS_HANDLERS.indexOf(this.handlerName) < 0)
+        this.fail("sms(\"send\", …) sends a text as you, so it works only in onTap, onLongPress or an Input's onSubmit", c.pos)
+      this.commands.push(SMS_SEND_COMMAND)
+    }
+    var callsWord = c.name === "calls" ? first : null
+    if (c.name === "calls" && (callsWord === "delete" || callsWord === "undo")) {
+      if (trigger) this.fail("calls(\"" + callsWord + "\") deletes calls, so it works in a handler of a touch like onTap or onDragEnd, not in a trigger", c.pos)
+      if (callsWord === "delete" && pressed) this.fail("calls(\"delete\", …) may ask to change the call log before the finger lifts: put it in onTap or onDragEnd", c.pos)
+      if (DELETE_HANDLERS.indexOf(this.handlerName) < 0 && !(callsWord === "undo" && pressed))
+        this.fail("calls(\"" + callsWord + "\") " + (callsWord === "delete" ? "deletes calls" : "brings deleted calls back")
+          + ", so it works only in a handler of a touch: onTap, onLongPress or onDragEnd", c.pos)
+    }
+    if (c.name === "calls" && (callsWord === "delete" || callsWord === null)) this.commands.push("delete calls from the call log when you swipe or tap")
     if (ASKS.indexOf(c.name) >= 0 && first === "request") {
       var ask = c.name + "(\"request\")"
       // Asking for what nothing reads: what it allows is only in the source.
@@ -5279,6 +5339,8 @@ Compiler.prototype = {
         this.fail(ask + " opens Android's permission dialog over the widget before the finger lifts: put it in onTap", c.pos)
       if (TRIGGERS.indexOf(this.handlerName) >= 0)
         this.fail(ask + " works in onTap, not in a trigger: Android asks only when you tap", c.pos)
+      if (c.name === "calls" && CALL_HANDLERS.indexOf(this.handlerName) < 0)
+        this.fail(ask + " starts keeping your calls, so it works only in onTap or onLongPress", c.pos)
     }
     if (c.name === "latch" && args.length > 1 && args[1].k && typeof args[1].c === "string" && LATCH_HOWS.indexOf(args[1].c) < 0)
       this.fail("latch's second value is " + LATCH_HOWS.join(", "), c.args[1].pos)
@@ -5758,6 +5820,7 @@ Compiler.prototype = {
     // str.count(n) is a text that takes values; get(str, key) and the like are the built-ins they are.
     if (e.args.length && this.isTexts(e.args[0], s) && (this.texts.hasOwnProperty(e.name) || !BUILTINS.hasOwnProperty(e.name)))
       return this.textCall(e, s)
+    if (e.name === "paste") this.fail("paste() puts the clipboard's text into a state, in onTap or onLongPress: pasted = paste()", e.pos)
     if (e.name === "speech")
       this.fail("speech(...) is an action and gives nothing back: tap with onTap: speech(\"toggle\"), and read what's heard from source said = android.speech", e.pos)
     if (ACTIONS.hasOwnProperty(e.name)) this.fail(e.name + "(...) is an action; use it in a handler like onTap", e.pos)
@@ -5854,6 +5917,7 @@ function formatError(src, e) {
 //                     PATCH or DELETE; with a slot, it later calls setState(slot, {code, ok, out})
 //   shortcutsInto(key, slot) an app's shortcuts, later through setState(slot, list);
 //                     without it, the slot gets an empty list
+//   pasteInto(slot)   the clipboard's text, later through setState(slot, text); without it, nothing
 //   report(message)   a runtime error, for the widget's error log
 //   changed()         something a render reads has changed
 //
@@ -5945,6 +6009,7 @@ Instance.prototype = {
       post: function(url, body, headers, slot, method, pin) { self.host.post(url, body, headers, slot, method || "POST", pin || null) },
       // A message on a ws(...) source's connection; a host without one drops it.
       send: function(slot, message) { if (self.host.send) self.host.send(slot, message) },
+      pasteInto: function(slot) { if (self.host.pasteInto) self.host.pasteInto(slot) },
       shortcutsInto: function(key, slot) {
         if (self.host.shortcutsInto) self.host.shortcutsInto(key, slot)
         else self.setState(slot, [])

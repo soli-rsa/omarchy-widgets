@@ -1,12 +1,12 @@
-face "Categorías" {
+face "Categories" {
   // Apps elegidas a mano, en categorías que haces tú, cada una con su cuadrícula, plegable,
   // y un abecedario a la derecha para enseñar solo las que empiezan por una letra.
   // Vive en la página a la izquierda de las de inicio (page: -1).
 
   meta {
     owl: 14
-    description: "Las apps que elijas, como carpetas grandes: categorías que creas y ordenas tú, cada una con su cuadrícula y plegable, un abecedario para filtrar por letra y el menú de cada app al mantenerla"
-    version: "1.3"
+    description: "The apps you pick as big folders: categories you create and order, each with its own collapsible grid, an alphabet to filter by letter, and each app's menu on a long press. In Spanish"
+    version: "1.3.1"
     license: "MIT"
     category: "system"
   }

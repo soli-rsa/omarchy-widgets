@@ -1,5 +1,5 @@
 app "Miami · Night Call" {
-  meta { owl: 12; description: "Juego cenital con un solo nivel de motel, neón y disparo automático configurable. Código y mapa editables para que cada persona lo modifique como quiera. Requiere Python y Pygame."; version: "1.0.1"; license: "MIT"; category: "games" }
+  meta { owl: 12; description: "A top-down shooter with a single motel level, neon and configurable auto-fire. Its code and map are made to be edited, so anyone can change it. Needs Python and Pygame. In Spanish"; version: "1.0.2"; license: "MIT"; category: "games" }
   requires { pacman: ["python", "python-pygame"] }
   title: "Miami · Night Call"
   icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">

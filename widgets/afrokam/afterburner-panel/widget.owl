@@ -1,8 +1,8 @@
 widget "afterburner panel" {
   meta {
     owl: 16
-    description: "Monitor de rendimiento: CPU, memoria, disco, temperatura, batería y brillo"
-    version: "1.0.1"
+    description: "Performance monitor: CPU, memory, disk, temperature, battery and brightness"
+    version: "1.0.2"
     license: "MIT"
     category: "system"
   }

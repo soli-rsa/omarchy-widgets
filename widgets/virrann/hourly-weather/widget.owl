@@ -1,5 +1,5 @@
-widget "Tempo por hora" {
-  meta { owl: 11; description: "Previsão por hora em uma faixa adaptável"; version: "1.0"; license: "MIT"; category: "world" }
+widget "Hourly weather" {
+  meta { owl: 11; description: "Hourly forecast in a strip that fits the tile. In Portuguese"; version: "1.0.1"; license: "MIT"; category: "world" }
   size: 6x1
   minSize: 1x1
   padding: 3

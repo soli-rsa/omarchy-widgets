@@ -1,0 +1,305 @@
+face "skywatcher" {
+  // A cat sits at the foot of the screen with its eyes closed and looks up at the sky, which follows the day: a soft
+  // sunrise sun over peach clouds in the morning, a bright sun and white clouds in the afternoon, a big orange moon
+  // among the first stars in the evening, and a pale full moon in a starry night, the cat's fur taking the colours
+  // of each. Over it a greeting, the date and the weather, one line about the weather and the battery, what's playing,
+  // and your most used apps along the bottom.
+
+  meta {
+    owl: 24
+    description: "A cat looks up at a sky that follows the day: sunrise, afternoon sun, an orange evening moon and a starry night, with the weather, the battery, what's playing and your apps"
+    version: "1.0"
+    license: "MIT"
+    category: "time"
+  }
+
+  strings {
+    en { morning: "Good morning"; day: "Good afternoon"; evening: "Good evening"; night: "Good night"; search: "search"
+      clear: "clear"; partly: "partly cloudy"; cloudy: "cloudy"; fog: "foggy"; drizzle: "drizzling"; rain: "raining"; snow: "snowing"; storm: "stormy"
+      line: (s, b) => "it's ${s} where you are and your battery is at ${b}%"; bat: b => "your battery is at ${b}%"; sep: ", "
+      plugged: "plugged in"; charging: "charging"; ago: (h, m) => h > 0 ? "unplugged ${h} ${h == 1 ? "hour" : "hours"} ago" : "unplugged ${m} min ago"
+      by: (t, a) => "${t} by ${a}" }
+    de { morning: "Guten Morgen"; day: "Guten Tag"; evening: "Guten Abend"; night: "Gute Nacht"; search: "suchen"
+      clear: "klar"; partly: "teils bewölkt"; cloudy: "bewölkt"; fog: "neblig"; drizzle: "nieselig"; rain: "regnerisch"; snow: "verschneit"; storm: "stürmisch"
+      line: (s, b) => "draußen ist es ${s} und dein Akku steht bei ${b} %"; bat: b => "dein Akku steht bei ${b} %"; sep: ", "
+      plugged: "am Kabel"; charging: "er lädt"; ago: (h, m) => h > 0 ? "seit ${h} ${h == 1 ? "Stunde" : "Stunden"} ohne Kabel" : "seit ${m} min ohne Kabel"
+      by: (t, a) => "${t} von ${a}" }
+    es { morning: "Buenos días"; day: "Buenas tardes"; evening: "Buenas tardes"; night: "Buenas noches"; search: "buscar"
+      clear: "está despejado"; partly: "está algo nublado"; cloudy: "está nublado"; fog: "hay niebla"; drizzle: "llovizna"; rain: "está lloviendo"; snow: "está nevando"; storm: "hay tormenta"
+      line: (s, b) => "${s} donde estás y tu batería está al ${b}%"; bat: b => "tu batería está al ${b}%"; sep: ", "
+      plugged: "enchufada"; charging: "cargando"; ago: (h, m) => h > 0 ? "desenchufada hace ${h} ${h == 1 ? "hora" : "horas"}" : "desenchufada hace ${m} min"
+      by: (t, a) => "${t} de ${a}" }
+    fr { morning: "Bonjour"; day: "Bon après-midi"; evening: "Bonsoir"; night: "Bonne nuit"; search: "rechercher"
+      clear: "il fait beau"; partly: "c'est un peu nuageux"; cloudy: "c'est nuageux"; fog: "il y a du brouillard"; drizzle: "il bruine"; rain: "il pleut"; snow: "il neige"; storm: "il y a de l'orage"
+      line: (s, b) => "${s} chez toi et ta batterie est à ${b} %"; bat: b => "ta batterie est à ${b} %"; sep: ", "
+      plugged: "branchée"; charging: "en charge"; ago: (h, m) => h > 0 ? "débranchée depuis ${h} h" : "débranchée depuis ${m} min"
+      by: (t, a) => "${t} par ${a}" }
+    it { morning: "Buongiorno"; day: "Buon pomeriggio"; evening: "Buonasera"; night: "Buonanotte"; search: "cerca"
+      clear: "è sereno"; partly: "è poco nuvoloso"; cloudy: "è nuvoloso"; fog: "c'è nebbia"; drizzle: "pioviggina"; rain: "piove"; snow: "nevica"; storm: "c'è un temporale"
+      line: (s, b) => "${s} dove sei e la batteria è al ${b}%"; bat: b => "la batteria è al ${b}%"; sep: ", "
+      plugged: "collegata"; charging: "in carica"; ago: (h, m) => h > 0 ? "staccata da ${h} ${h == 1 ? "ora" : "ore"}" : "staccata da ${m} min"
+      by: (t, a) => "${t} di ${a}" }
+    pt { morning: "Bom dia"; day: "Boa tarde"; evening: "Boa noite"; night: "Boa noite"; search: "pesquisar"
+      clear: "o céu está limpo"; partly: "está meio nublado"; cloudy: "está nublado"; fog: "há neblina"; drizzle: "está garoando"; rain: "está chovendo"; snow: "está nevando"; storm: "há tempestade"
+      line: (s, b) => "${s} onde você está e a bateria está em ${b}%"; bat: b => "a bateria está em ${b}%"; sep: ", "
+      plugged: "na tomada"; charging: "carregando"; ago: (h, m) => h > 0 ? "fora da tomada há ${h} ${h == 1 ? "hora" : "horas"}" : "fora da tomada há ${m} min"
+      by: (t, a) => "${t} de ${a}" }
+    id { morning: "Selamat pagi"; day: "Selamat siang"; evening: "Selamat sore"; night: "Selamat malam"; search: "cari"
+      clear: "cerah"; partly: "berawan sebagian"; cloudy: "berawan"; fog: "berkabut"; drizzle: "gerimis"; rain: "hujan"; snow: "bersalju"; storm: "badai"
+      line: (s, b) => "di tempatmu ${s} dan baterai ${b}%"; bat: b => "baterai ${b}%"; sep: ", "
+      plugged: "tercolok"; charging: "sedang diisi"; ago: (h, m) => h > 0 ? "dicabut ${h} jam lalu" : "dicabut ${m} menit lalu"
+      by: (t, a) => "${t} oleh ${a}" }
+    tr { morning: "Günaydın"; day: "İyi günler"; evening: "İyi akşamlar"; night: "İyi geceler"; search: "ara"
+      clear: "açık"; partly: "parçalı bulutlu"; cloudy: "bulutlu"; fog: "sisli"; drizzle: "çiseliyor"; rain: "yağmurlu"; snow: "karlı"; storm: "fırtınalı"
+      line: (s, b) => "bulunduğun yerde hava ${s}, pil %${b}"; bat: b => "pil %${b}"; sep: ", "
+      plugged: "prizde"; charging: "şarj oluyor"; ago: (h, m) => h > 0 ? "${h} saattir prizde değil" : "${m} dakikadır prizde değil"
+      by: (t, a) => "${a} – ${t}" }
+    ru { morning: "Доброе утро"; day: "Добрый день"; evening: "Добрый вечер"; night: "Доброй ночи"; search: "поиск"
+      clear: "у вас ясно"; partly: "у вас переменная облачность"; cloudy: "у вас облачно"; fog: "у вас туман"; drizzle: "у вас моросит"; rain: "у вас дождь"; snow: "у вас снег"; storm: "у вас гроза"
+      line: (s, b) => "${s}, заряд батареи ${b}%"; bat: b => "заряд батареи ${b}%"; sep: ", "
+      plugged: "на зарядке"; charging: "заряжается"; ago: (h, m) => h > 0 ? "без зарядки ${h} ч" : "без зарядки ${m} мин"
+      by: (t, a) => "${t} — ${a}" }
+    uk { morning: "Доброго ранку"; day: "Добрий день"; evening: "Добрий вечір"; night: "На добраніч"; search: "пошук"
+      clear: "у вас ясно"; partly: "у вас мінлива хмарність"; cloudy: "у вас хмарно"; fog: "у вас туман"; drizzle: "у вас мряка"; rain: "у вас дощ"; snow: "у вас сніг"; storm: "у вас гроза"
+      line: (s, b) => "${s}, заряд батареї ${b}%"; bat: b => "заряд батареї ${b}%"; sep: ", "
+      plugged: "на зарядці"; charging: "заряджається"; ago: (h, m) => h > 0 ? "без зарядки ${h} год" : "без зарядки ${m} хв"
+      by: (t, a) => "${t} — ${a}" }
+    zh { morning: "早上好"; day: "下午好"; evening: "晚上好"; night: "晚安"; search: "搜索"
+      clear: "晴朗"; partly: "晴间多云"; cloudy: "多云"; fog: "有雾"; drizzle: "下着小雨"; rain: "在下雨"; snow: "在下雪"; storm: "有雷雨"
+      line: (s, b) => "你那里${s}，电量 ${b}%"; bat: b => "电量 ${b}%"; sep: "，"
+      plugged: "已接通电源"; charging: "正在充电"; ago: (h, m) => h > 0 ? "已拔下 ${h} 小时" : "已拔下 ${m} 分钟"
+      by: (t, a) => "${t} · ${a}" }
+    ja { morning: "おはよう"; day: "こんにちは"; evening: "こんばんは"; night: "おやすみ"; search: "検索"
+      clear: "晴れ"; partly: "晴れ時々くもり"; cloudy: "くもり"; fog: "霧"; drizzle: "霧雨"; rain: "雨"; snow: "雪"; storm: "雷雨"
+      line: (s, b) => "そちらは${s}、バッテリーは${b}%"; bat: b => "バッテリーは${b}%"; sep: "、"
+      plugged: "電源接続中"; charging: "充電中"; ago: (h, m) => h > 0 ? "充電器を外して${h}時間" : "充電器を外して${m}分"
+      by: (t, a) => "${t} · ${a}" }
+  }
+
+  edge: true
+  padding: 0
+
+  source now = clock every 1m
+  source bat = android.battery
+  source m = android.media
+  source d = android.drawer
+  // The weather where the phone is, once a tap on the weather allows the location; until then where the IP is.
+  source here = android.location
+  source wx = http(here == null ? null
+    : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1"
+    : "https://wttr.in/?format=j1") every 30m timeout 10s json
+
+  // When the charger came out, to say how long the phone has been on its battery.
+  state unplugAt = 0 persist
+  let plugged = bat.charging == true || (bat.status != null && bat.status != "on battery")
+  on plugged { unplugAt = value ? 0 : now }
+
+  // The art, one set for each part of the day.
+  asset catMorning = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUyMCI+IDxkZWZzPiA8bGluZWFyR3JhZGllbnQgaWQ9ImZ1ciIgeDE9IjAuMSIgeTE9IjAiIHgyPSIwLjYiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlMGE4Ii8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjZmZiMDhhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjA3YThjIi8+IDwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0ic2hhZGUiIHgxPSIxIiB5MT0iMCIgeDI9IjAiIHkyPSIwIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOWI0YTdhIiBzdG9wLW9wYWNpdHk9IjAuNzUiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiM5YjRhN2EiIHN0b3Atb3BhY2l0eT0iMCIvPiA8L2xpbmVhckdyYWRpZW50PiA8cmFkaWFsR3JhZGllbnQgaWQ9InJpbSIgY3g9IjAuMiIgY3k9IjAuMTIiIHI9IjAuNTUiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2ZDgiIHN0b3Atb3BhY2l0eT0iMC44Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmNmQ4IiBzdG9wLW9wYWNpdHk9IjAiLz4gPC9yYWRpYWxHcmFkaWVudD4gPC9kZWZzPiA8cGF0aCBpZD0iYm9keSIgZD0iTTQwIDUyMCBDNDYgNDYyIDYyIDQwNCA5NiAzNTYgQzg4IDM1MCA5MiAzNDAgMTAyIDMzNiBDOTQgMzI2IDEwMCAzMTYgMTEyIDMxMiBDMTA0IDMwMCAxMTIgMjkwIDEyNCAyODggQzExOCAyNzYgMTIyIDI2NCAxMzIgMjU4IEMxMjYgMjQ0IDEzMCAyMjggMTQwIDIxNiBDMTMyIDE5OCAxMjQgMTc4IDEyMCAxNTggQzExNiAxNDIgMTE0IDEyOCAxMTggMTE4IEMxMjQgMTA4IDEzOCAxMDMgMTUyIDk4IEMxNjggODggMTg4IDgyIDIwOCA4MiBDMjE0IDY2IDIyNCA1MCAyMzggNDAgQzI0NiA1NiAyNTQgNzQgMjU4IDkyIEMyNzIgNzYgMjk0IDYwIDMxOCA1MiBDMzIwIDgyIDMxNiAxMTQgMzA2IDE0MiBDMzE2IDE2OCAzMjAgMTk2IDMxNiAyMjYgQzMyNCAyMzAgMzI2IDIzOCAzMjIgMjQ0IEMzNDAgMjg2IDM2MiAzNDYgMzc0IDQxMiBDMzgyIDQ1MiAzODYgNDg4IDM4OCA1MjAgWiIgZmlsbD0idXJsKCNmdXIpIi8+IDx1c2UgaHJlZj0iI2JvZHkiIGZpbGw9InVybCgjc2hhZGUpIi8+IDx1c2UgaHJlZj0iI2JvZHkiIGZpbGw9InVybCgjcmltKSIvPiA8cGF0aCBkPSJNMjY2IDk4IEMyODIgODQgMjk4IDc0IDMwOCA3MCBDMzA4IDkyIDMwNCAxMTQgMjk4IDEzMCBDMjkwIDExNiAyODAgMTA0IDI2NiA5OCBaIiBmaWxsPSIjZmY4ZmEzIi8+IDxwYXRoIGQ9Ik0yMzAgNjIgQzIzNiA1NiAyNDAgNTQgMjQyIDU0IEMyNDYgNjYgMjQ4IDc4IDI0OCA5MCBDMjQyIDgyIDIzNiA3MiAyMzAgNjIgWiIgZmlsbD0iI2ZmOGZhMyIgb3BhY2l0eT0iMC43Ii8+IDxwYXRoIGQ9Ik0xNTIgMTI0IEMxNjMgMTMxIDE3NiAxMzMgMTg5IDEyOSIgc3Ryb2tlPSIjN2EzNTUwIiBzdHJva2Utd2lkdGg9IjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+IDxwYXRoIGQ9Ik0xMTggMTE4IEMxMjAgMTEwIDEyOCAxMDYgMTM0IDEwOCBDMTM2IDExNCAxMzAgMTIwIDEyMiAxMjIgWiIgZmlsbD0iI2U4NjA3YSIvPiA8cGF0aCBkPSJNMTI0IDEyNiBDMTI4IDEzOCAxMzggMTQ2IDE1MCAxNDciIHN0cm9rZT0iIzdhMzU1MCIgc3Ryb2tlLXdpZHRoPSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPiA8ZyBzdHJva2U9IiNmZmY2ZTYiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOSI+IDxwYXRoIGQ9Ik0xMzYgMTMyIEMxMDggMTE4IDg2IDExNCA2MCAxMTYiLz48cGF0aCBkPSJNMTM4IDEzNyBDMTEyIDEzMSA5MCAxMzMgNjYgMTQxIi8+PHBhdGggZD0iTTE0MSAxNDIgQzExOSAxNDUgOTkgMTU0IDgwIDE2OSIvPiA8cGF0aCBkPSJNMTUwIDEwNCBDMTQwIDgwIDEzNiA2MiAxMzggMzgiLz48cGF0aCBkPSJNMTU4IDEwMCBDMTU0IDc4IDE1NiA1OCAxNjUgMzgiLz4gPC9nPiA8ZyBzdHJva2U9IiNmZmY2ZTYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjMiPiA8cGF0aCBkPSJNMTEwIDMxMiBDMTE4IDMwOCAxMjQgMzAyIDEyNiAyOTYiLz48cGF0aCBkPSJNMTI0IDI4OCBDMTMyIDI4NCAxMzggMjc4IDE0MCAyNzIiLz48cGF0aCBkPSJNOTggMzM4IEMxMDYgMzM0IDExMiAzMjggMTE0IDMyMiIvPiA8cGF0aCBkPSJNMzAwIDE1MCBDMzA2IDE2MiAzMDggMTc2IDMwNiAxOTAiLz48cGF0aCBkPSJNMjI2IDEwNCBDMjM2IDEwMCAyNDYgMTAwIDI1NCAxMDQiLz4gPC9nPiA8L3N2Zz4="
+  asset catDay = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUyMCI+IDxkZWZzPiA8bGluZWFyR3JhZGllbnQgaWQ9ImZ1ciIgeDE9IjAuMSIgeTE9IjAiIHgyPSIwLjYiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjZDhlY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOWNjOGY1Ii8+IDwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0ic2hhZGUiIHgxPSIxIiB5MT0iMCIgeDI9IjAiIHkyPSIwIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGE3NmI4IiBzdG9wLW9wYWNpdHk9IjAuNzUiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiM0YTc2YjgiIHN0b3Atb3BhY2l0eT0iMCIvPiA8L2xpbmVhckdyYWRpZW50PiA8cmFkaWFsR3JhZGllbnQgaWQ9InJpbSIgY3g9IjAuMiIgY3k9IjAuMTIiIHI9IjAuNTUiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iMC45Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4gPC9yYWRpYWxHcmFkaWVudD4gPC9kZWZzPiA8cGF0aCBpZD0iYm9keSIgZD0iTTQwIDUyMCBDNDYgNDYyIDYyIDQwNCA5NiAzNTYgQzg4IDM1MCA5MiAzNDAgMTAyIDMzNiBDOTQgMzI2IDEwMCAzMTYgMTEyIDMxMiBDMTA0IDMwMCAxMTIgMjkwIDEyNCAyODggQzExOCAyNzYgMTIyIDI2NCAxMzIgMjU4IEMxMjYgMjQ0IDEzMCAyMjggMTQwIDIxNiBDMTMyIDE5OCAxMjQgMTc4IDEyMCAxNTggQzExNiAxNDIgMTE0IDEyOCAxMTggMTE4IEMxMjQgMTA4IDEzOCAxMDMgMTUyIDk4IEMxNjggODggMTg4IDgyIDIwOCA4MiBDMjE0IDY2IDIyNCA1MCAyMzggNDAgQzI0NiA1NiAyNTQgNzQgMjU4IDkyIEMyNzIgNzYgMjk0IDYwIDMxOCA1MiBDMzIwIDgyIDMxNiAxMTQgMzA2IDE0MiBDMzE2IDE2OCAzMjAgMTk2IDMxNiAyMjYgQzMyNCAyMzAgMzI2IDIzOCAzMjIgMjQ0IEMzNDAgMjg2IDM2MiAzNDYgMzc0IDQxMiBDMzgyIDQ1MiAzODYgNDg4IDM4OCA1MjAgWiIgZmlsbD0idXJsKCNmdXIpIi8+IDx1c2UgaHJlZj0iI2JvZHkiIGZpbGw9InVybCgjc2hhZGUpIi8+IDx1c2UgaHJlZj0iI2JvZHkiIGZpbGw9InVybCgjcmltKSIvPiA8cGF0aCBkPSJNMjY2IDk4IEMyODIgODQgMjk4IDc0IDMwOCA3MCBDMzA4IDkyIDMwNCAxMTQgMjk4IDEzMCBDMjkwIDExNiAyODAgMTA0IDI2NiA5OCBaIiBmaWxsPSIjZmZiM2M0Ii8+IDxwYXRoIGQ9Ik0yMzAgNjIgQzIzNiA1NiAyNDAgNTQgMjQyIDU0IEMyNDYgNjYgMjQ4IDc4IDI0OCA5MCBDMjQyIDgyIDIzNiA3MiAyMzAgNjIgWiIgZmlsbD0iI2ZmYjNjNCIgb3BhY2l0eT0iMC43Ii8+IDxwYXRoIGQ9Ik0xNTIgMTI0IEMxNjMgMTMxIDE3NiAxMzMgMTg5IDEyOSIgc3Ryb2tlPSIjM2Q1YThhIiBzdHJva2Utd2lkdGg9IjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+IDxwYXRoIGQ9Ik0xMTggMTE4IEMxMjAgMTEwIDEyOCAxMDYgMTM0IDEwOCBDMTM2IDExNCAxMzAgMTIwIDEyMiAxMjIgWiIgZmlsbD0iI2YwOGFhMiIvPiA8cGF0aCBkPSJNMTI0IDEyNiBDMTI4IDEzOCAxMzggMTQ2IDE1MCAxNDciIHN0cm9rZT0iIzNkNWE4YSIgc3Ryb2tlLXdpZHRoPSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPiA8ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOSI+IDxwYXRoIGQ9Ik0xMzYgMTMyIEMxMDggMTE4IDg2IDExNCA2MCAxMTYiLz48cGF0aCBkPSJNMTM4IDEzNyBDMTEyIDEzMSA5MCAxMzMgNjYgMTQxIi8+PHBhdGggZD0iTTE0MSAxNDIgQzExOSAxNDUgOTkgMTU0IDgwIDE2OSIvPiA8cGF0aCBkPSJNMTUwIDEwNCBDMTQwIDgwIDEzNiA2MiAxMzggMzgiLz48cGF0aCBkPSJNMTU4IDEwMCBDMTU0IDc4IDE1NiA1OCAxNjUgMzgiLz4gPC9nPiA8ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjMiPiA8cGF0aCBkPSJNMTEwIDMxMiBDMTE4IDMwOCAxMjQgMzAyIDEyNiAyOTYiLz48cGF0aCBkPSJNMTI0IDI4OCBDMTMyIDI4NCAxMzggMjc4IDE0MCAyNzIiLz48cGF0aCBkPSJNOTggMzM4IEMxMDYgMzM0IDExMiAzMjggMTE0IDMyMiIvPiA8cGF0aCBkPSJNMzAwIDE1MCBDMzA2IDE2MiAzMDggMTc2IDMwNiAxOTAiLz48cGF0aCBkPSJNMjI2IDEwNCBDMjM2IDEwMCAyNDYgMTAwIDI1NCAxMDQiLz4gPC9nPiA8L3N2Zz4="
+  asset catEvening = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUyMCI+IDxkZWZzPiA8bGluZWFyR3JhZGllbnQgaWQ9ImZ1ciIgeDE9IjAuMSIgeTE9IjAiIHgyPSIwLjYiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN2ZlNmYyIi8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjYThiNmY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjNhMmNmIi8+IDwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0ic2hhZGUiIHgxPSIxIiB5MT0iMCIgeDI9IjAiIHkyPSIwIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGIzZjllIiBzdG9wLW9wYWNpdHk9IjAuNzUiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiM0YjNmOWUiIHN0b3Atb3BhY2l0eT0iMCIvPiA8L2xpbmVhckdyYWRpZW50PiA8cmFkaWFsR3JhZGllbnQgaWQ9InJpbSIgY3g9IjAuMiIgY3k9IjAuMTIiIHI9IjAuNTUiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOGZiZmYiIHN0b3Atb3BhY2l0eT0iMC41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2U4ZmJmZiIgc3RvcC1vcGFjaXR5PSIwIi8+IDwvcmFkaWFsR3JhZGllbnQ+IDwvZGVmcz4gPHBhdGggaWQ9ImJvZHkiIGQ9Ik00MCA1MjAgQzQ2IDQ2MiA2MiA0MDQgOTYgMzU2IEM4OCAzNTAgOTIgMzQwIDEwMiAzMzYgQzk0IDMyNiAxMDAgMzE2IDExMiAzMTIgQzEwNCAzMDAgMTEyIDI5MCAxMjQgMjg4IEMxMTggMjc2IDEyMiAyNjQgMTMyIDI1OCBDMTI2IDI0NCAxMzAgMjI4IDE0MCAyMTYgQzEzMiAxOTggMTI0IDE3OCAxMjAgMTU4IEMxMTYgMTQyIDExNCAxMjggMTE4IDExOCBDMTI0IDEwOCAxMzggMTAzIDE1MiA5OCBDMTY4IDg4IDE4OCA4MiAyMDggODIgQzIxNCA2NiAyMjQgNTAgMjM4IDQwIEMyNDYgNTYgMjU0IDc0IDI1OCA5MiBDMjcyIDc2IDI5NCA2MCAzMTggNTIgQzMyMCA4MiAzMTYgMTE0IDMwNiAxNDIgQzMxNiAxNjggMzIwIDE5NiAzMTYgMjI2IEMzMjQgMjMwIDMyNiAyMzggMzIyIDI0NCBDMzQwIDI4NiAzNjIgMzQ2IDM3NCA0MTIgQzM4MiA0NTIgMzg2IDQ4OCAzODggNTIwIFoiIGZpbGw9InVybCgjZnVyKSIvPiA8dXNlIGhyZWY9IiNib2R5IiBmaWxsPSJ1cmwoI3NoYWRlKSIvPiA8dXNlIGhyZWY9IiNib2R5IiBmaWxsPSJ1cmwoI3JpbSkiLz4gPHBhdGggZD0iTTI2NiA5OCBDMjgyIDg0IDI5OCA3NCAzMDggNzAgQzMwOCA5MiAzMDQgMTE0IDI5OCAxMzAgQzI5MCAxMTYgMjgwIDEwNCAyNjYgOTggWiIgZmlsbD0iI2Y1OWNjMCIvPiA8cGF0aCBkPSJNMjMwIDYyIEMyMzYgNTYgMjQwIDU0IDI0MiA1NCBDMjQ2IDY2IDI0OCA3OCAyNDggOTAgQzI0MiA4MiAyMzYgNzIgMjMwIDYyIFoiIGZpbGw9IiNmNTljYzAiIG9wYWNpdHk9IjAuNyIvPiA8cGF0aCBkPSJNMTUyIDEyNCBDMTYzIDEzMSAxNzYgMTMzIDE4OSAxMjkiIHN0cm9rZT0iIzNhMzQ3MCIgc3Ryb2tlLXdpZHRoPSIzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPiA8cGF0aCBkPSJNMTE4IDExOCBDMTIwIDExMCAxMjggMTA2IDEzNCAxMDggQzEzNiAxMTQgMTMwIDEyMCAxMjIgMTIyIFoiIGZpbGw9IiNmMjg0OWYiLz4gPHBhdGggZD0iTTEyNCAxMjYgQzEyOCAxMzggMTM4IDE0NiAxNTAgMTQ3IiBzdHJva2U9IiMzYTM0NzAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiLz4gPGcgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjkiPiA8cGF0aCBkPSJNMTM2IDEzMiBDMTA4IDExOCA4NiAxMTQgNjAgMTE2Ii8+PHBhdGggZD0iTTEzOCAxMzcgQzExMiAxMzEgOTAgMTMzIDY2IDE0MSIvPjxwYXRoIGQ9Ik0xNDEgMTQyIEMxMTkgMTQ1IDk5IDE1NCA4MCAxNjkiLz4gPHBhdGggZD0iTTE1MCAxMDQgQzE0MCA4MCAxMzYgNjIgMTM4IDM4Ii8+PHBhdGggZD0iTTE1OCAxMDAgQzE1NCA3OCAxNTYgNTggMTY1IDM4Ii8+IDwvZz4gPGcgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC4zIj4gPHBhdGggZD0iTTExMCAzMTIgQzExOCAzMDggMTI0IDMwMiAxMjYgMjk2Ii8+PHBhdGggZD0iTTEyNCAyODggQzEzMiAyODQgMTM4IDI3OCAxNDAgMjcyIi8+PHBhdGggZD0iTTk4IDMzOCBDMTA2IDMzNCAxMTIgMzI4IDExNCAzMjIiLz4gPHBhdGggZD0iTTMwMCAxNTAgQzMwNiAxNjIgMzA4IDE3NiAzMDYgMTkwIi8+PHBhdGggZD0iTTIyNiAxMDQgQzIzNiAxMDAgMjQ2IDEwMCAyNTQgMTA0Ii8+IDwvZz4gPC9zdmc+"
+  asset catNight = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUyMCI+IDxkZWZzPiA8bGluZWFyR3JhZGllbnQgaWQ9ImZ1ciIgeDE9IjAuMSIgeTE9IjAiIHgyPSIwLjYiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOWZiNGZmIi8+PHN0b3Agb2Zmc2V0PSIwLjQ1IiBzdG9wLWNvbG9yPSIjNmY3NGQ4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNGIzZDlhIi8+IDwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0ic2hhZGUiIHgxPSIxIiB5MT0iMCIgeDI9IjAiIHkyPSIwIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWMxNTUwIiBzdG9wLW9wYWNpdHk9IjAuNzUiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiMxYzE1NTAiIHN0b3Atb3BhY2l0eT0iMCIvPiA8L2xpbmVhckdyYWRpZW50PiA8cmFkaWFsR3JhZGllbnQgaWQ9InJpbSIgY3g9IjAuMiIgY3k9IjAuMTIiIHI9IjAuNTUiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlMGU4ZmYiIHN0b3Atb3BhY2l0eT0iMC41Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBlOGZmIiBzdG9wLW9wYWNpdHk9IjAiLz4gPC9yYWRpYWxHcmFkaWVudD4gPC9kZWZzPiA8cGF0aCBpZD0iYm9keSIgZD0iTTQwIDUyMCBDNDYgNDYyIDYyIDQwNCA5NiAzNTYgQzg4IDM1MCA5MiAzNDAgMTAyIDMzNiBDOTQgMzI2IDEwMCAzMTYgMTEyIDMxMiBDMTA0IDMwMCAxMTIgMjkwIDEyNCAyODggQzExOCAyNzYgMTIyIDI2NCAxMzIgMjU4IEMxMjYgMjQ0IDEzMCAyMjggMTQwIDIxNiBDMTMyIDE5OCAxMjQgMTc4IDEyMCAxNTggQzExNiAxNDIgMTE0IDEyOCAxMTggMTE4IEMxMjQgMTA4IDEzOCAxMDMgMTUyIDk4IEMxNjggODggMTg4IDgyIDIwOCA4MiBDMjE0IDY2IDIyNCA1MCAyMzggNDAgQzI0NiA1NiAyNTQgNzQgMjU4IDkyIEMyNzIgNzYgMjk0IDYwIDMxOCA1MiBDMzIwIDgyIDMxNiAxMTQgMzA2IDE0MiBDMzE2IDE2OCAzMjAgMTk2IDMxNiAyMjYgQzMyNCAyMzAgMzI2IDIzOCAzMjIgMjQ0IEMzNDAgMjg2IDM2MiAzNDYgMzc0IDQxMiBDMzgyIDQ1MiAzODYgNDg4IDM4OCA1MjAgWiIgZmlsbD0idXJsKCNmdXIpIi8+IDx1c2UgaHJlZj0iI2JvZHkiIGZpbGw9InVybCgjc2hhZGUpIi8+IDx1c2UgaHJlZj0iI2JvZHkiIGZpbGw9InVybCgjcmltKSIvPiA8cGF0aCBkPSJNMjY2IDk4IEMyODIgODQgMjk4IDc0IDMwOCA3MCBDMzA4IDkyIDMwNCAxMTQgMjk4IDEzMCBDMjkwIDExNiAyODAgMTA0IDI2NiA5OCBaIiBmaWxsPSIjYjg4ZWUwIi8+IDxwYXRoIGQ9Ik0yMzAgNjIgQzIzNiA1NiAyNDAgNTQgMjQyIDU0IEMyNDYgNjYgMjQ4IDc4IDI0OCA5MCBDMjQyIDgyIDIzNiA3MiAyMzAgNjIgWiIgZmlsbD0iI2I4OGVlMCIgb3BhY2l0eT0iMC43Ii8+IDxwYXRoIGQ9Ik0xNTIgMTI0IEMxNjMgMTMxIDE3NiAxMzMgMTg5IDEyOSIgc3Ryb2tlPSIjMWUxYTRhIiBzdHJva2Utd2lkdGg9IjMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+IDxwYXRoIGQ9Ik0xMTggMTE4IEMxMjAgMTEwIDEyOCAxMDYgMTM0IDEwOCBDMTM2IDExNCAxMzAgMTIwIDEyMiAxMjIgWiIgZmlsbD0iI2Q5OGFiOCIvPiA8cGF0aCBkPSJNMTI0IDEyNiBDMTI4IDEzOCAxMzggMTQ2IDE1MCAxNDciIHN0cm9rZT0iIzFlMWE0YSIgc3Ryb2tlLXdpZHRoPSIyLjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPiA8ZyBzdHJva2U9IiNkZmU2ZmYiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOSI+IDxwYXRoIGQ9Ik0xMzYgMTMyIEMxMDggMTE4IDg2IDExNCA2MCAxMTYiLz48cGF0aCBkPSJNMTM4IDEzNyBDMTEyIDEzMSA5MCAxMzMgNjYgMTQxIi8+PHBhdGggZD0iTTE0MSAxNDIgQzExOSAxNDUgOTkgMTU0IDgwIDE2OSIvPiA8cGF0aCBkPSJNMTUwIDEwNCBDMTQwIDgwIDEzNiA2MiAxMzggMzgiLz48cGF0aCBkPSJNMTU4IDEwMCBDMTU0IDc4IDE1NiA1OCAxNjUgMzgiLz4gPC9nPiA8ZyBzdHJva2U9IiNkZmU2ZmYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjMiPiA8cGF0aCBkPSJNMTEwIDMxMiBDMTE4IDMwOCAxMjQgMzAyIDEyNiAyOTYiLz48cGF0aCBkPSJNMTI0IDI4OCBDMTMyIDI4NCAxMzggMjc4IDE0MCAyNzIiLz48cGF0aCBkPSJNOTggMzM4IEMxMDYgMzM0IDExMiAzMjggMTE0IDMyMiIvPiA8cGF0aCBkPSJNMzAwIDE1MCBDMzA2IDE2MiAzMDggMTc2IDMwNiAxOTAiLz48cGF0aCBkPSJNMjI2IDEwNCBDMjM2IDEwMCAyNDYgMTAwIDI1NCAxMDQiLz4gPC9nPiA8L3N2Zz4="
+  asset orbMorning = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+IDxkZWZzPiA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjZmZkMjdhIiBzdG9wLW9wYWNpdHk9IjAuNzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmQyN2EiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+IDxyYWRpYWxHcmFkaWVudCBpZD0iZGlzYyIgY3g9IjAuMzgiIGN5PSIwLjM1IiByPSIwLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjRjOCIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjZmZjZjVjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY5ZjQzIi8+PC9yYWRpYWxHcmFkaWVudD4gPC9kZWZzPiA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjEwMCIgZmlsbD0idXJsKCNnbG93KSIvPiA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjQ0IiBmaWxsPSJ1cmwoI2Rpc2MpIi8+IDwvc3ZnPg=="
+  asset orbDay = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+IDxkZWZzPiA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjZmZmN2Q2IiBzdG9wLW9wYWNpdHk9IjAuODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY3ZDYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+IDxyYWRpYWxHcmFkaWVudCBpZD0iZGlzYyIgY3g9IjAuMzgiIGN5PSIwLjM1IiByPSIwLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjZmZmM2IwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZkODRkIi8+PC9yYWRpYWxHcmFkaWVudD4gPC9kZWZzPiA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjEwMCIgZmlsbD0idXJsKCNnbG93KSIvPiA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjQyIiBmaWxsPSJ1cmwoI2Rpc2MpIi8+IDxnIHN0cm9rZT0iI2ZmZjNjNCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiPjxsaW5lIHgxPSIxNTIuMCIgeTE9IjEwMC4wIiB4Mj0iMTY0LjAiIHkyPSIxMDAuMCIvPjxsaW5lIHgxPSIxNDUuMCIgeTE9IjEyNi4wIiB4Mj0iMTU1LjQiIHkyPSIxMzIuMCIvPjxsaW5lIHgxPSIxMjYuMCIgeTE9IjE0NS4wIiB4Mj0iMTMyLjAiIHkyPSIxNTUuNCIvPjxsaW5lIHgxPSIxMDAuMCIgeTE9IjE1Mi4wIiB4Mj0iMTAwLjAiIHkyPSIxNjQuMCIvPjxsaW5lIHgxPSI3NC4wIiB5MT0iMTQ1LjAiIHgyPSI2OC4wIiB5Mj0iMTU1LjQiLz48bGluZSB4MT0iNTUuMCIgeTE9IjEyNi4wIiB4Mj0iNDQuNiIgeTI9IjEzMi4wIi8+PGxpbmUgeDE9IjQ4LjAiIHkxPSIxMDAuMCIgeDI9IjM2LjAiIHkyPSIxMDAuMCIvPjxsaW5lIHgxPSI1NS4wIiB5MT0iNzQuMCIgeDI9IjQ0LjYiIHkyPSI2OC4wIi8+PGxpbmUgeDE9Ijc0LjAiIHkxPSI1NS4wIiB4Mj0iNjguMCIgeTI9IjQ0LjYiLz48bGluZSB4MT0iMTAwLjAiIHkxPSI0OC4wIiB4Mj0iMTAwLjAiIHkyPSIzNi4wIi8+PGxpbmUgeDE9IjEyNi4wIiB5MT0iNTUuMCIgeDI9IjEzMi4wIiB5Mj0iNDQuNiIvPjxsaW5lIHgxPSIxNDUuMCIgeTE9Ijc0LjAiIHgyPSIxNTUuNCIgeTI9IjY4LjAiLz48L2c+IDwvc3ZnPg=="
+  asset orbEvening = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+IDxkZWZzPiA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjZmY4YTNkIiBzdG9wLW9wYWNpdHk9IjAuNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOGEzZCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4gPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC4zOCIgY3k9IjAuMzUiIHI9IjAuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZiMzQ3Ii8+PHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiNmZjdhMWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlODQ4MWMiLz48L3JhZGlhbEdyYWRpZW50PiA8L2RlZnM+IDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dsb3cpIi8+IDxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iNjQiIGZpbGw9InVybCgjZGlzYykiLz4gPGcgZmlsbD0iI2Q5NDcxZiIgb3BhY2l0eT0iMC43NSI+IDxwYXRoIGQ9Ik03MCA3OCBDNzggNjYgOTYgNjYgMTAwIDc4IEMxMDQgOTAgOTIgOTggODQgOTYgQzc0IDk0IDY2IDg4IDcwIDc4IFoiLz4gPHBhdGggZD0iTTExMiA2MiBDMTIwIDU4IDEzMCA2MiAxMzAgNzAgQzEzMCA3OCAxMjAgODAgMTE0IDc2IEMxMDggNzIgMTA2IDY2IDExMiA2MiBaIi8+IDxwYXRoIGQ9Ik0xMTggMTA0IEMxMzAgOTYgMTQ4IDEwMiAxNDggMTE2IEMxNDggMTMwIDEzMiAxMzggMTIyIDEzMiBDMTEyIDEyNiAxMDggMTEyIDExOCAxMDQgWiIvPiA8cGF0aCBkPSJNODAgMTIyIEM4NiAxMTggOTQgMTIwIDk2IDEyOCBDOTggMTM2IDg4IDE0MCA4MiAxMzYgQzc2IDEzMiA3NCAxMjYgODAgMTIyIFoiLz4gPHBhdGggZD0iTTk2IDE0NiBDMTAyIDE0NCAxMDggMTQ4IDEwNiAxNTQgQzEwNCAxNTggOTYgMTU4IDk0IDE1NCBDOTIgMTUwIDkyIDE0OCA5NiAxNDYgWiIvPiA8cGF0aCBkPSJNMTM2IDgwIEMxNDAgNzggMTQ0IDgwIDE0NCA4NCBDMTQ0IDg4IDEzOCA5MCAxMzYgODYgWiIvPiA8L2c+IDxnIGZpbGw9IiNmZmMzNmIiIG9wYWNpdHk9IjAuNSI+PGNpcmNsZSBjeD0iNTgiIGN5PSIxMDQiIHI9IjYiLz48Y2lyY2xlIGN4PSIxMDIiIGN5PSI5MCIgcj0iNCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iMTQwIiByPSI1Ii8+PC9nPiA8L3N2Zz4="
+  asset orbNight = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+IDxkZWZzPiA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjYzhkNmZmIiBzdG9wLW9wYWNpdHk9IjAuMzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjOGQ2ZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+IDxyYWRpYWxHcmFkaWVudCBpZD0iZGlzYyIgY3g9IjAuMzgiIGN5PSIwLjM1IiByPSIwLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjZWVmMmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzlkMmVlIi8+PC9yYWRpYWxHcmFkaWVudD4gPC9kZWZzPiA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjEwMCIgZmlsbD0idXJsKCNnbG93KSIvPiA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjU2IiBmaWxsPSJ1cmwoI2Rpc2MpIi8+IDxnIGZpbGw9IiNiOWMzZGQiIG9wYWNpdHk9IjAuNiI+IDxjaXJjbGUgY3g9IjgyIiBjeT0iODIiIHI9IjEyIi8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iNzAiIHI9IjciLz48Y2lyY2xlIGN4PSIxMjQiIGN5PSIxMTYiIHI9IjE1Ii8+PGNpcmNsZSBjeD0iODQiIGN5PSIxMjgiIHI9IjgiLz48Y2lyY2xlIGN4PSIxMDQiIGN5PSIxNDgiIHI9IjUiLz48Y2lyY2xlIGN4PSIxNDAiIGN5PSI4OCIgcj0iNCIvPiA8L2c+IDwvc3ZnPg=="
+  asset cloudMorning = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgODAiIHdpZHRoPSIyMDAiIGhlaWdodD0iODAiPiA8cGF0aCBkPSJNMjAgNzAgQzYgNzAgNCA1MiAxOCA0OCBDMTYgMzQgMzQgMjYgNDYgMzQgQzUyIDE2IDc4IDEwIDkyIDI0IEMxMDIgOCAxMzIgOCAxNDAgMjggQzE1NiAyMiAxNzYgMzIgMTcyIDQ4IEMxOTAgNTAgMTkyIDcwIDE3NiA3MCBaIiBmaWxsPSIjZmZlM2Q2IiBvcGFjaXR5PSIwLjg1Ii8+IDwvc3ZnPg=="
+  asset cloudDay = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgODAiIHdpZHRoPSIyMDAiIGhlaWdodD0iODAiPiA8cGF0aCBkPSJNMjAgNzAgQzYgNzAgNCA1MiAxOCA0OCBDMTYgMzQgMzQgMjYgNDYgMzQgQzUyIDE2IDc4IDEwIDkyIDI0IEMxMDIgOCAxMzIgOCAxNDAgMjggQzE1NiAyMiAxNzYgMzIgMTcyIDQ4IEMxOTAgNTAgMTkyIDcwIDE3NiA3MCBaIiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjkiLz4gPC9zdmc+"
+
+  let nunito = "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+
+  let W = tileWidth ?? 412
+  let H = tileHeight ?? 900
+  let wide = W > H
+
+  let hour = num(fmtTime(now, "H"))
+  let part = hour < 5 ? "night" : hour < 11 ? "morning" : hour < 17 ? "day" : hour < 21 ? "evening" : "night"
+  let dark = part == "evening" || part == "night"
+  let greet = part == "morning" ? str.morning : part == "day" ? str.day : part == "evening" ? str.evening : str.night
+  let cat = part == "morning" ? catMorning : part == "day" ? catDay : part == "evening" ? catEvening : catNight
+  let orb = part == "morning" ? orbMorning : part == "day" ? orbDay : part == "evening" ? orbEvening : orbNight
+  let cloud = part == "morning" ? cloudMorning : cloudDay
+  let sky = part == "morning" ? ["#2f5b95", "#9a7fb0", "#f0b59a"]
+    : part == "day" ? ["#2477bf", "#4fa3df", "#a6d8f3"]
+    : part == "evening" ? ["#0d2335", "#143547", "#1d4a5e"]
+    : ["#050918", "#0c1234", "#1b1c4c"]
+  let starTint = part == "evening" ? "#ffb066" : "#fff4d6"
+
+  // Fixed stars, as fractions of the screen: x, y, radius and whether it's a warm one.
+  let stars = [[0.334, 0.126, 1.8, 1], [0.802, 0.086, 1.5, 1], [0.507, 0.046, 1.2, 0], [0.256, 0.406, 0.8, 0], [0.146, 0.176, 1.8, 0], [0.088, 0.43, 0.8, 0], [0.074, 0.621, 1, 0], [0.538, 0.42, 1.5, 0], [0.2, 0.427, 1.8, 1], [0.122, 0.518, 1.5, 1], [0.224, 0.496, 1.2, 0], [0.468, 0.666, 1, 1], [0.777, 0.509, 1, 1], [0.312, 0.367, 1, 0], [0.301, 0.706, 0.8, 0], [0.185, 0.259, 1.2, 0], [0.934, 0.074, 1.5, 0], [0.853, 0.24, 1.8, 0], [0.497, 0.578, 0.8, 0], [0.918, 0.352, 1.8, 1], [0.717, 0.237, 1.5, 0], [0.803, 0.219, 1.2, 0], [0.356, 0.678, 1, 1], [0.14, 0.061, 2.2, 1], [0.724, 0.299, 2.2, 0], [0.186, 0.301, 1, 0], [0.8, 0.625, 1, 0], [0.957, 0.498, 1.2, 0], [0.172, 0.143, 1, 0], [0.041, 0.602, 1, 1], [0.034, 0.313, 1, 0], [0.329, 0.108, 2.2, 0], [0.611, 0.493, 0.8, 0], [0.849, 0.686, 1.8, 0], [0.399, 0.299, 0.8, 0], [0.406, 0.153, 1, 0], [0.133, 0.441, 0.8, 1], [0.172, 0.091, 1, 0], [0.096, 0.166, 1.2, 1], [0.267, 0.263, 1, 0], [0.138, 0.362, 1.2, 0], [0.323, 0.121, 1.8, 0], [0.279, 0.6, 1, 0], [0.223, 0.686, 1, 1], [0.541, 0.039, 1.5, 1], [0.634, 0.084, 2.2, 1], [0.375, 0.137, 2.2, 1], [0.539, 0.372, 1.8, 1], [0.793, 0.709, 2.2, 1], [0.255, 0.3, 2.2, 1], [0.517, 0.269, 0.8, 0], [0.773, 0.351, 1, 0], [0.929, 0.333, 1.8, 0], [0.928, 0.275, 1, 1], [0.472, 0.256, 1.2, 0], [0.876, 0.608, 1.2, 0]]
+  let nStars = part == "night" ? 56 : part == "evening" ? 36 : 0
+  // None behind the words at the top of a phone.
+  let shown = stars.take(nStars).filter(s => wide || s[1] < 0.06 || s[1] > 0.25 || s[0] < 0.1 || s[0] > 0.9)
+
+  // The weather, in a word for the sentence.
+  let cur = wx.current_condition[0]
+  let code = cur.weatherCode
+  let kind = code == null ? null
+    : code == "113" ? "clear" : code == "116" ? "partly" : contains(["119", "122"], code) ? "cloudy"
+    : contains(["143", "248", "260"], code) ? "fog"
+    : contains(["200", "386", "389", "392", "395"], code) ? "storm"
+    : contains(["179", "182", "185", "227", "230", "317", "320", "323", "326", "329", "332", "335", "338", "350", "362", "365", "368", "371", "374", "377"], code) ? "snow"
+    : contains(["176", "263", "266", "281", "284", "293", "296", "311", "353"], code) ? "drizzle" : "rain"
+  let skyWord = kind == null ? null : get(str, kind)
+  let imperial = contains(["united states", "united states of america", "liberia", "myanmar", "burma"], lower(trim(wx.nearest_area[0].country[0].value ?? "")))
+  let temp = cur == null ? null : imperial ? "${cur.temp_F}°F" : "${cur.temp_C}°C"
+
+  let lvl = bat.level
+  let away = unplugAt > 0 && !plugged ? max(0, now - unplugAt) : null
+  let tail = plugged ? (bat.charging == true && lvl < 100 ? str.charging : str.plugged) : away == null ? null : str.ago(floor(away / 3600), max(1, floor(away / 60)))
+  let head = lvl == null ? null : skyWord == null ? str.bat(lvl) : str.line(skyWord, lvl)
+  let sentence = head == null ? "" : tail == null ? head : head + str.sep + tail
+
+  let playing = m != null && m.available != false && m.title != null && m.title != ""
+  let song = !playing ? "" : m.artist != null && m.artist != "" ? str.by(m.title, m.artist) : m.title
+
+  let apps = (d.apps ?? []).filter(a => a.kind == "android" && a.profile == null)
+  let dock = apps.sortBy(a => -num(a.score, 0)).take(6)
+  let clockApp = apps.find(a => contains(lower(a.key), "deskclock") || contains(lower(a.key), "clockpackage"))
+  let calApp = apps.find(a => contains(lower(a.key), "calendar"))
+
+  // Where the art goes. On a phone the sky body hangs over the middle and the cat sits at the bottom right; on a
+  // wide screen both move to the right half and the words take the left.
+  let artW = wide ? W * 0.5 : W
+  let artX = wide ? W * 0.5 : 0
+  let orbS = wide ? min(artW * 0.5, H * 0.42) : W * 0.46
+  let orbY = wide ? H * 0.06 + screenTop : H * 0.235
+  let catW = wide ? min(artW * 0.62, H * 0.5) : min(W * 0.8, H * 0.37)
+  let textW = wide ? W * 0.5 - 32 : min(W - 48, 340)
+
+  background: linear(0, 0, 0, 1, sky)
+
+  component Dock() {
+    Column {
+      gap: 14
+      align: center
+      Row {
+        gap: wide ? 18 : clamp((textW - 6 * 46) / 5, 8, 18)
+        align: center
+        for a in dock key a.key {
+          Box {
+            size: 46
+            align: center
+            onTap: androidApp(a.key)
+            if a.hasIcon != false && a.icon != null {
+              Image { src: a.icon; size: 46; label: a.label }
+            } else {
+              Box { size: 44; radius: 22; background: alpha("#ffffff", 0.85); align: center
+                Text { text: upper(a.initials ?? sub(a.name, 0, 1)); font: nunito; fontSize: 15; fontWeight: 800; color: sky[1] }
+              }
+            }
+          }
+        }
+      }
+      Text { text: str.search; align: "center"; font: nunito; fontSize: 14; fontWeight: 700; letterSpacing: 0.5; color: "#ffffff"; padding: [24, 6]; onTap: launcher("drawer") }
+    }
+  }
+
+  Box {
+    fill: true
+
+    if nStars > 0 {
+      Canvas {
+        fill: true
+        for s in shown {
+          circle(s[0] * width, s[1] * height, s[2], fill: alpha(s[3] == 1 ? starTint : "#ffffff", 0.35 + s[2] * 0.25))
+        }
+      }
+    }
+
+    // Clouds drift past in daylight, clear of the words at the top.
+    if !dark {
+      Box {
+        fill: true
+        align: topStart
+        Image { src: cloud; width: artW * 0.36; height: artW * 0.144; offset: [artX + artW * 0.04, orbY + orbS * 0.62]; opacity: 0.9 }
+        Image { src: cloud; width: artW * 0.26; height: artW * 0.104; offset: [artX + artW * 0.68, orbY + orbS * 0.14]; opacity: 0.75 }
+        Image { src: cloud; width: artW * 0.2; height: artW * 0.08; offset: [artX + artW * 0.76, orbY + orbS * 0.58]; opacity: 0.6 }
+      }
+    }
+
+    // The sun or the moon.
+    Box {
+      fill: true
+      align: topStart
+      Image { src: orb; size: orbS; offset: [artX + (artW - orbS) / 2, orbY] }
+    }
+
+    // The cat, looking up at it.
+    Box {
+      fill: true
+      align: bottomEnd
+      Image { src: cat; width: catW; height: catW * 1.3; offset: [wide ? -W * 0.08 : W * 0.06, 0] }
+    }
+
+    // What's playing, under the sky body.
+    if playing {
+      Box {
+        fill: true
+        align: topStart
+        Column {
+          width: artW
+          gap: 6
+          align: center
+          offset: [artX, orbY + orbS + (wide ? 4 : 6)]
+          onTap: media("open")
+          Row {
+            gap: 8
+            align: center
+            padding: [32, 0]
+            Text { text: "♪"; fontSize: 16; color: "#ffffff" }
+            Text { text: song; font: nunito; fontSize: 15; fontWeight: 600; color: "#ffffff"; maxLines: 1 }
+          }
+        }
+      }
+    }
+
+    // The greeting, the date and the weather, and a line about the day.
+    Column {
+      fill: true
+      gap: 0
+      align: wide ? "start" : "center"
+      padding: [screenLeft + 24, screenTop + (wide ? 24 : H * 0.05), screenRight + 24, 0]
+      Column {
+        width: textW
+        gap: 0
+        align: wide ? "start" : "center"
+        Text { text: greet; align: wide ? "start" : "center"; font: nunito; fontSize: clamp(W * 0.075, 26, 36); fontWeight: 700; color: "#ffffff"; maxLines: 1 }
+        Spacer { height: 8 }
+        Row {
+          gap: 12
+          align: center
+          Text { text: fmtTime(now, "EEE d MMM yyyy"); font: nunito; fontSize: 17; fontWeight: 600; color: "#ffffff"; maxLines: 1; onTap: { if calApp != null { androidApp(calApp.key) } } }
+          if temp != null {
+            Box { width: 1.5; height: 22; background: alpha("#ffffff", 0.6) }
+            Row {
+              gap: 6
+              align: center
+              onTap: { if here != null && !here.granted { location("request") } else { url("https://wttr.in/") } }
+              Text { text: weatherIcon(code, dark); font: icon; fontSize: 20; color: "#ffd76a" }
+              Text { text: temp; font: nunito; fontSize: 17; fontWeight: 600; color: "#ffffff"; maxLines: 1 }
+            }
+          }
+        }
+        Spacer { height: 14 }
+        Text { text: sentence; font: nunito; fontSize: 13.5; fontWeight: 500; color: alpha("#ffffff", 0.88); align: wide ? "start" : "center"; maxLines: 3; padding: wide ? 0 : [16, 0] }
+        if wide {
+          Spacer { height: 24 }
+          Dock { }
+        }
+      }
+    }
+
+    // The apps along the bottom, over the cat.
+    if !wide {
+      Column {
+        fill: true
+        gap: 0
+        align: center
+        Spacer { weight: 1 }
+        Dock { }
+        Spacer { height: screenInset + 10 }
+      }
+    }
+  }
+}

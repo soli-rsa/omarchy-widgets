@@ -1,0 +1,4 @@
+widget "x" {
+  meta { owl: 28 }
+  Input { font: "mono" }
+}

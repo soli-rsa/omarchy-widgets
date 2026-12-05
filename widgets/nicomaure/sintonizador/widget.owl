@@ -1,10 +1,10 @@
-widget "sintonizador" {
+widget "tuner" {
   size: 3x2
   minSize: 3x2
   meta {
     owl: 13
-    description: "Control remoto de cliamp: radios del mundo por país con un dial para sintonizar, favoritas y búsqueda en YouTube"
-    version: "1.9"
+    description: "A remote for cliamp: the world's radio stations by country, with a dial to tune them, favorites and YouTube search"
+    version: "1.9.1"
     license: "MIT"
     category: "media"
   }

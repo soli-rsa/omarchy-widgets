@@ -1,0 +1,1084 @@
+widget "LCD-Desk" {
+  size: 6x3
+  minSize: 4x2
+  padding: 0
+
+  meta {
+    owl: 9
+    description: "Retro LCD desk clock, fork of Madmasx's LCD Digital Clock. Ghosts, night dim, sun, weather, countdowns."
+    version: "3.1.1"
+    author: "Mind-in-Chaos"
+    license: "MIT"
+    category: "time"
+  }
+
+  source now = clock every 1s
+  source sys = android.system every 5m
+
+  // Живая погода (температура, влажность), восход и закат для текущей зоны, по IP-геолокации.
+  requires { pacman: ["curl", "jq"] }
+  // Погода кэшируется в файл на 3 часа (геолокация — на сутки): без сети
+  // виджет продолжает показывать последние данные, а не пустоту.
+  source met = cmd('W=$HOME/.cache/lcd-desk-wx.json; G=$HOME/.cache/lcd-desk-geo.json; N=$(date +%s); MG=$(stat -c %Y "$G" 2>/dev/null || echo 0); if [ $((N - MG)) -gt 86400 ]; then curl -sf https://ipwho.is/ > "$G" || true; fi; LA=$(jq -r .latitude "$G" 2>/dev/null); LO=$(jq -r .longitude "$G" 2>/dev/null); MW=$(stat -c %Y "$W" 2>/dev/null || echo 0); if [ "$LA" != "" ] && [ "$LA" != "null" ] && [ $((N - MW)) -gt 10800 ]; then curl -sf "https://api.open-meteo.com/v1/forecast?latitude=$LA&longitude=$LO&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset&forecast_days=1&timezone=auto" > "$W" || true; fi; cat "$W" 2>/dev/null') every 20m json timeout 25s
+
+  // ---- Настраиваемые параметры (тап по виджету открывает настройки) ----
+  state showSeconds = true persist
+  state use24h = false persist
+  state dateOrder = "auto" persist   // "auto" | "dmy" | "mdy"
+  state useTilt = true persist
+  state ghostMode = "1" persist      // призрачная разметка: нет / 1 — еле заметно / 2 — ощутимо / 3 — ярче
+  state textStyle = "clean" persist  // "clean" | "segment"
+  state langPref = "auto" persist    // "auto" | "ru" | "es" | "en"
+  state colonBlink = "nosec" persist // "off" | "on" | "nosec" — мигание двоеточия
+  state nightMode = "off" persist    // ночное затемнение: нет / 1 — слабое / 2 — сильное
+  state showSun = true persist       // ячейки восхода и заката
+  state showNY = true persist        // ячейка дней до Нового года
+  state showWx = true persist        // погода целиком: температура, влажность, слово
+  state dateOn = true persist        // число даты (день недели показывается всегда)
+  state markIcon = 1 persist         // иконка события под ёлкой: 1..5
+  state markDay = 0 persist          // день события: 0 — не выбрано
+  state markMonth = 0 persist        // месяц события: 0 — ежемесячный цикл
+  state testOn = false               // тест: демо-кадры на плитке, по кадру в секунду
+
+  // ---- Определение языка (системного или выбранного вручную) ----
+  let rawLocale = sys == null ? "" : (sys.locale ?? "")
+  let loc = lower(rawLocale)
+  let autoRu = startsWith(loc, "ru") || startsWith(loc, "rus")
+  let autoEs = !autoRu && (startsWith(loc, "es") || startsWith(loc, "spa"))
+  // Пустая локаль → английский; остальной неизвестный язык → английский
+  let autoLang = autoRu ? "ru" : (autoEs ? "es" : "en")
+  let lang = langPref == "auto" ? (trim(rawLocale) == "" ? "en" : autoLang) : langPref
+  let isRu = lang == "ru"
+  let isEs = lang == "es"
+  let langName = lang == "ru" ? "РУС" : (lang == "es" ? "ESP" : "ENG")
+
+  let isDmy = dateOrder == "auto" ? (isRu || isEs) : (dateOrder == "dmy")
+
+  // ---- Значения времени ----
+  let h24 = num(fmtTime(now, "H"))
+  let h12raw = h24 % 12
+  let hourNum = h12raw == 0 ? 12 : h12raw     // 1..12
+  let minuteNum = num(fmtTime(now, "m"))
+  let secondNum = num(fmtTime(now, "s"))
+  let amPm = h24 < 12 ? "AM" : "PM"
+
+  let hourStr = use24h ? (h24 < 10 ? str(h24) : fmtTime(now, "H")) : str(hourNum)
+  let minuteStr = minuteNum < 10 ? "0" + str(minuteNum) : str(minuteNum)
+  let secondStr = secondNum < 10 ? "0" + str(secondNum) : str(secondNum)
+
+  // ---- День недели и дата на языке виджета ----
+  // fmtTime отдаёт сокращение на языке телефона; приводим его к каноничному
+  // английскому коду (понимая английские, испанские и русские варианты),
+  // а дальше рисуем название на выбранном языке.
+  let wdRaw = upper(fmtTime(now, "EEE"))
+  let wdAsc = replace(replace(replace(replace(replace(wdRaw, "Á", "A"), "É", "E"), "Í", "I"), "Ó", "O"), "Ú", "U")
+  let wdCanon = get({
+    "MON":"MON","TUE":"TUE","WED":"WED","THU":"THU","FRI":"FRI","SAT":"SAT","SUN":"SUN",
+    "LUN":"MON","MAR":"TUE","MIE":"WED","JUE":"THU","VIE":"FRI","SAB":"SAT","DOM":"SUN",
+    "ПН":"MON","ВТ":"TUE","СР":"WED","ЧТ":"THU","ПТ":"FRI","СБ":"SAT","ВС":"SUN",
+    "Пн":"MON","Вт":"TUE","Ср":"WED","Чт":"THU","Пт":"FRI","Сб":"SAT","Вс":"SUN"
+  }, wdAsc, "MON")
+  let wdRu = { "MON":"ПН","TUE":"ВТ","WED":"СР","THU":"ЧТ","FRI":"ПТ","SAT":"СБ","SUN":"ВС" }
+  let wdEs = { "MON":"LUN","TUE":"MAR","WED":"MIE","THU":"JUE","FRI":"VIE","SAT":"SAB","SUN":"DOM" }
+  let weekday = isRu ? get(wdRu, wdCanon, "ПН") : (isEs ? get(wdEs, wdCanon, "LUN") : wdCanon)
+  let month = fmtTime(now, "MM")
+  let dayNum = fmtTime(now, "dd")
+  let dateNumStr = isDmy ? dayNum + "/" + month : month + "/" + dayNum
+
+  // ---- Погода: код, температура и влажность ----
+  let wnow = met == null ? null : met.current
+  let tempC = wnow == null ? null : num(wnow.temperature_2m)
+  let wcode = wnow == null ? null : num(wnow.weather_code)
+  let humP = wnow == null ? null : num(wnow.relative_humidity_2m)
+
+  let wmapRu = {
+    "0":"Ясно", "1":"Ясно", "2":"Облачно", "3":"Пасмурно",
+    "45":"Туман", "48":"Туман", "51":"Морось", "53":"Морось", "55":"Морось",
+    "56":"Ледяная морось", "57":"Ледяная морось", "61":"Дождь", "63":"Дождь", "65":"Дождь!",
+    "66":"Ледяной дождь", "67":"Ледяной дождь", "71":"Снег", "73":"Снег", "75":"Снег!",
+    "77":"Крупа", "80":"Ливень", "81":"Ливень", "82":"Ливень!",
+    "85":"Снегопад", "86":"Снегопад", "95":"Гроза", "96":"Гроза!", "99":"Гроза!"
+  }
+  let wmapEs = {
+    "0":"Sol", "1":"Sol", "2":"Nubes", "3":"Nublado",
+    "45":"Niebla", "48":"Niebla", "51":"Llovizna", "53":"Llovizna", "55":"Llovizna",
+    "56":"Llovizna helada", "57":"Llovizna helada", "61":"Lluvia", "63":"Lluvia", "65":"Lluvia!",
+    "66":"Lluvia helada", "67":"Lluvia helada", "71":"Nieve", "73":"Nieve", "75":"Nieve!",
+    "77":"Granizo", "80":"Chubasco", "81":"Chubasco", "82":"Chubasco!",
+    "85":"Nevada", "86":"Nevada", "95":"Tormenta", "96":"Tormenta!", "99":"Tormenta!"
+  }
+  let wmapEn = {
+    "0":"Clear", "1":"Clear", "2":"Cloudy", "3":"Overcast",
+    "45":"Fog", "48":"Fog", "51":"Drizzle", "53":"Drizzle", "55":"Drizzle",
+    "56":"Freezing drizzle", "57":"Freezing drizzle", "61":"Rain", "63":"Rain", "65":"Rain!",
+    "66":"Freezing rain", "67":"Freezing rain", "71":"Snow", "73":"Snow", "75":"Snow!",
+    "77":"Snow grains", "80":"Shower", "81":"Shower", "82":"Shower!",
+    "85":"Snow showers", "86":"Snow showers", "95":"Thunderstorm", "96":"Thunderstorm!", "99":"Thunderstorm!"
+  }
+  let wmap = isRu ? wmapRu : (isEs ? wmapEs : wmapEn)
+  let condDefault = isRu ? "Ясно" : (isEs ? "Despejado" : "Clear")
+
+  // ---- Солнце: восход/закат и день/ночь для иконок ----
+  let dly = met == null ? null : met.daily
+  let riseList = dly == null ? null : dly.sunrise
+  let setList = dly == null ? null : dly.sunset
+  let riseIso = riseList == null || len(riseList) == 0 ? null : riseList[0]
+  let setIso = setList == null || len(setList) == 0 ? null : setList[0]
+  let riseT = riseIso == null ? null : parseTime(riseIso)
+  let setT = setIso == null ? null : parseTime(setIso)
+  // Ночь — до восхода или после заката; без данных — примерно 19:00–7:00
+  let isNight = riseT != null && setT != null ? (now < riseT || now >= setT) : (h24 >= 19 || h24 < 7)
+  let sunAr = riseT == null ? null : fmtTime(riseT, "HH:mm")
+  let sunBr = setT == null ? null : fmtTime(setT, "HH:mm")
+
+  // ---- До Нового года: 1 января — приветствие, остальные дни — число ----
+  let nyYear = num(fmtTime(now, "yyyy"))
+  let nyT = parseTime((nyYear + 1) + "-01-01")
+  let isNyToday = month == "01" && dayNum == "01"
+  let nyDays = isNyToday ? "0" : (nyT == null ? null : str(ceil((nyT - now) / 86400 - 0.001)))
+
+  // ---- Событие под ёлкой: дни до даты. Только день — каждый месяц,
+  // день + месяц — раз в год. Ничего не выбрано — строка спит под призраком. ----
+  let markOn = markDay > 0
+  let markD0 = num(dayNum)
+  let markM0 = num(month)
+  let markLeap = (nyYear % 4 == 0 && nyYear % 100 != 0) || nyYear % 400 == 0
+  let markLeap1 = ((nyYear + 1) % 4 == 0 && (nyYear + 1) % 100 != 0) || (nyYear + 1) % 400 == 0
+  // последний день месяца; февраль — по году
+  let markLd0 = num(get({ "1":31, "2": markLeap ? 29 : 28, "3":31, "4":30, "5":31, "6":30, "7":31, "8":31, "9":30, "10":31, "11":30, "12":31 }, str(markM0), 30))
+  let markM1 = markM0 == 12 ? 1 : markM0 + 1
+  let markY1 = markM0 == 12 ? nyYear + 1 : nyYear
+  let markLd1 = num(get({ "1":31, "2": markLeap ? 29 : 28, "3":31, "4":30, "5":31, "6":30, "7":31, "8":31, "9":30, "10":31, "11":30, "12":31 }, str(markM1), 30))
+  let markM2 = markM1 == 12 ? 1 : markM1 + 1
+  let markY2 = markM1 == 12 ? markY1 + 1 : markY1
+  // следующий год для годовой даты
+  let markLdM0 = num(get({ "1":31, "2": markLeap ? 29 : 28, "3":31, "4":30, "5":31, "6":30, "7":31, "8":31, "9":30, "10":31, "11":30, "12":31 }, str(markMonth), 30))
+  let markLdM1 = num(get({ "1":31, "2": markLeap1 ? 29 : 28, "3":31, "4":30, "5":31, "6":30, "7":31, "8":31, "9":30, "10":31, "11":30, "12":31 }, str(markMonth), 30))
+  let markDy0 = markDay < markLdM0 ? markDay : markLdM0
+  let markDy1 = markDay < markLdM1 ? markDay : markLdM1
+  let markToday = parseTime(nyYear + "-" + month + "-" + dayNum)
+  let markMonthP = pad(markMonth, 2, "0")
+  let markM0P = pad(markM0, 2, "0")
+  let markM1P = pad(markM1, 2, "0")
+  let markM2P = pad(markM2, 2, "0")
+  let markDayP = pad(markDay, 2, "0")
+  let markDy0P = pad(markDy0, 2, "0")
+  let markDy1P = pad(markDy1, 2, "0")
+  let markT0 = parseTime(nyYear + "-" + markMonthP + "-" + markDy0P)
+  let markT1 = parseTime((nyYear + 1) + "-" + markMonthP + "-" + markDy1P)
+  // цель: сегодня, этот месяц, следующий или через два (короткие месяцы пропускаются)
+  let markT = !markOn ? null : (markMonth > 0
+    ? (markT0 >= markToday ? markT0 : markT1)
+    : (markDay == markD0 ? markToday
+      : (markDay > markD0 && markDay <= markLd0 ? parseTime(nyYear + "-" + markM0P + "-" + markDayP)
+      : (markDay <= markLd1 ? parseTime(markY1 + "-" + markM1P + "-" + markDayP)
+      : parseTime(markY2 + "-" + markM2P + "-" + markDayP)))))
+  let markDays = markT == null ? null : str(ceil((markT - now) / 86400 - 0.001))
+
+  // ---- Таблица 7-сегментных начертаний: цифры, латиница и кириллица ----
+  // Кириллица — в духе советских «Электроник»: некоторые буквы рисуются
+  // приближённо (В как «8», Б как «6», Ч как «4», Ш как «U», Ь как «b»),
+  // Д собирается из отдельных штрихов, У — галочкой со стойкой,
+  // Й — И с краткой, Л — со скошенной ножкой.
+  let segPats = {
+    "0":"abcdef","1":"bc","2":"abdeg","3":"abcdg","4":"bcfg","5":"acdfg","6":"acdefg","7":"abc","8":"abcdefg","9":"abcdfg","-":"g",
+    "A":"abcefg","B":"cdefg","C":"adef","D":"bcdeg","E":"adefg","F":"aefg","G":"acdef","H":"bcefg","I":"bc","J":"bcd","K":"ef","L":"def","M":"bcef","N":"bcef","O":"abcdef","P":"abefg","Q":"abcfg","R":"abefg","S":"acdfg","T":"defg","U":"bcdef","V":"","W":"bcef","X":"","Y":"bcdfg","Z":"abdeg",
+    "А":"abcefg","Б":"acdefg","В":"abcdefg","Г":"aef","Д":"","Е":"adefg","З":"abcdg","Ж":"fbce","И":"bcef","Й":"bcef","К":"ef","Л":"abc","М":"bcef","Н":"bcefg","О":"abcdef","П":"abcef","Р":"abefg","С":"adef","Т":"a","У":"","Ф":"abcdef","Х":"","Ц":"bcdef","Ч":"bcfg","Ш":"bcdef","Ь":"cdefg","Я":"abcfg",
+    "Ñ":"bcef", ":":"", "!":""
+  }
+  let segExtra = {
+    "K": [[0, 0.5, 1, 0], [0, 0.5, 1, 1]],
+    "M": [[0, 0, 0.5, 0.5], [1, 0, 0.5, 0.5]],
+    "N": [[0, 0, 1, 1]],
+    "R": [[0.5, 0.5, 1, 0.85]],
+    "V": [[0, 0, 0.5, 1], [1, 0, 0.5, 1]],
+    "W": [[0, 0, 0.5, 0.6], [1, 0, 0.5, 0.6]],
+    "X": [[0, 0, 1, 1], [1, 0, 0, 1]],
+    "Т": [[0.5, 0, 0.5, 1]],
+    "И": [[0, 1, 1, 0]],
+    "Й": [[0, 1, 1, 0], [0.32, 0.04, 0.5, 0.12], [0.5, 0.12, 0.68, 0.04]],
+    "Я": [[1, 0.5, 0, 1]],
+    "Д": [[0.3, 0, 0.7, 0], [0.3, 0, 0.06, 0.8], [0.7, 0, 0.94, 0.8], [0.04, 1, 0.96, 1]],
+    "К": [[0, 0.5, 1, 0], [0, 0.5, 1, 1]],
+    "М": [[0, 0, 0.5, 0.5], [1, 0, 0.5, 0.5]],
+    "Х": [[0, 0, 1, 1], [1, 0, 0, 1]],
+    "Ф": [[0.5, 0, 0.5, 1]],
+    "Ж": [[0.5, 0, 0.5, 1], [0, 1, 0.5, 0], [1, 1, 0.5, 0]],
+    "Л": [[0, 1, 0.16, 0.02]],
+    "У": [[0, 0, 0.5, 0.55], [1, 0, 0.5, 0.55], [0.5, 0.55, 0.5, 1]],
+    "Ñ": [[0, 0, 1, 1], [0.3, 0.08, 0.7, 0.2]],
+    ":": [[0.5, 0.18, 0.5, 0.4], [0.5, 0.6, 0.5, 0.82]],
+    "!": [[0.5, 0.06, 0.5, 0.52], [0.5, 0.72, 0.5, 0.78]],
+    "Ц": [[0.85, 0.55, 1, 0.95]]
+  }
+
+  // Цвета считаются из активной темы Omarchy; ночью (22:00–7:00) можно
+  // приглушать двумя ступенями, призрачную разметку — делать еле заметной (1),
+  // ощутимой (2) или совсем яркой (3). Значения старых булевых настроек
+  // понимаются как есть.
+  let nightLevel = nightMode == "1" || nightMode == "soft" ? 1 : (nightMode == "2" || nightMode == "deep" || nightMode == true ? 2 : 0)
+  let nightNow = nightLevel > 0 && (h24 >= 22 || h24 < 7)
+  let segOn = nightNow ? alpha(mix(accent, foreground, 0.15), nightLevel == 1 ? 0.55 : 0.3) : mix(accent, foreground, 0.15)
+  let ghostLevel = ghostMode == "1" || ghostMode == true ? 1 : (ghostMode == "2" ? 2 : (ghostMode == "3" ? 3 : 0))
+  let showGhost = ghostLevel > 0
+  let ghostCol = alpha(segOn, ghostLevel == 1 ? 0.06 : (ghostLevel == 2 ? 0.15 : (ghostLevel == 3 ? 0.28 : 0)))
+  let segOff = ghostCol
+
+  // ---- Тестовый режим: демо-кадры на плитке, по одному в секунду ----
+  // Каждый кадр — полный вид виджета: форматы времени, AM/PM, скрытые секунды,
+  // мигающее двоеточие (пара кадров «вкл/выкл»), даты, вся погода с иконками
+  // дня и ночи, восход/закат и дни до НГ («0» = «С НГ»). Последний кадр —
+  // пустой: показывает призрачную разметку всех ячеек.
+  let demo = [
+     { h: "9", m: "41", s: "07", ap: "AM", sec: true, co: false, dn: "13/06", te: "25°", hu: "40", ic: 0, ni: false, sun: "04:44/21:15", ny: null  },
+     { h: "21", m: "07", s: "38", ap: "", sec: true, co: false, dn: "31/12", te: "-18°", hu: "85", ic: 75, ni: true, sun: "09:41/14:58", ny: "1"  },
+     { h: "10", m: "08", s: "00", ap: "AM", sec: false, co: false, dn: "29/02", te: "12°", hu: "55", ic: 2, ni: false, sun: "07:52/16:23", ny: null  },
+     { h: "10", m: "08", s: "00", ap: "AM", sec: false, co: true, dn: "29/02", te: "12°", hu: "55", ic: 2, ni: false, sun: "07:52/16:23", ny: null  },
+     { h: "11", m: "11", s: "22", ap: "PM", sec: true, co: false, dn: "01/01", te: "0°", hu: "70", ic: 45, ni: true, sun: "08:30/15:05", ny: "0"  },
+     { h: "23", m: "59", s: "58", ap: "", sec: true, co: false, dn: "07/11", te: "8°", hu: "60", ic: 3, ni: true, sun: "07:30/16:40", ny: null  },
+     { h: "2", m: "34", s: "56", ap: "", sec: true, co: false, dn: "21/08", te: "15°", hu: "65", ic: 0, ni: true, sun: "05:20/20:40", ny: null  },
+     { h: "16", m: "20", s: "44", ap: "", sec: true, co: false, dn: "25/04", te: "6°", hu: "80", ic: 51, ni: false, sun: "05:58/20:12", ny: null  },
+     { h: "16", m: "21", s: "45", ap: "", sec: true, co: false, dn: "25/04", te: "-1°", hu: "90", ic: 56, ni: true, sun: "09:02/15:28", ny: null  },
+     { h: "17", m: "45", s: "10", ap: "", sec: true, co: false, dn: "18/10", te: "14°", hu: "58", ic: 61, ni: false, sun: "07:15/17:45", ny: null  },
+     { h: "17", m: "46", s: "11", ap: "", sec: true, co: false, dn: "18/10", te: "15°", hu: "62", ic: 65, ni: false, sun: null, ny: null  },
+     { h: "18", m: "02", s: "33", ap: "", sec: true, co: false, dn: "04/12", te: "-2°", hu: "75", ic: 66, ni: true, sun: "08:44/15:56", ny: "28"  },
+     { h: "19", m: "15", s: "26", ap: "", sec: true, co: false, dn: "09/01", te: "-5°", hu: "78", ic: 71, ni: true, sun: "08:10/16:05", ny: null  },
+     { h: "19", m: "16", s: "27", ap: "", sec: true, co: false, dn: "09/01", te: "-3°", hu: "88", ic: 77, ni: true, sun: null, ny: null  },
+     { h: "20", m: "30", s: "40", ap: "", sec: true, co: false, dn: "11/07", te: "17°", hu: "45", ic: 80, ni: false, sun: "04:55/21:02", ny: null  },
+     { h: "20", m: "31", s: "41", ap: "", sec: true, co: false, dn: "11/07", te: "19°", hu: "50", ic: 82, ni: false, sun: "04:55/21:02", ny: null  },
+     { h: "21", m: "42", s: "52", ap: "", sec: true, co: false, dn: "26/01", te: "-8°", hu: "82", ic: 86, ni: true, sun: "08:20/16:30", ny: null  },
+     { h: "22", m: "22", s: "22", ap: "", sec: true, co: false, dn: "15/06", te: "22°", hu: "38", ic: 95, ni: false, sun: null, ny: null  },
+     { h: "22", m: "23", s: "23", ap: "", sec: true, co: false, dn: "15/06", te: "24°", hu: "42", ic: 99, ni: false, sun: "04:50/21:10", ny: "200"  },
+     { h: null, m: null, s: null, ap: "", sec: false, co: false, dn: null, dw: null, te: null, hu: null, ic: null, ni: false, sun: null, ny: null }
+  ]
+  let fr = testOn ? demo[num(fmtTime(now, "s")) % len(demo)] : null
+  let dHour = fr == null || fr.h == null ? hourStr : fr.h
+  let dMin = fr == null || fr.m == null ? minuteStr : fr.m
+  let dSec = fr == null || fr.s == null ? secondStr : fr.s
+  let dSecOn = fr == null ? showSeconds : fr.sec
+  let dAmPm = fr == null ? (use24h ? "" : amPm) : (fr.ap ?? "")
+  let dDateNum = fr == null || fr.dn == null ? dateNumStr : fr.dn
+
+  // Ячейки: в тесте показывается всё, что умеет виджет; пустой кадр оставляет
+  // место данным, чтобы была видна призрачная разметка.
+  let sunEff = showSun || testOn
+  let nyEff = showNY || testOn
+  let wxEff = showWx || testOn
+  let dateEff = dateOn || testOn
+  let nightEff = fr != null ? fr.ni : isNight
+  let wxCode = fr != null ? fr.ic : wcode
+  let condEff = !wxEff ? null : (fr != null
+    ? (fr.ic == null ? null : get(wmap, str(fr.ic), condDefault))
+    : (wcode == null ? null : get(wmap, str(round(wcode)), condDefault)))
+  // температура и влажность живут раздельно: у каждой своя иконка
+  let tempVal = !wxEff ? null : (fr == null
+    ? (tempC == null ? null : str(round(tempC)) + "°")
+    : (fr.te == null ? null : fr.te))
+  let humVal = !wxEff ? null : (fr == null
+    ? (humP == null ? null : str(round(humP)) + "%")
+    : (fr.hu == null ? null : fr.hu + "%"))
+  let wxLit = wxEff && (tempVal != null || humVal != null || condEff != null)
+  let wxGhost = showGhost && !wxLit
+  let sunAv = sunEff ? (fr != null ? (fr.sun == null ? null : sub(fr.sun, 0, 5)) : sunAr) : null
+  let sunBv = sunEff ? (fr != null ? (fr.sun == null ? null : sub(fr.sun, 6, 11)) : sunBr) : null
+  let nyDaysE = fr != null ? fr.ny : nyDays
+  let nyVal = !nyEff || nyDaysE == null ? null : (nyDaysE == "0"
+    ? (isRu ? "НГ" : (isEs ? "AÑO" : "HNY"))
+    : nyDaysE)
+
+  // Двоеточие: в тесте — по кадру, вживую — по настройке и чётности секунды
+  let colonCol = (fr == null
+    ? (colonBlink == "on" || (colonBlink == "nosec" && !showSeconds)) && secondNum % 2 == 1
+    : fr.co)
+    ? (showGhost ? segOff : alpha(segOn, 0.12))
+    : segOn
+
+  // Тайл выше, чем шире (домашний экран лежит горизонтально) — секунды
+  // переносятся на вторую строку под H:MM.
+  let tall = tileWidth != null && tileHeight != null && tileHeight > tileWidth * 1.3
+
+  onTap: screen()
+
+  Canvas {
+    // ---- Фиксированная раскладка: часы в центре, ряды у краёв ----
+    // Верх: НГ слева, восход+закат справа · низ: погода слева · дата по центру.
+    // Всё растёт вместе с плиткой, позиции — от краёв.
+    let padW = 0.025 * width
+    let padV = 0.035 * height
+
+    let sc = tall
+      ? min(0.94 * width, dSecOn ? 0.82 * height : 1.3 * height)
+      : min(width / 1.75, 1.3 * height)
+    let iconS = 0.085 * sc
+    let valSz = 0.074 * sc
+    let rowG = 0.035 * sc
+
+    if sc > 0 {
+      let dh = 0.32 * sc
+      let dw = dh * 0.58
+      let dgap = 0.040 * sc
+      let colon = 0.090 * sc
+      let tilt = useTilt ? 5 : 0
+
+      // вертикаль: циферблат ровно по центру плитки, ряды у краёв
+      let topRowCy = padV + iconS * 0.5
+      let wx1Cy = height - padV - 0.15 * sc
+      let wx2Cy = height - padV - 0.0425 * sc
+      let dtop = (height - (tall && dSecOn ? 2.3 : 1) * dh) / 2
+
+      let h1 = sub(dHour, 0, 1)
+      let h2 = sub(dHour, 1, 2)
+      let m1 = sub(dMin, 0, 1)
+      let m2 = sub(dMin, 1, 2)
+      let s1 = sub(dSec, 0, 1)
+      let s2 = sub(dSec, 1, 2)
+      let twoHour = len(dHour) == 2
+
+      let groupW = 2 * dw + dgap
+      let hourGroupW = twoHour ? groupW : dw
+      // современные технологии: секунды выключены — разметка «88» не рисуется,
+      // часы и минуты просто центрируются; призраки на это не влияют
+      let total = dSecOn && !tall
+        ? (hourGroupW + colon + groupW + colon + groupW)
+        : (hourGroupW + colon + groupW)
+      let startX = (width - total) / 2
+
+      let hourX = startX
+      let minX = startX + hourGroupW + colon
+      let secX = tall ? (width - groupW) / 2 : minX + groupW + colon
+      let secY = tall ? dtop + 1.3 * dh : dtop
+
+      let hourCells = twoHour
+        ? [ { ch: h1, x: hourX, y: dtop, w: dw, h: dh },
+            { ch: h2, x: hourX + dw + dgap, y: dtop, w: dw, h: dh } ]
+        : [ { ch: h1, x: hourX, y: dtop, w: dw, h: dh } ]
+      let minCells = [ { ch: m1, x: minX, y: dtop, w: dw, h: dh },
+                       { ch: m2, x: minX + dw + dgap, y: dtop, w: dw, h: dh } ]
+      let secCells = dSecOn
+        ? [ { ch: s1, x: secX, y: secY, w: dw, h: dh },
+            { ch: s2, x: secX + dw + dgap, y: secY, w: dw, h: dh } ]
+        : []
+
+      // ================= Точки-разделитель (двоеточие) =================
+      // Цвет colonCol считается наверху: мигание по настройке или по кадру теста.
+      let dot = sc * 0.018
+      let cxa = hourX + hourGroupW + colon / 2 - dot / 2
+      let cya = dtop + dh / 2
+      rotate(tilt, cxa + dot / 2, cya) {
+        rect(cxa, cya - dh * 0.18 - dot / 2, dot, dot, radius: dot * 0.2, fill: colonCol)
+        rect(cxa, cya + dh * 0.18 - dot / 2, dot, dot, radius: dot * 0.2, fill: colonCol)
+      }
+      if dSecOn && !tall {
+        let cxb = minX + groupW + colon / 2 - dot / 2
+        let c2 = colonCol
+        rotate(tilt, cxb + dot / 2, cya) {
+          rect(cxb, cya - dh * 0.18 - dot / 2, dot, dot, radius: dot * 0.2, fill: c2)
+          rect(cxb, cya + dh * 0.18 - dot / 2, dot, dot, radius: dot * 0.2, fill: c2)
+        }
+      }
+
+      // ================= Индикатор AM / PM =================
+      // обе метки стоят столбиком (AM сверху, PM ниже): горит активная,
+      // вторая — призрак; в 24-часовом режиме призрачны обе, как и прочие
+      // скрытые элементы (при выключенных призраках метки не рисуются)
+      let apX = tall && dSecOn ? secX + groupW + 0.024 * sc : (width + total) / 2 + 0.024 * sc
+      let apTop = (tall && dSecOn ? secY : dtop) + dh * 0.12
+      let apStep = dh * 0.38
+      let apLit = dAmPm != "" ? dAmPm : ""
+      for i in range(2) {
+        let lab = i == 0 ? "AM" : "PM"
+        let lit = lab == apLit
+        if lit || showGhost {
+          text(lab, apX, apTop + i * apStep, size: 0.050 * sc, align: start, bold: true,
+            color: lit ? alpha(segOn, 0.75) : ghostCol)
+        }
+      }
+
+      // ================= LCD-цифры со скосами, стиль калькулятора =================
+      let pats = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"]
+      let letters = ["a", "b", "c", "d", "e", "f", "g"]
+
+      for cell in hourCells + minCells + secCells {
+        let isG = cell.g ?? false
+        let pat = isG ? "abcdefg" : pats[num(cell.ch)]
+
+        let sa = isG ? segOff : (contains(pat, "a") ? segOn : (showGhost ? segOff : null))
+        let sb = isG ? segOff : (contains(pat, "b") ? segOn : (showGhost ? segOff : null))
+        let sc2 = isG ? segOff : (contains(pat, "c") ? segOn : (showGhost ? segOff : null))
+        let sd = isG ? segOff : (contains(pat, "d") ? segOn : (showGhost ? segOff : null))
+        let se = isG ? segOff : (contains(pat, "e") ? segOn : (showGhost ? segOff : null))
+        let sf = isG ? segOff : (contains(pat, "f") ? segOn : (showGhost ? segOff : null))
+        let sg = isG ? segOff : (contains(pat, "g") ? segOn : (showGhost ? segOff : null))
+
+        let X = cell.x
+        let Y = cell.y
+        let Cw = cell.w
+        let Ch = cell.h
+        let tk = Ch * 0.115
+        let gap = tk * 0.15
+
+        rotate(tilt, X + Cw / 2, Y + Ch / 2) {
+          if sa != null {
+            path([
+              [X + gap + tk * 0.5, Y],
+              [X + Cw - gap - tk * 0.5, Y],
+              [X + Cw - gap - tk, Y + tk],
+              [X + gap + tk, Y + tk]
+            ], closed: true, fill: sa)
+          }
+          if sb != null {
+            path([
+              [X + Cw - tk, Y + gap + tk],
+              [X + Cw, Y + gap + tk * 0.5],
+              [X + Cw, Y + Ch / 2 - gap],
+              [X + Cw - tk, Y + Ch / 2 - gap - tk * 0.5]
+            ], closed: true, fill: sb)
+          }
+          if sc2 != null {
+            path([
+              [X + Cw - tk, Y + Ch / 2 + gap + tk * 0.5],
+              [X + Cw, Y + Ch / 2 + gap],
+              [X + Cw, Y + Ch - gap - tk * 0.5],
+              [X + Cw - tk, Y + Ch - gap - tk]
+            ], closed: true, fill: sc2)
+          }
+          if sd != null {
+            path([
+              [X + gap + tk, Y + Ch - tk],
+              [X + Cw - gap - tk, Y + Ch - tk],
+              [X + Cw - gap - tk * 0.5, Y + Ch],
+              [X + gap + tk * 0.5, Y + Ch]
+            ], closed: true, fill: sd)
+          }
+          if se != null {
+            path([
+              [X, Y + Ch / 2 + gap],
+              [X + tk, Y + Ch / 2 + gap + tk * 0.5],
+              [X + tk, Y + Ch - gap - tk],
+              [X, Y + Ch - gap - tk * 0.5]
+            ], closed: true, fill: se)
+          }
+          if sf != null {
+            path([
+              [X, Y + gap + tk * 0.5],
+              [X + tk, Y + gap + tk],
+              [X + tk, Y + Ch / 2 - gap - tk * 0.5],
+              [X, Y + Ch / 2 - gap]
+            ], closed: true, fill: sf)
+          }
+          if sg != null {
+            path([
+              [X + gap + tk * 0.4, Y + Ch / 2],
+              [X + gap + tk, Y + Ch / 2 - tk / 2],
+              [X + Cw - gap - tk, Y + Ch / 2 - tk / 2],
+              [X + Cw - gap - tk * 0.4, Y + Ch / 2],
+              [X + Cw - gap - tk, Y + Ch / 2 + tk / 2],
+              [X + gap + tk, Y + Ch / 2 + tk / 2]
+            ], closed: true, fill: sg)
+          }
+        }
+      }
+
+      // ================= Ряды у краёв и дата =================
+      // Верх: НГ слева, восход+закат справа · низ: погода слева · дата по центру.
+      // Призраки размечают каждый ряд заранее, живые значения подсвечиваются.
+      let segH = 0.075 * sc
+      let gi = 0.035 * sc
+      let xR = width - padW
+      let sunIx = xR - iconS / 2
+      let sunBx = xR - iconS / 2
+      let timeRx = xR - iconS - gi
+      let sun2Cy = padV + 0.17 * sc
+      let nyLit = nyVal != null
+      let nyGhost = showGhost && !nyLit
+      let sun1Lit = sunAv != null
+      let sun1Ghost = showGhost && !sun1Lit
+      let sun2Lit = sunBv != null
+      let sun2Ghost = showGhost && !sun2Lit
+      let wxIx = padW + iconS / 2
+      let wordX = padW + iconS + gi
+      let calIx = xR - iconS / 2
+      // двоеточие-разделитель прицеплено к числу даты (по типографскому правилу
+      // оно прижимается к тому, что перед ним), день недели — правее
+      let weekdayW = textStyle == "clean" ? len(weekday) * 0.62 * valSz : segH * (0.8 * (len(weekday) - 1) + 0.62)
+      let dateNumX = timeRx - weekdayW - rowG
+
+      // --- ёлочка дней до Нового года ---
+      // компактная по вертикали, чтобы строка события под ней дышала
+      if nyLit || nyGhost {
+        let colI = nyLit ? alpha(segOn, 0.85) : ghostCol
+        let s = iconS
+        let cx = padW + iconS / 2
+        path([[cx, topRowCy - s * 0.51], [cx - s * 0.42, topRowCy + s * 0.02], [cx + s * 0.42, topRowCy + s * 0.02]], closed: true, fill: colI)
+        path([[cx, topRowCy - s * 0.24], [cx - s * 0.55, topRowCy + s * 0.42], [cx + s * 0.55, topRowCy + s * 0.42]], closed: true, fill: colI)
+        rect(cx - s * 0.1, topRowCy + s * 0.42, s * 0.2, s * 0.26, fill: colI)
+      }
+      // --- восход: солнце над горизонтом и стрелка вверх ---
+      // солнце сдвинуто левее, чтобы верхний правый луч не задевал стрелку
+      if sun1Lit || sun1Ghost {
+        let colI = sun1Lit ? alpha(segOn, 0.85) : ghostCol
+        let s = iconS
+        let cx = sunIx
+        circle(cx - 0.2 * s, topRowCy - 0.1 * s, s * 0.26, fill: colI)
+        for a in range(4) {
+          let an = rad(180 + 45 * a)
+          line(cx - 0.2 * s + cos(an) * s * 0.36, topRowCy - 0.1 * s + sin(an) * s * 0.36, cx - 0.2 * s + cos(an) * s * 0.5, topRowCy - 0.1 * s + sin(an) * s * 0.5, stroke: colI, width: s * 0.09, cap: round)
+        }
+        line(cx - 0.5 * s, topRowCy + 0.28 * s, cx + 0.5 * s, topRowCy + 0.28 * s, stroke: colI, width: s * 0.09, cap: round)
+        line(cx + 0.3 * s, topRowCy - 0.28 * s, cx + 0.42 * s, topRowCy - 0.4 * s, stroke: colI, width: s * 0.09, cap: round)
+        line(cx + 0.42 * s, topRowCy - 0.4 * s, cx + 0.54 * s, topRowCy - 0.28 * s, stroke: colI, width: s * 0.09, cap: round)
+      }
+      // --- закат: полусолнце над горизонтом (без лучей), волны и стрелка вниз ---
+      // иконка приподнята к уровню подписи: диск над серединой строки
+      if sun2Lit || sun2Ghost {
+        let colI = sun2Lit ? alpha(segOn, 0.85) : ghostCol
+        let s = iconS
+        let cx = sunBx
+        let hor = sun2Cy + 0.16 * s
+        let dcx = cx - 0.05 * s
+        let rS = 0.26 * s
+        // верхняя половина диска, плоской стороной на линии горизонта
+        path(map(range(13), i => [dcx - rS * cos(rad(180 * i / 12)), hor - rS * sin(rad(180 * i / 12))]), closed: true, fill: colI)
+        line(cx - 0.5 * s, hor, cx + 0.5 * s, hor, stroke: colI, width: s * 0.09, cap: round)
+        line(cx - 0.45 * s, sun2Cy + 0.43 * s, cx - 0.25 * s, sun2Cy + 0.35 * s, stroke: colI, width: s * 0.07, cap: round)
+        line(cx - 0.25 * s, sun2Cy + 0.35 * s, cx - 0.05 * s, sun2Cy + 0.43 * s, stroke: colI, width: s * 0.07, cap: round)
+        line(cx + 0.05 * s, sun2Cy + 0.43 * s, cx + 0.25 * s, sun2Cy + 0.35 * s, stroke: colI, width: s * 0.07, cap: round)
+        line(cx + 0.25 * s, sun2Cy + 0.35 * s, cx + 0.45 * s, sun2Cy + 0.43 * s, stroke: colI, width: s * 0.07, cap: round)
+        line(cx + 0.3 * s, sun2Cy - 0.52 * s, cx + 0.42 * s, sun2Cy - 0.4 * s, stroke: colI, width: s * 0.09, cap: round)
+        line(cx + 0.42 * s, sun2Cy - 0.4 * s, cx + 0.54 * s, sun2Cy - 0.52 * s, stroke: colI, width: s * 0.09, cap: round)
+      }
+      // --- событие под ёлкой: настроенная иконка и дни до даты,
+      // без настройки — звезда и призрачные восьмёрки ---
+      let markLit = markDays != null
+      let markGhost = showGhost && !markLit
+      if markLit || markGhost {
+        let colI = markLit ? alpha(segOn, 0.85) : ghostCol
+        let s = iconS * 1.15
+        let cx = padW + iconS / 2
+        let cy = sun2Cy
+        if markGhost {
+          // звезда: событие не настроено
+          path(map(range(10), i => [cx + (i % 2 == 0 ? 0.42 : 0.18) * s * cos(rad(-90 + 36 * i)), cy + (i % 2 == 0 ? 0.42 : 0.18) * s * sin(rad(-90 + 36 * i))]), closed: true, fill: colI)
+        } else if markIcon == 1 {
+          // монетка с долларом
+          circle(cx, cy, 0.4 * s, stroke: colI, width: s * 0.09)
+          text("$", cx, cy, size: 0.55 * s, align: center, color: colI)
+        } else if markIcon == 2 {
+          // купюра с евро
+          rect(cx - 0.42 * s, cy - 0.26 * s, 0.84 * s, 0.52 * s, radius: s * 0.08, stroke: colI, width: s * 0.09)
+          text("€", cx, cy, size: 0.5 * s, align: center, color: colI)
+        } else if markIcon == 3 {
+          // звезда
+          path(map(range(10), i => [cx + (i % 2 == 0 ? 0.42 : 0.18) * s * cos(rad(-90 + 36 * i)), cy + (i % 2 == 0 ? 0.42 : 0.18) * s * sin(rad(-90 + 36 * i))]), closed: true, fill: colI)
+        } else if markIcon == 4 {
+          // сердечко: два круга и треугольник
+          circle(cx - 0.15 * s, cy - 0.12 * s, 0.19 * s, fill: colI)
+          circle(cx + 0.15 * s, cy - 0.12 * s, 0.19 * s, fill: colI)
+          path([[cx - 0.33 * s, cy - 0.06 * s], [cx + 0.33 * s, cy - 0.06 * s], [cx, cy + 0.36 * s]], closed: true, fill: colI)
+        } else {
+          // подарок: коробка, крышка и бант
+          rect(cx - 0.32 * s, cy - 0.06 * s, 0.64 * s, 0.4 * s, stroke: colI, width: s * 0.08)
+          rect(cx - 0.38 * s, cy - 0.24 * s, 0.76 * s, 0.16 * s, radius: s * 0.05, fill: colI)
+          circle(cx - 0.13 * s, cy - 0.34 * s, 0.08 * s, fill: colI)
+          circle(cx + 0.13 * s, cy - 0.34 * s, 0.08 * s, fill: colI)
+        }
+      }
+      // --- термометр у температуры ---
+      if wxLit || wxGhost {
+        let colI = wxLit ? alpha(segOn, 0.85) : ghostCol
+        let s = iconS
+        let cx = padW + iconS / 2
+        line(cx, wx1Cy - 0.45 * s, cx, wx1Cy + 0.1 * s, stroke: colI, width: s * 0.16, cap: round)
+        circle(cx, wx1Cy + 0.3 * s, s * 0.22, fill: colI)
+      }
+      // --- капелька у влажности ---
+      if (wxLit && humVal != null) || wxGhost {
+        let colI = wxLit ? alpha(segOn, 0.85) : ghostCol
+        let s = iconS
+        let cx = dropCx
+        circle(cx, wx1Cy + 0.14 * s, s * 0.26, fill: colI)
+        path([[cx, wx1Cy - 0.52 * s], [cx - 0.26 * s, wx1Cy + 0.08 * s], [cx + 0.26 * s, wx1Cy + 0.08 * s]], closed: true, fill: colI)
+      }
+      // --- календарь у числа (гаснет вместе со всем блоком даты) ---
+      if dateEff || showGhost {
+        let colI = dateEff ? alpha(segOn, 0.85) : ghostCol
+        let calS = iconS
+        rect(calIx - 0.3 * calS, wx2Cy - 0.5 * calS, calS * 0.14, calS * 0.22, fill: colI)
+        rect(calIx + 0.16 * calS, wx2Cy - 0.5 * calS, calS * 0.14, calS * 0.22, fill: colI)
+        rect(calIx - 0.42 * calS, wx2Cy - 0.36 * calS, calS * 0.84, calS * 0.78, radius: calS * 0.1, fill: colI)
+      }
+      // --- орбита года: солнце в центре, Земля — точка на орбите (гаснет с блоком даты) ---
+      if dateEff || showGhost {
+        let colI = dateEff ? alpha(segOn, 0.85) : ghostCol
+        let orbCx = xR - iconS / 2
+        let orbR = iconS * 0.35
+        circle(orbCx, wx1Cy, orbR, stroke: colI, width: iconS * 0.09)
+        circle(orbCx, wx1Cy, iconS * 0.105, fill: colI)
+        let plA = rad(-55)
+        circle(orbCx + orbR * cos(plA), wx1Cy + orbR * sin(plA), iconS * 0.07, fill: colI)
+      }
+      // --- смайлик погоды: у каждой группы кода свой значок, без дублей ---
+      if wxLit || wxGhost {
+        let colI = wxLit ? alpha(segOn, 0.85) : ghostCol
+        let ix = wxIx
+        let cy = wx2Cy
+        let s = iconS
+        let cd = wxLit && wxCode != null ? wxCode : 2
+        let ngt = nightEff
+        if cd == 0 || cd == 1 || cd == 2 {
+          // ясно / малооблачно / переменная облачность: солнце или луна
+          // (солнце за тучей — она же призрак ячейки погоды без данных)
+          let ss = cd == 0 ? s : s * (cd == 1 ? 0.72 : 0.6)
+          let sx = cd == 0 ? ix : ix - s * 0.16
+          let sy = cd == 0 ? cy : cy - s * 0.2
+          if ngt {
+            path([
+              [sx + 0.0 * ss, sy - 0.5 * ss], [sx - 0.22 * ss, sy - 0.44 * ss], [sx - 0.4 * ss, sy - 0.28 * ss],
+              [sx - 0.49 * ss, sy - 0.06 * ss], [sx - 0.48 * ss, sy + 0.16 * ss], [sx - 0.36 * ss, sy + 0.36 * ss],
+              [sx - 0.16 * ss, sy + 0.48 * ss], [sx + 0.02 * ss, sy + 0.5 * ss], [sx + 0.14 * ss, sy + 0.44 * ss],
+              [sx + 0.04 * ss, sy + 0.28 * ss], [sx - 0.04 * ss, sy + 0.1 * ss], [sx - 0.06 * ss, sy - 0.1 * ss],
+              [sx + 0.0 * ss, sy - 0.3 * ss], [sx + 0.1 * ss, sy - 0.44 * ss]
+            ], closed: true, fill: colI)
+          } else {
+            circle(sx, sy, ss * 0.3, fill: colI)
+            for a in range(8) {
+              let an = rad(a * 45)
+              line(sx + cos(an) * ss * 0.42, sy + sin(an) * ss * 0.42, sx + cos(an) * ss * 0.58, sy + sin(an) * ss * 0.58, stroke: colI, width: ss * 0.1, cap: round)
+            }
+          }
+          if cd != 0 {
+            circle(ix - s * 0.08, cy + s * 0.18, s * (cd == 1 ? 0.17 : 0.21), fill: colI)
+            circle(ix + s * 0.14, cy + s * 0.07, s * (cd == 1 ? 0.21 : 0.26), fill: colI)
+            circle(ix + s * 0.34, cy + s * 0.17, s * (cd == 1 ? 0.15 : 0.18), fill: colI)
+            rect(ix - s * 0.24, cy + s * 0.14, s * (cd == 1 ? 0.66 : 0.74), s * 0.24, radius: s * 0.09, fill: colI)
+          }
+        } else if cd == 3 {
+          // пасмурно: сплошная туча
+          circle(ix - s * 0.2, cy + s * 0.05, s * 0.22, fill: colI)
+          circle(ix + s * 0.03, cy - s * 0.08, s * 0.27, fill: colI)
+          circle(ix + s * 0.26, cy + s * 0.04, s * 0.19, fill: colI)
+          rect(ix - s * 0.36, cy, s * 0.72, s * 0.26, radius: s * 0.1, fill: colI)
+        } else if cd == 45 || cd == 48 {
+          // туман: три полосы
+          line(ix - s * 0.4, cy - s * 0.16, ix + s * 0.4, cy - s * 0.16, stroke: colI, width: s * 0.09, cap: round)
+          line(ix - s * 0.28, cy + s * 0.04, ix + s * 0.44, cy + s * 0.04, stroke: colI, width: s * 0.09, cap: round)
+          line(ix - s * 0.44, cy + s * 0.24, ix + s * 0.24, cy + s * 0.24, stroke: colI, width: s * 0.09, cap: round)
+        } else if cd == 51 || cd == 53 || cd == 55 || cd == 61 || cd == 63 || cd == 65 || cd == 80 || cd == 81 || cd == 82 {
+          // морось, дождь, ливень: туча и капли — чем сильнее, тем их больше
+          circle(ix - s * 0.2, cy - s * 0.1, s * 0.22, fill: colI)
+          circle(ix + s * 0.03, cy - s * 0.23, s * 0.27, fill: colI)
+          circle(ix + s * 0.26, cy - s * 0.11, s * 0.19, fill: colI)
+          rect(ix - s * 0.36, cy - s * 0.15, s * 0.72, s * 0.26, radius: s * 0.1, fill: colI)
+          let drops = cd == 51 || cd == 53 || cd == 55 ? [[-0.16, 0.18], [0.1, 0.18]]
+            : (cd == 61 || cd == 63 ? [[-0.2, 0.16], [0.06, 0.16]]
+            : (cd == 65 ? [[-0.26, 0.14], [-0.02, 0.18], [0.2, 0.14]]
+            : (cd == 82 ? [[-0.28, 0.12], [-0.08, 0.16], [0.12, 0.12], [0.3, 0.16]]
+            : [[-0.24, 0.12], [0.0, 0.16], [0.22, 0.12]])))
+          for d in drops {
+            line(ix + d[0] * s, cy + d[1] * s, ix + d[0] * s - s * 0.08, cy + d[1] * s + s * 0.22, stroke: colI, width: s * 0.09, cap: round)
+          }
+        } else if cd == 56 || cd == 57 || cd == 66 || cd == 67 {
+          // ледяные морось и дождь: капля и льдинка
+          circle(ix - s * 0.2, cy - s * 0.1, s * 0.22, fill: colI)
+          circle(ix + s * 0.03, cy - s * 0.23, s * 0.27, fill: colI)
+          circle(ix + s * 0.26, cy - s * 0.11, s * 0.19, fill: colI)
+          rect(ix - s * 0.36, cy - s * 0.15, s * 0.72, s * 0.26, radius: s * 0.1, fill: colI)
+          line(ix - s * 0.12, cy + s * 0.16, ix - s * 0.2, cy + s * 0.38, stroke: colI, width: s * 0.09, cap: round)
+          path([[ix + s * 0.14, cy + s * 0.1], [ix + s * 0.24, cy + s * 0.2], [ix + s * 0.14, cy + s * 0.3], [ix + s * 0.04, cy + s * 0.2]], closed: true, fill: colI)
+        } else if cd == 71 || cd == 73 || cd == 75 {
+          // снег: снежинка
+          for a in range(3) {
+            let an = rad(a * 60)
+            line(ix - cos(an) * s * 0.42, cy - sin(an) * s * 0.42, ix + cos(an) * s * 0.42, cy + sin(an) * s * 0.42, stroke: colI, width: s * 0.11, cap: round)
+          }
+          circle(ix, cy, s * 0.09, fill: colI)
+        } else if cd == 77 {
+          // крупа: туча и льдинки
+          circle(ix - s * 0.2, cy - s * 0.1, s * 0.22, fill: colI)
+          circle(ix + s * 0.03, cy - s * 0.23, s * 0.27, fill: colI)
+          circle(ix + s * 0.26, cy - s * 0.11, s * 0.19, fill: colI)
+          rect(ix - s * 0.36, cy - s * 0.15, s * 0.72, s * 0.26, radius: s * 0.1, fill: colI)
+          path([[ix - s * 0.14, cy + s * 0.12], [ix - s * 0.04, cy + s * 0.22], [ix - s * 0.14, cy + s * 0.32], [ix - s * 0.24, cy + s * 0.22]], closed: true, fill: colI)
+          path([[ix + s * 0.14, cy + s * 0.14], [ix + s * 0.24, cy + s * 0.24], [ix + s * 0.14, cy + s * 0.34], [ix + s * 0.04, cy + s * 0.24]], closed: true, fill: colI)
+        } else if cd == 85 || cd == 86 {
+          // снежные ливни: туча и маленькая снежинка
+          circle(ix - s * 0.18, cy - s * 0.12, s * 0.2, fill: colI)
+          circle(ix + s * 0.05, cy - s * 0.24, s * 0.24, fill: colI)
+          circle(ix + s * 0.24, cy - s * 0.12, s * 0.17, fill: colI)
+          rect(ix - s * 0.32, cy - s * 0.17, s * 0.64, s * 0.24, radius: s * 0.09, fill: colI)
+          for a in range(3) {
+            let an = rad(a * 60)
+            line(ix + s * 0.02 - cos(an) * s * 0.2, cy + s * 0.32 - sin(an) * s * 0.2, ix + s * 0.02 + cos(an) * s * 0.2, cy + s * 0.32 + sin(an) * s * 0.2, stroke: colI, width: s * 0.08, cap: round)
+          }
+        } else {
+          // гроза: туча, молния и у сильной — капли
+          circle(ix - s * 0.2, cy - s * 0.12, s * 0.22, fill: colI)
+          circle(ix + s * 0.03, cy - s * 0.25, s * 0.27, fill: colI)
+          circle(ix + s * 0.26, cy - s * 0.13, s * 0.19, fill: colI)
+          rect(ix - s * 0.36, cy - s * 0.17, s * 0.72, s * 0.26, radius: s * 0.1, fill: colI)
+          path([[ix - s * 0.02, cy - s * 0.02], [ix - s * 0.2, cy + s * 0.3], [ix - s * 0.06, cy + s * 0.3], [ix - s * 0.16, cy + s * 0.62], [ix + s * 0.14, cy + s * 0.22], [ix - s * 0.0, cy + s * 0.22], [ix + s * 0.16, cy - s * 0.02]], closed: true, fill: colI)
+          if cd == 96 || cd == 99 {
+            line(ix + s * 0.28, cy + s * 0.12, ix + s * 0.2, cy + s * 0.34, stroke: colI, width: s * 0.09, cap: round)
+          }
+          if cd == 99 {
+            line(ix + s * 0.44, cy + s * 0.1, ix + s * 0.36, cy + s * 0.32, stroke: colI, width: s * 0.09, cap: round)
+          }
+        }
+      }
+
+      // --- тексты рядов и дата ---
+      // капелька влажности встаёт после температуры: её позиция считается
+      // по ширине температурной строки (в обоих стилях текста)
+      let tempStr = tempVal != null ? tempVal : (wxGhost ? "88°" : null)
+      let tempW = tempStr == null ? 0 : (textStyle == "clean" ? len(tempStr) * 0.62 * valSz : segH * (0.8 * len(tempStr) - 0.18))
+      let dropCx = padW + iconS + gi + tempW + iconS * 0.62
+      let humX = dropCx + iconS * 0.55
+      let items = [
+        { t: nyVal != null ? nyVal : (nyGhost ? "888" : null), x: padW + iconS + rowG, cy: topRowCy, al: "start", ghost: nyGhost, hmax: segH, mw: width, bold: false },
+        { t: markDays != null ? markDays : (markGhost ? "888" : null), x: padW + iconS + rowG, cy: sun2Cy, al: "start", ghost: markGhost, hmax: segH, mw: width, bold: false },
+        { t: sunAv != null ? sunAv : (sun1Ghost ? "88:88" : null), x: timeRx, cy: topRowCy, al: "end", ghost: sun1Ghost, hmax: segH, mw: width, bold: false },
+        { t: sunBv != null ? sunBv : (sun2Ghost ? "88:88" : null), x: timeRx, cy: sun2Cy, al: "end", ghost: sun2Ghost, hmax: segH, mw: width, bold: false },
+        { t: tempVal != null ? tempVal : (wxGhost ? "88°" : null), x: padW + iconS + gi, cy: wx1Cy, al: "start", ghost: wxGhost && tempVal == null, hmax: segH, mw: width, bold: false },
+        { t: humVal != null ? humVal : (wxGhost ? "88%" : null), x: humX, cy: wx1Cy, al: "start", ghost: wxGhost && humVal == null, hmax: segH, mw: width, bold: false },
+        // без данных строка погоды показывает призрачную разметку «88888888» —
+        // видно размер и место слова, но не путает с живым прогнозом
+        { t: wxLit && condEff != null ? upper(condEff) : (wxGhost ? "88888888" : null), x: wordX, cy: wx2Cy, al: "start", ghost: wxGhost, hmax: segH, mw: width, bold: false },
+        { t: dateEff ? dDateNum + ":" : (showGhost ? "88/88:" : null), x: dateNumX, cy: wx2Cy, al: "end", ghost: !dateEff && showGhost, hmax: segH, mw: width, bold: false },
+        { t: dateEff ? weekday : (showGhost ? sub("8888888888", 0, len(weekday)) : null), x: timeRx, cy: wx2Cy, al: "end", ghost: !dateEff && showGhost, hmax: segH, mw: width, bold: false },
+        { t: dateEff ? fmtTime(now, "yyyy") : (showGhost ? "8888" : null), x: timeRx, cy: wx1Cy, al: "end", ghost: !dateEff && showGhost, hmax: segH, mw: width, bold: false }
+      ]
+      for it in items.filter(i => i.t != null) {
+        let colT = it.ghost ? ghostCol : (it.bold ? alpha(segOn, 0.88) : alpha(segOn, 0.85))
+        if textStyle == "clean" {
+          text(it.t, it.x, it.cy, size: it.bold ? 0.092 * sc : valSz, align: it.al, bold: it.bold, color: colT)
+        } else {
+          let t = upper(it.t)
+          let n = len(t)
+          let gapF = 0.18
+          let denom = n * 0.62 + max(0, n - 1) * gapF
+          let cellH = denom > 0 ? min(it.hmax, it.mw / denom) : it.hmax
+          let cellWd = cellH * 0.62
+          let gap = cellH * gapF
+          let totalW = n * cellWd + max(0, n - 1) * gap
+          let lineX = it.al == "start" ? it.x : (it.al == "end" ? it.x - totalW : it.x - totalW / 2)
+          let ys = it.cy - cellH / 2
+          let tk = cellH * 0.075
+
+          for i in range(n) {
+            let ch = sub(t, i, i + 1)
+            let gx = lineX + i * (cellWd + gap)
+
+            if ch == "." {
+              rect(gx + cellWd * 0.25, ys + cellH * 0.80, cellWd * 0.5, cellH * 0.20, radius: cellH * 0.09, fill: colT)
+            } else if ch == "/" {
+              line(gx + cellWd * 0.18, ys + cellH, gx + cellWd * 0.82, ys, stroke: colT, width: tk, cap: round)
+            } else if ch == "°" {
+              circle(gx + cellWd * 0.72, ys + cellH * 0.16, cellH * 0.13, stroke: colT, width: tk * 0.8)
+            } else if ch == "·" {
+              circle(gx + cellWd * 0.5, ys + cellH * 0.5, cellH * 0.10, fill: colT)
+            } else if ch == "%" {
+              circle(gx + cellWd * 0.26, ys + cellH * 0.2, cellH * 0.115, stroke: colT, width: tk * 0.8)
+              circle(gx + cellWd * 0.74, ys + cellH * 0.8, cellH * 0.115, stroke: colT, width: tk * 0.8)
+              line(gx + cellWd * 0.8, ys + cellH * 0.12, gx + cellWd * 0.2, ys + cellH * 0.88, stroke: colT, width: tk * 0.8, cap: round)
+            } else {
+              let on = get(segPats, ch, "") ?? ""
+              let segX = [
+                [gx + tk * 0.6, ys + tk / 2, gx + cellWd - tk * 0.6, ys + tk / 2],
+                [gx + cellWd - tk / 2, ys + tk * 0.8, gx + cellWd - tk / 2, ys + cellH / 2 - tk * 0.8],
+                [gx + cellWd - tk / 2, ys + cellH / 2 + tk * 0.8, gx + cellWd - tk / 2, ys + cellH - tk * 0.8],
+                [gx + tk * 0.6, ys + cellH - tk / 2, gx + cellWd - tk * 0.6, ys + cellH - tk / 2],
+                [gx + tk / 2, ys + cellH / 2 + tk * 0.8, gx + tk / 2, ys + cellH - tk * 0.8],
+                [gx + tk / 2, ys + tk * 0.8, gx + tk / 2, ys + cellH / 2 - tk * 0.8],
+                [gx + tk * 0.6, ys + cellH / 2, gx + cellWd - tk * 0.6, ys + cellH / 2]
+              ]
+              for q in range(7) {
+                if contains(on, letters[q]) {
+                  let sgm = segX[q]
+                  line(sgm[0], sgm[1], sgm[2], sgm[3], stroke: colT, width: tk, cap: round)
+                }
+              }
+              let extra = get(segExtra, ch, []) ?? []
+              for e in extra {
+                line(gx + e[0] * cellWd, ys + e[1] * cellH, gx + e[2] * cellWd, ys + e[3] * cellH, stroke: colT, width: tk, cap: round)
+              }
+            }
+          }
+        }
+      }
+
+    }
+  }
+
+  // ---- Тексты интерфейса на языке виджета ----
+  let L = isRu
+    ? { appName: "LCD-Desk",
+        sec: "Секунды", on: "вкл", off: "выкл",
+        timeFmt: "Время", h24: "24ч", h12: "12ч",
+        dateFmt: "Формат", dateOn: "Дата", auto: "АВТО", dmy: "ДД/ММ", mdy: "ММ/ДД",
+        lang: "Язык", style: "Шрифт", clean: "Чистый", retro: "Ретро",
+        tilt: "Наклон", casio: "Касио", straight: "Прямо",
+        ghost: "Призраки", no: "нет",
+        colon: "Двоеточие", stat: "статично", blink: "мигает", nosec: "без секунд",
+        sun: "Восход/закат", ny: "До НГ", wx: "Погода",
+        mark: "Дни до события: зарплата, день рождения и прочее. Выбран только день — ежемесячный цикл; день и месяц — ежегодно; прочерк — выключено.",
+        markIcon: "Иконка", markDay: "День", markMonth: "Месяц", dash: "—",
+        test: "Тест",
+        night: "Затемнение", by: "Разработано Mind-in-Chaos (Git)", base: "За основу взяты часы LCD Digital Clock от Madmasx",
+        note: "Цвета подстраиваются под активную тему Omarchy.",
+        note2: "«!» после слова — усиление: Дождь! = сильный дождь, Гроза! = сильная гроза." }
+    : (isEs
+    ? { appName: "LCD-Desk",
+        sec: "Segundos", on: "sí", off: "no",
+        timeFmt: "Hora", h24: "24h", h12: "12h",
+        dateFmt: "Formato", dateOn: "Fecha", auto: "Auto", dmy: "DD/MM", mdy: "MM/DD",
+        lang: "Idioma", style: "Fuente", clean: "Limpia", retro: "Retro",
+        tilt: "Inclinación", casio: "Casio", straight: "Recto",
+        ghost: "Fantasma", no: "no",
+        colon: "Separador", stat: "fijo", blink: "parpadea", nosec: "sin segundos",
+        sun: "Salida/puesta", ny: "Año nuevo", wx: "Clima",
+        mark: "Días hasta la fecha: sueldo, cumpleaños y demás. Solo el día = cada mes; día y mes = cada año; el guion = apagado.",
+        markIcon: "Icono", markDay: "Día", markMonth: "Mes", dash: "—",
+        test: "Prueba",
+        night: "Atenuación", by: "Desarrollado por Mind-in-Chaos (Git)", base: "Basado en el reloj LCD Digital Clock de Madmasx",
+        note: "Los colores se adaptan automáticamente al tema activo de Omarchy.",
+        note2: "«!» tras la palabra refuerza: Lluvia! = lluvia fuerte, Tormenta! = tormenta fuerte." }
+    : { appName: "LCD-Desk",
+        sec: "Seconds", on: "on", off: "off",
+        timeFmt: "Time", h24: "24h", h12: "12h",
+        dateFmt: "Format", dateOn: "Date", auto: "AUTO", dmy: "DD/MM", mdy: "MM/DD",
+        lang: "Language", style: "Font", clean: "Clean", retro: "Retro",
+        tilt: "Tilt", casio: "Casio", straight: "Upright",
+        ghost: "Ghosts", no: "off",
+        colon: "Colon", stat: "static", blink: "blinks", nosec: "no seconds",
+        sun: "Sunrise/sunset", ny: "New year", wx: "Weather",
+        mark: "Days until a date: salary, birthday and more. Day only = monthly; day and month = yearly; a dash = off.",
+        markIcon: "Icon", markDay: "Day", markMonth: "Month", dash: "—",
+        test: "Test",
+        night: "Night dim", by: "Developed by Mind-in-Chaos (Git)", base: "Based on Madmasx's LCD Digital Clock",
+        note: "Colors follow the active Omarchy theme; nothing is hard-coded.",
+        note2: "An ! after a word intensifies it: Rain! = heavy rain, Storm! = severe storm." })
+
+  // ---- Экран настроек ----
+  screen {
+    title: L.appName
+    Column {
+      scroll: true
+      gap: 10
+      padding: 16
+      // Авторство: одна широкая кнопка, тап открывает GitHub автора.
+      Button {
+        text: L.by
+        fill: width
+        onTap: url("https://github.com/Mind-in-Chaos")
+      }
+      Text {
+        text: L.base
+        style: small
+        color: muted
+      }
+      // Три ссылки на оригинал в один ряд: часы, GitHub и X автора.
+      Row {
+        gap: 8
+        Button {
+          text: "LCD Clock"
+          weight: 1
+          onTap: url("https://github.com/SimonSchubert/omarchy-widgets/tree/main/widgets/madmasx/lcd-clock")
+        }
+        Button {
+          text: "Git"
+          weight: 1
+          onTap: url("https://github.com/Madmasx")
+        }
+        Button {
+          text: "x.com"
+          weight: 1
+          onTap: url("https://x.com/Madmasx")
+        }
+      }
+      // Разделитель: выше авторство и оригинал, ниже — настройки.
+      Spacer { height: 1; fill: width; background: border }
+      // Блоки настроек: парные сидят в одном ряду — первый прижат к левому
+      // краю, второй к правому; длинные занимают ряд в одиночку.
+      Row {
+        gap: 10
+        Button {
+          text: L.sec + ": " + (showSeconds ? L.on : L.off)
+          onTap: showSeconds = !showSeconds
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.timeFmt + ": " + (use24h ? L.h24 : L.h12)
+          onTap: use24h = !use24h
+        }
+      }
+      Row {
+        gap: 10
+        Button {
+          text: L.lang + ": " + (langPref == "auto" ? L.auto + " (" + langName + ")" : langName)
+          onTap: langPref = langPref == "auto" ? "ru" : (langPref == "ru" ? "es" : (langPref == "es" ? "en" : "auto"))
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.style + ": " + (textStyle == "clean" ? L.clean : L.retro)
+          onTap: textStyle = textStyle == "clean" ? "segment" : "clean"
+        }
+      }
+      Row {
+        gap: 10
+        Button {
+          text: L.tilt + ": " + (useTilt ? L.casio : L.straight)
+          onTap: useTilt = !useTilt
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.ghost + ": " + (ghostLevel == 1 ? "1" : (ghostLevel == 2 ? "2" : (ghostLevel == 3 ? "3" : L.no)))
+          onTap: ghostMode = ghostLevel == 0 ? "1" : (ghostLevel == 1 ? "2" : (ghostLevel == 2 ? "3" : "off"))
+        }
+      }
+      Row {
+        gap: 10
+        Button {
+          text: L.night + ": " + (nightLevel == 1 ? "1" : (nightLevel == 2 ? "2" : L.no))
+          onTap: nightMode = nightLevel == 0 ? "1" : (nightLevel == 1 ? "2" : "off")
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.wx + ": " + (showWx ? L.on : L.off)
+          onTap: showWx = !showWx
+        }
+      }
+      Row {
+        gap: 10
+        Button {
+          text: L.dateFmt + ": " + (dateOrder == "auto" ? L.auto + " (" + (isDmy ? L.dmy : L.mdy) + ")" : (dateOrder == "dmy" ? L.dmy : L.mdy))
+          onTap: dateOrder = dateOrder == "auto" ? "dmy" : (dateOrder == "dmy" ? "mdy" : "auto")
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.dateOn + ": " + (dateOn ? L.on : L.off)
+          onTap: dateOn = !dateOn
+        }
+      }
+      Row {
+        gap: 10
+        Button {
+          text: L.sun + ": " + (showSun ? L.on : L.off)
+          onTap: showSun = !showSun
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.ny + ": " + (showNY ? L.on : L.off)
+          onTap: showNY = !showNY
+        }
+      }
+      Text {
+        text: L.mark
+        style: small
+        color: muted
+      }
+      Row {
+        gap: 8
+        height: 44
+        Text {
+          text: L.markIcon
+          style: label
+          color: foreground
+          width: 60
+        }
+        Canvas {
+          weight: 1
+          height: 44
+          onTap: markIcon = floor(min(x, 249) / 50) + 1
+          let s = height * 0.85
+          let cy = height / 2
+          for i in range(5) {
+            let cx = 25 + 50 * i
+            let colI = markIcon == i + 1 ? mix(accent, foreground, 0.15) : muted
+            if i == 0 {
+              // монетка с долларом
+              circle(cx, cy, 0.4 * s, stroke: colI, width: s * 0.09)
+              text("$", cx, cy, size: 0.55 * s, align: center, color: colI)
+            } else if i == 1 {
+              // купюра с евро
+              rect(cx - 0.42 * s, cy - 0.26 * s, 0.84 * s, 0.52 * s, radius: s * 0.08, stroke: colI, width: s * 0.09)
+              text("€", cx, cy, size: 0.5 * s, align: center, color: colI)
+            } else if i == 2 {
+              // звезда
+              path(map(range(10), j => [cx + (j % 2 == 0 ? 0.42 : 0.18) * s * cos(rad(-90 + 36 * j)), cy + (j % 2 == 0 ? 0.42 : 0.18) * s * sin(rad(-90 + 36 * j))]), closed: true, fill: colI)
+            } else if i == 3 {
+              // сердечко: два круга и треугольник
+              circle(cx - 0.15 * s, cy - 0.12 * s, 0.19 * s, fill: colI)
+              circle(cx + 0.15 * s, cy - 0.12 * s, 0.19 * s, fill: colI)
+              path([[cx - 0.33 * s, cy - 0.06 * s], [cx + 0.33 * s, cy - 0.06 * s], [cx, cy + 0.36 * s]], closed: true, fill: colI)
+            } else {
+              // подарок: коробка, крышка и бант
+              rect(cx - 0.32 * s, cy - 0.06 * s, 0.64 * s, 0.4 * s, stroke: colI, width: s * 0.08)
+              rect(cx - 0.38 * s, cy - 0.24 * s, 0.76 * s, 0.16 * s, radius: s * 0.05, fill: colI)
+              circle(cx - 0.13 * s, cy - 0.34 * s, 0.08 * s, fill: colI)
+              circle(cx + 0.13 * s, cy - 0.34 * s, 0.08 * s, fill: colI)
+            }
+          }
+        }
+      }
+      Row {
+        gap: 8
+        height: 44
+        Text {
+          text: L.markDay + ": " + (markDay == 0 ? L.dash : str(markDay))
+          style: label
+          color: foreground
+          width: 100
+        }
+        Slider {
+          value: markDay
+          max: 31
+          step: 1
+          height: 44
+          weight: 1
+          onChange: markDay = value
+        }
+      }
+      Row {
+        gap: 8
+        height: 44
+        Text {
+          text: L.markMonth + ": " + (markMonth == 0 ? L.dash : str(markMonth))
+          style: label
+          color: foreground
+          width: 100
+        }
+        Slider {
+          value: markMonth
+          max: 12
+          step: 1
+          height: 44
+          weight: 1
+          onChange: markMonth = value
+        }
+      }
+      Row {
+        gap: 10
+        Button {
+          text: L.colon + ": " + (colonBlink == "on" ? L.blink : (colonBlink == "nosec" ? L.nosec : L.stat))
+          onTap: colonBlink = colonBlink == "nosec" ? "on" : (colonBlink == "on" ? "off" : "nosec")
+        }
+        Spacer { weight: 1 }
+        Button {
+          text: L.test + ": " + (testOn ? L.on : L.off)
+          onTap: testOn = !testOn
+        }
+      }
+      Spacer { size: 6 }
+      Text {
+        text: L.note
+        style: small
+        color: muted
+      }
+      Text {
+        text: L.note2
+        style: small
+        color: muted
+      }
+    }
+  }
+}

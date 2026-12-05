@@ -1,8 +1,8 @@
-widget "termine" {
+widget "appointments" {
   size: 3x5
   minSize: 3x3
 
-  meta { owl: 18; description: "Your next appointments from all of the phone's calendars, grouped by day, in calm colors."; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 18; description: "Your next appointments from all of the phone's calendars, grouped by day, in calm colors."; version: "1.0.1"; license: "MIT"; category: "productivity" }
 
   strings {
     en {

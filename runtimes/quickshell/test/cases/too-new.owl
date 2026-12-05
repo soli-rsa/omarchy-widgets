@@ -1,4 +1,4 @@
 widget "x" {
-  meta { owl: 29 }
+  meta { owl: 30 }
   Text { text: "a" }
 }

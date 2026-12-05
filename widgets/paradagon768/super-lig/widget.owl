@@ -1,8 +1,8 @@
 widget "süper lig" {
   meta {
     owl: 10
-    description: "Trendyol Süper Lig puan durumu, canlı skorlar ve fikstür; dokun, tam tabloyu ve haftanın maçlarını gör."
-    version: "1.0"
+    description: "Trendyol Süper Lig table, live scores and fixtures; tap for the full table and the week's matches."
+    version: "1.0.1"
     license: "MIT"
     category: "sport"
   }

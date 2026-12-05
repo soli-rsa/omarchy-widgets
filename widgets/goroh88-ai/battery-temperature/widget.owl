@@ -1,0 +1,356 @@
+widget "Temperature" {
+  meta {
+    owl: 27
+    description: "A small battery temperature widget, with its settings in Russian"
+    version: "1.0.2"
+    license: "MIT"
+    category: "system"
+  }
+
+  size: 2x2
+  minSize: 1x1
+  padding: 6
+  background: surface
+
+  // Температура батареи от Android. В этом launcher нет отдельного источника CPU/корпуса.
+  source bat = android.battery
+
+  // Часы нужны для настраиваемого интервала: OWL требует constant для every у source.
+  source now = clock every 1s
+
+  state intervalSeconds = 5 persist
+  state accentColor = "accent" persist
+  state sizePercent = 100 persist
+  state temperatureType = "celsius" persist
+
+  state nextUpdateAt = 0
+  state shownTempC = null
+
+  let liveTempC = bat.temp
+  let sizeScale = sizePercent / 100
+
+  let temperatureChoices = [
+    {label: "Температура батареи, °C", value: "celsius"},
+    {label: "Температура батареи, °F", value: "fahrenheit"},
+    {label: "Температура батареи, K", value: "kelvin"}
+  ]
+
+  let colorChoices = [
+    {label: "Акцент", value: "accent"},
+    {label: "Основной", value: "foreground"},
+    {label: "Приглушённый", value: "muted"},
+    {label: "Красный", value: "red"},
+    {label: "Зелёный", value: "green"},
+    {label: "Жёлтый", value: "yellow"},
+    {label: "Синий", value: "blue"},
+    {label: "Голубой", value: "cyan"},
+    {label: "Оранжевый", value: "orange"},
+    {label: "Фиолетовый", value: "purple"},
+    {label: "Белый", value: "white"},
+    {label: "Чёрный", value: "black"}
+  ]
+
+  let displayTemperature =
+    shownTempC == null
+      ? null
+      : temperatureType == "fahrenheit"
+        ? shownTempC * 9 / 5 + 32
+        : temperatureType == "kelvin"
+          ? shownTempC + 273.15
+          : shownTempC
+
+  let temperatureUnit =
+    temperatureType == "fahrenheit"
+      ? "°F"
+      : temperatureType == "kelvin"
+        ? "K"
+        : "°C"
+
+  let temperatureText =
+    displayTemperature == null
+      ? "…"
+      : "${fixed(displayTemperature, 1)} ${temperatureUnit}"
+
+  // --- Геометрия плитки: рамка совпадает с размером виджета, текст по центру и не обрезается ---
+  // tileWidth/tileHeight — реальный размер плитки в dp (с учётом padding виджета);
+  // null на мгновение до раскладки → запасные значения. Они меняются, когда пользователь меняет размер виджета.
+  let tileW = tileWidth ?? 96
+  let tileH = tileHeight ?? 72
+  let widgetPad = 6                 // padding виджета (padding: 6 выше)
+  let framePad = 8 * sizeScale      // отступ внутри рамки
+  let frameBorder = 1               // толщина рамки
+  let contentW = max(tileW - 2 * widgetPad - 2 * framePad - 2 * frameBorder, 1)
+  let contentH = max(tileH - 2 * widgetPad - 2 * framePad - 2 * frameBorder, 1)
+
+  let titleFont = 10 * sizeScale
+  let labelFont = 9 * sizeScale
+  let contentGap = 2 * sizeScale
+
+  // вертикальный бюджет под значение: заголовок + подпись + отступы уже вычтены
+  let reserveV = titleFont + labelFont + 4 + 2 * contentGap
+  let fitH = max(contentH - reserveV, 1)
+  // оценка ширины символа относительно кегля; 0.62 — для жирных цифр/единиц
+  let valueChars = max(len(temperatureText), 1)
+  let fitW = contentW / (valueChars * 0.62)
+  // размер значения: подгон под доступные ширину/высоту, масштаб sizePercent, максимум 24*scale, минимум 9
+  let valueFont = max(min(min(fitW, fitH), 24 * sizeScale), 9)
+
+  // Выбранный интервал обновляет показанное значение, а не частоту исходных Android-событий.
+  when now >= nextUpdateAt {
+    shownTempC = liveTempC
+    nextUpdateAt = now + intervalSeconds
+  }
+
+  onTap: screen()
+
+  Box {
+    fill: true
+    padding: framePad
+    background: surface
+    radius: 8 * corners
+    border: frameBorder
+    borderColor: accentColor
+    align: center
+
+    Column {
+      fill: true
+      align: center
+      justify: center
+      gap: contentGap
+
+      Text {
+        text: "Температура"
+        style: small
+        color: muted
+        fontSize: titleFont
+        maxLines: 1
+        align: center
+      }
+
+      Text {
+        text: temperatureText
+        style: huge
+        color: accentColor
+        fontSize: valueFont
+        bold: true
+        maxLines: 1
+        align: center
+      }
+
+      Text {
+        text: "батарея"
+        style: small
+        color: muted
+        fontSize: labelFont
+        maxLines: 1
+        align: center
+      }
+    }
+  }
+
+  screen {
+    title: "Настройки температуры"
+
+    Column {
+      scroll: true
+      padding: [12, 12, 12, 24]
+      gap: 12
+
+      Text {
+        text: "Настройки виджета"
+        style: title
+        color: accentColor
+      }
+
+      Text {
+        text: temperatureText
+        style: huge
+        color: accentColor
+        align: center
+      }
+
+      Text {
+        text: "Источник данных: температура батареи Android (android.battery.temp). Исходная единица — °C. Отдельная температура CPU или корпуса телефона в этом launcher недоступна."
+        style: small
+        color: muted
+      }
+
+      Column {
+        gap: 6
+
+        Text {
+          text: "Интервал обновления: ${round(intervalSeconds)} с"
+          style: body
+          bold: true
+        }
+
+        Slider {
+          value: intervalSeconds
+          min: 1
+          max: 3600
+          step: 1
+          live: true
+          color: accentColor
+          track: border
+          onChange: {
+            intervalSeconds = value
+            nextUpdateAt = 0
+          }
+        }
+
+        Row {
+          gap: 8
+
+          Button {
+            text: "5 с"
+            color: accentColor
+            onTap: {
+              intervalSeconds = 5
+              nextUpdateAt = 0
+            }
+          }
+
+          Button {
+            text: "10 с"
+            color: accentColor
+            onTap: {
+              intervalSeconds = 10
+              nextUpdateAt = 0
+            }
+          }
+
+          Button {
+            text: "30 с"
+            color: accentColor
+            onTap: {
+              intervalSeconds = 30
+              nextUpdateAt = 0
+            }
+          }
+
+          Button {
+            text: "60 с"
+            color: accentColor
+            onTap: {
+              intervalSeconds = 60
+              nextUpdateAt = 0
+            }
+          }
+        }
+      }
+
+      Column {
+        gap: 6
+
+        Text {
+          text: "Размер: ${round(sizePercent)}%"
+          style: body
+          bold: true
+        }
+
+        Slider {
+          value: sizePercent
+          min: 50
+          max: 200
+          step: 5
+          live: true
+          color: accentColor
+          track: border
+          onChange: sizePercent = value
+        }
+
+        Text {
+          text: "Размер содержимого. Размер клетки также можно менять удержанием виджета на главном экране."
+          style: small
+          color: muted
+        }
+      }
+
+      Column {
+        gap: 8
+
+        Text {
+          text: "Тип данных о температуре"
+          style: body
+          bold: true
+        }
+
+        for choice in temperatureChoices key choice.value {
+          Box {
+            padding: [10, 8]
+            background: temperatureType == choice.value ? selection : transparent
+            radius: 6 * corners
+            border: temperatureType == choice.value ? 1 : 0
+            borderColor: accentColor
+            onTap: temperatureType = choice.value
+
+            Text {
+              text: choice.label
+              color: temperatureType == choice.value ? accentColor : foreground
+              style: small
+            }
+          }
+        }
+      }
+
+      Column {
+        gap: 8
+
+        Text {
+          text: "Цвет"
+          style: body
+          bold: true
+        }
+
+        Flow {
+          gap: 6
+
+          for choice in colorChoices key choice.value {
+            Box {
+              width: 112
+              padding: [8, 6]
+              background: accentColor == choice.value ? selection : transparent
+              radius: 6 * corners
+              border: accentColor == choice.value ? 1 : 0
+              borderColor: accentColor
+              onTap: accentColor = choice.value
+
+              Text {
+                text: choice.label
+                style: small
+                color: accentColor == choice.value ? accentColor : foreground
+                maxLines: 1
+              }
+            }
+          }
+        }
+
+        Text {
+          text: "Свой цвет"
+          style: small
+          color: muted
+        }
+
+        Input {
+          text: accentColor
+          placeholder: "#RRGGBB или имя цвета темы"
+          color: accentColor
+          onChange: accentColor = value
+          onSubmit: accentColor = value
+        }
+
+        Text {
+          text: "Примеры: #7AA2F7, #FFFFFF, #000000. Также допустимы имена цветов темы OWL, например accent, red, green."
+          style: small
+          color: muted
+        }
+      }
+
+      Button {
+        text: "Готово"
+        color: accentColor
+        onTap: close()
+      }
+    }
+  }
+}

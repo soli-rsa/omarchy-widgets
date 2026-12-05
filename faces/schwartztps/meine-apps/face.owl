@@ -1,8 +1,8 @@
-face "meine-apps" {
+face "my apps" {
   // A whole page left of page 1: your apps, sorted into categories.
   // Tap opens an app, long-press shows its menu (move, reorder, remove).
   // "edit" at the top: rename, reorder and delete categories, add apps.
-  meta { owl: 16; description: "Your apps in categories: sorted automatically at first, then arranged your way"; version: "1.1"; license: "MIT"; category: "home" }
+  meta { owl: 16; description: "Your apps in categories: sorted automatically at first, then arranged your way"; version: "1.1.1"; license: "MIT"; category: "home" }
 
   strings {
     en {

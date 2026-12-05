@@ -1,10 +1,10 @@
-widget "toca-discos" {
+widget "record player" {
   size: 6x4
   minSize: 5x3
   meta {
     owl: 12
-    description: "O que está tocando no celular num toca-discos: a cada música o disco sai do encarte, desce no prato, o braço leva a agulha até o sulco e o disco gira. Toque no toca-discos para tocar ou pausar"
-    version: "1.0.1"
+    description: "What's playing on the phone on a record player: for each song the record slides out of its sleeve onto the platter, the arm lowers the needle into the groove and it spins. Tap it to play or pause"
+    version: "1.0.2"
     license: "MIT"
     category: "media"
   }

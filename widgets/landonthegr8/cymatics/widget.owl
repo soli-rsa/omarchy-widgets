@@ -1,0 +1,204 @@
+widget "cymatics" {
+  meta {
+    owl: 22
+    description: "A Chladni plate in 3D: hundreds of grains wander downhill until they settle on the nodal lines of a real square-plate mode, a new figure for every track"
+    version: "1.1"
+    license: "MIT"
+    category: "media"
+  }
+  size: 4x3
+  minSize: 3x2
+  // the plate goes right up to the frame; nothing else is in here with it
+  padding: 0
+  // 30 frames is smooth enough for grains this small, and 10 is plenty when the
+  // phone is trying to save its battery
+  fps: modes.saver ? 10 : (media.available && media.playing ? 30 : 20)
+
+  source modes = android.modes
+  source media = android.media
+  source vol = android.volume
+
+  strings {
+    en { name: "cymatics"; idle: "sweeping the plate's modes"; held: "holding this figure" }
+    id { name: "cymatics"; idle: "menyapu mode pelat"; held: "menahan pola ini" }
+    es { name: "cimática"; idle: "recorriendo los modos de la placa"; held: "manteniendo esta figura" }
+    pt { name: "cimática"; idle: "percorrendo os modos da placa"; held: "mantendo esta figura" }
+    de { name: "kymatik"; idle: "moden der platte der reihe nach"; held: "diese figur wird gehalten" }
+    fr { name: "cymatique"; idle: "parcours des modes de la plaque"; held: "cette figure est maintenue" }
+    ru { name: "киматика"; idle: "перебор мод пластины"; held: "фигура удерживается" }
+    zh { name: "音流学"; idle: "依次遍历板的模态"; held: "保持此图形" }
+    ja { name: "サイマティクス"; idle: "プレートのモードを順に"; held: "この図形を保持中" }
+  }
+
+  // --- the plate ------------------------------------------------------------
+  // Sand on a vibrating plate is pushed off the parts that move and piles up where the
+  // plate stands still, drawing that mode's nodal lines: a Chladni figure. A square plate
+  // clamped nowhere answers at s(u,v) = cos(m*pi*u)cos(n*pi*v) - cos(n*pi*u)cos(m*pi*v),
+  // and its flexural modes go as f = K(m^2 + n^2), with K = (pi/2)sqrt(D/(rho*h))/L^2.
+  // For 1 mm steel 24 cm square (E 200 GPa, rho 7850, nu 0.3) that is about 41.6 Hz, which
+  // puts the figures across the audible range; raise K for a smaller or stiffer plate.
+  let K = 41.6
+  // every mode with m < n (m = n has no figure: the two terms cancel), low notes first
+  let TABLE = flatten(range(1, 8).map(m => range(m + 1, 9).map(n =>
+    {m: m, n: n, f: K * (m * m + n * n)}))).sortBy(x => x.f)
+  let FORM = 10      // seconds a figure is given to draw itself before the next one
+  let G = 40         // cells across the plate mesh
+  let R = 3          // the plate is 2R units wide
+  let COUNT = 800    // grains; lower it if the tile feels heavy on an older phone
+
+  state pm = 1       // the figure on the plate now
+  state pn = 2
+  state pf = 208     // the frequency a real plate answers with for it
+  state ti = 0       // where the sweep has got to in the table
+  state adoptedAt = 0
+  state gt = 0
+  state kick = 1     // how hard the plate was just struck, dying away
+  state slice = 0
+  state holdUntil = 0
+  // a grain: where it is on the plate (-1..1 each way), the field under it and its
+  // slope, its own hue and hop phase, and which third of the frames moves it
+  state grains = range(COUNT).map(i => {x: random() * 1.9 - 0.95, z: random() * 1.9 - 0.95,
+    s: 0, gx: 0, gz: 0, h: (i % 6) * 58 + hash(i) * 22, k: i % 3})
+
+  let a = pm
+  let b = pn
+  let hue = ((pm * 71 + pn * 37) % 360)
+  let formed = clamp((gt - adoptedAt) / FORM, 0, 1)
+
+  let playing = media.available && media.playing
+  // how hard the plate is driven: the media volume while something plays, so a loud
+  // track throws the grains further and the surface swings wider
+  let drive = playing ? 0.5 + (vol.level ?? 50) / 100 * 0.8 : 0.5
+  let yk = 0.5 * drive
+  let wob = sin(gt * 5.2)      // the plate flexing, about 0.8 Hz
+
+  // --- the mesh, rebuilt only when the figure changes ------------------------
+  let HS = range(G + 1).map(i => range(G + 1).map(j =>
+    cos(a * pi * (j / G)) * cos(b * pi * (i / G)) - cos(b * pi * (j / G)) * cos(a * pi * (i / G))))
+  // each cell colored from its corners: the hue leans with the sign of the wave, so the
+  // plate's two phases differ and the nodal lines are the dark seam where they meet
+  let CS = range(G).map(i => range(G).map(j =>
+    hsl((hue + 66 * ((HS[i][j] + HS[i][j + 1] + HS[i + 1][j] + HS[i + 1][j + 1]) / 8)) % 360,
+        0.26 + 0.3 * abs((HS[i][j] + HS[i][j + 1] + HS[i + 1][j] + HS[i + 1][j + 1]) / 8),
+        0.07 + 0.24 * abs((HS[i][j] + HS[i][j + 1] + HS[i + 1][j] + HS[i + 1][j + 1]) / 8))))
+  let FIELD = terrain(HS, CS)
+  let GRAIN = cube()
+
+  // --- the grains -----------------------------------------------------------
+  // A third of them move each frame, and three times as far, so 800 grains cost what
+  // 267 would. Each walks downhill in |amplitude| until it reaches a nodal line, where
+  // the slope runs out and it stops; the jitter is largest where the plate moves most,
+  // so a grain that lands on a live part is shaken off again. The step is small on
+  // purpose: a figure takes most of its ten seconds to gather.
+  every frame {
+    gt = gt + dt
+    kick = max(0, kick - dt * 0.3)
+    slice = (slice + 1) % 3
+    let st = min(dt, 0.05) * 180
+    let jolt = kick * 0.018
+    grains = grains.map(p => p.k != slice ? p : merge(p, {
+      s: cos(a * pi * (p.x + 1) / 2) * cos(b * pi * (p.z + 1) / 2)
+           - cos(b * pi * (p.x + 1) / 2) * cos(a * pi * (p.z + 1) / 2),
+      gx: -a * sin(a * pi * (p.x + 1) / 2) * cos(b * pi * (p.z + 1) / 2)
+            + b * sin(b * pi * (p.x + 1) / 2) * cos(a * pi * (p.z + 1) / 2),
+      gz: -b * cos(a * pi * (p.x + 1) / 2) * sin(b * pi * (p.z + 1) / 2)
+            + a * cos(b * pi * (p.x + 1) / 2) * sin(a * pi * (p.z + 1) / 2)
+    })).map(p => p.k != slice ? p : merge(p, {
+      x: clamp(p.x - sign(p.s) * p.gx * 0.00015 * st * min(1, abs(p.s))
+           + (random() - 0.5) * (0.001 + 0.005 * abs(p.s) + jolt) * st, -0.985, 0.985),
+      z: clamp(p.z - sign(p.s) * p.gz * 0.00015 * st * min(1, abs(p.s))
+           + (random() - 0.5) * (0.001 + 0.005 * abs(p.s) + jolt) * st, -0.985, 0.985)
+    }))
+  }
+
+  // --- what picks the figure -------------------------------------------------
+  // The plate climbs its own ladder of modes, a step every ten seconds, which is how
+  // long the grains need to settle into one.
+  every 1s {
+    if gt - adoptedAt > FORM && gt > holdUntil {
+      ti = (ti + 1) % len(TABLE)
+      pm = TABLE[ti].m
+      pn = TABLE[ti].n
+      pf = TABLE[ti].f
+      kick = 1
+      adoptedAt = gt
+    }
+  }
+  // a new track starts the ladder somewhere of its own, from the title, so the same
+  // song always opens on the same figure
+  on media.title {
+    if value != null && gt > holdUntil && gt - adoptedAt > 2 {
+      ti = floor(hash(value) * len(TABLE))
+      pm = TABLE[ti].m
+      pn = TABLE[ti].n
+      pf = TABLE[ti].f
+      kick = 1
+      adoptedAt = gt
+    }
+  }
+
+  Box {
+    fill: true
+    background: background
+
+    Canvas {
+      fill: true
+      ripple: false
+      let cam = {eye: [sin(gt * 0.12) * 6.8, 5.2 + sin(gt * 0.62) * 0.45, cos(gt * 0.12) * 6.8], look: [0, 0.1, 0], fov: 40, near: 0.4, far: 24}
+      let glow = min(width, height) * 0.62
+
+      circle(width / 2, height * 0.58, glow, fill: radial(width / 2, height * 0.58, glow, [alpha(hsl(hue, 0.7, 0.55), 0.22), transparent]))
+
+      // the plate first, in a scene of its own, so no grain ever sorts under it
+      scene(cam, light: [0.3, 1, 0.5], ambient: 0.4, fog: background) {
+        model(FIELD, scale: [2 * R / G, yk * wob, 2 * R / G], smooth: true, twoSided: true, ambient: 0.45)
+      }
+      // the grains, riding the surface and hopping by how much it moves under them
+      scene(cam, light: [0.3, 1, 0.5], ambient: 0.6, fog: background) {
+        for p in grains {
+          model(GRAIN,
+            at: [p.x * R,
+                 p.s * yk * wob + abs(sin(gt * 10.5 + p.h * 0.07)) * abs(p.s) * 0.34 * drive + 0.05,
+                 p.z * R],
+            scale: 0.06,
+            color: hsl((hue + p.h) % 360, 0.82, 0.68 - 0.08 * abs(p.s)),
+            ambient: 0.9,
+            smooth: false)
+        }
+      }
+
+      rect(0, height - 36, width, 36, fill: linear(0, height - 36, 0, height, [transparent, alpha(background, 0.85)]))
+      // how far through this figure's ten seconds
+      rect(0, height - 2, width * formed, 2, fill: alpha(hsl(hue, 0.7, 0.6), 0.75))
+
+      // a tap takes the next figure up the ladder and holds the plate there for a while
+      onTap: {
+        ti = (ti + 1) % len(TABLE)
+        pm = TABLE[ti].m
+        pn = TABLE[ti].n
+        pf = TABLE[ti].f
+        kick = 1
+        adoptedAt = gt
+        holdUntil = gt + FORM
+        haptic()
+      }
+    }
+
+    Column {
+      fill: true
+      padding: [12, 10, 12, 10]
+      Row {
+        fill: width
+        Text { text: str.name; style: label; color: muted; weight: 1 }
+        Text { text: "${pm}×${pn} · ${round(pf)} Hz"; style: label; color: hsl(hue, 0.6, 0.66) }
+      }
+      Spacer { weight: 1 }
+      Text {
+        text: gt < holdUntil ? str.held : (playing && media.title != null ? media.title : str.idle)
+        style: small
+        color: muted
+        maxLines: 1
+      }
+    }
+  }
+}

@@ -1,10 +1,10 @@
-widget "Fusión 4096" {
+widget "Fusion 4096" {
   size: 4x4
   minSize: 4x4
   meta {
     owl: 21
     description: "Merge matching tiles and reach 4096."
-    version: "1.1"
+    version: "1.1.1"
     license: "MIT"
     category: "games"
   }

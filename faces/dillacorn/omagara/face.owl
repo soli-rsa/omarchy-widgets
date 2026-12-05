@@ -1,5 +1,5 @@
 face "Omagara" {
-  meta { owl: 25; description: "Niagara-inspired transparent home face with elastic alphabetical navigation, app search, notifications, calendar, timers and world clocks"; version: "1.9.5"; license: "MIT"; category: "home" }
+  meta { owl: 29; description: "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"; version: "2.0.0"; license: "MIT"; category: "home" }
   // Omalauncher OWL time animations are capped at 60 FPS, regardless of display Hz.
   // Keep the highest supported rate; reduce work rather than reducing responsiveness.
   fps: 60
@@ -19,6 +19,8 @@ face "Omagara" {
   source playback = android.media
   source audio = android.volume
   source agenda = android.calendar
+  source phoneContacts = android.calls
+  source backupFile = file("~/.config/omalauncher/omagara-settings.json")
   source nextAlarm = android.alarm
   // Transient navigation only: no favorites, saved app lists or polling.
   state screenMode = "search"
@@ -100,6 +102,18 @@ face "Omagara" {
   state pendingStackDismiss = []
 
   state prefs = {} persist
+  // Explicit local contact associations, never inferred from a phone number alone.
+  state socialActions = [] persist
+  // Explicit contact selection with number identity guard; names are read live.
+  state alphabetContacts = [] persist
+  state socialFromAlphabet = false
+  state socialPerson = null
+  state socialDial = ""
+  state socialNumber = ""
+  state socialNumberIndex = 0
+  state socialNameDraft = ""
+  state socialLinkDraft = ""
+  state socialAdding = false
   // Temporary finger travel between discrete app-list steps; never saved.
   state staticScrollStart = 0
   state staticScrollTravel = 0
@@ -185,6 +199,7 @@ face "Omagara" {
   state upcoming = true
   state resetConfirm = false
   state importText = ""
+  state clipboardDraft = ""
   state customTextEntry = ""
   state customShadeEntry = ""
   state importStatus = ""
@@ -223,7 +238,7 @@ face "Omagara" {
   state timerLeft = 0 persist
   state watchStarted = 0
   state watchElapsed = 0
-  let defaults = {idleAlphabet: true, hideEmpty: true, icons: true, iconStyle: "Theme overlay", iconOverlayOpacity: 30, faceFont: "Launcher", headerAlignment: "Content column", clock: true, date: true, dateAbbreviated: false, batteryPercentage: false, event: true, notifications: true, previews: true, curve: true, smoothAlphabet: false, staticScrolling: true, staticScrollVibrate: false, staticScrollStep: "1 row", reduceMotion: false, leftInput: true, grouping: true, actions: true, clockTap: true, dateTap: true, eventTap: true, searchContacts: false, calculator: true, sortMode: "Most used", compactPins: false, musicShortcuts: true, mediaPlayer: true, noticeAutoPosition: true, noticeStartPercent: 24, appScale: 80, timeFormat: "24-hour", notificationTimes: true, hapticFeedback: "Every letter", roundTime: false, roundDate: false, roundEvent: false, roundAlphabet: false, roundNotifications: false, roundNoticeHeading: false, roundClearAll: false, roundSearch: false, roundClose: false, roundLetterCue: false, roundCalendar: false, bubbleBorder: false, textTone: "Theme", textContrast: "High", customTextHex: "#FAFAFA", shadeColorMode: "Theme", shadeCustomHex: "#555555", shadeHeader: true, shadeAlphabet: true, shadeNoticeLabels: true, shadeAppLabels: true, shadeMediaCard: true, shadeNoticeCards: true, shadeButtons: true, shadeHeaderOpacity: 29, shadeAlphabetOpacity: 49, shadeNoticeOpacity: 49, shadeCardOpacity: 48, shadeAppOpacity: 78, shadeButtonOpacity: 85, holidayEasterEggs: true, showSwipeCue: true, roundAppLabels: false, alphabetSide: "Right", controlSide: "Right", closeSide: "Follow search"}
+  let defaults = {idleAlphabet: true, hideEmpty: true, icons: true, iconStyle: "Theme overlay", iconOverlayOpacity: 30, faceFont: "Launcher", headerAlignment: "Content column", clock: true, date: true, dateAbbreviated: false, batteryPercentage: false, event: true, notifications: true, previews: true, curve: true, smoothAlphabet: false, staticScrolling: true, staticScrollVibrate: false, staticScrollStep: "1 row", reduceMotion: false, leftInput: true, grouping: true, actions: true, clockTap: true, dateTap: true, eventTap: true, searchContacts: false, showContactNumbers: false, contactIntegrations: true, telegramContacts: true, whatsappContacts: true, telegramNorthAmerica: false, calculator: true, sortMode: "Most used", compactPins: false, musicShortcuts: true, mediaPlayer: true, noticeAutoPosition: true, noticeStartPercent: 24, appScale: 80, timeFormat: "24-hour", notificationTimes: true, hapticFeedback: "Every letter", roundTime: false, roundDate: false, roundEvent: false, roundAlphabet: false, roundNotifications: false, roundNoticeHeading: false, roundClearAll: false, roundSearch: false, roundClose: false, roundLetterCue: false, roundCalendar: false, bubbleBorder: false, textTone: "Theme", textContrast: "High", customTextHex: "#FAFAFA", shadeColorMode: "Theme", shadeCustomHex: "#555555", shadeHeader: true, shadeAlphabet: true, shadeNoticeLabels: true, shadeAppLabels: true, shadeMediaCard: true, shadeNoticeCards: true, shadeButtons: true, shadeHeaderOpacity: 29, shadeAlphabetOpacity: 49, shadeNoticeOpacity: 49, shadeCardOpacity: 48, shadeAppOpacity: 78, shadeButtonOpacity: 85, holidayEasterEggs: true, showSwipeCue: true, roundAppLabels: false, alphabetSide: "Right", controlSide: "Right", closeSide: "Follow search"}
   let sortModeChoices = ["Most used", "Alphabetical"]
   let appScaleChoices = [75, 80, 85, 90, 95, 100, 105, 110, 115]
   let hapticChoices = ["Off", "Reduced", "Every letter"]
@@ -241,7 +256,7 @@ face "Omagara" {
   let textContrastChoices = ["High", "Standard"]
   let shadeOpacityControls = [{key: "shadeHeaderOpacity", name: "Clock, date and event"}, {key: "shadeAlphabetOpacity", name: "Alphabet worm"}, {key: "shadeNoticeOpacity", name: "Notification headings"}, {key: "shadeCardOpacity", name: "Notification cards"}, {key: "shadeAppOpacity", name: "App labels"}, {key: "shadeButtonOpacity", name: "Search and close buttons"}]
   let quickShadeToggles = [{key: "shadeHeader", name: "Clock / date"}, {key: "shadeAlphabet", name: "Alphabet worm"}, {key: "shadeMediaCard", name: "Media player"}, {key: "shadeNoticeCards", name: "Notification cards"}, {key: "shadeNoticeLabels", name: "Notification headings"}, {key: "shadeAppLabels", name: "App labels"}, {key: "shadeButtons", name: "Search / buttons"}]
-  let cfg = merge(defaults, prefs, {alphabetSide: contains(["Left", "Right"], prefs.alphabetSide) ? prefs.alphabetSide : "Right", controlSide: contains(["Left", "Right"], prefs.controlSide) ? prefs.controlSide : "Right", closeSide: contains(["Follow search", "Left", "Right"], prefs.closeSide) ? prefs.closeSide : "Follow search", searchContacts: false, staticScrollStep: contains(staticScrollStepChoices, prefs.staticScrollStep) ? prefs.staticScrollStep : "1 row", sortMode: contains(sortModeChoices, prefs.sortMode) ? prefs.sortMode : "Most used", noticeAutoPosition: prefs.noticeAutoPosition != false, noticeStartPercent: contains(range(6, 51), prefs.noticeStartPercent) ? prefs.noticeStartPercent : 24, appScale: contains(appScaleChoices, prefs.appScale) ? prefs.appScale : 80, hapticFeedback: contains(hapticChoices, prefs.hapticFeedback) ? prefs.hapticFeedback : "Every letter", timeFormat: contains(timeFormatChoices, prefs.timeFormat) ? prefs.timeFormat : "24-hour", shadeHeaderOpacity: contains(range(101), prefs.shadeHeaderOpacity) ? prefs.shadeHeaderOpacity : 29, shadeAlphabetOpacity: contains(range(101), prefs.shadeAlphabetOpacity) ? prefs.shadeAlphabetOpacity : 49, shadeNoticeOpacity: contains(range(101), prefs.shadeNoticeOpacity) ? prefs.shadeNoticeOpacity : 49, shadeCardOpacity: contains(range(101), prefs.shadeCardOpacity) ? prefs.shadeCardOpacity : 48, shadeAppOpacity: contains(range(101), prefs.shadeAppOpacity) ? prefs.shadeAppOpacity : 78, shadeButtonOpacity: contains(range(101), prefs.shadeButtonOpacity) ? prefs.shadeButtonOpacity : 85, bubbleBorder: prefs.bubbleBorder == true, iconStyle: contains(iconStyleChoices, prefs.iconStyle) ? prefs.iconStyle : "Theme overlay", iconOverlayOpacity: contains(iconOverlayChoices, prefs.iconOverlayOpacity) ? prefs.iconOverlayOpacity : 30, faceFont: contains(faceFontChoices, prefs.faceFont) ? prefs.faceFont : defaults.faceFont, headerAlignment: contains(headerAlignmentChoices, prefs.headerAlignment) ? prefs.headerAlignment : "Content column", textTone: contains(textToneChoices, prefs.textTone) ? prefs.textTone : "Theme", customTextHex: match(prefs.customTextHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.customTextHex) : "#FAFAFA", shadeColorMode: contains(shadeColorChoices, prefs.shadeColorMode) ? prefs.shadeColorMode : "Theme", shadeCustomHex: match(prefs.shadeCustomHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.shadeCustomHex) : "#555555", textContrast: "High"})
+  let cfg = merge(defaults, prefs, {alphabetSide: contains(["Left", "Right"], prefs.alphabetSide) ? prefs.alphabetSide : "Right", controlSide: contains(["Left", "Right"], prefs.controlSide) ? prefs.controlSide : "Right", closeSide: contains(["Follow search", "Left", "Right"], prefs.closeSide) ? prefs.closeSide : "Follow search", searchContacts: prefs.searchContacts == true, showContactNumbers: prefs.showContactNumbers == true, staticScrollStep: contains(staticScrollStepChoices, prefs.staticScrollStep) ? prefs.staticScrollStep : "1 row", sortMode: contains(sortModeChoices, prefs.sortMode) ? prefs.sortMode : "Most used", noticeAutoPosition: prefs.noticeAutoPosition != false, noticeStartPercent: contains(range(6, 51), prefs.noticeStartPercent) ? prefs.noticeStartPercent : 24, appScale: contains(appScaleChoices, prefs.appScale) ? prefs.appScale : 80, hapticFeedback: contains(hapticChoices, prefs.hapticFeedback) ? prefs.hapticFeedback : "Every letter", timeFormat: contains(timeFormatChoices, prefs.timeFormat) ? prefs.timeFormat : "24-hour", shadeHeaderOpacity: contains(range(101), prefs.shadeHeaderOpacity) ? prefs.shadeHeaderOpacity : 29, shadeAlphabetOpacity: contains(range(101), prefs.shadeAlphabetOpacity) ? prefs.shadeAlphabetOpacity : 49, shadeNoticeOpacity: contains(range(101), prefs.shadeNoticeOpacity) ? prefs.shadeNoticeOpacity : 49, shadeCardOpacity: contains(range(101), prefs.shadeCardOpacity) ? prefs.shadeCardOpacity : 48, shadeAppOpacity: contains(range(101), prefs.shadeAppOpacity) ? prefs.shadeAppOpacity : 78, shadeButtonOpacity: contains(range(101), prefs.shadeButtonOpacity) ? prefs.shadeButtonOpacity : 85, bubbleBorder: prefs.bubbleBorder == true, iconStyle: contains(iconStyleChoices, prefs.iconStyle) ? prefs.iconStyle : "Theme overlay", iconOverlayOpacity: contains(iconOverlayChoices, prefs.iconOverlayOpacity) ? prefs.iconOverlayOpacity : 30, faceFont: contains(faceFontChoices, prefs.faceFont) ? prefs.faceFont : defaults.faceFont, headerAlignment: contains(headerAlignmentChoices, prefs.headerAlignment) ? prefs.headerAlignment : "Content column", textTone: contains(textToneChoices, prefs.textTone) ? prefs.textTone : "Theme", customTextHex: match(prefs.customTextHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.customTextHex) : "#FAFAFA", shadeColorMode: contains(shadeColorChoices, prefs.shadeColorMode) ? prefs.shadeColorMode : "Theme", shadeCustomHex: match(prefs.shadeCustomHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.shadeCustomHex) : "#555555", textContrast: "High"})
   // Existing v1.8 Alphabetical preferences otherwise override the new default.
   when !mostUsedMigrationDone {
     prefs = set(prefs, "sortMode", "Most used")
@@ -357,7 +372,12 @@ face "Omagara" {
     {key: "musicShortcuts", name: "Audio shortcuts on connection"},
     {key: "noticeAutoPosition", name: "Auto-expand below visible header"},
     {section: "Search", key: "calculator", name: "Calculator in Search"},
-    {key: "searchContacts", name: "Search contacts (unavailable)"},
+    {key: "searchContacts", name: "Search contacts"},
+    {key: "showContactNumbers", name: "Show contact phone numbers"},
+    {key: "contactIntegrations", name: "Additional contact actions"},
+    {key: "telegramContacts", name: "Detect Telegram"},
+    {key: "whatsappContacts", name: "Detect WhatsApp"},
+    {key: "telegramNorthAmerica", name: "Messaging: US/Canada local numbers (+1)"},
     {section: "Header interactions", key: "clockTap", name: "Tap clock to open Clock"},
     {key: "dateTap", name: "Tap date to open Calendar"},
     {key: "eventTap", name: "Tap event to open Calendar"}
@@ -378,7 +398,11 @@ face "Omagara" {
   let renameShortcutValid = renameShortcut != null && trim(renameShortcutDraft) != "" && len(trim(renameShortcutDraft)) <= 64
   let appCatalog = (installed ?? []) + pinnedShortcuts
   let searchApps = appCatalog.sortBy(a => cfg.sortMode == "Most used" ? -(a.score ?? 0) : lower(trim(a.name)))
-  let automaticGroups = groupBy(searchApps, a => contains(fullAlphabet, upper(sub(trim(a.name), 0, 1))) ? upper(sub(trim(a.name), 0, 1)) : "#")
+  let alphabetPeople = !cfg.searchContacts || phoneContacts.contactsGranted != true || len(alphabetContacts) == 0 ? [] : flatten([0, 1000, 2000, 3000, 4000].map(offset => drop(phoneContacts.contacts ?? [], offset).take(1000).filter(p => any(alphabetContacts, saved => saved.id == p.contact && contains(p.dial, saved.dial)))))
+  let alphabetContactEntries = alphabetPeople.map(p => {key: "contact:" + p.contact, kind: "contact", name: p.name, person: p, score: 0})
+  let alphabetCatalog = appCatalog + alphabetContactEntries
+  let alphabetSorted = alphabetCatalog.sortBy(a => cfg.sortMode == "Most used" ? -(a.score ?? 0) : lower(trim(a.name)))
+  let automaticGroups = groupBy(alphabetSorted, a => contains(fullAlphabet, upper(sub(trim(a.name), 0, 1))) ? upper(sub(trim(a.name), 0, 1)) : "#")
   let orderedGroups = reduce(fullAlphabet, (m, c) => set(m, c,
     reduce(manualAppMoves.filter(move => move.letter == c), (rows, move) =>
       move.key == move.anchor || indexOf(rows.map(a => a.key), move.key) < 0 || indexOf(rows.map(a => a.key), move.anchor) < 0
@@ -433,7 +457,7 @@ face "Omagara" {
   let moveKeys = moveMode == "pin" ? pinnedAppKeys : moveMode == "alphabet" ? get(groups, moveLetter, []).map(a => a.key) : []
   let moveOriginIndex = indexOf(moveKeys, moveKey)
   let moveOtherKeys = moveKeys.filter(k => k != moveKey)
-  let moveApp = moveMode == "pin" ? find(pinnedApps, a => a.key == moveKey) : find(appCatalog, a => a.key == moveKey)
+  let moveApp = moveMode == "pin" ? find(pinnedApps, a => a.key == moveKey) : find(alphabetCatalog, a => a.key == moveKey)
   // Freeze mapping and geometry for the entire touch, even if apps update.
   let liveAlphabet = cfg.hideEmpty ? fullAlphabet.filter(c => len(get(groups, c, [])) > 0) : fullAlphabet
   // Freeze letters through the return, so changing available apps cannot reshape the worm mid-snap.
@@ -444,6 +468,48 @@ face "Omagara" {
   // android.apps.last is launcher-maintained history; no new permission needed.
   let lastOpenedApp = first(searchApps.filter(a => a.last != null).sortBy(a => -(a.last ?? 0)))
   let searchResults = trim(queryText) == "" ? (lastOpenedApp == null ? searchApps : [lastOpenedApp] + searchApps.filter(a => a.key != lastOpenedApp.key)) : rank(searchApps, trim(queryText))
+  let telegramInstalled = any(installed ?? [], a => contains(["org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram"], a.package))
+  let whatsappInstalled = any(installed ?? [], a => contains(["com.whatsapp", "com.whatsapp.w4b"], a.package))
+  let socialServices = [{kind: "telegram", name: "Telegram", available: cfg.telegramContacts && telegramInstalled}, {kind: "whatsapp", name: "WhatsApp", available: cfg.whatsappContacts && whatsappInstalled}]
+  let socialKey = socialPerson == null ? "" : toJson([socialPerson.contact, socialDial])
+  let socialIntl = match(socialDial, "^[+][1-9][0-9]{6,14}$") != null ? sub(socialDial, 1, len(socialDial)) : cfg.telegramNorthAmerica && match(socialDial, "^[2-9][0-9]{9}$") != null ? "1" + socialDial : cfg.telegramNorthAmerica && match(socialDial, "^1[2-9][0-9]{9}$") != null ? socialDial : ""
+  let socialSaved = socialActions.filter(a => a.key == socialKey)
+  // Fit up to three saved actions alongside Dial, SMS and overflow. If needed,
+  // move the contact label above the buttons instead of hiding a second action.
+  let contactRowWidth = max(0, (tileWidth ?? 360) - screenLeft - screenRight - 48)
+  let contactQuickLimit = clamp(floor((contactRowWidth - 3 * 40 - 2 * 4) / 44), 0, 3)
+  let socialIconPackages = {telegram: ["org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram"], whatsapp: ["com.whatsapp", "com.whatsapp.w4b"], messenger: ["com.facebook.orca", "com.facebook.mlite"], instagram: ["com.instagram.android"], signal: ["org.thoughtcrime.securesms"], discord: ["com.discord"], snapchat: ["com.snapchat.android"], gmail: ["com.google.android.gm"], outlook: ["com.microsoft.office.outlook"], teams: ["com.microsoft.teams"], viber: ["com.viber.voip"], line: ["jp.naver.line.android"]}
+  let socialLinkPattern = "^(https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][A-Za-z0-9._~:/?#@!$&()*+,;=%+-]*)?|mailto:[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)$"
+  // Resolve only explicitly chosen services and recognized profile formats. No network lookup.
+  let socialResolveService = lower(trim(socialNameDraft))
+  let socialResolveRaw = len(trim(socialLinkDraft)) <= 512 ? trim(socialLinkDraft) : ""
+  let socialResolveHandle = sub(socialResolveRaw, 0, 1) == "@" ? sub(socialResolveRaw, 1, len(socialResolveRaw)) : socialResolveRaw
+  let socialResolveFacebook = socialResolveService == "messenger" && match(socialResolveRaw, "^(?i:https://(?:(?:www|m|web)[.])?facebook[.]com)(?:/|$)") != null
+  let socialResolveFacebookId = socialResolveFacebook ? first(match(socialResolveRaw, "^(?i:https://(?:(?:www|m|web)[.])?facebook[.]com)/profile[.]php[?]id=([0-9]{5,25})(?:[&#].*)?$") ?? []) : null
+  let socialResolveFacebookName = socialResolveFacebook ? first(match(socialResolveRaw, "^(?i:https://(?:(?:www|m|web)[.])?facebook[.]com)/([A-Za-z0-9.]{1,100})/?(?:[?#].*)?$") ?? []) : null
+  let socialResolveMessengerName = socialResolveFacebookId ?? socialResolveFacebookName ?? (match(socialResolveHandle, "^[A-Za-z0-9.]{1,100}$") != null ? socialResolveHandle : "")
+  let socialResolveInstagramName = socialResolveService == "instagram" ? (first(match(socialResolveRaw, "^(?i:https://(?:www[.])?instagram[.]com)/([A-Za-z0-9._]{1,30})/?(?:[?#].*)?$") ?? []) ?? (match(socialResolveHandle, "^[A-Za-z0-9._]{1,30}$") != null ? socialResolveHandle : "")) : ""
+  let socialResolveLink = socialResolveService == "messenger" && socialResolveMessengerName != "" && !contains(["share", "sharer", "profile.php", "login", "home.php", "people", "groups", "pages", "watch", "reel", "reels", "marketplace", "events", "help", "settings", "messages", "friends", "search", "photo.php", "story.php", "permalink.php", "l.php"], lower(socialResolveMessengerName)) ? "https://m.me/" + socialResolveMessengerName : socialResolveFacebook ? "" : socialResolveService == "instagram" && socialResolveInstagramName != "" && !contains(["p", "reel", "reels", "stories", "explore", "direct", "accounts", "about", "share"], lower(socialResolveInstagramName)) ? "https://ig.me/m/" + socialResolveInstagramName : socialResolveService == "telegram" && match(socialResolveHandle, "^[A-Za-z][A-Za-z0-9_]{3,31}$") != null ? "https://t.me/" + socialResolveHandle : socialResolveService == "discord" && match(socialResolveRaw, "^[0-9]{17,20}$") != null ? "https://discord.com/users/" + socialResolveRaw : socialResolveRaw
+  let socialResolveValid = trim(socialNameDraft) != "" && len(trim(socialNameDraft)) <= 24 && len(socialResolveLink) <= 512 && match(socialResolveLink, socialLinkPattern) != null
+  let socialCustomValid = socialResolveValid
+  // Explain the existing validator's rejection without contacting the destination.
+  let socialDraftText = trim(socialLinkDraft)
+  let socialDraftLower = lower(socialDraftText)
+  let socialDraftHasScheme = match(socialDraftText, "^[A-Za-z][A-Za-z0-9+.-]*:") != null
+  let socialDraftShare = socialResolveFacebook && match(socialDraftText, "^(?i:https://(?:(?:www|m|web)[.])?facebook[.]com)/(?:share|sharer|sharer[.]php)(?:[/?#]|$)") != null
+  let socialDraftDestinationError = socialDraftText == "" ? "Enter a username, contact link or email link." : len(socialDraftText) > 512 ? "Link exceeds 512 characters. Copy a shorter direct profile or chat link." : contains(socialDraftText, " ") || contains(socialDraftText, "\n") || contains(socialDraftText, "\t") || contains(socialDraftText, "\r") ? "Remove spaces or line breaks from the link. Copy the URL itself, not surrounding text." : socialDraftShare ? "Facebook share links are not direct profiles. Open the share link in your browser, then copy the profile URL or enter the username." : socialResolveFacebook && socialResolveLink == "" ? "This Facebook URL is not a supported direct profile. Use facebook.com/username or facebook.com/profile.php?id=... (with https://), or enter the username." : sub(socialDraftLower, 0, 7) == "http://" ? "HTTP links are not accepted. Use the service's secure https:// link." : socialDraftHasScheme && sub(socialDraftText, 0, 8) != "https://" && sub(socialDraftText, 0, 7) != "mailto:" ? "Unsupported URL scheme. Use a lowercase https:// or mailto: link, or a supported username." : sub(socialDraftText, 0, 8) == "https://" ? "Malformed HTTPS URL. Check the website address, remove unsupported characters and copy the complete profile or chat link." : sub(socialDraftText, 0, 7) == "mailto:" ? "Invalid email link. Use mailto:name@example.com without message text or extra parameters." : socialResolveService == "messenger" ? "Use a Facebook username, numeric profile ID or direct HTTPS profile link, not a display name." : socialResolveService == "instagram" ? "Use an Instagram username (up to 30 letters, digits, dots or underscores) or a direct HTTPS profile link." : socialResolveService == "telegram" ? "Use a Telegram username (4–32 characters, starting with a letter) or a complete HTTPS link." : socialResolveService == "discord" ? "Use a numeric Discord user ID (17–20 digits) or a complete HTTPS link. Display names cannot be resolved here." : "Enter a complete https:// profile/chat link or mailto:name@example.com."
+  let socialDraftError = !socialCustomValid && (socialDraftText == "" || len(socialDraftText) > 512 || len(socialResolveLink) > 512 || match(socialResolveLink, socialLinkPattern) == null) ? socialDraftDestinationError : trim(socialNameDraft) == "" ? "Enter or select a service name above." : len(trim(socialNameDraft)) > 24 ? "Service name exceeds 24 characters. Shorten the label." : ""
+  let socialAppSuggestions = unique((installed ?? []).filter(a => contains(["signal", "messenger", "instagram", "telegram", "discord", "snapchat", "viber", "line", "gmail", "outlook", "teams", "microsoft teams", "element", "slack", "google chat", "beeper"], lower(trim(a.name)))).map(a => a.name)).sortBy(n => lower(n))
+  let contactQuery = trim(queryText)
+  let contactDigits = replace(replace(replace(replace(replace(replace(replace(contactQuery, " ", ""), "+", ""), "-", ""), "(", ""), ")", ""), ".", ""), "/", "")
+  let contactByNumber = contactQuery != "" && match(contactDigits, "^([0-9]+)$") != null
+  let contactCandidates = !cfg.searchContacts || phoneContacts.contactsGranted != true || contactQuery == "" || screenMode != "search" ? [] : flatten([0, 1000, 2000, 3000, 4000].map(offset => (contactByNumber ? drop(phoneContacts.contacts ?? [], offset).take(1000).filter(p => p.dial.any(d => contains(d, contactDigits))) : rank(drop(phoneContacts.contacts ?? [], offset).take(1000), contactQuery).filter(p => strongMatch(p, contactQuery) || contains(lower(p.name), lower(contactQuery)))).take(50)), 1)
+  let contactResults = (contactByNumber ? contactCandidates : rank(contactCandidates, contactQuery)).take(50)
+  // Preserve the existing app-only ordering until a query is entered. Rank both
+  // types together so strong contact matches precede weak application matches.
+  let appHits = searchResults.map(a => {name: a.name, alias: a.alias, score: a.score, resultType: "app", resultKey: "app:" + a.key, entry: a})
+  let contactHits = contactResults.map(p => {name: p.name, score: p.starred ? 1 : 0, resultType: "contact", resultKey: "contact:" + p.contact, entry: p})
+  let mixedSearchResults = len(contactHits) == 0 ? appHits : contactByNumber ? contactHits + appHits : rank(appHits.take(1000 - len(contactHits)) + contactHits, contactQuery)
   let availableHeight = (tileHeight ?? 800) - screenTop - screenInset
   let compact = availableHeight < 560
   // The 44dp right rail is inset by screenRight + 4dp; glyphs are centered
@@ -1312,7 +1378,13 @@ face "Omagara" {
       align: center
       // Keep the original icon; theme overlay is optional and requires
       // Colored icons in the launcher's Style settings.
-      if a.icon != null && a.icon != "" {
+      if a.kind == "contact" {
+        Canvas {
+          size: 28 * rowScale
+          circle(14 * rowScale, 8 * rowScale, 4.4 * rowScale, stroke: primaryText, width: 1.6 * rowScale)
+          arc(14 * rowScale, 24 * rowScale, 9 * rowScale, 270, 180, stroke: primaryText, width: 1.6 * rowScale, cap: round)
+        }
+      } else if a.icon != null && a.icon != "" {
         IconWithThemeOverlay { iconSrc: a.icon; iconSize: 36 * rowScale; iconLabel: a.name + (a.profile == null ? "" : " · " + a.profile) }
       } else {
         // Missing icons still have a label so each app remains recognizable.
@@ -1430,7 +1502,14 @@ face "Omagara" {
         queryText = ""
         if folderView { folderOpenId = "" }
         if searchView { close() }
-        open(launchKey)
+        if a.kind == "contact" {
+           let idx = max(0, indexOf(a.person.dial, find(alphabetContacts, p => p.id == a.person.contact).dial))
+           socialPerson = a.person; socialNumberIndex = idx
+           socialDial = get(a.person.dial, idx, "")
+           socialNumber = get(a.person.numbers, idx, "")
+           socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; socialFromAlphabet = true
+           screenMode = "contactActions"; screen()
+        } else { open(launchKey) }
         }
       }
       onLongPress: {
@@ -1483,7 +1562,7 @@ face "Omagara" {
           }
           menuShortcuts = null
           menu = a.key
-          if a.kind == "shortcut" { menuShortcuts = [] } else { menuShortcuts = shortcuts(a.key) }
+          if a.kind == "shortcut" || a.kind == "contact" { menuShortcuts = [] } else { menuShortcuts = shortcuts(a.key) }
         }
       }
       Popup {
@@ -1565,6 +1644,33 @@ face "Omagara" {
             onTap: { menu = ""; customFolders = customFolders.map(f => f.id == folderOpenId ? merge(f, {keys: f.keys.filter(k => k != a.key)}) : f) }
           }
         }
+        if a.kind == "contact" {
+          Text {
+            text: "Contact actions"
+            fill: width
+            padding: [12, 14]
+            onTap: {
+              menu = ""; menuShortcuts = null; browsing = false; appVelocity = 0; railHeld = false; activeSide = 0; draggingSide = 0
+           let idx = max(0, indexOf(a.person.dial, find(alphabetContacts, p => p.id == a.person.contact).dial))
+           socialPerson = a.person; socialNumberIndex = idx
+           socialDial = get(a.person.dial, idx, "")
+           socialNumber = get(a.person.numbers, idx, "")
+           socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; socialFromAlphabet = true
+           screenMode = "contactActions"; screen()
+            }
+          }
+          Text {
+            text: "Remove from alphabet"
+            fill: width
+            padding: [12, 14]
+            onTap: {
+              menu = ""; menuShortcuts = null; appVelocity = 0
+              alphabetContacts = alphabetContacts.filter(p => p.id != a.person.contact)
+              manualAppMoves = manualAppMoves.filter(m => m.key != a.key && m.anchor != a.key)
+              rightAlignedAppKeys = rightAlignedAppKeys.filter(k => k != a.key)
+            }
+          }
+        } else {
         if a.kind == "shortcut" {
           Text {
             text: "Rename shortcut…"
@@ -1617,6 +1723,7 @@ face "Omagara" {
             padding: [12, 14]
             onTap: { menu = ""; appVelocity = 0; browsing = false; activeSide = 0; railHeld = false; draggingSide = 0; letter = first(liveAlphabet) ?? "A"; appScroll = 0; appAnchor = ""; queryText = ""; if folderView { folderOpenId = "" }; appAction(actionWord, a.key) }
           }
+        }
         }
       }
       if rightSide {
@@ -4201,6 +4308,108 @@ face "Omagara" {
     }
   }
 
+  // Draw native contact controls in theme color, not system emoji glyphs.
+  // All icons occupy the same visual center in a fixed 40dp touch area.
+  component ContactControlIcon(kind) {
+    Canvas {
+      size: 22
+      if kind == "dial" {
+        path([[4, 2.5], [8, 2.5], [9.5, 7.5], [6.8, 9.4], [9.2, 12.8], [12.7, 15.2], [14.6, 12.5], [19.5, 14], [19.5, 18], [17.8, 19.5], [14.3, 19], [10.3, 17], [6.4, 13.5], [3.8, 9.3], [2.5, 5.4], [4, 2.5]], closed: true, stroke: primaryText, width: 1.5)
+      } else if kind == "sms" {
+        path([[3, 3.5], [19, 3.5], [19, 15], [10, 15], [5, 19], [5, 15], [3, 15]], closed: true, stroke: primaryText, width: 1.5)
+        for i in range(3) { circle(7 + i * 4, 9.2, 0.9, fill: primaryText) }
+      } else {
+        for i in range(3) { circle(5 + i * 6, 11, 1.5, fill: primaryText) }
+      }
+    }
+  }
+
+  // Prefer installed application artwork; a short text label also works for custom services.
+  component SocialActionIcon(action, iconSize = 24) {
+    let serviceName = action.kind == "link" ? lower(trim(action.name)) : action.kind
+    let packages = get(socialIconPackages, serviceName, [])
+    let app = find(installed ?? [], a => contains(packages, a.package)) ?? find(installed ?? [], a => lower(trim(a.name)) == serviceName)
+    if app.icon != null && app.icon != "" {
+      Image { src: app.icon; size: iconSize; label: action.name }
+    } else {
+      Text { text: action.kind == "telegram" ? "TG" : action.kind == "whatsapp" ? "WA" : upper(sub(action.name, 0, min(2, len(action.name)))); width: iconSize; font: chosenFont; fontSize: 11; color: primaryText; align: center; maxLines: 1 }
+    }
+  }
+
+  component ContactRow(person) {
+    Column {
+      fill: width
+      gap: 2
+      padding: [4, 12]
+      for number, i in person.numbers key number {
+        let dial = get(person.dial, i, "")
+        let contactKey = toJson([person.contact, dial])
+        let intl = match(dial, "^[+][1-9][0-9]{6,14}$") != null ? sub(dial, 1, len(dial)) : cfg.telegramNorthAmerica && match(dial, "^[2-9][0-9]{9}$") != null ? "1" + dial : cfg.telegramNorthAmerica && match(dial, "^1[2-9][0-9]{9}$") != null ? dial : ""
+        let preferred = cfg.contactIntegrations ? socialActions.filter(a => a.key == contactKey && a.preferred == true && (a.kind == "telegram" && cfg.telegramContacts && telegramInstalled && intl != "" || a.kind == "whatsapp" && cfg.whatsappContacts && whatsappInstalled && intl != "" || a.kind == "link" && match(a.link, socialLinkPattern) != null)) : []
+        let visibleActions = preferred.take(contactQuickLimit)
+        let labelRoom = contactRowWidth - (cfg.contactIntegrations ? 132 + 44 * len(visibleActions) : 88)
+        let numberLabel = cfg.showContactNumbers ? number : len(person.numbers) > 1 ? "Number " + str(i + 1) : ""
+        let separateNumber = labelRoom < 110
+        let wideName = labelRoom < 158 || len(visibleActions) > 1
+        if wideName && (i == 0 || separateNumber && numberLabel != "") {
+          Row {
+            fill: width; align: center; gap: 6
+            onTap: { queryText = ""; close(); calls("contact", person) }
+            onLongPress: { if cfg.contactIntegrations { socialPerson = person; socialDial = dial; socialNumber = number; socialNumberIndex = i; socialFromAlphabet = false; socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; screenMode = "contactActions" } }
+            if i == 0 { Text { text: person.name; weight: 1; font: chosenFont; fontSize: 15; maxLines: 2 } }
+            if separateNumber && numberLabel != "" { Text { text: numberLabel; font: chosenFont; fontSize: 11; color: secondaryText; maxLines: 2 } }
+          }
+        }
+        Row {
+          fill: width
+          align: center
+          gap: 4
+          if separateNumber {
+            Box { weight: 1; height: 1 }
+          } else {
+            Column {
+              weight: 1
+              gap: 1
+              onTap: { queryText = ""; close(); calls("contact", person) }
+              onLongPress: { if cfg.contactIntegrations { socialPerson = person; socialDial = dial; socialNumber = number; socialNumberIndex = i; socialFromAlphabet = false; socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; screenMode = "contactActions" } }
+              if !wideName && i == 0 {
+                Text { text: person.name; font: chosenFont; fontSize: 15; maxLines: 2 }
+              }
+              if numberLabel != "" { Text { text: numberLabel; font: chosenFont; fontSize: 11; color: secondaryText; maxLines: 2 } }
+            }
+          }
+          Box {
+            size: 40; align: center
+            onTap: { queryText = ""; close(); calls("open", number) }
+            ContactControlIcon { kind: "dial" }
+          }
+          Box {
+            size: 40; align: center
+            onTap: { queryText = ""; close(); sms("open", number) }
+            ContactControlIcon { kind: "sms" }
+          }
+          if cfg.contactIntegrations {
+            for action in visibleActions key toJson([action.kind, action.link]) {
+              Box {
+                size: 40; align: center
+                onTap: {
+                  let link = action.kind == "telegram" ? "tg://resolve?phone=" + intl : action.kind == "whatsapp" ? "https://wa.me/" + intl : action.link
+                  queryText = ""; close(); url(link)
+                }
+                SocialActionIcon { action: action; iconSize: 22 }
+              }
+            }
+            Box {
+              size: 40; align: center
+              onTap: { socialPerson = person; socialDial = dial; socialNumber = number; socialNumberIndex = i; socialFromAlphabet = false; socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; screenMode = "contactActions" }
+              ContactControlIcon { kind: "more" }
+            }
+          }
+        }
+      }
+    }
+  }
+
   component AppRows(choices, searchView = false) {
     Column {
       lazy: true
@@ -4694,8 +4903,151 @@ face "Omagara" {
   }
 
   screen {
-    title: screenMode == "shortcutRename" ? "Rename shortcut" : screenMode == "folderList" ? "Folders" : screenMode == "folderEdit" ? "Edit folder" : screenMode == "folderPick" ? "Add to folder" : screenMode == "calendarAdd" ? "Add event · calendar app" : screenMode == "settings" ? "Omagara Settings" : screenMode == "clock" ? "Clock" : screenMode == "calendar" ? "Calendar" : "Search apps"
-    if screenMode == "shortcutRename" {
+    title: screenMode == "contactActions" ? "Contact actions" : screenMode == "shortcutRename" ? "Rename shortcut" : screenMode == "folderList" ? "Folders" : screenMode == "folderEdit" ? "Edit folder" : screenMode == "folderPick" ? "Add to folder" : screenMode == "calendarAdd" ? "Add event · calendar app" : screenMode == "settings" ? "Omagara Settings" : screenMode == "clock" ? "Clock" : screenMode == "calendar" ? "Calendar" : "Search"
+    if screenMode == "contactActions" {
+      Column {
+        fill: true
+        gap: 8
+        Button { text: socialFromAlphabet ? "‹ Back to home" : "‹ Back to search"; onTap: { let fromAlphabet = socialFromAlphabet; socialPerson = null; socialDial = ""; socialNumber = ""; socialNumberIndex = 0; socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; socialFromAlphabet = false; screenMode = "search"; if fromAlphabet { close() } } }
+        if cfg.searchContacts && phoneContacts.contactsGranted == true && socialPerson != null {
+          Text { text: socialPerson.name; font: chosenFont; fontSize: 18; color: primaryText }
+          if cfg.showContactNumbers { Text { text: socialNumber; font: chosenFont; fontSize: 13; color: secondaryText } }
+          else if len(socialPerson.numbers) > 1 { Text { text: "Number " + str(socialNumberIndex + 1); font: chosenFont; fontSize: 13; color: secondaryText } }
+          let listedInAlphabet = any(alphabetContacts, p => p.id == socialPerson.contact && contains(socialPerson.dial, p.dial))
+          if listedInAlphabet || (socialDial != "" && (len(alphabetContacts) < 100 || any(alphabetContacts, p => p.id == socialPerson.contact))) {
+            Button {
+              text: listedInAlphabet ? "Remove from alphabet" : "Add to alphabet"
+              onTap: {
+                let key = "contact:" + socialPerson.contact
+                alphabetContacts = alphabetContacts.filter(p => p.id != socialPerson.contact) + (listedInAlphabet ? [] : [{id: socialPerson.contact, dial: socialDial}])
+                if listedInAlphabet {
+                  manualAppMoves = manualAppMoves.filter(m => m.key != key && m.anchor != key)
+                  rightAlignedAppKeys = rightAlignedAppKeys.filter(k => k != key)
+                }
+              }
+            }
+          } else { Text { text: socialDial == "" ? "This number cannot be added." : "Alphabet contact limit reached (100). Remove a contact to add another."; font: chosenFont; fontSize: 12; color: muted } }
+          if socialFromAlphabet {
+            if len(socialPerson.numbers) > 1 {
+              Flow {
+                fill: width; gap: 5
+                for number, i in socialPerson.numbers key i {
+                  Button { text: (socialNumberIndex == i ? "✓ " : "") + (cfg.showContactNumbers ? number : "Number " + str(i + 1)); onTap: { socialNumberIndex = i; socialNumber = number; socialDial = get(socialPerson.dial, i, ""); socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false } }
+                }
+              }
+            }
+            Flow {
+              fill: width; gap: 6
+              Button { text: "Dial"; onTap: { let number = socialNumber; socialFromAlphabet = false; screenMode = "search"; queryText = ""; close(); calls("open", number) } }
+              Button { text: "SMS"; onTap: { let number = socialNumber; socialFromAlphabet = false; screenMode = "search"; queryText = ""; close(); sms("open", number) } }
+              Button { text: "Contact details"; onTap: { let person = socialPerson; socialFromAlphabet = false; screenMode = "search"; queryText = ""; close(); calls("contact", person) } }
+            }
+          }
+          if cfg.contactIntegrations {
+          Column {
+            scroll: true
+            weight: 1
+            fill: width
+            gap: 8
+            Text { text: "Saved actions"; font: chosenFont; color: accent; fontSize: 14 }
+            if len(socialSaved) == 0 { Text { text: "No additional actions saved for this number."; font: chosenFont; color: muted; fontSize: 12 } }
+            // Saved action order also determines the quick-action row and overflow priority.
+            for a, i in socialSaved key toJson([a.kind, a.link]) {
+              let available = a.kind == "telegram" ? cfg.telegramContacts && telegramInstalled && socialIntl != "" : a.kind == "whatsapp" ? cfg.whatsappContacts && whatsappInstalled && socialIntl != "" : a.kind == "link" && match(a.link, socialLinkPattern) != null
+              Column {
+                fill: width
+                gap: 4
+                Row {
+                  fill: width; align: center; gap: 8
+                  SocialActionIcon { action: a }
+                  Column {
+                    weight: 1; gap: 1
+                    Text { text: a.name; font: chosenFont; color: primaryText; fontSize: 15; maxLines: 1 }
+                    if a.preferred { Text { text: "Quick action"; font: chosenFont; color: accent; fontSize: 11 } }
+                  }
+                  for direction in [-1, 1] {
+                    let adjacent = i + direction
+                    if adjacent >= 0 && adjacent < len(socialSaved) {
+                      Button {
+                        text: direction < 0 ? "↑" : "↓"
+                        onTap: {
+                          let neighbor = get(socialSaved, adjacent)
+                          let from = indexOf(socialActions.map(x => toJson([x.key, x.kind, x.link])), toJson([a.key, a.kind, a.link]))
+                          let to = indexOf(socialActions.map(x => toJson([x.key, x.kind, x.link])), toJson([neighbor.key, neighbor.kind, neighbor.link]))
+                          if neighbor != null && neighbor.key == a.key && from >= 0 && to >= 0 && from != to {
+                            socialActions = set(set(socialActions, from, neighbor), to, a)
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                if a.kind == "link" && socialAdding && cfg.showContactNumbers { Text { text: a.link; font: chosenFont; color: secondaryText; fontSize: 11; maxLines: 2 } }
+                Flow {
+                  fill: width
+                  gap: 6
+                  if available {
+                    Button {
+                      text: "Open"
+                      onTap: {
+                        let link = a.kind == "telegram" ? "tg://resolve?phone=" + socialIntl : a.kind == "whatsapp" ? "https://wa.me/" + socialIntl : a.link
+                        socialPerson = null; socialDial = ""; socialNumber = ""; socialNumberIndex = 0; socialNameDraft = ""; socialLinkDraft = ""; socialAdding = false; socialFromAlphabet = false; screenMode = "search"; queryText = ""; close(); url(link)
+                      }
+                    }
+                    Button { text: a.preferred ? "Hide" : "Show on row"; onTap: { socialActions = socialActions.map(x => x.key == socialKey && x.kind == a.kind && x.link == a.link ? merge(x, {preferred: x.preferred != true}) : x) } }
+                  } else { Text { text: "Unavailable"; font: chosenFont; color: muted; fontSize: 12 } }
+                  Button { text: "Remove"; onTap: socialActions = socialActions.filter(x => !(x.key == socialKey && x.kind == a.kind && x.link == a.link)) }
+                }
+              }
+            }
+            if len(socialSaved.filter(a => a.preferred == true)) > contactQuickLimit { Text { text: "Extra quick actions appear here when screen space is limited."; font: chosenFont; fontSize: 12; color: muted } }
+            Button { text: socialAdding ? "− Close add menu" : "+ Add service"; onTap: socialAdding = !socialAdding }
+            if socialAdding {
+            if any(socialServices, x => x.available && !any(socialSaved, a => a.kind == x.kind)) {
+            Text { text: "By phone number"; font: chosenFont; color: accent; fontSize: 14; padding: [0, 8, 0, 0] }
+            for service in socialServices.filter(x => x.available && !any(socialSaved, a => a.kind == x.kind)) key service.kind {
+              if socialIntl != "" && len(socialActions) < 200 {
+                Button { text: "+ " + service.name; onTap: socialActions = socialActions + [{key: socialKey, kind: service.kind, name: service.name, link: "", preferred: false}] }
+              }
+            }
+            if socialIntl == "" { Text { text: "Use an international number or enable +1 in Apps settings."; font: chosenFont; fontSize: 12; color: muted } }
+            }
+            
+            Text { text: "Add username or conversation link"; font: chosenFont; color: accent; fontSize: 14; padding: [0, 8, 0, 0] }
+            if len(socialAppSuggestions) > 0 {
+              Flow {
+                fill: width
+                gap: 5
+                for name in socialAppSuggestions key name {
+                  Button { text: name; onTap: socialNameDraft = name }
+                }
+              }
+            }
+            Input { text: socialNameDraft; placeholder: "Service name"; onChange: socialNameDraft = value }
+            Input { text: socialLinkDraft; placeholder: socialResolveService == "messenger" ? "Facebook username or profile URL" : socialResolveService == "instagram" ? "Instagram username or profile URL" : socialResolveService == "telegram" ? "Telegram username or link" : socialResolveService == "discord" ? "Discord user ID or link" : "Paste https:// or mailto: link"; onChange: socialLinkDraft = value }
+            if socialCustomValid {
+              Text { text: "Destination: " + socialResolveLink; font: chosenFont; fontSize: 12; color: secondaryText; maxLines: 3 }
+              if any(socialSaved, a => a.kind == "link" && a.link == socialResolveLink) {
+                Text { text: "This destination is already saved."; font: chosenFont; fontSize: 12; color: muted }
+              } else if len(socialActions) < 200 {
+                Flow {
+                  fill: width
+                  gap: 6
+                  Button { text: "Test link"; onTap: url(socialResolveLink) }
+                  Button { text: "Save link"; onTap: { socialActions = socialActions + [{key: socialKey, kind: "link", name: trim(socialNameDraft), link: socialResolveLink, preferred: false}]; socialNameDraft = ""; socialLinkDraft = "" } }
+                }
+              }
+            } else if (trim(socialLinkDraft) != "" || trim(socialNameDraft) != "") && socialDraftError != "" {
+              Text { text: "Cannot save: " + socialDraftError; font: chosenFont; fontSize: 12; color: primaryText }
+            }
+            Text { text: "Test links before saving. Keep settings backups private."; font: chosenFont; fontSize: 12; color: secondaryText }
+            }
+            if len(socialActions) >= 200 { Text { text: "200 saved actions limit reached. Remove an action before adding another."; font: chosenFont; color: muted; fontSize: 12 } }
+          }
+          }
+        } else { Text { text: "Contact actions are unavailable. Check contact permission and Apps settings."; font: chosenFont; color: muted } }
+      }
+    } else if screenMode == "shortcutRename" {
       Column {
         fill: true
         gap: 12
@@ -4911,13 +5263,14 @@ face "Omagara" {
         gap: 12
         Input {
           text: queryText
-          placeholder: cfg.calculator ? "App name or calculation…" : "App name…"
+          placeholder: cfg.calculator ? "Search or Calculate…" : "Search…"
           fontSize: 18
           focus: true
           onChange: queryText = value
           onSubmit: {
-            if len(searchResults) > 0 {
-              let launchKey = searchResults[0].key
+            if len(mixedSearchResults) > 0 {
+              let selected = mixedSearchResults[0]
+              let launchKey = selected.entry.key
               appVelocity = 0; browsing = false
               activeSide = 0
               railHeld = false
@@ -4928,7 +5281,7 @@ face "Omagara" {
               menu = ""
               queryText = ""
               close()
-              open(launchKey)
+              if selected.resultType == "contact" { calls("contact", selected.entry) } else { open(launchKey) }
             }
           }
         }
@@ -4940,9 +5293,36 @@ face "Omagara" {
           onTap: { queryText = ""; appVelocity = 0; browsing = false; activeSide = 0; railHeld = false; draggingSide = 0; letter = first(liveAlphabet) ?? "A"; appScroll = 0; appAnchor = ""; menu = ""; close() }
         }
         Calculator { expression: queryText }
-        Text { text: "Applications"; font: chosenFont; fontSize: 13; color: muted }
+        if contactQuery != "" && !cfg.searchContacts {
+          Button { text: "Enable contact search"; onTap: prefs = set(prefs, "searchContacts", true) }
+        }
+        if cfg.searchContacts && phoneContacts.contactsGranted != true {
+          Text { text: phoneContacts == null ? "Loading contact access…" : "Enable Contacts in Omalauncher Settings → Permissions."; font: chosenFont; fontSize: 12; color: muted }
+        }
+        if cfg.searchContacts && phoneContacts.contactsGranted == true && contactQuery != "" && len(phoneContacts.contacts ?? []) == 0 {
+          Text { text: "Android returned no contacts with phone numbers."; font: chosenFont; fontSize: 12; color: muted }
+        }
         for searchKey in [queryText] key searchKey {
-          AppRows { choices: searchResults; searchView: true; weight: 1; fill: width }
+          Column {
+            lazy: true
+            weight: 1
+            fill: width
+            gap: 0
+            Text { text: contactQuery == "" ? "Applications" : "Results"; font: chosenFont; fontSize: 13; color: muted }
+            for hit in mixedSearchResults key hit.resultKey {
+              if hit.resultType == "contact" {
+                ContactRow { person: hit.entry }
+              } else {
+                AppRow { a: hit.entry; searchView: true }
+              }
+            }
+            if len(mixedSearchResults) == 0 {
+              Text { text: installed == null ? "Loading apps…" : "No matches"; font: chosenFont; fontSize: 14; color: muted; padding: [4, 20] }
+            }
+            if len(contactResults) >= 50 {
+              Text { text: "Refine your search for more contacts"; font: chosenFont; fontSize: 12; color: muted }
+            }
+          }
         }
       }
     } else if screenMode == "settings" {
@@ -5078,8 +5458,17 @@ face "Omagara" {
               }
             } else if shownSection == "Apps" {
               Text { text: "Apps & search"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
-              for pref in preferenceRows.filter(p => contains(["icons", "calculator"], p.key)) {
+              for pref in preferenceRows.filter(p => contains(["icons", "calculator", "searchContacts"], p.key)) {
                 SettingToggle { pref: pref }
+              }
+              if cfg.searchContacts { Text { text: phoneContacts.contactsGranted == true ? ("Contacts permission granted. " + str(len(phoneContacts.contacts ?? [])) + " contacts available. Tap a contact to open it or Dial to open the phone dialer.") : "Allow Contacts in Omalauncher Settings → Permissions. Call and call-history permissions are not required."; font: chosenFont; fontSize: 12; color: secondaryText } }
+              if cfg.searchContacts {
+                for pref in preferenceRows.filter(p => contains(["showContactNumbers", "contactIntegrations"], p.key)) { SettingToggle { pref: pref } }
+                Text { text: "Phone numbers are hidden by default in Omagara. Dial and messaging still use the selected number. Other apps and exported backups may show contact details."; font: chosenFont; fontSize: 12; color: secondaryText }
+                if cfg.contactIntegrations {
+                  for pref in preferenceRows.filter(p => contains(["telegramContacts", "whatsappContacts", "telegramNorthAmerica"], p.key)) { SettingToggle { pref: pref } }
+                  Text { text: "Use … beside a contact to add messaging services or profile links and show quick actions on the row. Installed apps are suggestions, not proof of account membership. " + str(len(socialActions)) + " saved actions."; font: chosenFont; fontSize: 12; color: secondaryText }
+                }
               }
               Text { text: "App icon style"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
               Flow {
@@ -5196,7 +5585,6 @@ face "Omagara" {
                 }
               }
               Text { text: "Showing up to 40 apps. Search by name or package for more."; font: chosenFont; fontSize: 12; color: secondaryText }
-              Text { text: "Contact search is unavailable in Omalauncher OWL."; font: chosenFont; fontSize: 12; color: secondaryText }
             } else if shownSection == "Alphabet" {
               Text { text: "Edit layout"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               Button {
@@ -5426,18 +5814,22 @@ face "Omagara" {
             } else {
               Text { text: "Backup & reset"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               Text { text: "Export or restore Omagara preferences."; font: chosenFont; fontSize: 13; color: secondaryText }
-        Button { text: "Export Omagara settings to clipboard"; onTap: copy(toJson({version: 1, prefs: cfg, zones: worldZones, hiddenApps: hiddenAppKeys, shortcutNames: shortcutNames, musicApps: musicAppKeys, compactAlerts: compactAlertApps, hiddenNotifications: hiddenNoticeApps, manualMoves: manualAppMoves, rightAlignedApps: rightAlignedAppKeys, layout: {rail: alphabetRailShift, header: headerSpacing, notices: noticeSpacing, compact: compactHeader, musicExpanded: musicAreaExpanded, musicSize: musicAreaSize}, folders: customFolders, folderSerial: folderSerial, pinnedApps: pinnedAppKeys, pinLayouts: pinnedLayouts})) }
+        Button { text: "Export Omagara settings to clipboard"; onTap: copy(toJson({version: 1, prefs: cfg, zones: worldZones, hiddenApps: hiddenAppKeys, shortcutNames: shortcutNames, socialActions: socialActions, alphabetContacts: alphabetContacts, musicApps: musicAppKeys, compactAlerts: compactAlertApps, hiddenNotifications: hiddenNoticeApps, manualMoves: manualAppMoves, rightAlignedApps: rightAlignedAppKeys, layout: {rail: alphabetRailShift, header: headerSpacing, notices: noticeSpacing, compact: compactHeader, musicExpanded: musicAreaExpanded, musicSize: musicAreaSize}, folders: customFolders, folderSerial: folderSerial, pinnedApps: pinnedAppKeys, pinLayouts: pinnedLayouts})) }
+        Button { text: "Paste from clipboard"; onTap: { clipboardDraft = paste(); if trim(clipboardDraft) != "" { importText = clipboardDraft; importStatus = "Clipboard loaded. Press Import." } else { importStatus = "Clipboard empty or unavailable. Paste manually or load a settings file." }; clipboardDraft = "" } }
+        Button { text: "Load settings file"; onTap: { if trim(backupFile ?? "") != "" { importText = backupFile; importStatus = "Settings file loaded. Press Import." } else { importStatus = "No settings file at ~/.config/omalauncher/omagara-settings.json" } } }
         Input { text: importText; placeholder: "Paste Omagara settings JSON"; lines: 3; onChange: importText = value }
         Button {
           text: "Import Omagara settings"
           onTap: {
             let imported = parseJson(importText)
-            if imported.version == 1 && all(keys(defaults), k => (k == "shadeHeaderOpacity" || k == "shadeAlphabetOpacity" || k == "shadeNoticeOpacity" || k == "shadeCardOpacity" || k == "shadeAppOpacity" || k == "shadeButtonOpacity") ? get(imported.prefs, k) == null || contains(range(101), get(imported.prefs, k)) : k == "staticScrollStep" ? get(imported.prefs, k) == null || contains(staticScrollStepChoices, get(imported.prefs, k)) : k == "sortMode" ? get(imported.prefs, k) == null || contains(sortModeChoices, get(imported.prefs, k)) || get(imported.prefs, k) == "Manual" : k == "noticeStartPercent" ? get(imported.prefs, k) == null || contains(range(6, 51), get(imported.prefs, k)) : k == "appScale" ? get(imported.prefs, k) == null || contains(appScaleChoices, get(imported.prefs, k)) : k == "hapticFeedback" ? get(imported.prefs, k) == null || contains(hapticChoices, get(imported.prefs, k)) : k == "bubbleBorder" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : k == "iconStyle" ? get(imported.prefs, k) == null || contains(iconStyleChoices, get(imported.prefs, k)) : k == "iconOverlayOpacity" ? get(imported.prefs, k) == null || contains(iconOverlayChoices, get(imported.prefs, k)) : k == "faceFont" ? get(imported.prefs, k) == null || contains(faceFontChoices, get(imported.prefs, k)) : k == "headerAlignment" ? get(imported.prefs, k) == null || contains(headerAlignmentChoices, get(imported.prefs, k)) : k == "textTone" ? get(imported.prefs, k) == null || contains(textToneChoices, get(imported.prefs, k)) : k == "textContrast" ? get(imported.prefs, k) == null || contains(textContrastChoices, get(imported.prefs, k)) : k == "customTextHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "shadeColorMode" ? get(imported.prefs, k) == null || contains(shadeColorChoices, get(imported.prefs, k)) : k == "shadeCustomHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "timeFormat" ? get(imported.prefs, k) == null || get(imported.prefs, k) == "System" || contains(timeFormatChoices, get(imported.prefs, k)) : k == "alphabetSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "controlSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "closeSide" ? get(imported.prefs, k) == null || contains(["Follow search", "Left", "Right"], get(imported.prefs, k)) : k == "showSwipeCue" || k == "holidayEasterEggs" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : get(imported.prefs, k) == true || get(imported.prefs, k) == false || (k == "calculator" || k == "searchContacts" || k == "notificationTimes" || k == "mediaPlayer" || k == "musicShortcuts" || k == "noticeAutoPosition" || k == "compactPins" || k == "batteryPercentage" || k == "dateAbbreviated" || k == "shadeMediaCard" || k == "shadeNoticeCards" || k == "shadeButtons" || k == "smoothAlphabet" || k == "staticScrolling" || k == "staticScrollVibrate") && get(imported.prefs, k) == null) && sub(toJson(imported.zones), 0, 1) == "[" && all(imported.zones, z => contains(zoneChoices, z)) && sub(toJson(imported.hiddenApps ?? []), 0, 1) == "[" && sub(toJson(imported.shortcutNames ?? []), 0, 1) == "[" && all(imported.shortcutNames ?? [], n => sub(toJson(n.key), 0, 1) == "\"" && sub(n.key, 0, 2) == "s:" && sub(toJson(n.name), 0, 1) == "\"" && trim(n.name) != "" && len(trim(n.name)) <= 64) && sub(toJson(imported.musicApps ?? []), 0, 1) == "[" && sub(toJson(imported.compactAlerts ?? []), 0, 1) == "[" && sub(toJson(imported.hiddenNotifications ?? []), 0, 1) == "[" && sub(toJson(imported.manualMoves ?? []), 0, 1) == "[" && all(imported.manualMoves ?? [], m => m.key != null && m.anchor != null && contains(fullAlphabet, m.letter) && (m.after == true || m.after == false)) && sub(toJson(imported.rightAlignedApps ?? []), 0, 1) == "[" && (imported.layout == null || (num(get(imported.layout, "rail", 0)) != null && num(get(imported.layout, "header", 0)) != null && num(get(imported.layout, "notices", 0)) != null && (get(imported.layout, "compact", false) == true || get(imported.layout, "compact", false) == false) && (get(imported.layout, "musicExpanded", false) == true || get(imported.layout, "musicExpanded", false) == false) && num(get(imported.layout, "musicSize", 0)) != null && num(get(imported.layout, "musicSize", 0)) >= 0 && num(get(imported.layout, "musicSize", 0)) <= 80)) && sub(toJson(imported.pinnedApps ?? []), 0, 1) == "[" && sub(toJson(imported.pinLayouts ?? []), 0, 1) == "[" && all(imported.pinLayouts ?? [], p => p.key != null && (p.showLabel == null || p.showLabel == true || p.showLabel == false) && (p.newRow == null || p.newRow == true || p.newRow == false) && (p.alignRight == null || p.alignRight == true || p.alignRight == false)) && sub(toJson(imported.folders ?? []), 0, 1) == "[" && all(imported.folders ?? [], f => f.id != null && f.name != null && trim(f.name) != "" && len(f.name) <= 32 && sub(toJson(f.keys ?? []), 0, 1) == "[") && (imported.folderSerial == null || num(imported.folderSerial) >= 0 && num(imported.folderSerial) < 1000000000) {
+            if imported.version == 1 && all(keys(defaults), k => (k == "shadeHeaderOpacity" || k == "shadeAlphabetOpacity" || k == "shadeNoticeOpacity" || k == "shadeCardOpacity" || k == "shadeAppOpacity" || k == "shadeButtonOpacity") ? get(imported.prefs, k) == null || contains(range(101), get(imported.prefs, k)) : k == "staticScrollStep" ? get(imported.prefs, k) == null || contains(staticScrollStepChoices, get(imported.prefs, k)) : k == "sortMode" ? get(imported.prefs, k) == null || contains(sortModeChoices, get(imported.prefs, k)) || get(imported.prefs, k) == "Manual" : k == "noticeStartPercent" ? get(imported.prefs, k) == null || contains(range(6, 51), get(imported.prefs, k)) : k == "appScale" ? get(imported.prefs, k) == null || contains(appScaleChoices, get(imported.prefs, k)) : k == "hapticFeedback" ? get(imported.prefs, k) == null || contains(hapticChoices, get(imported.prefs, k)) : k == "bubbleBorder" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : k == "iconStyle" ? get(imported.prefs, k) == null || contains(iconStyleChoices, get(imported.prefs, k)) : k == "iconOverlayOpacity" ? get(imported.prefs, k) == null || contains(iconOverlayChoices, get(imported.prefs, k)) : k == "faceFont" ? get(imported.prefs, k) == null || contains(faceFontChoices, get(imported.prefs, k)) : k == "headerAlignment" ? get(imported.prefs, k) == null || contains(headerAlignmentChoices, get(imported.prefs, k)) : k == "textTone" ? get(imported.prefs, k) == null || contains(textToneChoices, get(imported.prefs, k)) : k == "textContrast" ? get(imported.prefs, k) == null || contains(textContrastChoices, get(imported.prefs, k)) : k == "customTextHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "shadeColorMode" ? get(imported.prefs, k) == null || contains(shadeColorChoices, get(imported.prefs, k)) : k == "shadeCustomHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "timeFormat" ? get(imported.prefs, k) == null || get(imported.prefs, k) == "System" || contains(timeFormatChoices, get(imported.prefs, k)) : k == "alphabetSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "controlSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "closeSide" ? get(imported.prefs, k) == null || contains(["Follow search", "Left", "Right"], get(imported.prefs, k)) : k == "showSwipeCue" || k == "holidayEasterEggs" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : get(imported.prefs, k) == true || get(imported.prefs, k) == false || (k == "calculator" || k == "searchContacts" || k == "showContactNumbers" || k == "contactIntegrations" || k == "telegramContacts" || k == "whatsappContacts" || k == "telegramNorthAmerica" || k == "notificationTimes" || k == "mediaPlayer" || k == "musicShortcuts" || k == "noticeAutoPosition" || k == "compactPins" || k == "batteryPercentage" || k == "dateAbbreviated" || k == "shadeMediaCard" || k == "shadeNoticeCards" || k == "shadeButtons" || k == "smoothAlphabet" || k == "staticScrolling" || k == "staticScrollVibrate") && get(imported.prefs, k) == null) && sub(toJson(imported.zones), 0, 1) == "[" && all(imported.zones, z => contains(zoneChoices, z)) && sub(toJson(imported.hiddenApps ?? []), 0, 1) == "[" && sub(toJson(imported.shortcutNames ?? []), 0, 1) == "[" && all(imported.shortcutNames ?? [], n => sub(toJson(n.key), 0, 1) == "\"" && sub(n.key, 0, 2) == "s:" && sub(toJson(n.name), 0, 1) == "\"" && trim(n.name) != "" && len(trim(n.name)) <= 64) && sub(toJson(imported.alphabetContacts ?? []), 0, 1) == "[" && len(imported.alphabetContacts ?? []) <= 100 && all(imported.alphabetContacts ?? [], p => sub(toJson(p.id), 0, 1) == "\"" && match(p.id, "^[0-9]{1,20}$") != null && sub(toJson(p.dial), 0, 1) == "\"" && len(p.dial) > 0 && len(p.dial) <= 128) && len(unique((imported.alphabetContacts ?? []).map(p => p.id))) == len(imported.alphabetContacts ?? []) && sub(toJson(imported.socialActions ?? []), 0, 1) == "[" && len(imported.socialActions ?? []) <= 200 && all(imported.socialActions ?? [], a => sub(toJson(a.key), 0, 1) == "\"" && len(a.key) <= 128 && sub(toJson(a.name), 0, 1) == "\"" && trim(a.name) != "" && len(a.name) <= 24 && contains(["telegram", "whatsapp", "link"], a.kind) && (a.preferred == true || a.preferred == false) && sub(toJson(a.link), 0, 1) == "\"" && (a.kind == "link" ? len(a.link) <= 512 && match(a.link, socialLinkPattern) != null : a.link == "")) && len(unique((imported.socialActions ?? []).map(a => toJson([a.key, a.kind, a.link])))) == len(imported.socialActions ?? []) && sub(toJson(imported.musicApps ?? []), 0, 1) == "[" && sub(toJson(imported.compactAlerts ?? []), 0, 1) == "[" && sub(toJson(imported.hiddenNotifications ?? []), 0, 1) == "[" && sub(toJson(imported.manualMoves ?? []), 0, 1) == "[" && all(imported.manualMoves ?? [], m => m.key != null && m.anchor != null && contains(fullAlphabet, m.letter) && (m.after == true || m.after == false)) && sub(toJson(imported.rightAlignedApps ?? []), 0, 1) == "[" && (imported.layout == null || (num(get(imported.layout, "rail", 0)) != null && num(get(imported.layout, "header", 0)) != null && num(get(imported.layout, "notices", 0)) != null && (get(imported.layout, "compact", false) == true || get(imported.layout, "compact", false) == false) && (get(imported.layout, "musicExpanded", false) == true || get(imported.layout, "musicExpanded", false) == false) && num(get(imported.layout, "musicSize", 0)) != null && num(get(imported.layout, "musicSize", 0)) >= 0 && num(get(imported.layout, "musicSize", 0)) <= 80)) && sub(toJson(imported.pinnedApps ?? []), 0, 1) == "[" && sub(toJson(imported.pinLayouts ?? []), 0, 1) == "[" && all(imported.pinLayouts ?? [], p => p.key != null && (p.showLabel == null || p.showLabel == true || p.showLabel == false) && (p.newRow == null || p.newRow == true || p.newRow == false) && (p.alignRight == null || p.alignRight == true || p.alignRight == false)) && sub(toJson(imported.folders ?? []), 0, 1) == "[" && all(imported.folders ?? [], f => f.id != null && f.name != null && trim(f.name) != "" && len(f.name) <= 32 && sub(toJson(f.keys ?? []), 0, 1) == "[") && (imported.folderSerial == null || num(imported.folderSerial) >= 0 && num(imported.folderSerial) < 1000000000) {
               letter = highlightedLetter; appTracking = false
-              prefs = reduce(keys(defaults), (m, k) => set(m, k, k == "searchContacts" ? false : k == "textContrast" ? "High" : k == "timeFormat" && get(imported.prefs, k) == "System" ? "24-hour" : k == "sortMode" && get(imported.prefs, k) == "Manual" ? "Most used" : (get(imported.prefs, k) ?? get(defaults, k))), {})
+              prefs = reduce(keys(defaults), (m, k) => set(m, k, k == "textContrast" ? "High" : k == "timeFormat" && get(imported.prefs, k) == "System" ? "24-hour" : k == "sortMode" && get(imported.prefs, k) == "Manual" ? "Most used" : (get(imported.prefs, k) ?? get(defaults, k))), {})
               worldZones = unique(imported.zones ?? [])
               hiddenAppKeys = unique(imported.hiddenApps ?? [])
               shortcutNames = (imported.shortcutNames ?? []).map(n => {key: n.key, name: trim(n.name)})
+              socialActions = imported.socialActions ?? []
+              alphabetContacts = imported.alphabetContacts ?? []
               manualAppMoves = imported.manualMoves ?? []
                rightAlignedAppKeys = unique(imported.rightAlignedApps ?? [])
                alphabetRailShift = clamp(num(get(imported.layout ?? {}, "rail", 0)), -160, 160)
@@ -5457,6 +5849,7 @@ face "Omagara" {
               musicAppKeys = unique(imported.musicApps ?? []).take(5)
               compactAlertApps = unique(imported.compactAlerts ?? [])
               hiddenNoticeApps = unique(imported.hiddenNotifications ?? [])
+              importText = ""
               importStatus = "Settings imported"
             } else { importStatus = "Invalid settings: export version 1 with valid preferences, shade opacity 0–100, app scale 75–115, haptic mode, icon style, font, text settings, and supported zones required" }
           }
@@ -5466,7 +5859,7 @@ face "Omagara" {
         if resetConfirm {
           Text { text: "Reset Omagara appearance and world clocks?"; font: chosenFont }
           Row {
-            Button { text: "Confirm reset"; onTap: { letter = highlightedLetter; appTracking = false; prefs = {}; worldZones = []; hiddenAppKeys = []; shortcutNames = []; manualAppMoves = []; rightAlignedAppKeys = []; alphabetRailShift = 0; headerSpacing = 0; noticeSpacing = 0; compactHeader = false; musicAreaExpanded = false; musicAreaSize = 0; layoutEditMode = ""; customFolders = []; folderSerial = 0; pinnedAppKeys = []; pinnedLayouts = []; expandedPinnedKey = ""; pinnedNoticeShown = 4; pinnedMenuKey = ""; pinnedMenuShortcuts = null; musicAppKeys = []; compactAlertApps = []; hiddenNoticeApps = []; appPickerQuery = ""; holidayPreview = "Auto"; holidayAnimPlaying = false; holidayPlayedStamp = ""; resetConfirm = false; importText = ""; customTextEntry = ""; customShadeEntry = ""; importStatus = "" } }
+            Button { text: "Confirm reset"; onTap: { letter = highlightedLetter; appTracking = false; prefs = {}; worldZones = []; hiddenAppKeys = []; shortcutNames = []; socialActions = []; alphabetContacts = []; manualAppMoves = []; rightAlignedAppKeys = []; alphabetRailShift = 0; headerSpacing = 0; noticeSpacing = 0; compactHeader = false; musicAreaExpanded = false; musicAreaSize = 0; layoutEditMode = ""; customFolders = []; folderSerial = 0; pinnedAppKeys = []; pinnedLayouts = []; expandedPinnedKey = ""; pinnedNoticeShown = 4; pinnedMenuKey = ""; pinnedMenuShortcuts = null; musicAppKeys = []; compactAlertApps = []; hiddenNoticeApps = []; appPickerQuery = ""; holidayPreview = "Auto"; holidayAnimPlaying = false; holidayPlayedStamp = ""; resetConfirm = false; importText = ""; customTextEntry = ""; customShadeEntry = ""; importStatus = "" } }
             Button { text: "Cancel"; onTap: resetConfirm = false }
           }
         }

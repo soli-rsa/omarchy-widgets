@@ -1,7 +1,7 @@
-widget "ruso" {
+widget "russian phrases" {
   size: 4x3
   minSize: 3x2
-  meta { description: "215 frases en ruso con pronunciación para hispanohablantes y su traducción al español, rotando cada 15 minutos. Toca para ver todas y escucharlas con espeak-ng"; version: "1.0"; license: "MIT"; category: "fun"; owl: 6 }
+  meta { description: "215 Russian phrases with pronunciation for Spanish speakers and their Spanish translation, changing every 15 minutes. Tap to see them all and hear them with espeak-ng"; version: "1.0.1"; license: "MIT"; category: "fun"; owl: 6 }
   requires { pacman: ["espeak-ng"] }
 
   source now = clock every 1s

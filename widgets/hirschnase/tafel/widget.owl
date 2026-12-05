@@ -1,8 +1,8 @@
-widget "tafel" {
+widget "chalkboard" {
   meta {
     owl: 7
     description: "A green chalkboard. Draw with colorful chalk and wipe it clean with one tap."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "fun"
   }

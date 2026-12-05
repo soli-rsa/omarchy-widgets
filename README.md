@@ -7,7 +7,8 @@ instead of sitting on a page.
 
 Everything in `widgets/`, `faces/` and `apps/` has been reviewed. When a pull request is merged, CI builds
 `index.json` (widgets), `faces.json` (faces) and `apps.json` (apps) and publishes the store to GitHub Pages, where the
-launcher's **store** reads them. Before installing, it shows you every command a widget or app runs
+launcher's **store** reads them. A copy of each per language, in `<lang>/`, has the names and descriptions
+of `i18n/<lang>.json` and is otherwise the same; the launcher reads the one for the phone's language. Before installing, it shows you every command a widget or app runs
 and every package it installs, and it checks the download against the reviewed file's SHA-256.
 
 ## Submitting a widget
@@ -176,6 +177,20 @@ Check them all with `java -jar tools/owl.jar review . faces/<you>/<name>/*.owl`.
   downloaded files, delete recursively, ask for root, decode base64 or use `eval` are flagged, and need a good reason and
   a clear description.
 - No personal data: tokens, personal paths or a hard-coded location.
+- The name and `meta` are in English. Translations of the name and description go in
+  `i18n/<lang>.json`, never in the OWL file, so they don't change its version or SHA-256:
+
+  ```json
+  { "widgets": { "<author>/<name>": { "name": "uhr", "description": "Die Uhrzeit, groß",
+                                      "source": { "name": "clock", "description": "The time, large" } } },
+    "apps": { }, "faces": { } }
+  ```
+
+  `name` and `description` are each optional (a description up to 200 characters); `source` is the
+  English they were translated from. When the English changes, the translation is stale and the store
+  shows the English until it's translated again. The store publishes the languages
+  [languages.txt](languages.txt) lists, and each needs its `i18n/<lang>.json`; review CI checks both,
+  and every id. `python3 tools/i18n.py check` runs the same check locally.
 
 ## What the review looks at
 
@@ -195,6 +210,9 @@ faces/<author>/<name>/face.owl        a face, with preview.png and previews/ lik
 faces/<author>/<name>/page-2.owl      a face's second page, if it has more; its pictures in screens/2/
 apps/<author>/<name>/app.owl          an app, with preview.png and previews/ like a widget's
 order.txt                             the order of the store
+i18n/<lang>.json                      store names and descriptions in another language, by kind and id
+languages.txt                         the languages the store publishes (the launcher lists the same)
+tools/i18n.py                         builds <lang>/index.json, apps.json and faces.json, checks i18n/, lists and applies what to translate
 docs/LANGUAGE.md                      the widget language
 w/index.html                          where a shared widget's link lands: shows it, opens the launcher
 owl.txt                               the owl levels the store takes, and the launcher that runs each

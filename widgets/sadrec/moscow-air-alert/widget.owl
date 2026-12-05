@@ -1,0 +1,105 @@
+widget "moscow air alert" {
+  size: 6x3
+  minSize: 4x2
+
+  meta {
+    owl: 12
+    description: "Air raid alerts for the city of Moscow: the current status, the kind of threat, when it began and the last alert, from errata.page's open data"
+    version: "1.0.1"
+    license: "MIT"
+    category: "news"
+  }
+
+  // В этом API RU-MOS — город Москва, а RU-MOW — Московская область (коды перевёрнуты
+  // относительно ISO 3166-2:RU). Данные: errata.page, CC BY 4.0. Это помощник, а не
+  // официальная система оповещения: сирены и SMS МЧС всегда первые. Телефон экстренных служб — 112.
+  source api = http("https://api.errata.page/api/v1/region/RU-MOS?lang=ru", {Accept: "application/json", "User-Agent": "omalauncher-moscow-alert/1.0"}) every 60s json timeout 15s status
+  source now = clock every 1m
+
+  // Последний удачный ответ: при обрыве связи виджет не должен показывать «тихо».
+  state good = null persist
+  state goodAt = 0 persist
+
+  let live = api != null && api.ok
+  let d = live ? api.out : good
+  let st = d == null ? null : d.state
+  let active = st != null && st != "clear"
+
+  on api {
+    if api.ok {
+      good = api.out
+      let t = parseTime(api.out.updated)
+      if t != null { goodAt = t }
+    }
+  }
+
+  let kind = st == "uav" ? (d.aviation ? "Авиационная опасность" : "Опасность БПЛА") : st == "missile" ? "Ракетная опасность" : st == "uav+missile" ? "БПЛА и ракеты" : d == null ? null : (d.guidance.title ?? "Тревога")
+  let since = d == null || d.since == null ? null : parseTime(d.since)
+  let sinceText = since == null ? null : fmtTime(since, "HH:mm")
+  let mins = since == null ? null : max(0, floor((now - since) / 60))
+  let dur = mins == null ? null : mins < 60 ? "${mins} мин" : mins % 60 == 0 ? "${mins / 60} ч" : "${floor(mins / 60)} ч ${mins % 60} мин"
+
+  let last = d == null ? null : d.recent[0]
+  let lastStart = last == null || last.start == null ? null : parseTime(last.start)
+  let lastEnd = last == null || last.end == null ? null : parseTime(last.end)
+  let lastMin = lastStart == null || lastEnd == null ? null : max(0, round((lastEnd - lastStart) / 60))
+  let lastText = lastStart == null ? null : lastMin == null ? fmtTime(lastStart, "d MMM") : "${fmtTime(lastStart, "d MMM")} · ${lastMin} мин"
+
+  let hours7 = d == null ? null : d.hours_7d
+  let n7 = d == null ? null : d.alerts_7d
+  let n7word = n7 == null ? null : n7 % 10 == 1 && n7 % 100 != 11 ? "тревога" : n7 % 10 >= 2 && n7 % 10 <= 4 && (n7 % 100 < 10 || n7 % 100 >= 20) ? "тревоги" : "тревог"
+  let week = n7 == null ? null : n7 == 0 ? "7 дней: тревог не было" : "7 дней: ${fmtNum(hours7, 1)} ч · ${n7} ${n7word}"
+
+  let at = goodAt > 0 ? goodAt : (d == null || d.updated == null ? null : parseTime(d.updated))
+  let stamp = at == null ? null : fmtTime(at, "HH:mm")
+  let fresh = live ? "обновлено ${stamp}" : stamp == null ? null : "нет связи · данные ${stamp}"
+
+  on st {
+    if value != null && value != "clear" && old != null {
+      notify("Воздушная тревога · Москва", "${kind ?? "тревога"}${sinceText == null ? "" : " · с " + sinceText}")
+    } else if value == "clear" && old != null && old != "clear" {
+      notify("Отбой · Москва", "Тревога закончилась")
+    }
+  }
+
+  onTap: url("https://pulse.errata.page/ru/alerts/")
+
+  Row {
+    gap: 12
+    fill: true
+    Box {
+      width: 4
+      fill: height
+      radius: 2
+      background: d == null ? muted : active ? red : green
+      animate background: tween(300ms)
+    }
+    Column {
+      gap: 4
+      weight: 1
+      fill: height
+      Row {
+        Text { text: "Москва"; style: muted }
+        Spacer { weight: 1 }
+        Text { text: fresh; style: muted; color: live ? muted : yellow }
+      }
+      Text {
+        text: d == null ? "…" : active ? "ТРЕВОГА" : "ТИХО"
+        style: huge
+        color: d == null ? muted : active ? red : green
+        maxLines: 1
+      }
+      Text {
+        text: active ? "${kind} · ${sinceText == null ? "сейчас" : "с " + sinceText}${dur == null ? "" : " · " + dur}" : d == null ? (api == null ? "загрузка…" : "нет данных · проверьте связь") : lastText == null ? "последних тревог нет" : "Последняя: ${lastText}"
+        style: small
+        color: muted
+        maxLines: 1
+      }
+      Spacer { weight: 1 }
+      Row {
+        Text { text: week; style: small; color: muted; weight: 1 }
+        Text { text: "errata.page"; style: small; color: muted }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# The languages the store publishes, one code per line: <lang>/index.json, apps.json and faces.json,
+# from i18n/<lang>.json (tools/i18n.py). The launcher asks for exactly these, so add one there too.
+de
+es
+id
+pt
+ru
+tr
+zh

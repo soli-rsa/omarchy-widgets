@@ -1,8 +1,8 @@
 widget "currency" {
   meta {
     owl: 8
-    description: "Kurs mata uang & perbandingan forex global dengan grafik live transparan"
-    version: "4.5"
+    description: "Exchange rates and global forex comparisons with a live, see-through chart. In Indonesian"
+    version: "4.5.1"
     license: "MIT"
     category: "finance"
   }

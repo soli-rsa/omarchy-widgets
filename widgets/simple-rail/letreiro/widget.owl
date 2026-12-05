@@ -1,5 +1,5 @@
-widget "letreiro" {
-  meta { owl: 13; description: "Letreiro digital de LEDs: texto rolando em pixels, com emojis, cores, tamanho, velocidade e pisca-pisca. Toque para editar. 🔊 fala o texto via Google Tradutor (envia o texto ao Google)"; version: "1.1"; license: "MIT"; category: "fun" }
+widget "led sign" {
+  meta { owl: 13; description: "A digital LED sign: text scrolling in pixels, with emoji, colors, size, speed and blinking. Tap to edit. 🔊 reads the text aloud with Google Translate (sends the text to Google)"; version: "1.1.1"; license: "MIT"; category: "fun" }
   page: 4
   order: 2
   size: 6x2

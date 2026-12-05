@@ -1,0 +1,654 @@
+widget "globe" {
+  size: 3x3
+  minSize: 2x2
+  padding: 0
+  background: #07071a
+
+  meta { owl: 24; description: "An 8-bit Earth with live day and night, city lights, clouds and stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove of peace, and Ded Moroz at New Year."; version: "1.0"; license: "MIT"; category: "fun" }
+
+  // The map: 216x108 pixels of land and sea from Natural Earth and NASA's Blue Marble, in a retro palette,
+  // and under it, in the same image, NASA's city lights at night in four steps.
+  asset world = base64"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"
+
+  source now = clock every 30s
+  source modes = android.modes
+  source here = android.location
+
+  // Where the sun stands overhead right now (a short solar formula, good to a fraction of a degree).
+  let n = now / 86400 - 10957.5
+  let sunL = (280.460 + 0.9856474 * n) % 360
+  let sunG = rad((357.528 + 0.9856003 * n) % 360)
+  let sunLam = rad(sunL + 1.915 * sin(sunG) + 0.020 * sin(2 * sunG))
+  let eps = rad(23.439 - 0.0000004 * n)
+  let sunDec = asin(sin(eps) * sin(sunLam))
+  let sunRa = deg(atan2(cos(eps) * sin(sunLam), cos(sunLam)))
+  let gmst = (280.46061837 + 360.98564736629 * n) % 360
+  let sunLon = (sunRa - gmst + 540) % 360 - 180
+
+  // Home is the phone's time zone's longitude, so the globe opens on your side of the world.
+  let tz = fmtTime(now, "Z")
+  let homeLon = (sub(tz, 0, 1) == "-" ? -1 : 1) * (num(sub(tz, 1, 3), 0) + num(sub(tz, 3, 5), 0) / 60) * 15
+
+  // Where you are, saved once a day from the phone's approximate location.
+  state locLat = null persist
+  state locLon = null persist
+  state locAt = 0 persist
+  on here first {
+    if here.available && here.lat != null && (!locAt || (here.time ?? 0) - locAt > 86400) {
+      locLat = here.lat
+      locLon = here.lon
+      locAt = here.time ?? now
+    }
+  }
+
+  // The view: null follows the marker (or the time zone until there is one).
+  state vLon = null persist
+  state viewLat = null persist
+  state spin = 0
+  // to show one event now, for a look: owl-send <this widget's file> set demo 1 (1 aurora, 2 asteroids, 3 aliens, 4 rocket, 5 the ISS, 6 Ded Moroz, 7 the dove of peace; -1 off)
+  state demo = -1
+  state demoT = 3
+  state dragging = false
+
+  let lon0 = vLon ?? locLon ?? homeLon
+  let vLat = viewLat ?? clamp(locLat ?? 25, -75, 75)
+  let k = 200 / max(120, min(tileWidth ?? 200, tileHeight ?? 200))
+
+  // The sun's direction as the viewer sees it: x right, y up, z toward the screen.
+  let dl = rad(sunLon - lon0)
+  let sx = cos(sunDec) * sin(dl)
+  let sy0 = sin(sunDec)
+  let sz0 = cos(sunDec) * cos(dl)
+  let sun = [sx, sy0 * cos(rad(vLat)) - sz0 * sin(rad(vLat)), sy0 * sin(rad(vLat)) + sz0 * cos(rad(vLat))]
+
+  // The marker's direction, the same way; z below 0 means it's round the back.
+  let ml = rad(locLat ?? 0)
+  let mdl = rad((locLon ?? 0) - lon0)
+  let mx = cos(ml) * sin(mdl)
+  let my0 = sin(ml)
+  let mz0 = cos(ml) * cos(mdl)
+  let mark = [mx, my0 * cos(rad(vLat)) - mz0 * sin(rad(vLat)), locLat == null ? -1 : my0 * sin(rad(vLat)) + mz0 * cos(rad(vLat))]
+
+  fps: dragging || spin != 0 || demo >= 0 ? 30 : modes.saver ? 4 : 12
+
+  every frame {
+    if spin != 0 {
+      vLon = (lon0 + spin * dt + 540) % 360 - 180
+      spin = abs(spin) < 4 ? 0 : spin * pow(0.2, dt)
+    }
+    // an event started by hand plays through once, then the random ones come back
+    if demo >= 0 {
+      demoT = demoT + dt
+      if demoT > 20 { demo = -1; demoT = 0 }
+    }
+  }
+
+  // Ded Moroz flies only from 1 December to 14 January.
+  let md = num(fmtTime(now, "MMdd", null, "en"), 0)
+  let xmas = md >= 1201 || (md > 0 && md <= 114)
+  let kS = 200 / max(120, min(screenWidth ?? 400, screenHeight ?? 400))
+
+  // The globe, drawn the same on the tile and full screen.
+  component Globe(full = false) {
+    Box {
+      fill: true
+      // On the tile a tap opens the globe full screen; there it comes back to the marker.
+      // Either way the first tap asks for the location.
+      onTap: {
+        if !here.granted { location("request") }
+        if full { vLon = null; viewLat = null; spin = 0 } else { screen() }
+      }
+      onDrag: {
+        dragging = true
+        spin = 0
+        vLon = (lon0 - dx * (full ? kS : k) + 540) % 360 - 180
+        viewLat = clamp(vLat + dy * (full ? kS : k), -75, 75)
+      }
+      onDragEnd: { dragging = false; spin = clamp(-vx * (full ? kS : k), -360, 360) }
+
+      Shader {
+        fill: true
+        fallback: #07071a
+        uniforms: { world: world, lon0: rad(lon0), lat0: rad(vLat), sun: sun, mark: mark, demo: demo, demoT: demoT, xmas: xmas ? 1 : 0 }
+        code: """
+          uniform shader world;
+          uniform float lon0;
+          uniform float lat0;
+          uniform float3 sun;
+          uniform float3 mark;
+          uniform float demo;
+          uniform float demoT;
+          uniform float xmas;
+
+          float h21(float2 c) { return fract(sin(dot(c, float2(12.9898, 78.233))) * 43758.5453); }
+          float bayer2(float2 a) { a = floor(a); return fract(dot(a, float2(0.5, a.y * 0.75))); }
+          float bayer4(float2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+
+          half4 sky(float2 c, float2 a, float W, float H, float d) {
+            // dark space with a faint dithered nebula
+            float neb = 0.5 + 0.5 * sin(a.x * 0.06 + sin(a.y * 0.05) * 2.0) * sin(a.y * 0.045 + 1.3);
+            half4 col = half4(0.027, 0.027, 0.10, 1.0);
+            if (neb > 0.72 + d * 0.25) { col = half4(0.07, 0.035, 0.15, 1.0); }
+            if (neb > 0.9 + d * 0.15) { col = half4(0.11, 0.05, 0.2, 1.0); }
+            // small stars, twinkling
+            float s = h21(c);
+            if (s > 0.9966) {
+              float tw = h21(c + floor(time * (0.6 + 2.0 * h21(c + 3.1))));
+              float hue = h21(c + 9.7);
+              half4 sc = hue < 0.6 ? half4(0.95, 0.95, 1.0, 1.0) : (hue < 0.8 ? half4(0.6, 0.85, 1.0, 1.0) : half4(1.0, 0.85, 0.5, 1.0));
+              col = tw > 0.25 ? sc : mix(col, sc, 0.4);
+            }
+            // a few big stars, shaped like a plus that pulses
+            float2 blk = floor(c / 11.0);
+            if (h21(blk + 41.0) > 0.945) {
+              float2 ctr = blk * 11.0 + 2.0 + floor(float2(h21(blk + 1.0), h21(blk + 2.0)) * 7.0);
+              float2 o = abs(c - ctr);
+              float arm = sin(time * 1.5 + h21(blk) * 6.28) > 0.0 ? 2.0 : 1.0;
+              if (o.x + o.y < 0.5) { col = half4(1.0, 1.0, 1.0, 1.0); }
+              else if ((o.x < 0.5 && o.y <= arm) || (o.y < 0.5 && o.x <= arm)) { col = half4(0.55, 0.7, 1.0, 1.0); }
+            }
+            // now and then a shooting star
+            float per = 6.5;
+            float kk = floor(time / per);
+            float tt = time - kk * per;
+            if (tt < 1.0 && h21(float2(kk, 5.0)) > 0.35) {
+              float side = h21(float2(kk, 7.0)) > 0.5 ? 1.0 : -1.0;
+              float2 dir = normalize(float2(side, 0.45 + 0.3 * h21(float2(kk, 9.0))));
+              float2 s0 = float2((h21(float2(kk, 11.0)) - 0.5) * W - side * W * 0.3, -H * 0.5 + h21(float2(kk, 13.0)) * H * 0.3);
+              float2 head = floor(s0 + dir * tt * 70.0);
+              float2 rel = a - head;
+              float along = -dot(rel, dir);
+              float perp = abs(rel.x * dir.y - rel.y * dir.x);
+              if (along > -0.5 && along < 12.0 && perp < 0.6) {
+                col = along < 1.5 ? half4(1.0, 1.0, 0.9, 1.0) : (along < 6.0 ? half4(0.6, 0.8, 1.0, 1.0) : half4(0.25, 0.35, 0.7, 1.0));
+              }
+            }
+            return col;
+          }
+
+          // Random events, one every 20 s at most: 1 aurora, 2 asteroids, 3 aliens, 4 a rocket, 5 the ISS, 7 the dove of peace, and in the new-year season 6 Ded Moroz.
+          // Alpha says where it goes: 1 in front of the globe, 0.5 behind it, 0 nothing.
+          float seg(float2 p, float2 a, float2 b) {
+            float2 pa = p - a;
+            float2 ba = b - a;
+            float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+            return length(pa - ba * h);
+          }
+          // brushed metal: light on top, dark underneath
+          half4 metal(float t) {
+            return t < -0.35 ? half4(0.9, 0.92, 0.97, 1.0) : (t < 0.25 ? half4(0.66, 0.69, 0.76, 1.0) : half4(0.4, 0.42, 0.5, 1.0));
+          }
+
+          // earth coordinates (x to 0°E, y to 90°E, z north) as the viewer sees them
+          float3 toView(float3 e) {
+            float ex = e.x * cos(lon0) + e.y * sin(lon0);
+            float ey = -e.x * sin(lon0) + e.y * cos(lon0);
+            return float3(ey, e.z * cos(lat0) - ex * sin(lat0), e.z * sin(lat0) + ex * cos(lat0));
+          }
+          // The northern lights: curtains standing on a wavy ring round the magnetic pole, rising high
+          // above the ground, so they show over the edge of the Earth too. Only where it's dark.
+          half4 aurora(float2 q, float R, float d, float A) {
+            float3 pm = float3(0.0481, -0.1543, 0.9869);
+            float3 u1 = normalize(float3(pm.y, -pm.x, 0.0));
+            float3 u2 = cross(pm, u1);
+            float3 P = toView(pm);
+            float3 U = toView(u1);
+            float3 V = toView(u2);
+            for (int i = 0; i < 48; i++) {
+              float fi = float(i);
+              float th = fi * 0.1309;
+              float rho = 0.36 + 0.035 * sin(th * 5.0 + time * 0.7) + 0.02 * sin(th * 11.0 - time * 1.3);
+              float3 b = cos(rho) * P + sin(rho) * (cos(th) * U + sin(th) * V);
+              if (dot(b, sun) < 0.12) {
+                float hgt = A * (0.3 + 0.08 * sin(th * 7.0 + time * 1.7) + 0.05 * sin(th * 13.0 - time * 2.9));
+                float2 ba = b.xy * hgt;
+                float2 pa = q - b.xy;
+                float hh = clamp(dot(pa, ba) / max(dot(ba, ba), 0.000001), 0.0, 1.0);
+                if (length(pa - ba * hh) < 0.85 / R) {
+                  float3 pt = b * (1.0 + hgt * hh);
+                  if (!(pt.z < 0.0 && dot(pt.xy, pt.xy) < 1.0)) {
+                    float fl = h21(float2(fi, floor(time * 7.0)));
+                    if (hh < 0.35) { if (fl > 0.12) { return half4(0.45, 1.0, 0.65, 1.0); } }
+                    else if (hh < 0.7) { if (d < 0.95 - hh * 0.6 && fl > 0.2) { return half4(0.2, 0.85, 0.45, 1.0); } }
+                    else if (d < 0.55 - (hh - 0.7) && fl > 0.3) { return half4(0.62, 0.3, 0.95, 1.0); }
+                  }
+                }
+              }
+            }
+            return half4(0.0);
+          }
+
+          // the dove, 16x12, facing right: one bit per pixel, the body, and the wing up (f 0) or down (f 1)
+          float bodyRow(float y) { if (y == 4.0) { return 12288.0; } if (y == 5.0) { return 30720.0; } if (y == 6.0) { return 16371.0; } if (y == 7.0) { return 8191.0; } if (y == 8.0) { return 4094.0; } if (y == 9.0) { return 2035.0; } return 0.0; }
+          float wingRow(float f, float y) {
+            if (f < 0.5) { if (y == 0.0) { return 6.0; } if (y == 1.0) { return 14.0; } if (y == 2.0) { return 28.0; } if (y == 3.0) { return 60.0; } if (y == 4.0) { return 120.0; } if (y == 5.0) { return 248.0; } if (y == 6.0) { return 240.0; } }
+            else { if (y == 8.0) { return 960.0; } if (y == 9.0) { return 992.0; } if (y == 10.0) { return 480.0; } if (y == 11.0) { return 192.0; } }
+            return 0.0;
+          }
+          float bitAt(float m, float x) { return (x < 0.0 || x > 15.0) ? 0.0 : mod(floor(m / exp2(x)), 2.0); }
+          float dbit(float f, float x, float y) {
+            if (y < 0.0 || y > 11.0) { return 0.0; }
+            return max(bitAt(bodyRow(y), x), bitAt(wingRow(f, y), x));
+          }
+
+          half4 events(float2 c, float2 a, float R, float W, float H, float d, float kind, float ek, float et) {
+            half4 none = half4(0.0);
+            if (kind == 2.0) {
+              // three rocks tumbling across, some in front of the globe and some behind
+              if (et > 10.0) { return none; }
+              float side = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+              float y0 = (h21(float2(ek, 4.0)) - 0.5) * H * 0.6;
+              float slope = (h21(float2(ek, 6.0)) - 0.5) * 0.5;
+              for (int i = 0; i < 3; i++) {
+                float fi = float(i);
+                float sd = h21(float2(ek, 10.0 + fi));
+                float rad = 2.6 + sd * 3.2;
+                float span = W + 40.0;
+                float x = -side * span * 0.5 + side * span * (et / 10.0) - side * fi * (8.0 + sd * 6.0);
+                float2 pos = floor(float2(x, y0 + slope * x + (fi - 1.0) * (5.0 + sd * 6.0)));
+                float2 rel = c - pos;
+                float len = length(rel);
+                if (len < rad + 1.5) {
+                  float ang = atan(rel.y, rel.x) + et * (sd - 0.5) * 3.0;
+                  float rr = rad * (0.85 + 0.18 * sin(ang * 3.0 + sd * 9.0) + 0.1 * sin(ang * 5.0 + sd * 4.0));
+                  if (len <= rr) {
+                    float l = dot(rel / max(rr, 0.5), float2(sun.x, -sun.y));
+                    half4 col = l > 0.3 ? half4(0.86, 0.78, 0.66, 1.0) : (l > -0.25 ? half4(0.62, 0.52, 0.44, 1.0) : half4(0.36, 0.3, 0.3, 1.0));
+                    if (len < rr - 0.8 && h21(rel + float2(sd * 13.0, fi)) > 0.8) { col.rgb *= 0.65; }
+                    col.a = h21(float2(ek, 20.0 + fi)) > 0.45 ? 1.0 : 0.5;
+                    return col;
+                  }
+                  if (len <= rr + 1.0) { return half4(0.1, 0.07, 0.1, h21(float2(ek, 20.0 + fi)) > 0.45 ? 1.0 : 0.5); }
+                }
+              }
+            } else if (kind == 3.0) {
+              // a flying saucer slows over the north pole, beams something up, and zips away
+              if (et > 11.0) { return none; }
+              float side = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+              float u = et / 11.0 * 2.0 - 1.0;
+              float x = side * (W * 0.5 + 12.0) * (u * u * u * 0.9 + u * 0.1);
+              float y = -R - 6.0 + sin(et * 2.5) * 1.5;
+              float2 rel = c - floor(float2(x, y));
+              float lx = rel.x;
+              float ly = rel.y;
+              if (abs(u) < 0.32 && ly >= 2.0 && ly <= 11.0 && abs(lx) <= 1.0 + (ly - 2.0) * 0.4) {
+                if (d > 0.35 + 0.3 * sin(et * 9.0 - ly)) { return half4(0.55, 1.0, 0.6, 1.0); }
+              }
+              if (ly == -2.0 && lx == 0.0) { return half4(0.35, 1.0, 0.35, 1.0); }
+              if (ly == -3.0 && lx == -1.0) { return half4(1.0, 1.0, 1.0, 1.0); }
+              if (ly <= -1.0 && ly >= -4.0 && lx * lx / 7.0 + (ly + 1.0) * (ly + 1.0) / 9.0 <= 1.0) { return half4(0.45, 0.82, 1.0, 1.0); }
+              if (ly == -1.0 && abs(lx) <= 5.0) { return half4(0.84, 0.86, 0.92, 1.0); }
+              if (ly == 0.0 && abs(lx) <= 7.0) {
+                if (abs(lx) <= 6.0 && mod(lx + floor(et * 6.0), 3.0) == 0.0) {
+                  float li = mod(floor(lx / 3.0) + floor(et * 3.0), 3.0);
+                  return li < 1.0 ? half4(1.0, 0.25, 0.25, 1.0) : (li < 2.0 ? half4(1.0, 0.9, 0.3, 1.0) : half4(0.3, 1.0, 0.9, 1.0));
+                }
+                return half4(0.6, 0.62, 0.7, 1.0);
+              }
+              if (ly == 1.0 && abs(lx) <= 4.0) { return half4(0.34, 0.35, 0.44, 1.0); }
+            } else if (kind == 4.0) {
+              // a rocket lifts off from the edge of the globe and flies away, trailing smoke
+              if (et > 11.0) { return none; }
+              float ai = floor(h21(float2(ek, 3.0)) * 3.0);
+              float2 dir = ai < 1.0 ? float2(0.0, -1.0) : (ai < 2.0 ? float2(-0.7071, -0.7071) : (ai < 3.0 ? float2(0.7071, -0.7071) : (ai < 4.0 ? float2(-1.0, 0.0) : float2(1.0, 0.0))));
+              float2 perp = float2(-dir.y, dir.x);
+              float dist = R - 2.0 + 0.8 * et + 0.45 * et * et;
+              float2 rel = a - (floor(dir * dist) + 0.5);
+              float al = dot(rel, dir);
+              float ac = abs(dot(rel, perp));
+              if (al > 0.5 && al < 1.8 && ac < 0.6) { return half4(0.35, 0.75, 1.0, 1.0); }
+              if (al >= -3.0 && al <= 3.0 && ac <= 1.1) { return al < -2.0 ? half4(0.8, 0.15, 0.2, 1.0) : half4(0.93, 0.93, 0.96, 1.0); }
+              if (al > 3.0 && al <= 5.6 && ac <= (5.6 - al) * 0.5 + 0.2) { return half4(0.9, 0.18, 0.22, 1.0); }
+              if (al >= -4.3 && al < -1.2 && ac > 1.1 && ac <= 2.5 - (al + 1.2) * -0.15) { return half4(0.8, 0.15, 0.2, 1.0); }
+              float fl = 3.0 + 2.5 * h21(float2(floor(et * 12.0), 1.0));
+              if (al < -3.0 && al >= -3.0 - fl && ac <= 1.1 - (-3.0 - al) / fl * 0.7) {
+                return al > -4.6 ? half4(1.0, 0.95, 0.55, 1.0) : half4(1.0, 0.5, 0.1, 1.0);
+              }
+              float trail = dist - R + 2.0;
+              if (al < -3.0 - fl && al > -trail && ac <= 0.7 - al * 0.07) {
+                float sm = h21(floor(rel * 0.5) + floor(et * 4.0));
+                if (sm > 0.45 + (-al / trail) * 0.45) { return half4(0.55, 0.56, 0.64, 1.0); }
+              }
+            } else if (kind == 5.0) {
+              // the ISS on a tilted orbit: across the front of the globe, then round the back
+              if (et > 16.0) { return none; }
+              float inc = (0.3 + h21(float2(ek, 3.0)) * 0.55) * (h21(float2(ek, 6.0)) > 0.5 ? 1.0 : -1.0);
+              float rot = (h21(float2(ek, 4.0)) - 0.5) * 1.0;
+              float dirn = h21(float2(ek, 5.0)) > 0.5 ? 1.0 : -1.0;
+              float ph = -0.25 + et / 16.0 * 5.6;
+              float ox = dirn * cos(ph) * 1.13;
+              float oz = sin(ph) * 1.13;
+              float oy = -oz * sin(inc);
+              float oz2 = oz * cos(inc);
+              float sx2 = ox * cos(rot) - oy * sin(rot);
+              float sy2 = ox * sin(rot) + oy * cos(rot);
+              float2 rel = c - floor(float2(sx2, -sy2) * R);
+              float lx = rel.x;
+              float ly = rel.y;
+              float ax = abs(lx);
+              float ay = abs(ly);
+              float al = oz2 > 0.0 ? 1.0 : 0.5;
+              if (lx == 5.0 && ly == 0.0 && fract(et * 1.5) < 0.35) { return half4(1.0, 0.2, 0.2, al); }
+              if (ax <= 1.0 && ay <= 1.0) { return half4(0.96, 0.96, 0.92, al); }
+              if (lx == 0.0 && ay <= 2.0) { return half4(0.8, 0.8, 0.78, al); }
+              if (ly == 0.0 && ax <= 5.0) { return half4(0.7, 0.7, 0.76, al); }
+              if (ax >= 2.0 && ax <= 5.0 && ay >= 1.0 && ay <= 2.0) {
+                return mod(lx, 2.0) == 0.0 ? half4(0.3, 0.5, 1.0, al) : half4(0.2, 0.32, 0.75, al);
+              }
+            } else if (kind == 6.0) {
+              // Ded Moroz on his sleigh, pulled by Sputnik-1 (red, with white stars), Sputnik-2 and Sputnik-3
+              if (et > 15.0) { return none; }
+              float dirn = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+              float fu = et / 15.0;
+              float ylo = -H * 0.5 + 13.0;
+              float yhi = H * 0.5 - 7.0;
+              float yA = ylo + h21(float2(ek, 8.0)) * (yhi - ylo);
+              float yB = clamp(yA + (h21(float2(ek, 9.0)) - 0.5) * W * 0.6, ylo, yhi);
+              float ox = dirn * (-(W * 0.5 + 52.0) + (W + 64.0) * fu);
+              float oy = mix(yA, yB, fu) - 3.0 * sin(3.1415927 * fu);
+              float2 o = floor(float2(ox, oy));
+              float lx = (c.x - o.x) * dirn;
+              float ly = c.y - o.y;
+              if (lx < -58.0 || lx > 56.0 || ly < -14.0 || ly > 20.0) { return none; }
+              float2 q = float2(lx, ly);
+              half4 RED = half4(0.88, 0.1, 0.12, 1.0);
+              half4 WHITE = half4(0.97, 0.97, 1.0, 1.0);
+              half4 GOLD = half4(0.98, 0.78, 0.22, 1.0);
+              half4 WOOD = half4(0.55, 0.07, 0.1, 1.0);
+              // Ded Moroz: hat, beard, red coat, a mitten on the reins
+              if (ly == -10.0 && lx == -4.0) { return WHITE; }
+              if (ly == -10.0 && lx >= -3.0 && lx <= -2.0) { return RED; }
+              if (ly == -9.0 && lx >= -3.0 && lx <= -1.0) { return RED; }
+              if (ly == -8.0 && lx >= -4.0 && lx <= 0.0) { return WHITE; }
+              if (ly == -7.0) {
+                if (lx >= -4.0 && lx <= -3.0) { return WHITE; }
+                if (lx >= -2.0 && lx <= -1.0) { return half4(1.0, 0.8, 0.66, 1.0); }
+                if (lx == 0.0) { return half4(1.0, 0.55, 0.5, 1.0); }
+              }
+              if (ly >= -6.0 && ly <= -4.0 && lx >= -3.0 && lx <= 0.0) { return WHITE; }
+              if (ly == -3.0 && lx >= -2.0 && lx <= -1.0) { return WHITE; }
+              if (ly >= -6.0 && ly <= -2.0 && lx >= -5.0 && lx <= -4.0) { return RED; }
+              if (ly >= -3.0 && ly <= -2.0 && lx >= -5.0 && lx <= 1.0) { return RED; }
+              // the sleigh
+              if (lx >= -8.0 && lx <= -7.0 && ly >= -4.0 && ly <= 0.0) { return ly == -4.0 ? GOLD : WOOD; }
+              if (ly == -1.0 && lx >= -8.0 && lx <= 4.0) { return GOLD; }
+              if (ly >= 0.0 && ly <= 1.0 && lx >= -8.0 && lx <= 4.0) { return WOOD; }
+              if (lx == 4.0 && ly >= -3.0 && ly <= -2.0) { return ly == -3.0 ? GOLD : WOOD; }
+              if (ly == 2.0 && (lx == -6.0 || lx == -2.0 || lx == 2.0)) { return GOLD; }
+              if (ly == 3.0 && lx >= -8.0 && lx <= 5.0) { return GOLD; }
+              if ((lx == 6.0 && ly == 2.0) || (lx == 7.0 && ly >= 0.0 && ly <= 1.0)) { return GOLD; }
+              // the sack of presents
+              if (lx == -6.0 && ly == -7.0) { return GOLD; }
+              if (lx >= -7.0 && lx <= -5.0 && ly >= -6.0 && ly <= -2.0) { return half4(0.62, 0.4, 0.2, 1.0); }
+              // the three Sputniks, each bobbing on its own
+              float y3 = -3.0 + floor(1.5 * sin(et * 4.0 + 1.0) + 0.5);
+              float y2 = -3.0 + floor(1.5 * sin(et * 4.0 + 2.2) + 0.5);
+              float y1 = -3.0 + floor(1.5 * sin(et * 4.0 + 3.4) + 0.5);
+              // Sputnik-1: a red ball with white stars and four long antennas swept back
+              float2 r1 = q - float2(47.0, y1);
+              if (length(r1) <= 3.6) {
+                if (abs(r1.x + 1.0) + abs(r1.y + 1.0) <= 1.0 || (r1.x == 2.0 && r1.y == 1.0) || (r1.x == -2.0 && r1.y == 2.0)) { return WHITE; }
+                float sh = dot(r1 / 3.6, float2(0.45, -0.9));
+                return sh > 0.5 ? half4(1.0, 0.38, 0.32, 1.0) : (sh < -0.4 ? half4(0.55, 0.05, 0.08, 1.0) : RED);
+              }
+              if (seg(q, float2(45.0, y1 - 2.0), float2(35.0, y1 - 6.0)) < 0.55 || seg(q, float2(45.0, y1 + 2.0), float2(35.0, y1 + 6.0)) < 0.55 ||
+                  seg(q, float2(44.0, y1 - 1.0), float2(34.0, y1 - 2.5)) < 0.55 || seg(q, float2(44.0, y1 + 1.0), float2(34.0, y1 + 2.5)) < 0.55) {
+                return half4(0.8, 0.82, 0.88, 1.0);
+              }
+              // Sputnik-2: a cone with rings
+              float2 r2 = q - float2(27.0, y2);
+              float hh2 = 3.2 * (5.0 - r2.x) / 8.0;
+              if (r2.x >= -3.0 && r2.x <= 5.0 && abs(r2.y) <= hh2 + 0.3) {
+                if (r2.x == -1.0 || r2.x == 2.0 || r2.x == -3.0) { return half4(0.36, 0.38, 0.46, 1.0); }
+                return metal(r2.y / max(hh2, 0.6));
+              }
+              // Sputnik-3: a bigger cone covered in cells, with an antenna at the nose
+              float2 r3 = q - float2(14.0, y3);
+              float hh3 = 4.0 * (5.0 - r3.x) / 9.0;
+              if (r3.x >= -4.0 && r3.x <= 5.0 && abs(r3.y) <= hh3 + 0.3) {
+                if (r3.x > -3.0 && r3.x < 4.0 && mod(r3.x + r3.y, 2.0) == 0.0) { return half4(0.3, 0.34, 0.48, 1.0); }
+                return metal(r3.y / max(hh3, 0.6));
+              }
+              if (seg(q, float2(19.0, y3), float2(21.0, y3 - 3.0)) < 0.5) { return half4(0.8, 0.82, 0.88, 1.0); }
+              // golden reins from the mitten through the team
+              if (seg(q, float2(2.0, -3.0), float2(10.0, y3)) < 0.5 || seg(q, float2(19.0, y3), float2(24.0, y2)) < 0.5 ||
+                  seg(q, float2(32.0, y2), float2(43.0, y1)) < 0.5) {
+                return GOLD;
+              }
+              // a trail of snowflakes, left hanging in the sky and slowly falling
+              float fall = floor(et * 2.5);
+              float2 sc = float2(c.x, c.y - fall);
+              float2 blk = floor(sc / 6.0);
+              float2 fc = blk * 6.0 + 2.0 + floor(float2(h21(blk + 5.3), h21(blk + 9.1)) * 2.0);
+              float flx = (fc.x - o.x) * dirn;
+              float fly = fc.y + fall - o.y;
+              if (flx < -7.0 && flx > -52.0 && abs(fly) <= 2.5 + (-flx - 7.0) * 0.2) {
+                if (h21(blk + float2(ek * 3.1, 17.0)) > 0.35 + (-flx - 7.0) / 45.0 * 0.45) {
+                  float2 dd = sc - fc;
+                  float2 ad = abs(dd);
+                  float ty = h21(blk + 2.7);
+                  half4 snow = h21(blk + 4.4) > 0.6 ? half4(0.7, 0.86, 1.0, 1.0) : WHITE;
+                  if (ty < 0.35) {
+                    // a big flake: arms along the rows, columns and diagonals
+                    if (ad.x <= 2.0 && ad.y <= 2.0 && (ad.x == 0.0 || ad.y == 0.0 || ad.x == ad.y)) { return snow; }
+                  } else if (ty < 0.75) {
+                    if (ad.x + ad.y <= 1.0) { return snow; }
+                  } else if (ad.x + ad.y == 0.0) { return snow; }
+                }
+              }
+            } else if (kind == 7.0) {
+              // a dove of peace flies once round the world on a random orbit, and smiles bloom on the ground under it
+              if (et > 19.0) { return none; }
+              float3 n = normalize(float3(h21(float2(ek, 3.0)), h21(float2(ek, 4.0)), h21(float2(ek, 5.0))) - 0.5 + float3(0.001, 0.0, 0.0));
+              float3 u1 = normalize(cross(n, abs(n.z) < 0.9 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0)));
+              float3 u2 = cross(n, u1);
+              float w = (h21(float2(ek, 6.0)) > 0.5 ? 1.0 : -1.0) * 6.2831853 / 18.0;
+              float ph0 = h21(float2(ek, 7.0)) * 6.2831853;
+              float ph = ph0 + w * et;
+              float3 pv = toView((cos(ph) * u1 + sin(ph) * u2) * 1.16);
+              float3 pv2 = toView((cos(ph + w * 0.05) * u1 + sin(ph + w * 0.05) * u2) * 1.16);
+              float al = pv.z > 0.0 ? 1.0 : 0.5;
+              half4 behind = none;
+              float2 rel = c - floor(float2(pv.x, -pv.y) * R) + float2(8.0, 6.0);
+              if (rel.x >= -1.0 && rel.x <= 16.0 && rel.y >= -1.0 && rel.y <= 12.0) {
+                float sx = pv2.x >= pv.x ? rel.x : 15.0 - rel.x;
+                float sy = rel.y;
+                float fr = fract(et * 2.5) < 0.5 ? 0.0 : 1.0;
+                half4 dv = none;
+                if (sx == 13.0 && sy == 5.0) { dv = half4(0.1, 0.1, 0.18, al); }
+                else if (sx == 15.0 && sy == 5.0) { dv = half4(1.0, 0.62, 0.2, al); }
+                else if ((sx == 15.0 && sy == 6.0) || (sx == 14.0 && sy == 7.0) || (sx == 15.0 && sy == 7.0) || (sx == 14.0 && sy == 8.0)) { dv = half4(0.35, 0.82, 0.3, al); }
+                else if (sy >= 0.0 && sy <= 11.0 && bitAt(wingRow(fr, sy), sx) > 0.5) { dv = half4(0.84, 0.9, 1.0, al); }
+                else if (sy >= 0.0 && sy <= 11.0 && bitAt(bodyRow(sy), sx) > 0.5) { dv = sy >= 8.0 ? half4(0.86, 0.89, 0.96, al) : half4(1.0, 1.0, 1.0, al); }
+                else if (dbit(fr, sx - 1.0, sy) + dbit(fr, sx + 1.0, sy) + dbit(fr, sx, sy - 1.0) + dbit(fr, sx, sy + 1.0) > 0.5) { dv = half4(0.16, 0.2, 0.42, al); }
+                if (dv.a > 0.75) { return dv; }
+                behind = dv;
+              }
+              // the smiles: one every 0.9 s on the ground under the dove, each popping open, in many skin tones
+              for (int j = 0; j < 20; j++) {
+                float tj = float(j) * 0.9;
+                if (et >= tj) {
+                  float s = clamp((et - tj) / 0.5, 0.0, 1.0);
+                  float rr = 3.6 * (s + 0.35 * sin(s * 3.1415927)) * clamp((19.0 - et) / 2.0, 0.0, 1.0);
+                  float pj = ph0 + w * tj;
+                  float3 sv = toView(cos(pj) * u1 + sin(pj) * u2);
+                  if (sv.z > 0.2 && rr > 0.6) {
+                    float2 rs = a - (floor(float2(sv.x, -sv.y) * R) + 0.5);
+                    float ls = length(rs);
+                    if (ls <= rr + 0.9) {
+                      if (ls > rr) { return half4(0.22, 0.13, 0.08, 1.0); }
+                      if (rr > 2.8) {
+                        if (rs.y == -1.0 && abs(rs.x) == 1.0) { return half4(0.15, 0.08, 0.06, 1.0); }
+                        if ((rs.y == 1.0 && abs(rs.x) == 2.0) || (rs.y == 2.0 && abs(rs.x) <= 1.0)) { return half4(0.45, 0.1, 0.1, 1.0); }
+                      }
+                      float tone = floor(h21(float2(ek, 40.0 + float(j))) * 6.0);
+                      return tone < 1.0 ? half4(1.0, 0.8, 0.28, 1.0) : (tone < 2.0 ? half4(0.97, 0.87, 0.81, 1.0) : (tone < 3.0 ? half4(0.95, 0.82, 0.64, 1.0) :
+                        (tone < 4.0 ? half4(0.84, 0.67, 0.53, 1.0) : (tone < 5.0 ? half4(0.69, 0.49, 0.34, 1.0) : half4(0.49, 0.33, 0.24, 1.0)))));
+                    }
+                  }
+                }
+              }
+              return behind;
+            }
+            return none;
+          }
+
+          half4 main(float2 p) {
+            float m = min(size.x, size.y);
+            float P = max(2.0, floor(m / 100.0));
+            float2 c = floor((p - size * 0.5) / P);
+            float2 a = c + 0.5;
+            float R = floor(m / P * 0.5 * 0.84);
+            float2 q = float2(a.x, -a.y) / R;
+            float r2 = dot(q, q);
+            float d = bayer4(c);
+
+            float T = 20.0;
+            float ek = floor(time / T);
+            float et = time - ek * T;
+            float er = h21(float2(ek, 31.0));
+            float kind = er < 0.3 ? 0.0 : 1.0 + floor((er - 0.3) / 0.7 * (xmas > 0.5 ? 6.999 : 5.999));
+            if (xmas < 0.5 && kind == 6.0) { kind = 7.0; }
+            if (demo >= 0.0) { kind = demo; ek = 7.0; et = demoT; }
+            half4 ev = events(c, a, R, size.x / P, size.y / P, d, kind, ek, et);
+
+            // you are here: a red four-pointed star whose points pulse
+            if (mark.z > 0.0) {
+              float2 mc = floor(float2(mark.x, -mark.y) * R) + 0.5;
+              float2 o = abs(a - mc);
+              float arm = sin(time * 3.0) > 0.0 ? 3.0 : 2.0;
+              if (o.x < 0.5 && o.y < 0.5) { return half4(1.0, 0.75, 0.7, 1.0); }
+              if (o.x <= 1.0 && o.y <= 1.0) { return half4(1.0, 0.16, 0.2, 1.0); }
+              if ((o.x < 0.5 && o.y <= arm) || (o.y < 0.5 && o.x <= arm)) { return half4(0.86, 0.08, 0.14, 1.0); }
+              if ((o.x < 0.5 && o.y <= arm + 1.0) || (o.y < 0.5 && o.x <= arm + 1.0) || (o.x <= 2.0 && o.y <= 2.0 && o.x + o.y <= 3.0)) {
+                if (r2 < 1.0) { /* a dark rim so it reads on any ground */ return half4(0.18, 0.02, 0.06, 1.0); }
+              }
+            }
+            if (ev.a > 0.75) { return half4(ev.rgb, 1.0); }
+            if (kind == 1.0) {
+              float A = sin(3.1415927 * clamp(et / T, 0.0, 1.0));
+              if (A > 0.05) {
+                half4 au = aurora(q, R, d, A);
+                if (au.a > 0.5) { return au; }
+              }
+            }
+
+            if (r2 >= 1.0) {
+              float rr = sqrt(r2);
+              if (rr < 1.0 + 1.3 / R) {
+                // the atmosphere, a thin line that glows on the sunny side
+                float lf = dot(q / rr, sun.xy);
+                if (lf > 0.15 - d * 0.5) { return half4(0.45, 0.72, 1.0, 1.0); }
+                if (lf > -0.35 - d * 0.3) { return half4(0.14, 0.22, 0.5, 1.0); }
+              }
+              if (ev.a > 0.25) { return half4(ev.rgb, 1.0); }
+              return sky(c, a, size.x / P, size.y / P, d);
+            }
+
+            float z = sqrt(1.0 - r2);
+            float3 v = float3(q.x, q.y, z);
+            float cl = cos(lat0);
+            float sl = sin(lat0);
+            float y2 = v.y * cl + v.z * sl;
+            float z2 = -v.y * sl + v.z * cl;
+            float lat = asin(clamp(y2, -1.0, 1.0));
+            float lon = lon0 + atan(v.x, z2);
+            float u = fract(lon / 6.2831853 + 0.5);
+            float vv = clamp(0.5 - lat / 3.1415927, 0.0, 0.999);
+            float2 tc = float2((floor(u * 216.0) + 0.5) / 216.0, (floor(vv * 108.0) + 0.5) / 216.0);
+            half4 col = world.eval(tc);
+            float lit = world.eval(tc + float2(0.0, 0.5)).r;
+  
+            // clouds that drift slowly east, in blocks of the map's own pixels
+            float glon = (floor(u * 216.0) + 0.5) / 216.0 * 6.2831853;
+            float glat = (0.5 - (floor(vv * 108.0) + 0.5) / 108.0) * 3.1415927;
+            float t = time * 0.02;
+            float cn = 0.5 + 0.22 * sin(3.0 * glon + 2.0 * sin(4.0 * glat) + t)
+                           + 0.18 * sin(6.0 * glat + 1.7 * sin(2.0 * glon - t * 1.3))
+                           + 0.14 * sin(7.0 * glon + 3.0 * glat + t * 1.7)
+                           + 0.1 * sin(11.0 * glon - 5.0 * glat - t * 2.1);
+            bool cloud = cn > 0.86 + d * 0.12;
+            if (cloud) { col = half4(0.93, 0.95, 1.0, 1.0); }
+
+            // light: sunlit, then twilight in dithered steps, then night
+            float L = dot(v, sun);
+            float s = clamp((L * 2.6 + 0.16) * (0.86 + 0.14 * z), 0.0, 1.0);
+            float lvl = floor(s * 3.0 + d);
+            half4 outc;
+            if (lvl >= 3.0) { outc = col; }
+            else if (lvl >= 2.0) { outc = half4(col.rgb * 0.7, 1.0); }
+            else if (lvl >= 1.0) { outc = half4(col.rgb * 0.38 + half3(0.03, 0.02, 0.07), 1.0); }
+            else { outc = half4(col.rgb * 0.13 + half3(0.02, 0.03, 0.09), 1.0); }
+
+            // city lights where it's dark
+            if (L < 0.03 + d * 0.06 && lit > 0.2 && !cloud) {
+              float tw = h21(c + floor(time * 1.3));
+              if (lit > 0.9) { outc = half4(1.0, 0.95, 0.6, 1.0); }
+              else if (lit > 0.6) { outc = tw > 0.1 ? half4(1.0, 0.75, 0.3, 1.0) : half4(0.7, 0.45, 0.15, 1.0); }
+              else if (tw > 0.3 || L < -0.1) { outc = half4(0.75, 0.42, 0.12, 1.0); }
+            }
+
+            return outc;
+          }
+        """
+      }
+    }
+  }
+
+  Globe { }
+
+  // The events, to start by hand from the strip under the full-screen globe.
+  let EVENTS = [
+    {k: 1, tint: #5dff8c, art: ["...........", ".p...p...p.", ".pp..pp..pp", "gpg.gpg.gp.", "ggg.ggg.ggg", "ggggggggggg", ".ggg.ggg.gg", "..g...g...g", "...........", "..bbbbbbb..", "bbbbbbbbbbb"],
+      pal: {p: #a259ff, g: #5dff8c, b: #2f5fc4}},
+    {k: 2, tint: #d9c6a8, art: ["...........", "....rrr....", "..rrrrrRR..", ".rrRrrrRRR.", ".rrrrRRRRd.", "rrrRRRdRRdd", ".RRRRRRRdd.", ".RdRRRRddd.", "..RRRdddd..", "....ddd....", "..........."],
+      pal: {r: #dcc9a6, R: #9c8670, d: #5a4a48}},
+    {k: 3, tint: #74d1ff, art: ["...........", "...........", "....ccc....", "...ccgcc...", "...cgggc...", ".wwwwwwwww.", "wywwrwwywww", ".kkkkkkkkk.", "...g...g...", "..g.....g..", "..........."],
+      pal: {c: #74d1ff, g: #5dff6a, w: #c9ccd8, y: #ffe14d, r: #ff4d4d, k: #5a5c70}},
+    {k: 4, tint: #ff5a5a, art: [".....r.....", "....rrr....", "....www....", "....wbw....", "....www....", "....www....", "...rwwwr...", "..rrwwwrr..", "..r.yoy.r..", ".....o.....", "....o.o...."],
+      pal: {r: #ff4a4a, w: #eeeef4, b: #5bb8ff, y: #ffe680, o: #ff8a1a}},
+    {k: 5, tint: #8fa8ff, art: ["...........", "bBbB...bBbB", "bBbB...bBbB", "bBbB.w.bBbB", "ggggwwwgggg", "bBbB.w.bBbB", "bBbB...bBbB", "bBbB...bBbB", "...........", "...........", "..........."],
+      pal: {b: #5a86ff, B: #2f4bb0, w: #f4f4ee, g: #a8a8b8}},
+    {k: 7, tint: #e8f0ff, art: ["...........", "..ww.......", "..www......", "...www.....", "...wwww.wk.", "w.wwwwwwwwo", ".wwwwwwww.g", "..wwwwww.gg", ".........g.", "...........", "..........."],
+      pal: {w: #f4f6ff, k: #1a1a2e, o: #ff9e33, g: #5ad14d}},
+    {k: 6, tint: #ffd75a, art: ["........ww.", "......rrww.", ".....rrrr..", "...rrrrrr..", "..wwwwwwww.", "..wskssksw.", "..wsssnssw.", "..wwwwwwww.", "...wwwwww..", "....wwww...", ".....ww...."],
+      pal: {r: #ff2e3a, w: #f6f6ff, s: #ffcfae, k: #2a1a1a, n: #ff8a80}}
+  ]
+  let KEYS = EVENTS.filter(e => e.k != 6 || xmas)
+
+  component EventKey(e) {
+    Box {
+      padding: 6
+      background: demo == e.k ? alpha(e.tint, 0.25) : #10102a
+      border: 2
+      borderColor: demo == e.k ? e.tint : #2a2a55
+      radius: 0
+      ripple: false
+      onTap: {
+        // the northern lights show on the night side: turn it toward the midnight, the pole near the top edge
+        if e.k == 1 { vLon = (sunLon + 360) % 360 - 180; viewLat = 22; spin = 0 }
+        demo = e.k
+        demoT = 0
+      }
+      Canvas { width: 33; height: 33; sprite(e.art, 0, 0, 3, palette: e.pal) }
+    }
+  }
+
+  screen {
+    title: "globe"
+    Column {
+      fill: true
+      gap: 0
+      background: #07071a
+      Globe { full: true; weight: 1; fill: width }
+      Row {
+        justify: center
+        gap: 6
+        padding: [8, 10]
+        fill: width
+        background: #07071a
+        for e in KEYS key e.k { EventKey { e: e } }
+      }
+    }
+  }
+}

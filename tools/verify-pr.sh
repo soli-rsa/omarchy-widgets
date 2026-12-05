@@ -122,6 +122,12 @@ if [ -n "$owls$apps" ]; then
   java -jar tools/owl.jar review "$out" $owls $apps --base "$out/base" || bad=1
 fi
 
+# The translations as they'd be after the merge, so a branch from before i18n/ or one that removes a
+# translated widget is checked against main's: known kinds and ids, descriptions up to 200 characters,
+# and the same languages in languages.txt as in i18n/. Read out of git as data.
+merged=$(git merge-tree --write-tree "${BASE:-origin/main}" "$head" 2>/dev/null | head -1) || merged=$head
+python3 -I tools/i18n.py check --rev "$merged" || bad=1
+
 # Themed previews come from the launcher, which runs the widget to draw them: an emulator's job, after
 # this review, never a phone's. In the summary, so the maintainer sees what's left before merging.
 for owl in $owls $apps; do

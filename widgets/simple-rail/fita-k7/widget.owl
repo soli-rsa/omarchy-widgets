@@ -1,11 +1,11 @@
-widget "fita k7" {
+widget "cassette" {
   size: 6x4
   minSize: 4x3
   fps: swapping ? 60 : 20
   meta {
     owl: 19
-    description: "O que está tocando no celular como uma fita cassete: cada música ganha seu modelo de fita, com os rolos girando e a fita passando de um carretel ao outro. Toque para tocar ou pausar"
-    version: "1.2.1"
+    description: "What's playing on the phone as a cassette tape: every song gets its own tape, with the reels turning and the tape running from one spool to the other. Tap to play or pause"
+    version: "1.2.2"
     license: "MIT"
     category: "media"
   }

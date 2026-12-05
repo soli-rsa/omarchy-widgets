@@ -1,0 +1,3 @@
+# The demo's made-up cards, so the pictures need no account: the tile, then the screen.
+demo = true
+screen = true

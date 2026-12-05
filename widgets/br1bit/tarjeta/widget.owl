@@ -1,11 +1,11 @@
-widget "tarjeta" {
+widget "business card" {
   size: 6x3
   minSize: 2x3
 
   meta {
     owl: 7
-    description: "Tu tarjeta de presentacion en el mosaico, con un QR vCard que cualquiera escanea para guardarte en sus contactos."
-    version: "1.0"
+    description: "Your business card on a tile, with a vCard QR code anyone can scan to save you to their contacts. In Spanish"
+    version: "1.0.1"
     license: "MIT"
     category: "productivity"
   }

@@ -1,0 +1,1171 @@
+widget "Dots" {
+  meta {
+    owl: 23
+    description: "Surround opposing dots on a grid. Play the built-in bot, or the Antigravity or Codex CLI if installed (the board is sent to that agent's service)."
+    version: "1.2.2"
+    license: "MIT"
+    category: "games"
+  }
+  requires { pacman: ["perl", "coreutils"] }
+  size: 6x5
+  minSize: 4x4
+  padding: 10
+  fps: (thinking || pending != null) ? 20 : 1
+
+  state previewLanguage = ""
+  let locale = previewLanguage != "" ? previewLanguage : lang() == "ru" ? "ru" : "en"
+  let en = locale == "en"
+  source game = file("~/.config/omalauncher/widgets/.dots-game/state.json") json
+  source providers = cmd("""
+    set -eu
+    dir="$HOME/.config/omalauncher/widgets/.dots-game"
+    mkdir -p "$dir"
+    engine=$(mktemp "$dir/engine.XXXXXX")
+    cat > "$engine" <<'DOTS_PERL'
+    #!/usr/bin/perl
+    use strict;
+    use warnings;
+    use utf8;
+    use feature 'try';
+    use JSON::PP qw(encode_json decode_json);
+    use Fcntl qw(:flock);
+    use File::Basename qw(dirname);
+    use File::Spec;
+    use File::Temp qw(tempfile);
+    use Encode qw(decode_utf8 encode_utf8);
+
+    sub decode_json_or_undef {
+        my ($raw) = @_;
+        try {
+            return decode_json($raw);
+        } catch ($error) {
+            return undef;
+        }
+    }
+    
+    binmode(STDOUT, ':encoding(UTF-8)');
+    binmode(STDERR, ':encoding(UTF-8)');
+    
+    my $DIR        = dirname(File::Spec->rel2abs($0));
+    my $STATE_FILE = "$DIR/state.json";
+    my $LOCK_FILE  = "$DIR/state.lock";
+    
+    my $language = ($ENV{DOTS_LANG} // 'ru') eq 'en' ? 'en' : 'ru';
+    
+    sub local_text {
+        return $_[$language eq 'en' ? 1 : 0];
+    }
+    
+    my %agents = (
+        ai    => ['Antigravity', 'agy', 'antigravity-cli/latest/agy'],
+        codex => ['Codex', 'codex', 'codex/latest/bin/codex'],
+    );
+    
+    sub agent_path {
+        my ($mode) = @_;
+        return undef unless exists $agents{$mode};
+        my (undef, $bin, $install) = @{$agents{$mode}};
+        my $mise = $ENV{MISE_DATA_DIR} // "$ENV{HOME}/.local/share/mise";
+        for my $path ("$mise/installs/$install", map { "$_/$bin" } File::Spec->path()) {
+            return $path if -f $path && -x $path;
+        }
+        return undef;
+    }
+    
+    sub opponent_name {
+        my ($mode) = @_;
+        return exists $agents{$mode} ? $agents{$mode}[0] : local_text('Бот', 'Bot');
+    }
+    
+    my $cmd = shift @ARGV // 'init';
+    if ($cmd eq 'providers') {
+        print encode_json([map { {id => $_, name => opponent_name($_)} }
+            grep { agent_path($_) } sort keys %agents]);
+        exit 0;
+    }
+    
+    sub make_empty_grid {
+        my ($n) = @_;
+        return [ map { [ (0) x $n ] } (0 .. $n - 1) ];
+    }
+    
+    sub clone_grid {
+        my ($g) = @_;
+        return [ map { [ @$_ ] } @$g ];
+    }
+    
+    sub new_state {
+        my ($n, $mode, $model) = @_;
+        $n     //= 9;
+        $n     = 9 if $n != 9 && $n != 11;
+        $mode  //= 'bot';
+        $model //= 'gemini-4-hydrogen-low';
+        my $intro = $mode ne 'bot'
+            ? local_text("Твой ход! Ставь синюю точку — я отвечу.", "Your turn! Place a blue dot.")
+            : local_text("Твой ход! Быстрый бот на связи.", "Your turn! The local bot is ready.");
+        return {
+            size       => $n + 0,
+            turn       => 1,
+            thinking   => JSON::PP::false,
+            thinkingAt => 0,
+            gameOver   => JSON::PP::false,
+            winner     => 0,
+            mode       => $mode,
+            model      => $model,
+            score1     => 0,
+            score2     => 0,
+            moves      => 0,
+            lastMove   => undef,
+            comment    => $intro,
+            sourceTag  => opponent_name($mode),
+            log        => [],
+            board      => make_empty_grid($n),
+            dead       => make_empty_grid($n),
+            terr       => make_empty_grid($n),
+            loops      => [],
+            dots       => [],
+        };
+    }
+    
+    sub read_state {
+        if (!-f $STATE_FILE) {
+            return new_state(9, 'bot', 'gemini-4-hydrogen-low');
+        }
+        open my $fh, '<:raw', $STATE_FILE or return new_state(9, 'bot', 'gemini-4-hydrogen-low');
+        local $/;
+        my $raw = <$fh>;
+        close $fh;
+        my $st = decode_json_or_undef($raw);
+        return $st if $st && ref($st) eq 'HASH' && $st->{board};
+        return new_state(9, 'bot', 'gemini-4-hydrogen-low');
+    }
+    
+    sub write_state {
+        my ($st) = @_;
+        my $tmp = "$STATE_FILE.tmp.$$";
+        $st->{lang} = $language;
+        my $json = JSON::PP->new->utf8->canonical(0)->encode($st);
+        open my $fh, '>:raw', $tmp or die "write $tmp: $!";
+        print $fh $json;
+        close $fh;
+        rename $tmp, $STATE_FILE or die "rename $tmp: $!";
+    }
+    
+    sub trace_loop {
+        my ($n, $comp_hash, $wall) = @_;
+        # Find topmost-leftmost cell in component; its North neighbor is guaranteed to be a wall cell.
+        my ($r0x, $r0y);
+        OUTER: for my $y (0 .. $n - 1) {
+            for my $x (0 .. $n - 1) {
+                if ($comp_hash->{"$x,$y"}) {
+                    $r0x = $x;
+                    $r0y = $y;
+                    last OUTER;
+                }
+            }
+        }
+        return [] unless defined $r0x;
+    
+        my @dir4 = ([0, -1], [1, 0], [0, 1], [-1, 0]); # N, E, S, W
+        my @diag = ([1, -1], [1, 1], [-1, 1], [-1, -1]); # NE, SE, SW, NW
+    
+        my $rx = $r0x;
+        my $ry = $r0y;
+        my $d  = 0; # North
+        my $wx = $rx + $dir4[$d][0];
+        my $wy = $ry + $dir4[$d][1];
+    
+        my $start_key = "$rx,$ry,$wx,$wy,$d";
+        my @poly = ([$wx + 0, $wy + 0]);
+    
+        my $steps = 0;
+        my $max_steps = $n * $n * 8 + 20;
+        while ($steps++ < $max_steps) {
+            my $d_next = ($d + 1) % 4;
+            my $c1x = $rx + $diag[$d][0];
+            my $c1y = $ry + $diag[$d][1];
+            my $c2x = $rx + $dir4[$d_next][0];
+            my $c2y = $ry + $dir4[$d_next][1];
+    
+            my $c2_in_r = ($c2x >= 0 && $c2x < $n && $c2y >= 0 && $c2y < $n && $comp_hash->{"$c2x,$c2y"}) ? 1 : 0;
+            my $c1_wall = ($c1x >= 0 && $c1x < $n && $c1y >= 0 && $c1y < $n && $wall->[$c1y][$c1x]) ? 1 : 0;
+    
+            if (!$c2_in_r) {
+                # c2 must be a wall dot
+                $wx = $c2x;
+                $wy = $c2y;
+                $d  = $d_next;
+                push @poly, [$wx + 0, $wy + 0] unless ($poly[-1][0] == $wx && $poly[-1][1] == $wy);
+            } elsif ($c1_wall) {
+                $rx = $c2x;
+                $ry = $c2y;
+                $wx = $c1x;
+                $wy = $c1y;
+                push @poly, [$wx + 0, $wy + 0] unless ($poly[-1][0] == $wx && $poly[-1][1] == $wy);
+            } else {
+                # c1 is also in R
+                $rx = $c1x;
+                $ry = $c1y;
+                $d  = ($d + 3) % 4;
+            }
+    
+            last if "$rx,$ry,$wx,$wy,$d" eq $start_key;
+        }
+    
+        pop @poly if @poly > 2 && $poly[0][0] == $poly[-1][0] && $poly[0][1] == $poly[-1][1];
+        return \@poly;
+    }
+    
+    sub capture_for {
+        my ($st, $p, $dry_run) = @_;
+        my $n   = $st->{size};
+        my $opp = 3 - $p;
+        my $board = $st->{board};
+        my $dead  = $st->{dead};
+        my $terr  = $st->{terr};
+    
+        my @wall;
+        for my $y (0 .. $n - 1) {
+            for my $x (0 .. $n - 1) {
+                $wall[$y][$x] = ($board->[$y][$x] == $p && $dead->[$y][$x] == 0) ? 1 : 0;
+            }
+        }
+    
+        my @reach = map { [ (0) x $n ] } (0 .. $n - 1);
+        my @q;
+        for my $y (0 .. $n - 1) {
+            for my $x (0 .. $n - 1) {
+                if (($x == 0 || $x == $n - 1 || $y == 0 || $y == $n - 1) && !$wall[$y][$x]) {
+                    $reach[$y][$x] = 1;
+                    push @q, [$x, $y];
+                }
+            }
+        }
+    
+        my @dirs = ([0, -1], [1, 0], [0, 1], [-1, 0]);
+        my $head = 0;
+        while ($head < @q) {
+            my ($cx, $cy) = @{$q[$head++]};
+            for my $d (@dirs) {
+                my ($nx, $ny) = ($cx + $d->[0], $cy + $d->[1]);
+                next if $nx < 0 || $nx >= $n || $ny < 0 || $ny >= $n;
+                next if $wall[$ny][$nx] || $reach[$ny][$nx];
+                $reach[$ny][$nx] = 1;
+                push @q, [$nx, $ny];
+            }
+        }
+    
+        my @seen = map { [ (0) x $n ] } (0 .. $n - 1);
+        my $captured_count = 0;
+    
+        for my $y (0 .. $n - 1) {
+            for my $x (0 .. $n - 1) {
+                next if $wall[$y][$x] || $reach[$y][$x] || $seen[$y][$x];
+                # Connected enclosed region
+                my @comp;
+                my %comp_hash;
+                my @cq = ([$x, $y]);
+                $seen[$y][$x] = 1;
+                my $ch = 0;
+                while ($ch < @cq) {
+                    my ($cx, $cy) = @{$cq[$ch++]};
+                    push @comp, [$cx, $cy];
+                    $comp_hash{"$cx,$cy"} = 1;
+                    for my $d (@dirs) {
+                        my ($nx, $ny) = ($cx + $d->[0], $cy + $d->[1]);
+                        next if $nx < 0 || $nx >= $n || $ny < 0 || $ny >= $n;
+                        next if $wall[$ny][$nx] || $reach[$ny][$nx] || $seen[$ny][$nx];
+                        $seen[$ny][$nx] = 1;
+                        push @cq, [$nx, $ny];
+                    }
+                }
+    
+                my $opp_active = 0;
+                for my $c (@comp) {
+                    my ($cx, $cy) = @$c;
+                    if ($board->[$cy][$cx] == $opp && $dead->[$cy][$cx] == 0) {
+                        $opp_active++;
+                    }
+                }
+    
+                if ($opp_active > 0) {
+                    $captured_count += $opp_active;
+                    if (!$dry_run) {
+                        my $poly = trace_loop($n, \%comp_hash, \@wall);
+                        if (@$poly >= 4) {
+                            push @{$st->{loops}}, { owner => $p + 0, pts => $poly };
+                        }
+                        for my $c (@comp) {
+                            my ($cx, $cy) = @$c;
+                            if ($board->[$cy][$cx] == $opp && $dead->[$cy][$cx] == 0) {
+                                $dead->[$cy][$cx] = $p + 0;
+                                if ($p == 1) {
+                                    $st->{score1}++;
+                                } else {
+                                    $st->{score2}++;
+                                }
+                            }
+                            $terr->[$cy][$cx] = $p + 0;
+                        }
+                    }
+                }
+            }
+        }
+    
+        return $captured_count;
+    }
+    
+    sub sync_dots_and_end {
+        my ($st) = @_;
+        my $n    = $st->{size};
+        my $dead = $st->{dead};
+        for my $d (@{$st->{dots}}) {
+            $d->{dead} = $dead->[$d->{y}][$d->{x}] + 0;
+        }
+        my $legal = 0;
+        for my $y (0 .. $n - 1) {
+            for my $x (0 .. $n - 1) {
+                if ($st->{board}[$y][$x] == 0 && $st->{terr}[$y][$x] == 0) {
+                    $legal++;
+                }
+            }
+        }
+        if ($legal == 0 && !$st->{gameOver}) {
+            $st->{gameOver} = JSON::PP::true;
+            if ($st->{score1} > $st->{score2}) {
+                $st->{winner} = 1;
+            } elsif ($st->{score2} > $st->{score1}) {
+                $st->{winner} = 2;
+            } else {
+                $st->{winner} = 3;
+            }
+        }
+    }
+    
+    sub apply_move {
+        my ($st, $p, $x, $y) = @_;
+        my $n = $st->{size};
+        return (0, local_text("Координаты вне поля", "That move is outside the board.")) if $x < 0 || $x >= $n || $y < 0 || $y >= $n;
+        return (0, local_text("Клетка уже занята", "That point is occupied.")) if $st->{board}[$y][$x] != 0;
+        return (0, local_text("Внутри захваченной зоны", "That point is in captured territory.")) if $st->{terr}[$y][$x] != 0;
+    
+        $st->{moves}++;
+        $st->{board}[$y][$x] = $p + 0;
+        $st->{lastMove} = { x => $x + 0, y => $y + 0, p => $p + 0 };
+        push @{$st->{dots}}, { x => $x + 0, y => $y + 0, p => $p + 0, dead => 0, n => $st->{moves} + 0 };
+    
+        my $c1 = capture_for($st, $p, 0);
+        my $c2 = capture_for($st, 3 - $p, 0);
+        sync_dots_and_end($st);
+        return (1, $c1, $c2);
+    }
+    
+    sub analyze_candidates {
+        my ($st, $ai) = @_;
+        my $n     = $st->{size};
+        my $human = 3 - $ai;
+        my $board = $st->{board};
+        my $dead  = $st->{dead};
+        my $terr  = $st->{terr};
+        my $mid   = ($n - 1) / 2.0;
+    
+        my @cands;
+        for my $y (0 .. $n - 1) {
+            for my $x (0 .. $n - 1) {
+                next if $board->[$y][$x] != 0 || $terr->[$y][$x] != 0;
+    
+                # Dry-run AI move
+                $board->[$y][$x] = $ai;
+                my $ai_cap = capture_for($st, $ai, 1);
+                my $self_cap = capture_for($st, $human, 1);
+                $board->[$y][$x] = 0;
+    
+                # Dry-run Human threat
+                $board->[$y][$x] = $human;
+                my $hu_cap = capture_for($st, $human, 1);
+                $board->[$y][$x] = 0;
+    
+                my ($adj_ai, $adj_hu, $ortho_hu, $diag_ai) = (0, 0, 0, 0);
+                for my $dy (-1 .. 1) {
+                    for my $dx (-1 .. 1) {
+                        next if $dx == 0 && $dy == 0;
+                        my ($nx, $ny) = ($x + $dx, $y + $dy);
+                        next if $nx < 0 || $nx >= $n || $ny < 0 || $ny >= $n;
+                        next if $dead->[$ny][$nx] != 0;
+                        if ($board->[$ny][$nx] == $ai) {
+                            $adj_ai++;
+                            $diag_ai++ if abs($dx) == 1 && abs($dy) == 1;
+                        } elsif ($board->[$ny][$nx] == $human) {
+                            $adj_hu++;
+                            $ortho_hu++ if abs($dx) + abs($dy) == 1;
+                        }
+                    }
+                }
+    
+                my $center_bonus = 6.0 - (abs($x - $mid) + abs($y - $mid)) * 0.8;
+                my $edge_penalty = ($x == 0 || $x == $n - 1 || $y == 0 || $y == $n - 1) ? -3.0 : 0;
+    
+                my $score = $ai_cap * 1200
+                          - $self_cap * 950
+                          + $hu_cap * 900
+                          + $ortho_hu * 14
+                          + $adj_hu * 8
+                          + $adj_ai * 11
+                          + $diag_ai * 5
+                          + $center_bonus
+                          + $edge_penalty;
+    
+                # Tiny deterministic tie-breaker + slight variety
+                $score += (($x * 13 + $y * 7 + $st->{moves}) % 5) * 0.2;
+    
+                my @tags;
+                push @tags, "CAPTURES $ai_cap!" if $ai_cap > 0;
+                push @tags, "BLOCKS $hu_cap"    if $hu_cap > 0;
+                push @tags, "SUICIDE!"          if $self_cap > 0;
+                push @tags, "press"             if $ortho_hu > 0 && $adj_ai > 0;
+                push @tags, "link"              if $adj_ai > 0 && !@tags;
+                push @tags, "center"            if !@tags && $center_bonus > 4;
+    
+                push @cands, {
+                    x       => $x,
+                    y       => $y,
+                    score   => $score,
+                    ai_cap  => $ai_cap,
+                    hu_cap  => $hu_cap,
+                    self    => $self_cap,
+                    tag     => join(', ', @tags),
+                };
+            }
+        }
+    
+        @cands = sort { $b->{score} <=> $a->{score} } @cands;
+        return \@cands;
+    }
+    
+    sub format_board_ascii {
+        my ($st) = @_;
+        my $n = $st->{size};
+        my $out = "   " . join(" ", (0 .. $n - 1)) . "\n";
+        for my $y (0 .. $n - 1) {
+            my @row;
+            for my $x (0 .. $n - 1) {
+                my $b = $st->{board}[$y][$x];
+                my $d = $st->{dead}[$y][$x];
+                my $t = $st->{terr}[$y][$x];
+                if ($b == 1) {
+                    push @row, $d ? 'b' : 'B';
+                } elsif ($b == 2) {
+                    push @row, $d ? 'r' : 'R';
+                } elsif ($t != 0) {
+                    push @row, 'x';
+                } else {
+                    push @row, '.';
+                }
+            }
+            $out .= sprintf("%2d %s\n", $y, join(" ", @row));
+        }
+        return $out;
+    }
+    
+    sub call_agent {
+        my ($st, $cands) = @_;
+        my $mode = $st->{mode};
+        my $bin = agent_path($mode);
+        return undef unless $bin && @$cands;
+    
+        my $n     = $st->{size};
+        my $board_str = format_board_ascii($st);
+        my $top_n = @$cands > 10 ? 10 : scalar(@$cands);
+        my @hints;
+        for my $i (0 .. $top_n - 1) {
+            my $c = $cands->[$i];
+            my $t = $c->{tag} ? " [$c->{tag}]" : "";
+            push @hints, "($c->{x},$c->{y})$t";
+        }
+        my $hints_str = join("; ", @hints);
+        my $last_str = $st->{lastMove}
+            ? "Player just played ($st->{lastMove}{x},$st->{lastMove}{y})."
+            : "Opening move.";
+    
+        my $prompt = "You are playing the classic grid game Точки (Dots) on a " . $n . "x" . $n . " grid (x=0..".($n-1)." left-to-right, y=0..".($n-1)." top-to-bottom). "
+            . "You are RED (R), opponent is BLUE (B). "
+            . "Rules: 8-connected loop of your active R dots enclosing at least one B dot captures all B dots inside. Never play on occupied or 'x' cells; only play on '.'.\n"
+            . "Score: Red(you)=$st->{score2}, Blue(player)=$st->{score1}. $last_str\n"
+            . "Board (.=legal empty, B=active blue, R=active red, b/r/x=captured/dead):\n"
+            . $board_str
+            . "Strong tactical candidates: $hints_str\n"
+            . "Pick the best legal '.' coordinate (x, y) and write a short, natural, playful 1-sentence " . local_text('Russian', 'English') . " comment about your move (max 65 chars).";
+    
+        my $schema = '{"type":"object","additionalProperties":false,"properties":{"x":{"type":"integer"},"y":{"type":"integer"},"comment":{"type":"string"}},"required":["x","y","comment"]}';
+    
+        # Clear parent conversation env vars if any, so agy runs standalone
+        local %ENV = %ENV;
+        delete $ENV{$_} for grep { /^(?:ANTIGRAVITY_|CODEX_THREAD_ID$)/ } keys %ENV;
+    
+        my @args;
+        if ($mode eq 'codex') {
+            my ($fh, $path) = tempfile(UNLINK => 1);
+            print {$fh} $schema;
+            close $fh or return undef;
+            @args = ('exec', '--skip-git-repo-check', '--ephemeral',
+                '--sandbox', 'read-only', '--output-schema', $path,
+                encode_utf8("Choose the move using only the information below. Do not use tools.\n$prompt"));
+        } else {
+            @args = (
+                '--effort', 'low', '--disable-slash-commands',
+                '--output-format', 'json', '--json-schema', $schema,
+                '--print-timeout', '20s', '-p', encode_utf8($prompt));
+        }
+        my $pid = open(my $pipe, '-|');
+        return undef unless defined $pid;
+    
+        if ($pid == 0) {
+            open(STDIN, '<', '/dev/null');
+            open(STDERR, '>/dev/null');
+            chdir(File::Spec->tmpdir()) or exit 127;
+            exec('timeout', '--kill-after=2', '22', $bin, @args);
+            exit 127;
+        }
+    
+        local $/;
+        my $raw = <$pipe>;
+        return undef unless close($pipe) && $raw;
+    
+        my $so = decode_json_or_undef($raw);
+        if ($mode eq 'ai') {
+            return undef unless ref($so) eq 'HASH' && ($so->{status} // '') eq 'SUCCESS';
+            $so = $so->{structured_output} // decode_json_or_undef(encode_utf8($so->{response} // ''));
+        }
+        return undef unless ref($so) eq 'HASH'
+            && ($so->{x} // '') =~ /\A[0-9]+\z/ && ($so->{y} // '') =~ /\A[0-9]+\z/;
+    
+        my $ax = int($so->{x});
+        my $ay = int($so->{y});
+        my $comment = $so->{comment} // local_text("Твой черёд!", "Your turn!");
+        $comment =~ s/[\r\n]+/ /g;
+        $comment = substr($comment, 0, 90) if length($comment) > 90;
+    
+        # Verify legality; if illegal, snap to top heuristic candidate
+        if ($ax < 0 || $ax >= $n || $ay < 0 || $ay >= $n || $st->{board}[$ay][$ax] != 0 || $st->{terr}[$ay][$ax] != 0) {
+            return {
+                x       => $cands->[0]{x},
+                y       => $cands->[0]{y},
+                comment => $comment,
+                snapped => 1,
+            };
+        }
+    
+        return {
+            x       => $ax,
+            y       => $ay,
+            comment => $comment,
+            snapped => 0,
+        };
+    }
+    
+    sub bot_comment {
+        my ($c1, $fallback_reason) = @_;
+        return $fallback_reason if $fallback_reason;
+        return local_text("Попался! Забираю в окружение!", "Got you!") if $c1 > 0;
+        my @lines = (
+            local_text("Перекрываю направление!", "I'm blocking that line."),
+            local_text("Ставлю точку сюда — посмотрим, как выкрутишься.", "Let's see how you get out of this one."),
+            local_text("Укрепляю контур.", "I'm reinforcing the loop."),
+            local_text("Любопытный ход. Отвечаю!", "Interesting move. Here's mine."),
+            local_text("Строю кольцо потихоньку.", "I'm building a loop."),
+        );
+        return $lines[int(rand(scalar @lines))];
+    }
+    
+    sub run_ai_turn {
+        my ($st) = @_;
+        my $cands = analyze_candidates($st, 2);
+        if (!@$cands) {
+            $st->{thinking} = JSON::PP::false;
+            $st->{turn} = 1;
+            sync_dots_and_end($st);
+            return;
+        }
+    
+        my ($ax, $ay, $comment, $tag);
+        if (exists $agents{$st->{mode} // 'bot'}) {
+            my $ai_res = call_agent($st, $cands);
+            if ($ai_res) {
+                $ax      = $ai_res->{x};
+                $ay      = $ai_res->{y};
+                $comment = $ai_res->{comment};
+                $tag     = opponent_name($st->{mode});
+            } else {
+                $ax      = $cands->[0]{x};
+                $ay      = $cands->[0]{y};
+                $comment = local_text("Агент не ответил. Ход сделал локальный бот.", "The agent did not respond. The local bot played.");
+                $tag     = 'Резерв';
+            }
+        } else {
+            $ax  = $cands->[0]{x};
+            $ay  = $cands->[0]{y};
+            $tag = 'Бот';
+        }
+    
+        my ($ok, $c1, $c2) = apply_move($st, 2, $ax, $ay);
+        if (!$ok) {
+            $ax = $cands->[0]{x};
+            $ay = $cands->[0]{y};
+            ($ok, $c1, $c2) = apply_move($st, 2, $ax, $ay);
+        }
+    
+        $comment //= bot_comment($c1 // 0, undef);
+        if ($c1 && $c1 > 0 && exists $agents{$st->{mode}} && $tag eq opponent_name($st->{mode}) && $comment !~ /захват|окруж|попал|плюс|\+/i) {
+            $comment .= " (+$c1)";
+        }
+    
+        $st->{thinking}  = JSON::PP::false;
+        $st->{turn}      = 1;
+        $st->{comment}   = $comment;
+        $st->{sourceTag} = $tag;
+    
+        unshift @{$st->{log}}, {
+            move    => $st->{moves} + 0,
+            who     => $tag,
+            x       => $ax + 0,
+            y       => $ay + 0,
+            comment => $comment,
+            lang    => $language,
+            cap     => ($c1 // 0) + 0,
+        };
+        splice(@{$st->{log}}, 12) if @{$st->{log}} > 12;
+    
+        if ($st->{gameOver}) {
+            if ($st->{winner} == 1) {
+                $st->{comment} = local_text("Партия окончена — ты победил ($st->{score1}:$st->{score2})!", "Game over. You win ($st->{score1}:$st->{score2})!");
+            } elsif ($st->{winner} == 2) {
+                $st->{comment} = local_text("Партия окончена — я победил ($st->{score2}:$st->{score1})!", "Game over. Your opponent wins ($st->{score2}:$st->{score1})!");
+            } else {
+                $st->{comment} = local_text("Боевая ничья ($st->{score1}:$st->{score2})!", "Draw ($st->{score1}:$st->{score2})!");
+            }
+        }
+    }
+    
+    # Lock during state transitions (released before slow AI network call, then re-acquired)
+    if ($cmd eq 'init') {
+        my $n = int($ARGV[0] // 9);
+        if (!-f $STATE_FILE) {
+            write_state(new_state($n, 'bot', 'gemini-4-hydrogen-low'));
+        } else {
+            my $st = read_state();
+            # Recover if stale thinking > 35s
+            if ($st->{thinking} && (time() - ($st->{thinkingAt} // 0)) > 35) {
+                $st->{thinking} = JSON::PP::false;
+                $st->{comment} = local_text("Можно продолжать!", "You can keep playing!");
+                write_state($st);
+            }
+        }
+        print "ok\n";
+        exit 0;
+    }
+    
+    if ($cmd eq 'new') {
+        my $st_old = read_state();
+        my $n = int($ARGV[0] // $st_old->{size} // 9);
+        my $st = new_state($n, $st_old->{mode} // 'bot', $st_old->{model} // 'gemini-4-hydrogen-low');
+        write_state($st);
+        print "ok\n";
+        exit 0;
+    }
+    
+    if ($cmd eq 'mode') {
+        my $m = $ARGV[0] // 'bot';
+        exit 0 unless $m eq 'bot' || agent_path($m);
+        open my $lock, '>', $LOCK_FILE or die "lock: $!";
+        flock($lock, LOCK_EX) or die "flock: $!";
+        my $st = read_state();
+        exit 0 if $st->{thinking};
+        $st->{mode} = $m;
+        $st->{sourceTag} = opponent_name($m);
+        $st->{comment} = local_text("Соперник: $st->{sourceTag}.", "Opponent: $st->{sourceTag}.");
+        write_state($st);
+        print "ok\n";
+        exit 0;
+    }
+    
+    if ($cmd eq 'finish') {
+        my $st = read_state();
+        $st->{thinking} = JSON::PP::false;
+        $st->{gameOver} = JSON::PP::true;
+        if ($st->{score1} > $st->{score2}) {
+            $st->{winner} = 1;
+            $st->{comment} = local_text("Игра завершена: победа игрока ($st->{score1}:$st->{score2})!", "Game over. You win ($st->{score1}:$st->{score2})!");
+        } elsif ($st->{score2} > $st->{score1}) {
+            $st->{winner} = 2;
+            $st->{comment} = local_text("Игра завершена: победа соперника ($st->{score2}:$st->{score1})!", "Game over. Your opponent wins ($st->{score2}:$st->{score1})!");
+        } else {
+            $st->{winner} = 3;
+            $st->{comment} = local_text("Игра завершена: ничья ($st->{score1}:$st->{score2})!", "Game over. Draw ($st->{score1}:$st->{score2})!");
+        }
+        write_state($st);
+        print "ok\n";
+        exit 0;
+    }
+    
+    if ($cmd eq 'ai_first') {
+        my $st = read_state();
+        exit 0 if $st->{gameOver} || $st->{moves} > 0 || $st->{thinking};
+        $st->{turn}       = 2;
+        $st->{thinking}   = JSON::PP::true;
+        $st->{thinkingAt} = time();
+        $st->{comment}    = opponent_name($st->{mode}) . local_text(" выбирает первый ход…", " is choosing the first move…");
+        write_state($st);
+        run_ai_turn($st);
+        write_state($st);
+        print "ok\n";
+        exit 0;
+    }
+    
+    if ($cmd eq 'retry') {
+        my $st = read_state();
+        exit 0 if $st->{gameOver};
+        if ($st->{turn} == 2) {
+            $st->{thinking}   = JSON::PP::true;
+            $st->{thinkingAt} = time();
+            $st->{comment}    = opponent_name($st->{mode}) . local_text(" думает…", " is thinking…");
+            write_state($st);
+            run_ai_turn($st);
+            write_state($st);
+        } else {
+            $st->{thinking} = JSON::PP::false;
+            write_state($st);
+        }
+        print "ok\n";
+        exit 0;
+    }
+    
+    if ($cmd eq 'move') {
+        my $gx = int($ARGV[0] // -1);
+        my $gy = int($ARGV[1] // -1);
+    
+        open my $lfh, '>', $LOCK_FILE or die "lock: $!";
+        flock($lfh, LOCK_EX) or die "flock: $!";
+    
+        my $st = read_state();
+        if ($st->{thinking} && (time() - ($st->{thinkingAt} // 0)) > 30) {
+            $st->{thinking} = JSON::PP::false;
+        }
+        if ($st->{gameOver} || $st->{thinking} || $st->{turn} != 1) {
+            close $lfh;
+            exit 0;
+        }
+    
+        my ($ok, $c1, $c2) = apply_move($st, 1, $gx, $gy);
+        if (!$ok) {
+            $st->{comment} = $c1;
+            write_state($st);
+            close $lfh;
+            exit 0;
+        }
+    
+        if ($st->{gameOver}) {
+            $st->{thinking} = JSON::PP::false;
+            if ($st->{winner} == 1) {
+                $st->{comment} = local_text("Партия окончена — ты победил ($st->{score1}:$st->{score2})!", "Game over. You win ($st->{score1}:$st->{score2})!");
+            } elsif ($st->{winner} == 2) {
+                $st->{comment} = local_text("Партия окончена — я победил ($st->{score2}:$st->{score1})!", "Game over. Your opponent wins ($st->{score2}:$st->{score1})!");
+            } else {
+                $st->{comment} = local_text("Боевая ничья ($st->{score1}:$st->{score2})!", "Draw ($st->{score1}:$st->{score2})!");
+            }
+            write_state($st);
+            close $lfh;
+            exit 0;
+        }
+    
+        # Immediately save player move so UI updates instantly via file() watcher
+        $st->{turn}       = 2;
+        $st->{thinking}   = JSON::PP::true;
+        $st->{thinkingAt} = time();
+        if ($c1 > 0) {
+            $st->{comment} = local_text("Красивый захват (+$c1)! Думаю над ответом…", "Nice capture (+$c1)! Thinking…");
+        } elsif ($c2 > 0) {
+            $st->{comment} = local_text("Ты попал в мою ловушку (+$c2)! Мой ход…", "Caught you (+$c2)! My turn…");
+        } else {
+            $st->{comment} = opponent_name($st->{mode}) . local_text(" думает…", " is thinking…");
+        }
+        write_state($st);
+        close $lfh;
+    
+        # Now run AI move (takes ~5-7s for agy, 0ms for bot)
+        run_ai_turn($st);
+    
+        open my $lfh2, '>', $LOCK_FILE or die "lock2: $!";
+        flock($lfh2, LOCK_EX) or die "flock2: $!";
+        # Only write if game wasn't reset while AI was thinking
+        my $cur = read_state();
+        if ($cur->{moves} == ($st->{moves} - 1) && $cur->{turn} == 2) {
+            write_state($st);
+        }
+        close $lfh2;
+    
+        print "ok\n";
+        exit 0;
+    }
+    
+    die "Unknown command: $cmd\n";
+    DOTS_PERL
+    mv -f "$engine" "$dir/engine.pl"
+    if [ ! -s "$dir/state.json" ]; then
+      perl "$dir/engine.pl" init 9 >/dev/null
+    fi
+    perl "$dir/engine.pl" providers
+  """) every 1h json
+  state pending = null
+  state cmdOut = ""
+  state opponentMenu = ""
+
+  on game { pending = null }
+
+  let N = game.size ?? 9
+  let thinking = game.thinking == true
+  let over = game.gameOver == true
+  let mode = game.mode ?? "bot"
+  let choices = providers ?? []
+  let opponent = choices.find(a => a.id == mode).name ?? (en ? "Bot" : "Бот")
+  let s1 = game.score1 ?? 0
+  let s2 = game.score2 ?? 0
+  let moves = game.moves ?? 0
+  let dots = game.dots ?? []
+  let loops = game.loops ?? []
+  let last = game.lastMove
+  let savedComment = (game.lang ?? "ru") == locale ? (game.comment ?? "") : ""
+  let comment = savedComment != "" ? savedComment : (moves == 0 ? (en ? "Tap an intersection to place a dot." : "Нажмите на перекрёсток, чтобы поставить точку.") : (en ? "Your turn" : "Ваш ход"))
+  let log = (game.log ?? []).filter(item => (item.lang ?? "ru") == locale)
+
+  let pColor = "#4ea8ff"
+  let aiColor = "#ff5c77"
+  // Text in the dot colours, pulled toward the theme's text colour so it reads on light themes too
+  let pText = mix(pColor, foreground, 0.35)
+  let aiText = mix(aiColor, foreground, 0.35)
+  let stars = N == 11 ? [[2, 2], [8, 2], [5, 5], [2, 8], [8, 8]] : [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]]
+
+  let tW = tileWidth ?? 320
+  let tH = tileHeight ?? 340
+  let tileBoard = max(120, min(tW - 20, tH - 84))
+
+  let sW = screenWidth ?? 360
+  let sH = screenHeight ?? 680
+  let scrBoard = max(180, min(sW - 24, sH - 330))
+
+  component OpponentPicker(place, label) {
+    Box {
+      Button {
+        text: label
+        onTap: {
+          if !thinking && pending == null {
+            opponentMenu = opponentMenu == place ? "" : place
+          }
+        }
+      }
+      Popup {
+        visible: opponentMenu == place && !thinking
+        onDismiss: opponentMenu = ""
+        width: 176
+        Text {
+          text: (en ? "Local bot" : "Локальный бот")
+          color: choices.find(a => a.id == mode) == null ? accent : foreground
+          padding: [10, 8]
+          fill: width
+          onTap: {
+            opponentMenu = ""
+            cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl mode bot")
+          }
+        }
+        for agent in choices {
+          Text {
+            text: agent.name
+            color: mode == agent.id ? accent : foreground
+            padding: [10, 8]
+            fill: width
+            onTap: {
+              opponentMenu = ""
+              cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl mode ${sh(agent.id)}")
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component BoardView(bSize) {
+    let pad = bSize * 0.08
+    let step = (bSize - 2 * pad) / max(N - 1, 1)
+    let r = clamp(step * 0.25, 4, 9)
+
+    Box {
+      size: bSize
+      background: alpha(surface, 0.55)
+      border: 1
+      borderColor: alpha(border, 0.7)
+      radius: 10 * corners
+
+      Canvas {
+        width: bSize
+        height: bSize
+        onTap: {
+          if game != null && game.board != null && !thinking && !over && pending == null {
+            let gx = int(clamp(round((x - pad) / step), 0, N - 1))
+            let gy = int(clamp(round((y - pad) / step), 0, N - 1))
+            if (game.board[gy][gx] ?? 0) == 0 && (game.terr[gy][gx] ?? 0) == 0 {
+              pending = {x: gx, y: gy}
+              haptic("light")
+              cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl move ${sh(gx)} ${sh(gy)}")
+            }
+          }
+        }
+
+        // Grid lines
+        for i in range(N) {
+          let pos = pad + i * step
+          line(pos, pad, pos, bSize - pad, stroke: alpha(border, 0.6), width: 1)
+          line(pad, pos, bSize - pad, pos, stroke: alpha(border, 0.6), width: 1)
+        }
+
+        // Star points
+        for sp in stars {
+          circle(pad + sp[0] * step, pad + sp[1] * step, 2, fill: alpha(muted, 0.55))
+        }
+
+        // Captured territory loops
+        for lp in loops {
+          let lCol = lp.owner == 1 ? pColor : aiColor
+          let pts = lp.pts.map(pt => [pad + pt[0] * step, pad + pt[1] * step])
+          path(pts, closed: true, fill: alpha(lCol, 0.24), stroke: lCol, width: 2.2)
+        }
+
+        // Placed dots
+        for d in dots {
+          let cx = pad + d.x * step
+          let cy = pad + d.y * step
+          let c = d.p == 1 ? pColor : aiColor
+          if d.dead != 0 {
+            circle(cx, cy, r * 0.85, fill: alpha(c, 0.35))
+            circle(cx, cy, r * 0.35, fill: background)
+          } else {
+            if last != null && last.x == d.x && last.y == d.y {
+              circle(cx, cy, r + 3.2, stroke: alpha(c, 0.7), width: 1.8)
+            }
+            circle(cx, cy, r, fill: c)
+            circle(cx - r * 0.25, cy - r * 0.25, r * 0.24, fill: alpha(white, 0.45))
+          }
+        }
+
+        // Instant pending dot & thinking pulse
+        if pending != null {
+          let px = pad + pending.x * step
+          let py = pad + pending.y * step
+          circle(px, py, r, fill: pColor)
+          circle(px, py, r + 3.5 + sin(time * 8) * 1.5, stroke: alpha(pColor, 0.55), width: 1.5)
+        } else if thinking && last != null {
+          let lx = pad + last.x * step
+          let ly = pad + last.y * step
+          circle(lx, ly, r + 4 + sin(time * 8) * 2, stroke: alpha(aiColor, 0.55), width: 1.5)
+        }
+      }
+    }
+  }
+
+  Column {
+    gap: 5
+    fill: true
+
+    // Compact top bar
+    Row {
+      fill: width
+      align: center
+      gap: 6
+
+      Row {
+        gap: 6
+        align: center
+        weight: 1
+        Text { text: "● ${s1}"; bold: true; color: pText }
+        Text { text: ":"; color: muted }
+        Text { text: "${s2} ●"; bold: true; color: aiText }
+        if thinking {
+          Text { text: (en ? "Thinking…" : "Думает…"); style: small; color: aiText }
+        } else if over {
+          Text { text: s1 > s2 ? (en ? "Won" : "Победа") : s2 > s1 ? (en ? "Lost" : "Проигрыш") : (en ? "Draw" : "Ничья"); style: small; color: accent }
+        }
+      }
+
+      OpponentPicker { place: "tile"; label: opponent }
+
+      Text {
+        text: (en ? "New" : "Нов.")
+        style: small
+        color: foreground
+        padding: [8, 4]
+        background: alpha(surface, 0.85)
+        border: 1
+        borderColor: border
+        radius: 6 * corners
+        onTap: {
+          pending = null
+          cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl new ${sh(N)}")
+        }
+      }
+
+      Text {
+        text: "⤢"
+        style: small
+        bold: true
+        color: accent
+        padding: [8, 4]
+        background: alpha(surface, 0.85)
+        border: 1
+        borderColor: border
+        radius: 6 * corners
+        onTap: screen()
+      }
+    }
+
+    // Comment strip
+    Text {
+      text: comment
+      style: small
+      color: thinking ? aiText : muted
+      maxLines: 2
+      fill: width
+    }
+
+    // Centered square board
+    Box {
+      weight: 1
+      fill: width
+      align: center
+      BoardView { bSize: tileBoard }
+    }
+  }
+
+  screen {
+    title: (en ? "Dots" : "Точки")
+
+    Column {
+      gap: 10
+      padding: [12, 8]
+      fill: true
+
+      // Score & mode card
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        padding: [12, 10]
+        background: alpha(surface, 0.75)
+        border: 1
+        borderColor: border
+        radius: 10 * corners
+
+        Column {
+          gap: 2
+          weight: 1
+          Text { text: (en ? "You (blue)" : "Вы (синие)"); style: small; color: pText }
+          Text { text: "${s1}"; style: title; color: pText }
+        }
+
+        Column {
+          gap: 2
+          align: center
+          Text { text: (en ? "Move ${moves}" : "Ход ${moves}"); style: small; color: muted }
+          Text {
+            text: over ? (s1 > s2 ? (en ? "You win" : "Победа") : s2 > s1 ? (en ? "Opponent wins" : "Победа соперника") : (en ? "Draw" : "Ничья")) : (thinking ? (en ? "Thinking…" : "Думает…") : (en ? "Your turn" : "Ваш ход"))
+            style: small
+            bold: true
+            color: over ? accent : (thinking ? aiText : foreground)
+          }
+        }
+
+        Column {
+          gap: 2
+          align: end
+          weight: 1
+          Text { text: opponent; style: small; color: aiText; align: end }
+          Text { text: "${s2}"; style: title; color: aiText; align: end }
+        }
+      }
+
+      // Board
+      Box {
+        fill: width
+        align: center
+        BoardView { bSize: scrBoard }
+      }
+
+      // Controls flow (wraps cleanly on narrow screens)
+      Flow {
+        fill: width
+        gap: 8
+
+        OpponentPicker { place: "screen"; label: (en ? "Opponent" : "Соперник") }
+
+        Button {
+          text: N == 9 ? (en ? "Board 11×11" : "Поле 11×11") : (en ? "Board 9×9" : "Поле 9×9")
+          onTap: {
+            pending = null
+            let nextN = N == 9 ? 11 : 9
+            cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl new ${sh(nextN)}")
+          }
+        }
+
+        if moves == 0 && !thinking && !over {
+          Button {
+            text: (en ? "Opponent moves first" : "Соперник ходит первым")
+            onTap: { cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl ai_first") }
+          }
+        } else if thinking {
+          Button {
+            text: (en ? "Retry" : "Повторить")
+            onTap: { cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl retry") }
+          }
+        } else if !over {
+          Button {
+            text: (en ? "Finish" : "Завершить")
+            onTap: { cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl finish") }
+          }
+        }
+
+        Button {
+          text: (en ? "Restart" : "Заново")
+          onTap: {
+            pending = null
+            cmdOut = run("DOTS_LANG=${sh(locale)} perl ~/.config/omalauncher/widgets/.dots-game/engine.pl new ${sh(N)}")
+          }
+        }
+      }
+
+      // AI Commentary log
+      Column {
+        weight: 1
+        fill: width
+        scroll: true
+        gap: 6
+        padding: [10, 8]
+        background: alpha(surface, 0.45)
+        border: 1
+        borderColor: alpha(border, 0.6)
+        radius: 10 * corners
+
+        Text { text: comment; color: thinking ? aiText : foreground; bold: true }
+        if len(log) > 0 {
+          Spacer { height: 2 }
+          for item in log {
+            Row {
+              gap: 6
+              fill: width
+              Text { text: "#${item.move} (${item.x},${item.y})"; style: small; color: aiText; width: 68 }
+              Text { text: item.comment; style: small; color: muted; weight: 1 }
+            }
+          }
+        } else {
+          Text { text: (en ? "Surround opposing dots by closing a loop along the grid or diagonals." : "Окружайте точки соперника, замыкая контур по линиям сетки или диагоналям."); style: small; color: muted }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+face "call-out timer" {
+  meta { owl: 18; description: "Full-screen timing of a fire crew's call-out, step by step, with export to a text file. In Russian"; version: "1.1.2"; license: "MIT"; category: "productivity" }
+  statusBar: false
+  background: alpha(background, 0.92)
+
+  source now = clock every 1s
+  state times = {} persist
+  state address = "" persist
+  state editingKey = ""
+  state editingValue = ""
+  let stages = [
+    {key: "signal", name: "Получение сигнала"},
+    {key: "depart", name: "Выезд на адрес"},
+    {key: "arrive", name: "Прибытие на адрес"},
+    {key: "first", name: "Подача первого ствола"},
+    {key: "local", name: "Локализация горения"},
+    {key: "liquid", name: "Ликвидация горения"},
+    {key: "return", name: "Возвращение в часть"},
+    {key: "base", name: "Прибытие в часть"}
+  ]
+  let report = "ХРОНОМЕТРАЖ ВЫЕЗДА\nАдрес: " + (address == "" ? "не указан" : address) + "\nДата экспорта: " + fmtTime(now, "dd.MM.yyyy HH:mm:ss") + "\n\n" + join(stages.map(s => s.name + ": " + get(times, s.key, "—")), "\n")
+  let exportPath = "/sdcard/Documents/дежурная-смена-" + fmtTime(now, "yyyyMMdd-HHmmss") + ".txt"
+
+  Column {
+    gap: 12
+    padding: [24, 28]
+    scroll: true
+    Text { text: "ХРОНОМЕТРАЖ ВЫЕЗДА"; style: title; bold: true; color: accent }
+    Input { text: address; placeholder: "Адрес выезда"; fill: width; onChange: address = value }
+    Row {
+      gap: 12
+      Text { text: "ЭТАП"; style: label; color: muted; weight: 1 }
+      Text { text: "ВРЕМЯ"; style: label; color: muted; width: 110; align: center }
+    }
+    Column {
+      gap: 8
+      for stage in stages {
+        Row {
+          gap: 10
+          align: center
+          Text { text: stage.name; style: body; weight: 1 }
+          Button { text: get(times, stage.key, "--:--:--"); width: 110; onPress: { editingKey = stage.key; editingValue = get(times, stage.key, "") }; onTap: times = set(times, stage.key, fmtTime(now, "HH:mm:ss")) }
+        }
+      }
+    }
+    Row {
+      gap: 10
+      Input { text: editingValue; placeholder: "Изменить выбранное время"; weight: 1; onChange: editingValue = value }
+      Button { text: "Сохранить"; onTap: { if editingKey != "" && editingValue != "" { times = set(times, editingKey, editingValue) }; editingKey = "" } }
+    }
+    Row {
+      gap: 10
+      Button { text: "Очистить"; color: #166534; onTap: { times = {}; address = ""; editingKey = ""; editingValue = "" } }
+      Box {
+        weight: 1
+        align: end
+        Button { text: "Экспорт TXT"; color: accent; onTap: { run("printf '%s\\n' ${sh(report)} > ${sh(exportPath)}"); notify("Хронометраж", "Файл сохранён в Documents") } }
+      }
+    }
+    Spacer { height: screenInset }
+  }
+}

@@ -1,0 +1,860 @@
+face "letterpress" {
+  // A poster printed in two inks, black and red, on cream stock: the hour in black over the minutes in red, the date and
+  // the day stood on its end, short mottos set in spaced capitals, and an engraving of mountains over a lake with the
+  // seconds in red behind the peaks and a red sun. Below it, ruled boxes as on a printed form: what's playing, the
+  // weather and the moon, the battery as a cell of red bars, the signal as a row of bars with the carrier, and six
+  // ways out: call, message, the web, your photos, the camera and the store. The paper is the theme's background, the
+  // ink its foreground and the second ink its red, so it prints in every theme.
+  //
+  // After the home screen u/Every_Comparison_992 set up in Paper Launcher (by u/ngbaohung) and shared on
+  // r/AndroidHomescreen: https://www.reddit.com/r/AndroidHomescreen/comments/1y8cn4t/my_current_favorite_launcher/
+  // Every section in a frame of its own, all the same small gap apart, as on the screenshots there.
+
+  meta {
+    owl: 23
+    description: "A two-ink poster after u/Every_Comparison_992's Paper Launcher setup: time in black and red, the day on its end, mountains with the seconds behind the peaks, music, weather, battery and apps"
+    version: "1.1"
+    license: "MIT"
+    category: "time"
+  }
+
+  // The mottos change each day; each slot on the page takes a different one. A space is where a line breaks: every word
+  // is set on a line of its own, as on the poster.
+  strings {
+    en {
+      mottos: ["GOOD THINGS STILL HAPPEN HERE", "SAME SKY DIFFERENT STORY", "A CALMER WIND A BRIGHTER DAY", "LESS SCROLLING MORE HORIZONS", "DISCONNECT EXPLORE BREATHE REPEAT", "BRIGHT SKIES KINDER DAYS", "SLOW MORNINGS BIG IDEAS", "WALK FURTHER LOOK CLOSER", "STAY CURIOUS STAY KIND", "THE VIEW IS WORTH IT", "FEWER TABS MORE TREES", "TAKE THE LONG WAY"]
+      music: p => get({night: "MUSIC FOR LATE NIGHTS AND OPEN ROADS", morning: "MUSIC FOR SLOW MORNINGS AND HOT COFFEE", afternoon: "MUSIC FOR LONG AFTERNOONS AND OPEN WINDOWS", evening: "MUSIC FOR GOLDEN HOURS AND QUIET STREETS"}, p, p)
+      idle: "NOTHING PLAYING"; idleSub: "SILENCE IS A SONG TOO"; allow: "LET THE MUSIC IN"; allowSub: "TAP TO ALLOW"
+      sky: s => s
+      battery: "BATTERY"; charging: "CHARGING"; unplugged: "UNPLUGGED"; full: "FULL"; plugged: "PLUGGED IN"
+      batHigh: "FULL OF GOOD INTENTIONS"; batMid: "LIFE IS LIKE A BATTERY: USE IT WELL"; batLow: "EVEN BATTERIES NEED A REST"
+      network: "NETWORK"; noSim: "NO SIM"; wifi: "WI-FI"; airplane: "AIRPLANE MODE"; roaming: "ROAMING"; dataOff: "MOBILE DATA OFF"
+      call: "MAKE THE CALL"; message: "SEND A MESSAGE"; web: "BROWSE THE WEB"; photos: "SHARE YOUR MOMENTS"; camera: "CAPTURE THE MOMENT"; store: "DISCOVER NEW APPS"
+    }
+    de {
+      mottos: ["GUTE DINGE PASSIEREN NOCH HIER", "GLEICHER HIMMEL ANDERE GESCHICHTE", "STILLERER WIND HELLERER TAG", "WENIGER SCROLLEN MEHR HORIZONT", "ABSCHALTEN ENTDECKEN ATMEN WIEDERHOLEN", "KLARER HIMMEL FREUNDLICHE TAGE", "LANGSAME MORGEN GROSSE IDEEN", "WEITER GEHEN GENAUER HINSEHEN", "BLEIB NEUGIERIG BLEIB FREUNDLICH", "DIE AUSSICHT LOHNT SICH", "WENIGER TABS MEHR BÄUME", "NIMM DEN LANGEN WEG"]
+      music: p => get({night: "MUSIK FÜR LANGE NÄCHTE UND OFFENE STRASSEN", morning: "MUSIK FÜR LANGSAME MORGEN UND HEISSEN KAFFEE", afternoon: "MUSIK FÜR LANGE NACHMITTAGE UND OFFENE FENSTER", evening: "MUSIK FÜR GOLDENE STUNDEN UND STILLE STRASSEN"}, p, p)
+      idle: "NICHTS LÄUFT"; idleSub: "AUCH STILLE IST EIN LIED"; allow: "LASS DIE MUSIK REIN"; allowSub: "ZUM ERLAUBEN TIPPEN"
+      sky: s => get({"CLEAR SKY": "KLARER HIMMEL", "SUNNY": "SONNIG", "PARTLY CLOUDY": "HEITER BIS WOLKIG", "CLOUDY": "BEWÖLKT", "FOG": "NEBEL", "SHOWERS": "SCHAUER", "RAIN": "REGEN", "SNOW": "SCHNEE", "THUNDER": "GEWITTER"}, s, s)
+      battery: "AKKU"; charging: "LÄDT"; unplugged: "NICHT ANGESTECKT"; full: "VOLL"; plugged: "EINGESTECKT"
+      batHigh: "VOLLER GUTER VORSÄTZE"; batMid: "DAS LEBEN IST WIE EIN AKKU: NUTZE ES GUT"; batLow: "AUCH AKKUS BRAUCHEN PAUSE"
+      network: "NETZ"; noSim: "KEINE SIM"; wifi: "WLAN"; airplane: "FLUGMODUS"; roaming: "ROAMING"; dataOff: "MOBILE DATEN AUS"
+      call: "ANRUFEN"; message: "NACHRICHT SENDEN"; web: "IM NETZ STÖBERN"; photos: "MOMENTE TEILEN"; camera: "MOMENT FESTHALTEN"; store: "NEUE APPS ENTDECKEN"
+    }
+    es {
+      mottos: ["AÚN PASAN COSAS BUENAS AQUÍ", "MISMO CIELO OTRA HISTORIA", "VIENTO MÁS CALMO DÍA MÁS CLARO", "MENOS SCROLL MÁS HORIZONTES", "DESCONECTA EXPLORA RESPIRA REPITE", "CIELOS CLAROS DÍAS AMABLES", "MAÑANAS LENTAS GRANDES IDEAS", "CAMINA MÁS LEJOS MIRA MÁS CERCA", "SÉ CURIOSO SÉ AMABLE", "LA VISTA LO VALE", "MENOS PESTAÑAS MÁS ÁRBOLES", "TOMA EL CAMINO LARGO"]
+      music: p => get({night: "MÚSICA PARA NOCHES LARGAS Y CARRETERAS ABIERTAS", morning: "MÚSICA PARA MAÑANAS LENTAS Y CAFÉ CALIENTE", afternoon: "MÚSICA PARA TARDES LARGAS Y VENTANAS ABIERTAS", evening: "MÚSICA PARA HORAS DORADAS Y CALLES TRANQUILAS"}, p, p)
+      idle: "NADA SUENA"; idleSub: "EL SILENCIO TAMBIÉN ES MÚSICA"; allow: "DEJA ENTRAR LA MÚSICA"; allowSub: "TOCA PARA PERMITIR"
+      sky: s => get({"CLEAR SKY": "CIELO DESPEJADO", "SUNNY": "SOLEADO", "PARTLY CLOUDY": "INTERVALOS NUBOSOS", "CLOUDY": "NUBLADO", "FOG": "NIEBLA", "SHOWERS": "CHUBASCOS", "RAIN": "LLUVIA", "SNOW": "NIEVE", "THUNDER": "TORMENTA"}, s, s)
+      battery: "BATERÍA"; charging: "CARGANDO"; unplugged: "DESENCHUFADO"; full: "LLENA"; plugged: "ENCHUFADO"
+      batHigh: "LLENO DE BUENAS INTENCIONES"; batMid: "LA VIDA ES COMO UNA BATERÍA: ÚSALA BIEN"; batLow: "HASTA LAS BATERÍAS DESCANSAN"
+      network: "RED"; noSim: "SIN SIM"; wifi: "WI-FI"; airplane: "MODO AVIÓN"; roaming: "ITINERANCIA"; dataOff: "DATOS MÓVILES NO"
+      call: "HAZ LA LLAMADA"; message: "ENVÍA UN MENSAJE"; web: "NAVEGA LA WEB"; photos: "COMPARTE TUS MOMENTOS"; camera: "CAPTURA EL MOMENTO"; store: "DESCUBRE NUEVAS APPS"
+    }
+    fr {
+      mottos: ["DE BELLES CHOSES ARRIVENT ENCORE", "MÊME CIEL AUTRE HISTOIRE", "VENT PLUS DOUX JOUR PLUS CLAIR", "MOINS D'ÉCRAN PLUS D'HORIZONS", "DÉCONNECTE EXPLORE RESPIRE RECOMMENCE", "CIEL CLAIR JOURS DOUX", "MATINS LENTS GRANDES IDÉES", "MARCHE PLUS LOIN REGARDE MIEUX", "RESTE CURIEUX RESTE BIENVEILLANT", "LA VUE EN VAUT LA PEINE", "MOINS D'ONGLETS PLUS D'ARBRES", "PRENDS LE CHEMIN DES ÉCOLIERS"]
+      music: p => get({night: "MUSIQUE POUR LONGUES NUITS ET ROUTES OUVERTES", morning: "MUSIQUE POUR MATINS LENTS ET CAFÉ CHAUD", afternoon: "MUSIQUE POUR LONGS APRÈS-MIDI ET FENÊTRES OUVERTES", evening: "MUSIQUE POUR HEURES DORÉES ET RUES CALMES"}, p, p)
+      idle: "RIEN NE JOUE"; idleSub: "LE SILENCE AUSSI EST UNE CHANSON"; allow: "LAISSE ENTRER LA MUSIQUE"; allowSub: "TOUCHE POUR AUTORISER"
+      sky: s => get({"CLEAR SKY": "CIEL DÉGAGÉ", "SUNNY": "ENSOLEILLÉ", "PARTLY CLOUDY": "PASSAGES NUAGEUX", "CLOUDY": "NUAGEUX", "FOG": "BROUILLARD", "SHOWERS": "AVERSES", "RAIN": "PLUIE", "SNOW": "NEIGE", "THUNDER": "ORAGE"}, s, s)
+      battery: "BATTERIE"; charging: "EN CHARGE"; unplugged: "DÉBRANCHÉ"; full: "PLEINE"; plugged: "BRANCHÉ"
+      batHigh: "PLEIN DE BONNES INTENTIONS"; batMid: "LA VIE EST COMME UNE BATTERIE : USE-LA BIEN"; batLow: "MÊME LES BATTERIES SE REPOSENT"
+      network: "RÉSEAU"; noSim: "PAS DE SIM"; wifi: "WI-FI"; airplane: "MODE AVION"; roaming: "ITINÉRANCE"; dataOff: "DONNÉES COUPÉES"
+      call: "PASSE UN APPEL"; message: "ENVOIE UN MESSAGE"; web: "PARCOURS LE WEB"; photos: "PARTAGE TES MOMENTS"; camera: "SAISIS L'INSTANT"; store: "DÉCOUVRE DES APPS"
+    }
+    it {
+      mottos: ["QUI SUCCEDONO ANCORA COSE BELLE", "STESSO CIELO ALTRA STORIA", "VENTO PIÙ CALMO GIORNO PIÙ CHIARO", "MENO SCROLL PIÙ ORIZZONTI", "DISCONNETTI ESPLORA RESPIRA RIPETI", "CIELI LIMPIDI GIORNI GENTILI", "MATTINE LENTE GRANDI IDEE", "CAMMINA OLTRE GUARDA MEGLIO", "RESTA CURIOSO RESTA GENTILE", "LA VISTA NE VALE LA PENA", "MENO SCHEDE PIÙ ALBERI", "PRENDI LA STRADA LUNGA"]
+      music: p => get({night: "MUSICA PER NOTTI LUNGHE E STRADE APERTE", morning: "MUSICA PER MATTINE LENTE E CAFFÈ CALDO", afternoon: "MUSICA PER LUNGHI POMERIGGI E FINESTRE APERTE", evening: "MUSICA PER ORE DORATE E STRADE TRANQUILLE"}, p, p)
+      idle: "NIENTE IN RIPRODUZIONE"; idleSub: "ANCHE IL SILENZIO È UNA CANZONE"; allow: "FAI ENTRARE LA MUSICA"; allowSub: "TOCCA PER CONSENTIRE"
+      sky: s => get({"CLEAR SKY": "SERENO", "SUNNY": "SOLEGGIATO", "PARTLY CLOUDY": "POCO NUVOLOSO", "CLOUDY": "NUVOLOSO", "FOG": "NEBBIA", "SHOWERS": "ROVESCI", "RAIN": "PIOGGIA", "SNOW": "NEVE", "THUNDER": "TEMPORALE"}, s, s)
+      battery: "BATTERIA"; charging: "IN CARICA"; unplugged: "SCOLLEGATO"; full: "PIENA"; plugged: "COLLEGATO"
+      batHigh: "PIENO DI BUONE INTENZIONI"; batMid: "LA VITA È COME UNA BATTERIA: USALA BENE"; batLow: "ANCHE LE BATTERIE RIPOSANO"
+      network: "RETE"; noSim: "NESSUNA SIM"; wifi: "WI-FI"; airplane: "MODALITÀ AEREO"; roaming: "ROAMING"; dataOff: "DATI DISATTIVATI"
+      call: "FAI UNA CHIAMATA"; message: "MANDA UN MESSAGGIO"; web: "NAVIGA IL WEB"; photos: "CONDIVIDI I MOMENTI"; camera: "COGLI L'ATTIMO"; store: "SCOPRI NUOVE APP"
+    }
+    pt {
+      mottos: ["COISAS BOAS AINDA ACONTECEM AQUI", "MESMO CÉU OUTRA HISTÓRIA", "VENTO MAIS CALMO DIA MAIS CLARO", "MENOS ROLAGEM MAIS HORIZONTES", "DESCONECTE EXPLORE RESPIRE REPITA", "CÉUS LIMPOS DIAS GENTIS", "MANHÃS LENTAS GRANDES IDEIAS", "ANDE MAIS LONGE OLHE MAIS PERTO", "SEJA CURIOSO SEJA GENTIL", "A VISTA VALE A PENA", "MENOS ABAS MAIS ÁRVORES", "VÁ PELO CAMINHO LONGO"]
+      music: p => get({night: "MÚSICA PARA NOITES LONGAS E ESTRADAS ABERTAS", morning: "MÚSICA PARA MANHÃS LENTAS E CAFÉ QUENTE", afternoon: "MÚSICA PARA TARDES LONGAS E JANELAS ABERTAS", evening: "MÚSICA PARA HORAS DOURADAS E RUAS CALMAS"}, p, p)
+      idle: "NADA TOCANDO"; idleSub: "O SILÊNCIO TAMBÉM É MÚSICA"; allow: "DEIXE A MÚSICA ENTRAR"; allowSub: "TOQUE PARA PERMITIR"
+      sky: s => get({"CLEAR SKY": "CÉU LIMPO", "SUNNY": "ENSOLARADO", "PARTLY CLOUDY": "PARCIALMENTE NUBLADO", "CLOUDY": "NUBLADO", "FOG": "NEVOEIRO", "SHOWERS": "PANCADAS DE CHUVA", "RAIN": "CHUVA", "SNOW": "NEVE", "THUNDER": "TROVOADA"}, s, s)
+      battery: "BATERIA"; charging: "CARREGANDO"; unplugged: "DESCONECTADO"; full: "CHEIA"; plugged: "CONECTADO"
+      batHigh: "CHEIO DE BOAS INTENÇÕES"; batMid: "A VIDA É COMO UMA BATERIA: USE BEM"; batLow: "ATÉ BATERIAS DESCANSAM"
+      network: "REDE"; noSim: "SEM SIM"; wifi: "WI-FI"; airplane: "MODO AVIÃO"; roaming: "ROAMING"; dataOff: "DADOS MÓVEIS DESLIGADOS"
+      call: "FAÇA A LIGAÇÃO"; message: "MANDE UMA MENSAGEM"; web: "NAVEGUE NA WEB"; photos: "COMPARTILHE MOMENTOS"; camera: "CAPTURE O MOMENTO"; store: "DESCUBRA NOVOS APPS"
+    }
+    id {
+      mottos: ["HAL BAIK MASIH TERJADI DI SINI", "LANGIT SAMA CERITA BERBEDA", "ANGIN LEBIH TENANG HARI LEBIH CERAH", "KURANGI GULIR PERBANYAK CAKRAWALA", "PUTUSKAN JELAJAHI BERNAPAS ULANGI", "LANGIT CERAH HARI BAIK", "PAGI PELAN IDE BESAR", "JALAN LEBIH JAUH LIHAT LEBIH DEKAT", "TETAP PENASARAN TETAP BAIK", "PEMANDANGANNYA SEPADAN", "KURANGI TAB PERBANYAK POHON", "AMBIL JALAN PANJANG"]
+      music: p => get({night: "MUSIK UNTUK MALAM PANJANG DAN JALAN TERBUKA", morning: "MUSIK UNTUK PAGI PELAN DAN KOPI PANAS", afternoon: "MUSIK UNTUK SORE PANJANG DAN JENDELA TERBUKA", evening: "MUSIK UNTUK JAM EMAS DAN JALAN SEPI"}, p, p)
+      idle: "TIDAK ADA YANG DIPUTAR"; idleSub: "HENING JUGA SEBUAH LAGU"; allow: "BIARKAN MUSIK MASUK"; allowSub: "KETUK UNTUK MENGIZINKAN"
+      sky: s => get({"CLEAR SKY": "LANGIT CERAH", "SUNNY": "CERAH", "PARTLY CLOUDY": "CERAH BERAWAN", "CLOUDY": "BERAWAN", "FOG": "KABUT", "SHOWERS": "HUJAN SESAAT", "RAIN": "HUJAN", "SNOW": "SALJU", "THUNDER": "BADAI PETIR"}, s, s)
+      battery: "BATERAI"; charging: "MENGISI"; unplugged: "TIDAK DICOLOK"; full: "PENUH"; plugged: "DICOLOK"
+      batHigh: "PENUH NIAT BAIK"; batMid: "HIDUP SEPERTI BATERAI: PAKAI DENGAN BAIK"; batLow: "BATERAI PUN PERLU ISTIRAHAT"
+      network: "JARINGAN"; noSim: "TANPA SIM"; wifi: "WI-FI"; airplane: "MODE PESAWAT"; roaming: "ROAMING"; dataOff: "DATA SELULER MATI"
+      call: "BUAT PANGGILAN"; message: "KIRIM PESAN"; web: "JELAJAHI WEB"; photos: "BAGIKAN MOMENMU"; camera: "ABADIKAN MOMEN"; store: "TEMUKAN APL BARU"
+    }
+    tr {
+      mottos: ["BURADA HÂLÂ GÜZEL ŞEYLER OLUYOR", "AYNI GÖKYÜZÜ BAŞKA HİKÂYE", "DAHA SAKİN RÜZGÂR DAHA AYDINLIK GÜN", "DAHA AZ KAYDIRMA DAHA ÇOK UFUK", "KOPAR KEŞFET NEFES AL TEKRARLA", "AÇIK GÖKLER GÜZEL GÜNLER", "YAVAŞ SABAHLAR BÜYÜK FİKİRLER", "DAHA UZAĞA YÜRÜ DAHA YAKINDAN BAK", "MERAKLI KAL NAZİK KAL", "MANZARA BUNA DEĞER", "DAHA AZ SEKME DAHA ÇOK AĞAÇ", "UZUN YOLU SEÇ"]
+      music: p => get({night: "UZUN GECELER VE AÇIK YOLLAR İÇİN MÜZİK", morning: "YAVAŞ SABAHLAR VE SICAK KAHVE İÇİN MÜZİK", afternoon: "UZUN ÖĞLEDEN SONRALAR İÇİN MÜZİK", evening: "ALTIN SAATLER VE SESSİZ SOKAKLAR İÇİN MÜZİK"}, p, p)
+      idle: "ÇALAN BİR ŞEY YOK"; idleSub: "SESSİZLİK DE BİR ŞARKI"; allow: "MÜZİĞİ İÇERİ AL"; allowSub: "İZİN İÇİN DOKUN"
+      sky: s => get({"CLEAR SKY": "AÇIK GÖKYÜZÜ", "SUNNY": "GÜNEŞLİ", "PARTLY CLOUDY": "PARÇALI BULUTLU", "CLOUDY": "BULUTLU", "FOG": "SİS", "SHOWERS": "SAĞANAK", "RAIN": "YAĞMUR", "SNOW": "KAR", "THUNDER": "GÖK GÜRÜLTÜLÜ"}, s, s)
+      battery: "PİL"; charging: "ŞARJ OLUYOR"; unplugged: "FİŞTE DEĞİL"; full: "DOLU"; plugged: "FİŞTE"
+      batHigh: "İYİ NİYETLE DOLU"; batMid: "HAYAT BİR PİL GİBİDİR: İYİ KULLAN"; batLow: "PİLLERİN DE DİNLENMESİ GEREK"
+      network: "ŞEBEKE"; noSim: "SIM YOK"; wifi: "WI-FI"; airplane: "UÇAK MODU"; roaming: "DOLAŞIM"; dataOff: "MOBİL VERİ KAPALI"
+      call: "ARAMA YAP"; message: "MESAJ GÖNDER"; web: "WEBDE GEZİN"; photos: "ANLARINI PAYLAŞ"; camera: "ANI YAKALA"; store: "YENİ UYGULAMALAR KEŞFET"
+    }
+    ru {
+      mottos: ["ХОРОШЕЕ ВСЁ ЕЩЁ СЛУЧАЕТСЯ ЗДЕСЬ", "ТО ЖЕ НЕБО ДРУГАЯ ИСТОРИЯ", "ВЕТЕР ТИШЕ ДЕНЬ СВЕТЛЕЕ", "МЕНЬШЕ ЛЕНТЫ БОЛЬШЕ ГОРИЗОНТОВ", "ОТКЛЮЧИСЬ ИССЛЕДУЙ ДЫШИ ПОВТОРИ", "ЯСНОЕ НЕБО ДОБРЫЕ ДНИ", "НЕСПЕШНОЕ УТРО БОЛЬШИЕ ИДЕИ", "ИДИ ДАЛЬШЕ СМОТРИ ВНИМАТЕЛЬНЕЕ", "БУДЬ ЛЮБОПЫТЕН БУДЬ ДОБР", "ЭТОТ ВИД ТОГО СТОИТ", "МЕНЬШЕ ВКЛАДОК БОЛЬШЕ ДЕРЕВЬЕВ", "ВЫБЕРИ ДОЛГИЙ ПУТЬ"]
+      music: p => get({night: "МУЗЫКА ДЛЯ ДОЛГИХ НОЧЕЙ И ОТКРЫТЫХ ДОРОГ", morning: "МУЗЫКА ДЛЯ НЕСПЕШНОГО УТРА И ГОРЯЧЕГО КОФЕ", afternoon: "МУЗЫКА ДЛЯ ДОЛГИХ ДНЕЙ И ОТКРЫТЫХ ОКОН", evening: "МУЗЫКА ДЛЯ ЗОЛОТЫХ ЧАСОВ И ТИХИХ УЛИЦ"}, p, p)
+      idle: "НИЧЕГО НЕ ИГРАЕТ"; idleSub: "ТИШИНА ТОЖЕ ПЕСНЯ"; allow: "ВПУСТИ МУЗЫКУ"; allowSub: "НАЖМИ, ЧТОБЫ РАЗРЕШИТЬ"
+      sky: s => get({"CLEAR SKY": "ЯСНОЕ НЕБО", "SUNNY": "СОЛНЕЧНО", "PARTLY CLOUDY": "ПЕРЕМЕННАЯ ОБЛАЧНОСТЬ", "CLOUDY": "ОБЛАЧНО", "FOG": "ТУМАН", "SHOWERS": "ЛИВЕНЬ", "RAIN": "ДОЖДЬ", "SNOW": "СНЕГ", "THUNDER": "ГРОЗА"}, s, s)
+      battery: "БАТАРЕЯ"; charging: "ЗАРЯЖАЕТСЯ"; unplugged: "ОТ БАТАРЕИ"; full: "ПОЛНАЯ"; plugged: "ОТ СЕТИ"
+      batHigh: "ПОЛОН БЛАГИХ НАМЕРЕНИЙ"; batMid: "ЖИЗНЬ КАК БАТАРЕЯ: ТРАТЬ С УМОМ"; batLow: "БАТАРЕЯМ ТОЖЕ НУЖЕН ОТДЫХ"
+      network: "СЕТЬ"; noSim: "НЕТ SIM"; wifi: "WI-FI"; airplane: "РЕЖИМ ПОЛЁТА"; roaming: "РОУМИНГ"; dataOff: "МОБ. ДАННЫЕ ВЫКЛ."
+      call: "ПОЗВОНИТЬ"; message: "НАПИСАТЬ"; web: "В ИНТЕРНЕТ"; photos: "ДЕЛИСЬ МОМЕНТАМИ"; camera: "ЛОВИ МОМЕНТ"; store: "НОВЫЕ ПРИЛОЖЕНИЯ"
+    }
+    uk {
+      mottos: ["ДОБРЕ ВСЕ ЩЕ СТАЄТЬСЯ ТУТ", "ТЕ САМЕ НЕБО ІНША ІСТОРІЯ", "ВІТЕР ТИХІШИЙ ДЕНЬ СВІТЛІШИЙ", "МЕНШЕ СТРІЧКИ БІЛЬШЕ ОБРІЮ", "ВІДКЛЮЧИСЬ ДОСЛІДЖУЙ ДИХАЙ ПОВТОРИ", "ЯСНЕ НЕБО ДОБРІ ДНІ", "ПОВІЛЬНІ РАНКИ ВЕЛИКІ ІДЕЇ", "ЙДИ ДАЛІ ДИВИСЬ УВАЖНІШЕ", "БУДЬ ДОПИТЛИВИМ БУДЬ ДОБРИМ", "ЦЕЙ КРАЄВИД ВАРТИЙ ТОГО", "МЕНШЕ ВКЛАДОК БІЛЬШЕ ДЕРЕВ", "ОБЕРИ ДОВГИЙ ШЛЯХ"]
+      music: p => get({night: "МУЗИКА ДЛЯ ДОВГИХ НОЧЕЙ І ВІДКРИТИХ ДОРІГ", morning: "МУЗИКА ДЛЯ ПОВІЛЬНИХ РАНКІВ І ГАРЯЧОЇ КАВИ", afternoon: "МУЗИКА ДЛЯ ДОВГИХ ДНІВ І ВІДЧИНЕНИХ ВІКОН", evening: "МУЗИКА ДЛЯ ЗОЛОТИХ ГОДИН І ТИХИХ ВУЛИЦЬ"}, p, p)
+      idle: "НІЧОГО НЕ ГРАЄ"; idleSub: "ТИША ТЕЖ ПІСНЯ"; allow: "ВПУСТИ МУЗИКУ"; allowSub: "НАТИСНИ, ЩОБ ДОЗВОЛИТИ"
+      sky: s => get({"CLEAR SKY": "ЯСНЕ НЕБО", "SUNNY": "СОНЯЧНО", "PARTLY CLOUDY": "МІНЛИВА ХМАРНІСТЬ", "CLOUDY": "ХМАРНО", "FOG": "ТУМАН", "SHOWERS": "ЗЛИВА", "RAIN": "ДОЩ", "SNOW": "СНІГ", "THUNDER": "ГРОЗА"}, s, s)
+      battery: "БАТАРЕЯ"; charging: "ЗАРЯДЖАЄТЬСЯ"; unplugged: "ВІД БАТАРЕЇ"; full: "ПОВНА"; plugged: "ВІД МЕРЕЖІ"
+      batHigh: "ПОВЕН ДОБРИХ НАМІРІВ"; batMid: "ЖИТТЯ ЯК БАТАРЕЯ: ВИТРАЧАЙ З РОЗУМОМ"; batLow: "БАТАРЕЯМ ТЕЖ ПОТРІБЕН ВІДПОЧИНОК"
+      network: "МЕРЕЖА"; noSim: "НЕМАЄ SIM"; wifi: "WI-FI"; airplane: "РЕЖИМ ПОЛЬОТУ"; roaming: "РОУМІНГ"; dataOff: "МОБ. ДАНІ ВИМК."
+      call: "ПОДЗВОНИТИ"; message: "НАПИСАТИ"; web: "В ІНТЕРНЕТ"; photos: "ДІЛИСЬ МОМЕНТАМИ"; camera: "ЛОВИ МИТЬ"; store: "НОВІ ЗАСТОСУНКИ"
+    }
+    zh {
+      mottos: ["美好 仍在 这里 发生", "同一片天 不同的 故事", "风更静 天更晴", "少刷屏 多看 远方", "断开 探索 呼吸 重复", "晴朗天空 温柔日子", "慢慢的早晨 大大的想法", "走远些 看近些", "保持好奇 保持善良", "风景 值得", "少开标签 多看树木", "走 远一点的 路"]
+      music: p => get({night: "献给 漫漫长夜 与 开阔道路 的音乐", morning: "献给 慢慢早晨 与 热咖啡 的音乐", afternoon: "献给 悠长午后 与 敞开窗户 的音乐", evening: "献给 黄金时刻 与 安静街道 的音乐"}, p, p)
+      idle: "没有在播放"; idleSub: "安静 也是一首歌"; allow: "让音乐进来"; allowSub: "轻点以允许"
+      sky: s => get({"CLEAR SKY": "晴朗", "SUNNY": "晴", "PARTLY CLOUDY": "晴间多云", "CLOUDY": "多云", "FOG": "雾", "SHOWERS": "阵雨", "RAIN": "雨", "SNOW": "雪", "THUNDER": "雷暴"}, s, s)
+      battery: "电池"; charging: "充电中"; unplugged: "未接电源"; full: "已充满"; plugged: "已接电源"
+      batHigh: "满怀善意"; batMid: "生活就像电池：好好使用"; batLow: "电池也需要休息"
+      network: "网络"; noSim: "无 SIM 卡"; wifi: "WI-FI"; airplane: "飞行模式"; roaming: "漫游"; dataOff: "移动数据已关闭"
+      call: "打个电话"; message: "发条消息"; web: "浏览网页"; photos: "分享你的时刻"; camera: "捕捉此刻"; store: "发现新应用"
+    }
+    ja {
+      mottos: ["いいことは まだ ここで 起きる", "同じ空 違う物語", "静かな風 明るい日", "スクロールより 地平線を", "離れて 探して 息をして 繰り返す", "晴れた空 やさしい日々", "ゆっくりな朝 大きな考え", "遠くへ歩き 近くで見る", "好奇心と やさしさを", "この眺めの ために", "タブより 木々を", "遠回りを しよう"]
+      music: p => get({night: "長い夜と ひらけた道の ための音楽", morning: "ゆっくりな朝と 熱いコーヒーの ための音楽", afternoon: "長い午後と 開いた窓の ための音楽", evening: "黄金の時間と 静かな通りの ための音楽"}, p, p)
+      idle: "再生していません"; idleSub: "静けさも ひとつの歌"; allow: "音楽を迎え入れる"; allowSub: "タップして許可"
+      sky: s => get({"CLEAR SKY": "快晴", "SUNNY": "晴れ", "PARTLY CLOUDY": "晴れ時々曇り", "CLOUDY": "曇り", "FOG": "霧", "SHOWERS": "にわか雨", "RAIN": "雨", "SNOW": "雪", "THUNDER": "雷雨"}, s, s)
+      battery: "バッテリー"; charging: "充電中"; unplugged: "電源なし"; full: "満充電"; plugged: "電源接続中"
+      batHigh: "善意で満タン"; batMid: "人生はバッテリーのよう：大切に使おう"; batLow: "バッテリーにも休息を"
+      network: "ネットワーク"; noSim: "SIMなし"; wifi: "WI-FI"; airplane: "機内モード"; roaming: "ローミング"; dataOff: "モバイルデータ オフ"
+      call: "電話をかける"; message: "メッセージを送る"; web: "ウェブを見る"; photos: "思い出を共有"; camera: "瞬間を撮る"; store: "新しいアプリ"
+    }
+  }
+
+  statusBar: false
+  edge: true
+  background: background
+  padding: 0
+
+  source now = clock every 1m
+  source tick = clock every 1s
+  source m = android.media
+  source n = android.notifications
+  source bat = android.battery
+  source sim = android.sim
+  source modes = android.modes
+  source apps = android.apps
+  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+
+  // Anton for the big figures, Oswald for titles, Space Mono for the spaced capitals. Anton and Space Mono have no
+  // Cyrillic, so Russian and Ukrainian set them in Oswald and JetBrains Mono instead.
+  let cyr = contains(["ru", "uk", "be", "bg", "sr", "mk", "kk"], lang())
+  let oswald = "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
+  let anton = cyr ? oswald : "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf"
+  let mono = cyr ? "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf" : "https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/SpaceMono-Regular.ttf"
+  let monoB = cyr ? mono : "https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/SpaceMono-Bold.ttf"
+
+  let ink = foreground
+  let paper = background
+  let red2 = red
+
+  // The page: a portrait poster, or on a wide screen the poster's top beside its boxes.
+  let W = tileWidth ?? 412
+  let H = tileHeight ?? 900
+  let wide = W > H
+  let mg = 8
+  // The gap between frames, everywhere on the page.
+  let G = 4
+  let PW = wide ? floor((W - 3 * mg) * 0.5) : W - 2 * mg
+  let BW = wide ? W - 3 * mg - PW : PW
+  let CW = PW
+
+  // The top block's four columns: the time, the date and a motto, the day on its end, two more mottos.
+  let fs = floor(min((CW * 0.35 - 10) / 0.99, H * 0.12))
+  let T = floor(fs * 1.86 + 18)
+  let ca = floor(CW * 0.35)
+  let cb = floor(CW * 0.23)
+  let cc = floor(CW * 0.17)
+  let cd = CW - ca - cb - cc
+
+  // The day's mottos, one for each slot, never the same twice on a page.
+  let doy = num(fmtTime(now, "D"))
+  let mottos = range(6).map(k => split(str.mottos[(doy * 5 + k * 2) % 12], " "))
+  let longest = mottos.map(ws => reduce(ws, (b, w) => max(b, len(w)), 1))
+
+  let h = num(fmtTime(now, "H")) + num(fmtTime(now, "m")) / 60
+  let part = h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : h < 21 ? "evening" : "night"
+  let day = upper(fmtTime(now, "EEEE"))
+
+  // The weather and the sky.
+  let cur = wx.current_condition[0]
+  let code = cur.weatherCode ?? "113"
+  let rain = contains(["176", "263", "266", "281", "284", "293", "296", "299", "302", "305", "308", "311", "314", "353", "356", "359"], code)
+  let storm = contains(["200", "386", "389", "392", "395"], code)
+  let snow = contains(["179", "182", "185", "227", "230", "317", "320", "323", "326", "329", "332", "335", "338", "350", "362", "365", "368", "371", "374", "377"], code)
+  let fog = contains(["143", "248", "260"], code)
+  let ast = wx.weather[0].astronomy[0]
+  let sun = [ast.sunrise, ast.sunset].map(s => [match(s ?? "", "([0-9]+):([0-9]+) (AM|PM)")].map(g => g == null ? null : num(g[0]) % 12 + (g[2] == "PM" ? 12 : 0) + num(g[1]) / 60)[0])
+  let isDay = h > (sun[0] ?? 6.5) && h < (sun[1] ?? 18.5)
+  let skyKey = storm ? "THUNDER" : snow ? "SNOW" : rain ? (contains(["176", "263", "266", "353"], code) ? "SHOWERS" : "RAIN") : fog ? "FOG" : code == "113" ? (isDay ? "SUNNY" : "CLEAR SKY") : code == "116" ? "PARTLY CLOUDY" : "CLOUDY"
+  let glyph = storm || rain ? "rain" : snow ? "snow" : fog ? "fog" : code == "113" ? (isDay ? "sun" : "moon") : code == "116" ? (isDay ? "part" : "moon") : "cloud"
+  let phase = ((now - 947182440) / 86400 % 29.530588853) / 29.530588853
+
+  // The apps behind the six boxes: the usual ones, whichever is installed.
+  let phoneApp = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.dialer", "com.samsung.android.dialer", "com.android.dialer", "org.fossify.phone"], a.package))
+  let msgApp = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging", "org.fossify.messages"], a.package))
+  let webApp = (apps ?? []).find(a => a.profile == null && contains(["com.android.chrome", "com.sec.android.app.sbrowser", "org.mozilla.firefox", "com.brave.browser", "com.vivaldi.browser", "com.duckduckgo.mobile.android", "com.microsoft.emmx", "com.opera.browser", "app.vanadium.browser", "org.mozilla.fennec_fdroid", "org.mozilla.focus"], a.package))
+  let photoApp = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.apps.photos", "com.sec.android.gallery3d", "com.android.gallery3d", "com.miui.gallery", "com.oneplus.gallery", "com.coloros.gallery3d", "org.fossify.gallery", "app.grapheneos.gallery", "com.nothing.gallery"], a.package))
+  let camApp = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.GoogleCamera", "com.sec.android.app.camera", "com.android.camera", "com.android.camera2", "com.oneplus.camera", "com.motorola.camera3", "com.motorola.camera2", "com.oplus.camera", "com.huawei.camera", "com.nothing.camera", "app.grapheneos.camera", "org.fossify.camera"], a.package))
+  let storeApp = (apps ?? []).find(a => a.profile == null && contains(["com.android.vending", "org.fdroid.fdroid", "com.aurora.store", "com.sec.android.app.samsungapps"], a.package))
+  let clockApp = (apps ?? []).find(a => a.profile == null && contains(["com.google.android.deskclock", "com.sec.android.app.clockpackage", "com.android.deskclock", "org.fossify.clock", "com.oneplus.deskclock", "com.coloros.alarmclock"], a.package))
+  let items = n.available ? n.items : []
+  let missed = phoneApp == null ? 0 : len(items.filter(i => i.package == phoneApp.package))
+  let unread = msgApp == null ? 0 : len(items.filter(i => i.package == msgApp.package))
+
+  // What's playing. android.media updates every second while it plays, so only the bar and the times read the position.
+  let playing = m.playing == true
+  let hasTrack = m.available && m.title != null && m.title != ""
+  let dur = num(m.duration, 0)
+  let pos = clamp(num(m.position, 0), 0, max(dur, 0))
+  let posText = "${floor(pos / 60)}:${pad(floor(pos % 60), 2, "0")}"
+  let durText = "${floor(dur / 60)}:${pad(floor(dur % 60), 2, "0")}"
+
+  // The battery: five red cells, and how it's doing in a line.
+  let lvl = bat.level ?? 0
+  let cells = clamp(ceil(lvl / 20), 0, 5)
+  let batState = bat.status == "on battery" ? str.unplugged : lvl >= 100 ? str.full : bat.status == "charging" ? str.charging : str.plugged
+
+  // The signal: bars out of 4, as a long row of bars.
+  // Without a SIM it's the Wi-Fi alone, drawn full while its radio is on.
+  let onSim = sim.available && sim.present && !modes.airplane
+  let bars = onSim ? (sim.signal ?? 0) : modes.wifi ? 4 : 0
+  let carrier = modes.airplane ? str.airplane : onSim ? upper(sim.carrier ?? str.network) : modes.wifi ? str.wifi : str.noSim
+  let netLine = modes.airplane ? (modes.wifi ? str.wifi : "") : !onSim ? (modes.wifi ? str.noSim : "") : sim.roaming ? str.roaming : sim.data == false ? str.dataOff : modes.wifi ? "${str.wifi} + ${str.network}" : str.network
+
+  // The engraving: mountains over a lake, in lines of ink, the sky left clear so the seconds behind show through.
+  let plate = """
+    uniform half4 paper;
+    uniform half4 ink;
+    uniform half4 red;
+    uniform float dpw;
+    uniform float snow;
+    float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+    float h2(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+    float vn1(float x) {
+      float i = floor(x);
+      float f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(h1(i), h1(i + 1.0), f);
+    }
+    float vn(float2 p) {
+      float2 i = floor(p);
+      float2 f = fract(p);
+      float2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h2(i), h2(i + float2(1.0, 0.0)), u.x), mix(h2(i + float2(0.0, 1.0)), h2(i + float2(1.0, 1.0)), u.x), u.y);
+    }
+    float hatch(float2 q, float ang, float sp, float tone, float aa) {
+      float d = abs(fract(dot(q, float2(cos(ang), sin(ang))) / sp) - 0.5) * sp;
+      float w = clamp(tone, 0.0, 1.0) * sp * 0.5;
+      return 1.0 - smoothstep(w - aa, w + aa, d);
+    }
+    float engrave(float2 q, float tone, float ang, float aa) {
+      float k = hatch(q, ang, 2.2, tone * 1.2, aa);
+      if (tone > 0.5) { k = max(k, hatch(q, ang + 1.5708, 2.2, (tone - 0.5) * 1.5, aa)); }
+      if (tone > 0.8) { k = max(k, hatch(q, ang + 0.7854, 2.2, (tone - 0.8) * 2.5, aa)); }
+      return k;
+    }
+    float cover(float d, float w, float aa) { return 1.0 - smoothstep(w - aa, w + aa, d); }
+
+    // A range's skyline (y from the top, in dp) and the middle of the peak that rules this x, for its sunny side.
+    float2 ridge(float x, float W, float H, float hz, float k, float tall) {
+      float best = -10000.0;
+      float cx = 0.0;
+      for (int i = 0; i < 9; i++) {
+        float fi = float(i);
+        float c = (fi + 0.2 + 0.6 * h1(fi * 3.1 + k)) / 9.0 * W * 1.1 - W * 0.05;
+        float g = exp(-pow((c - W * 0.52) / (W * 0.22), 2.0));
+        // Lower on the left, where the seconds and a motto stand in the sky.
+        float hh = H * tall * (0.42 + 0.3 * h1(fi * 7.7 + k * 2.0) + 0.55 * g) * (0.5 + 0.5 * smoothstep(W * 0.12, W * 0.42, c));
+        float v = hh - abs(x - c) * (0.85 + 0.5 * h1(fi * 5.3 + k));
+        if (v > best) { best = v; cx = c; }
+      }
+      best += (vn1(x * 0.11 + k * 10.0) - 0.5) * 6.0 + (vn1(x * 0.42 + k * 3.0) - 0.5) * 2.0;
+      return float2(hz - max(best, 0.0), cx);
+    }
+
+    // The forest's ground: a hill rising to the left edge and a low shore on the right.
+    float hill(float x, float W, float H, float hz) {
+      float l = hz - H * 0.3 * pow(max(1.0 - x / (W * 0.36), 0.0), 0.8);
+      float r = hz - H * (0.03 + 0.11 * smoothstep(W * 0.5, W, x)) * step(W * 0.5, x);
+      return min(min(l, r), hz) + (vn1(x * 0.2) - 0.5) * 3.0;
+    }
+
+    // Pines along the ground: a jagged cone each, the nearest three checked. 1 on a tree's shaded side, 2 on its lit side.
+    float pines(float2 q, float W, float H, float hz) {
+      float sp = 6.0;
+      float i0 = floor(q.x / sp);
+      float hit = 0.0;
+      for (int j = -1; j <= 1; j++) {
+        float ci = i0 + float(j);
+        float cx = (ci + 0.5) * sp + (h1(ci * 1.3) - 0.5) * 3.0;
+        float yb = hill(cx, W, H, hz);
+        if (yb < hz - 1.0) {
+          float th = (9.0 + 20.0 * h1(ci * 1.7)) * (0.55 + 0.45 * clamp((hz - yb) / (H * 0.12), 0.0, 1.0));
+          float yt = yb - th;
+          float dy = q.y - yt;
+          if (dy > 0.0 && q.y < yb + 3.0) {
+            float hw = dy * 0.28 * (0.6 + 0.4 * fract(dy / 3.0));
+            if (abs(q.x - cx) < hw) { hit = q.x > cx ? 1.0 : 2.0; }
+          }
+        }
+      }
+      return hit;
+    }
+
+    half4 main(float2 p) {
+      float s = size.x / dpw;
+      float2 q = p / s;
+      float W = dpw;
+      float H = size.y / s;
+      float aa = 0.55 / s;
+      float hz = H * 0.66;
+      float L = 0.0;
+      float A = 1.0;
+
+      float2 back = ridge(q.x, W, H, hz, 0.0, 0.4);
+      float2 front = ridge(q.x * 0.9 + W * 0.13, W, H, hz, 1.0, 0.27);
+      float gy = hill(q.x, W, H, hz);
+
+      if (q.y >= hz) {
+        // The lake: level strokes broken into lengths, closer towards the far shore, and the shore upside down in it.
+        float st = clamp((q.y - hz) / (H - hz), 0.0, 1.0);
+        float sp = 1.5 + 2.2 * st;
+        float row = (q.y - hz) / sp;
+        float ri = floor(row);
+        float len = 9.0 + 26.0 * st;
+        float sx = q.x / len + h1(ri) * 7.0;
+        float brk = step(0.2, h1(floor(sx) * 1.3 + ri * 7.7)) * (0.35 + 0.65 * sin(3.14159 * fract(sx)));
+        float my = 2.0 * hz - q.y + sin(q.y * 0.9) * 0.8;
+        float wt = my > hill(q.x, W, H, hz) - 8.0 ? 0.78 : my > back.x ? 0.36 : 0.14;
+        wt = mix(wt, 0.22, st * 0.6);
+        L = cover(abs(fract(row) - 0.5), wt * 0.5 * brk, aa / sp);
+        L = max(L, cover(abs(q.y - hz), 0.5, aa));
+        // Rocks on the near shore, bottom left: stones packed tight, lit from the upper left, cracks between them.
+        float shore = W * (0.06 + 0.6 * pow(st, 0.9)) + (vn1(q.y * 0.15) - 0.5) * 16.0;
+        if (q.x < shore) {
+          float sc = 10.0 + 22.0 * st;
+          // Warped a little, so the stones don't line up like tiles.
+          float2 g = q / sc + (float2(vn(q * 0.07), vn(q * 0.07 + 9.0)) - 0.5) * 0.9;
+          float2 ig = floor(g);
+          float f1 = 9.0;
+          float f2 = 9.0;
+          float2 best = float2(0.0);
+          for (int j = -1; j <= 1; j++) {
+            for (int i = -1; i <= 1; i++) {
+              float2 c = ig + float2(float(i), float(j));
+              float2 pt = c + 0.5 + 0.85 * (float2(h2(c), h2(c + 3.1)) - 0.5);
+              float d = length(g - pt);
+              if (d < f1) { f2 = f1; f1 = d; best = pt; } else if (d < f2) { f2 = d; }
+            }
+          }
+          float2 rel = g - best;
+          // Each stone lit from the upper left: paper on top, ruled lines down its side, near solid in its shadow.
+          float tone = clamp(0.25 + rel.x * 0.9 + rel.y * 1.7, 0.0, 1.0);
+          tone = tone * tone;
+          L = engrave(q, tone, 0.6, aa);
+          L = max(L, cover((f2 - f1) * sc, 0.9, aa));
+          L = max(L, cover(abs(q.x - shore), 0.5, aa));
+        }
+      } else if (q.y > gy || pines(q, W, H, hz) > 0.5) {
+        // The forest: solid ink, and close lines on the lit side of each pine.
+        float pn = pines(q, W, H, hz);
+        L = pn > 1.5 ? engrave(q, 0.62, 1.1, aa) : 1.0;
+      } else if (q.y > front.x) {
+        // The near range: rock in heavy lines, the sunny side lighter, snow only on the tops.
+        float dd = q.y - front.x;
+        bool lit = q.x < front.y;
+        float tone = lit ? 0.48 : 0.78;
+        if (dd < H * 0.035 * (0.5 + vn1(q.x * 0.08)) && snow > 0.5) { tone = lit ? 0.05 : 0.4; }
+        L = engrave(q, tone, lit ? 0.9 : -0.9, aa);
+        L = max(L, cover(abs(q.y - front.x), 0.5, aa));
+      } else if (q.y > back.x) {
+        // The far range: snowfields left white on the sunny side, ruled grey in shadow, with streaks of rock.
+        float dd = q.y - back.x;
+        bool lit = q.x < back.y;
+        float sl = H * (0.08 + 0.08 * vn1(q.x * 0.06)) * (snow > 0.5 ? 1.6 : 1.0);
+        float streak = vn(float2((q.x - back.y) * 0.22 + dd * (lit ? 0.3 : -0.3), dd * 0.05));
+        float tone = dd < sl ? (lit ? 0.02 : 0.36) : (lit ? 0.3 : 0.6);
+        if (streak > 0.62) { tone += 0.3; }
+        L = engrave(q, tone, lit ? 0.75 : -0.75, aa);
+        L = max(L, cover(abs(q.y - back.x), 0.5, aa));
+      } else {
+        // The sky: clear, so what's behind shows, and the sun in the second ink.
+        float2 sc = float2(W * 0.68, H * 0.21);
+        float r = H * 0.12;
+        float d = length(q - sc);
+        float sunA = cover(d, r, aa);
+        return half4(red.rgb * sunA, sunA);
+      }
+
+      float3 P = float3(paper.rgb);
+      float3 K = float3(ink.rgb);
+      float3 col = mix(P, K, clamp(L, 0.0, 1.0) * (0.86 + 0.14 * h2(floor(q * 1.7))));
+      return half4(half3(col), 1.0);
+    }
+  """
+
+  // The top block: the time, the date and a motto, the day on its end, and two mottos with red bars.
+  component Top() {
+    Canvas {
+      fill: width
+      height: T
+      onTap: { if clockApp != null { androidApp(clockApp.key) } }
+      // The figures' ink spans 1.79 fs from the hour's top to the minutes' foot (measured on the phone), centred in the
+      // block so the space above the hour matches the space below the minutes.
+      // Four frames, G apart: the time, the date, the day, the mottos.
+      for b in [[0, ca - G / 2], [ca + G / 2, ca + cb - G / 2], [ca + cb + G / 2, ca + cb + cc - G / 2], [ca + cb + cc + G / 2, CW]] {
+        rect(b[0] + 0.75, 0.75, b[1] - b[0] - 1.5, T - 1.5, stroke: ink, width: 1.5)
+      }
+      let y1 = (T - fs * 1.79) / 2 + fs * 0.447
+      let y2 = y1 + fs * 0.93
+      text(fmtTime(now, "HH"), 6, y1, size: fs, font: anton, color: ink)
+      text(fmtTime(now, "mm"), 6, y2, size: fs, font: anton, color: red2)
+
+      // The date, three lines, a rule, and the first motto.
+      let bx = ca + G / 2 + 8
+      let dz = min(22, (cb - G - 8) / 3)
+      text(upper(fmtTime(now, "MMM")), bx, 8 + dz * 0.55, size: dz, font: oswald, fontWeight: 700, color: ink)
+      text(fmtTime(now, "d"), bx, 8 + dz * 1.65, size: dz, font: oswald, fontWeight: 700, color: ink)
+      text(fmtTime(now, "yyyy"), bx, 8 + dz * 2.75, size: dz, font: oswald, fontWeight: 700, color: ink)
+      line(bx, 12 + dz * 3.5, bx + cb * 0.6, 12 + dz * 3.5, stroke: ink, width: 1.5)
+      let m0 = mottos[0]
+      let fz0 = min(10, (cb - G - 16) / (longest[0] * 0.82))
+      for wd, i in m0 {
+        text(wd, bx, 22 + dz * 3.5 + fz0 * 0.6 + i * fz0 * 1.6, size: fz0, font: mono, letterSpacing: fz0 * 0.25, color: ink)
+      }
+      rect(bx, 22 + dz * 3.5 + fz0 * 0.6 + len(m0) * fz0 * 1.6 - fz0 * 0.2, cb * 0.36, 2.6, fill: red2)
+
+      // The day, on its end, as tall as the block allows.
+      let dcx = ca + cb + cc / 2
+      let ds = min((cc - G) * 1.15, (T - 16) / (max(len(day), 3) * 0.5))
+      rotate(-90, dcx, T / 2) { text(day, dcx, T / 2, size: ds, font: anton, color: ink, align: center) }
+
+      // Two mottos on the right, each under a red bar.
+      let rx = ca + cb + cc + G / 2 + 8
+      let rw = cd - G / 2 - 14
+      let fz1 = min(9.5, rw / (max(longest[1], longest[2]) * 0.82))
+      let st1 = fz1 * 1.55
+      for wd, i in mottos[1] { text(wd, rx, 10 + fz1 * 0.6 + i * st1, size: fz1, font: mono, letterSpacing: fz1 * 0.22, color: ink) }
+      let yb1 = 10 + len(mottos[1]) * st1 + 4
+      rect(rx, yb1, rw * 0.3, 2.4, fill: red2)
+      let y3 = max(yb1 + 16, T * 0.46)
+      for wd, i in mottos[2] { text(wd, rx, y3 + fz1 * 0.6 + i * st1, size: fz1, font: mono, letterSpacing: fz1 * 0.22, color: ink) }
+      rect(rx, y3 + len(mottos[2]) * st1 + 4, rw * 0.3, 2.4, fill: red2)
+    }
+  }
+
+  // The engraving, with the seconds in red behind the peaks and two mottos in its sky.
+  component Scene() {
+    Box {
+      fill: true
+      clip: true
+      Canvas {
+        fill: true
+        let sz = min(height * 0.5, width * 0.25)
+        text(fmtTime(tick, "ss"), 4, 4 + sz * 0.43, size: sz, font: anton, color: red2)
+      }
+      Shader {
+        fill: true
+        fallback: alpha(paper, 0)
+        uniforms: { paper: paper, ink: ink, red: red2, dpw: CW - 6, snow: snow ? 1 : 0 }
+        code: plate
+      }
+      Canvas {
+        fill: true
+        // The mottos stay in the sky: their lines fit the top third, whatever the picture's height.
+        let sz = min(height * 0.5, width * 0.25)
+        let lx = 12 + sz * 1.0
+        let lw = width * 0.3
+        let fz = min(9, lw / (longest[3] * 0.82), (height * 0.36 - 12) / (len(mottos[3]) * 1.5))
+        for wd, i in mottos[3] { text(wd, lx, 12 + i * fz * 1.5, size: fz, font: mono, letterSpacing: fz * 0.2, color: ink) }
+        let rw = width * 0.3
+        let fz2 = min(9, rw / (longest[4] * 0.82), (height * 0.36 - 12) / (len(mottos[4]) * 1.5))
+        for wd, i in mottos[4] { text(wd, width - 8, 12 + i * fz2 * 1.5, size: fz2, font: mono, letterSpacing: fz2 * 0.2, color: ink, align: end) }
+      }
+    }
+  }
+
+  component Music() {
+    Row {
+      fill: width
+      height: 96
+      gap: 10
+      padding: 8
+      align: center
+      border: 1.5
+      borderColor: ink
+      onTap: media("open")
+      // The cover, or a small print of the range when the track has none.
+      Box {
+        width: 78
+        height: 64
+        border: 1.2
+        borderColor: ink
+        clip: true
+        if hasTrack && m.art != null {
+          Image { src: m.art; fit: cover; fill: true }
+        } else {
+          Canvas {
+            fill: true
+            circle(width * 0.64, height * 0.4, height * 0.17, fill: red2)
+            path([[0, height * 0.75], [width * 0.22, height * 0.38], [width * 0.36, height * 0.56], [width * 0.55, height * 0.28], [width * 0.8, height * 0.62], [width, height * 0.5], [width, height], [0, height]], closed: true, fill: ink)
+            path([[width * 0.18, height * 0.45], [width * 0.22, height * 0.38], [width * 0.27, height * 0.45]], closed: true, fill: paper)
+            path([[width * 0.5, height * 0.35], [width * 0.55, height * 0.28], [width * 0.6, height * 0.35]], closed: true, fill: paper)
+          }
+        }
+      }
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: !m.available ? str.allow : hasTrack ? upper(m.title) : str.idle; font: oswald; fontWeight: 700; fontSize: 21; color: ink; maxLines: 1 }
+        Text { text: !m.available ? str.allowSub : hasTrack ? upper(m.artist ?? m.app ?? "") : str.idleSub; font: oswald; fontWeight: 500; fontSize: 11; letterSpacing: 0.6; color: ink; maxLines: 1 }
+        Spacer { height: 4 }
+        Canvas {
+          fill: width
+          height: 10
+          let f = dur > 0 ? clamp(pos / dur, 0, 1) : 0
+          line(0, 5, width, 5, stroke: ink, width: 1)
+          line(0, 5, width * f, 5, stroke: ink, width: 2.4)
+          circle(max(4, width * f), 5, 4, fill: red2)
+        }
+        Row {
+          fill: width
+          Text { text: hasTrack ? posText : "0:00"; font: mono; fontSize: 8.5; color: ink }
+          Spacer { weight: 1 }
+          Text { text: hasTrack && dur > 0 ? durText : "--:--"; font: mono; fontSize: 8.5; color: ink }
+        }
+      }
+      Column {
+        width: 104
+        gap: 6
+        align: center
+        Text { text: str.music(part); font: mono; fontSize: 7.5; letterSpacing: 1.2; color: ink; maxLines: 3; align: center }
+        Row {
+          gap: 10
+          align: center
+          Canvas {
+            width: 20
+            height: 20
+            onTap: { haptic("light"); media("previous") }
+            rect(3, 4, 2.6, 12, fill: ink)
+            path([[17, 4], [17, 16], [6, 10]], closed: true, fill: ink)
+          }
+          Canvas {
+            width: 34
+            height: 34
+            onTap: { haptic(); media("toggle") }
+            circle(17, 17, 15.5, stroke: red2, width: 2.2)
+            if playing {
+              rect(12, 10.5, 3.6, 13, fill: red2)
+              rect(18.4, 10.5, 3.6, 13, fill: red2)
+            } else {
+              path([[13.5, 10], [13.5, 24], [24.5, 17]], closed: true, fill: red2)
+            }
+          }
+          Canvas {
+            width: 20
+            height: 20
+            onTap: { haptic("light"); media("next") }
+            path([[3, 4], [3, 16], [14, 10]], closed: true, fill: ink)
+            rect(14.4, 4, 2.6, 12, fill: ink)
+          }
+        }
+      }
+    }
+  }
+
+  component Weather() {
+    Row {
+      height: 84
+      gap: 8
+      padding: [8, 6]
+      align: center
+      border: 1.5
+      borderColor: ink
+      onTap: url("https://wttr.in/")
+      Canvas {
+        width: 36
+        height: 36
+        let cx = 18
+        let cy = 18
+        if glyph == "sun" {
+          for i in range(12) { rotate(i * 30, cx, cy) { line(cx, 1, cx, 6, stroke: ink, width: 1.6, cap: round) } }
+          circle(cx, cy, 10, fill: red2)
+        } else if glyph == "moon" {
+          // The moon, grey with its seas, its dark part in the real phase.
+          circle(cx, cy, 15, fill: mix(paper, ink, 0.28))
+          circle(cx - 5, cy - 4, 4, fill: mix(paper, ink, 0.5))
+          circle(cx + 5, cy + 3, 3, fill: mix(paper, ink, 0.45))
+          circle(cx - 1, cy + 8, 2.4, fill: mix(paper, ink, 0.5))
+          circle(cx + 6, cy - 6, 1.8, fill: mix(paper, ink, 0.5))
+          // The dark part: from the limb on its side round to the terminator, an ellipse as wide as the phase says.
+          let k = cos(phase * 2 * pi)
+          let sg = phase < 0.5 ? -1 : 1
+          let pts = range(25).map(i => [cx + sg * 15 * sin(i * pi / 24), cy - 15 * cos(i * pi / 24)])
+          let term = range(25).map(i => [cx - sg * 15 * k * sin((24 - i) * pi / 24), cy - 15 * cos((24 - i) * pi / 24)])
+          layer(0.55) { path(flatten([pts, term], 1), closed: true, fill: ink) }
+          circle(cx, cy, 15, stroke: ink, width: 1)
+        } else {
+          if glyph == "part" { circle(cx + 7, cy - 6, 8, fill: red2) }
+          if glyph != "fog" {
+            let cy2 = glyph == "rain" || glyph == "snow" ? cy - 4 : cy + 1
+            circle(cx - 8, cy2 + 2, 6, fill: ink)
+            circle(cx - 1, cy2 - 3, 8, fill: ink)
+            circle(cx + 8, cy2 + 1, 6.5, fill: ink)
+            rect(cx - 14, cy2 + 2, 28, 6.5, fill: ink)
+            if glyph == "rain" { for i in range(5) { line(cx - 11 + i * 5.5, cy2 + 12, cx - 13 + i * 5.5, cy2 + 17, stroke: red2, width: 1.6, cap: round) } }
+            if glyph == "snow" { for i in range(4) { circle(cx - 10 + i * 6.5, cy2 + 14 + (i % 2) * 3, 1.6, fill: red2) } }
+          } else {
+            for i in range(4) { rect(3 + (i % 2) * 5, 7 + i * 6.5, 28, 3, fill: ink) }
+          }
+        }
+      }
+      Column {
+        gap: 0
+        width: 64
+        align: center
+        Text {
+          spans: [{text: cur == null ? "…" : "${cur.temp_C}"}, {text: "°C", font: oswald, fontWeight: 600, fontSize: 13}]
+          font: anton
+          fontSize: 32
+          color: ink
+          maxLines: 1
+        }
+        Text { text: str.sky(skyKey); font: oswald; fontWeight: 600; fontSize: 9; letterSpacing: 0.4; color: ink; align: center; maxLines: 2 }
+      }
+      Box { width: 1; fill: height; background: ink }
+      // Sized so its longest word fits the room the box leaves it, never broken.
+      let wz = min(7.5, ((BW - G) / 2 - 16 - 36 - 64 - 1 - 24 - 2) / (longest[5] * 0.77))
+      Text { text: join(mottos[5], "\n"); font: mono; fontSize: wz; letterSpacing: wz * 0.15; color: ink; weight: 1; maxLines: 5 }
+    }
+  }
+
+  component Battery() {
+    Column {
+      height: 84
+      gap: 2
+      padding: [10, 6]
+      border: 1.5
+      borderColor: ink
+      onTap: settings("battery")
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Canvas {
+          width: 64
+          height: 28
+          rect(1, 2, 56, 24, radius: 4, stroke: ink, width: 2.2)
+          rect(58, 8.5, 4, 11, radius: 1.5, fill: ink)
+          for i in range(5) {
+            if i < cells { rect(5 + i * 10.3, 6, 7.8, 16, fill: red2) } else { rect(5 + i * 10.3, 6, 7.8, 16, stroke: alpha(ink, 0.35), width: 0.8) }
+          }
+          if bat.status != "on battery" { path([[33, 3], [25, 15], [30, 15], [27, 25], [36, 12], [31, 12]], closed: true, fill: paper) }
+        }
+        Spacer { weight: 1 }
+        Text { text: bat.level == null ? "…" : "${bat.level}%"; font: anton; fontSize: 30; color: ink; maxLines: 1 }
+      }
+      Text {
+        text: join([str.battery, bat.temp == null ? null : "${round(bat.temp)}°C", batState].filter(x => x != null), " · ")
+        font: monoB
+        fontSize: 7.5
+        letterSpacing: 0.6
+        color: ink
+        maxLines: 1
+      }
+      Text { text: "“${lvl > 70 ? str.batHigh : lvl > 25 ? str.batMid : str.batLow}”"; font: mono; fontSize: 7; letterSpacing: 0.4; color: ink; maxLines: 2 }
+    }
+  }
+
+  component Signal() {
+    Row {
+      fill: width
+      height: 38
+      gap: 10
+      padding: [8, 5]
+      align: center
+      border: 1.5
+      borderColor: ink
+      onTap: settings("internet")
+      Canvas {
+        weight: 1
+        height: 22
+        let nb = floor(width / 5.2)
+        let on = round(nb * bars / 4)
+        for i in range(nb) {
+          if i < on { rect(i * 5.2, 2, 3.4, 18, fill: ink) } else { rect(i * 5.2, 2, 3.4, 18, fill: alpha(ink, 0.18)) }
+        }
+      }
+      Column {
+        gap: 0
+        width: 116
+        Text { text: carrier; font: oswald; fontWeight: 600; fontSize: 11; letterSpacing: 0.4; color: ink; maxLines: 1 }
+        Text { text: netLine; font: mono; fontSize: 7.5; letterSpacing: 0.8; color: ink; maxLines: 1 }
+      }
+    }
+  }
+
+  // One of the six ways out: a flat icon in the two inks and its line in spaced capitals.
+  component Way(icon, label, badge = 0) {
+    Column {
+      weight: 1
+      fill: height
+      gap: 5
+      align: center
+      justify: center
+      border: 1.5
+      borderColor: ink
+      onTap: {
+        haptic()
+        let a = icon == "call" ? phoneApp : icon == "message" ? msgApp : icon == "web" ? webApp : icon == "photos" ? photoApp : icon == "camera" ? camApp : storeApp
+        if a != null { androidApp(a.key) }
+        else if icon == "call" { url("tel:") }
+        else if icon == "message" { url("sms:") }
+        else if icon == "web" { url("https://duckduckgo.com") }
+        else if icon == "store" { launcher("store") }
+        else { launcher("drawer") }
+      }
+      Canvas {
+        width: 34
+        height: 32
+        let c = 17
+        if icon == "call" {
+          // A handset: a thick curve with an ear and a mouth at its ends.
+          arc(c + 5, 11, 13, 180, 90, stroke: red2, width: 5.5, cap: round)
+          rotate(45, c - 7, 9) { rect(c - 12, 6, 10, 6.5, radius: 2.5, fill: red2) }
+          rotate(45, c + 4, 24) { rect(c - 1, 21, 10, 6.5, radius: 2.5, fill: red2) }
+        } else if icon == "message" {
+          rect(5, 4, 24, 19, radius: 5, fill: red2)
+          path([[9, 21], [9, 29], [16, 22]], closed: true, fill: red2)
+          line(10, 11, 24, 11, stroke: paper, width: 2, cap: round)
+          line(10, 16, 20, 16, stroke: paper, width: 2, cap: round)
+        } else if icon == "web" {
+          circle(c, 16, 13, stroke: red2, width: 2.4)
+          path(range(13).map(i => [c + 6 * sin(i * pi / 12), 16 - 13 * cos(i * pi / 12)]), stroke: red2, width: 1.8)
+          path(range(13).map(i => [c - 6 * sin(i * pi / 12), 16 - 13 * cos(i * pi / 12)]), stroke: red2, width: 1.8)
+          line(c, 3, c, 29, stroke: red2, width: 1.8)
+          line(c - 13, 16, c + 13, 16, stroke: red2, width: 1.8)
+          line(c - 11, 9.5, c + 11, 9.5, stroke: red2, width: 1.4)
+          line(c - 11, 22.5, c + 11, 22.5, stroke: red2, width: 1.4)
+        } else if icon == "photos" {
+          rect(5, 4, 24, 24, radius: 5, fill: red2)
+          path([[8, 25], [15, 14], [19, 20], [22, 16], [27, 25]], closed: true, fill: paper)
+          circle(22, 10, 2.6, fill: paper)
+        } else if icon == "camera" {
+          rect(11, 4, 12, 6, radius: 2, fill: red2)
+          rect(3, 8, 28, 20, radius: 4, fill: red2)
+          circle(c, 18, 7, fill: paper)
+          circle(c, 18, 4.2, fill: ink)
+          circle(26, 12, 1.4, fill: paper)
+        } else {
+          // A compass for finding new things.
+          circle(c, 16, 13, stroke: red2, width: 2.4)
+          path([[c, 6], [c + 4, 16], [c - 4, 16]], closed: true, fill: red2)
+          path([[c, 26], [c + 4, 16], [c - 4, 16]], closed: true, fill: ink)
+          circle(c, 16, 1.5, fill: paper)
+        }
+        if badge > 0 {
+          circle(29, 5, 5.5, fill: ink)
+          text(badge > 9 ? "9+" : "${badge}", 29, 5, size: 7, bold: true, color: paper, align: center)
+        }
+      }
+      Text { text: label; font: monoB; fontSize: 7; letterSpacing: 0.9; color: ink; align: center; maxLines: 2 }
+    }
+  }
+
+  component Ways() {
+    Column {
+      fill: width
+      height: min(136, floor(H * 0.15))
+      gap: G
+      Row {
+        weight: 1
+        fill: width
+        gap: G
+        Way { icon: "call"; label: str.call; badge: missed }
+        Way { icon: "message"; label: str.message; badge: unread }
+        Way { icon: "web"; label: str.web }
+      }
+      Row {
+        weight: 1
+        fill: width
+        gap: G
+        Way { icon: "photos"; label: str.photos }
+        Way { icon: "camera"; label: str.camera }
+        Way { icon: "store"; label: str.store }
+      }
+    }
+  }
+
+  // The poster's head: the top block over the engraving, in one frame.
+  component Poster() {
+    Column {
+      gap: G
+      Top {}
+      Box { fill: width; weight: 1; border: 1.5; borderColor: ink; padding: 1.5; Scene { fill: true } }
+    }
+  }
+
+  component Boxes() {
+    Column {
+      gap: G
+      Music {}
+      Row {
+        fill: width
+        gap: G
+        Weather { weight: 1 }
+        Battery { weight: 1 }
+      }
+      Signal {}
+      Ways {}
+    }
+  }
+
+  if wide {
+    Row {
+      fill: true
+      gap: mg
+      padding: [screenLeft + mg, screenTop + 6, screenRight + mg, screenInset + 8]
+      Poster { width: PW; fill: height }
+      Column {
+        width: BW
+        fill: height
+        Spacer { weight: 1 }
+        Boxes { fill: width }
+        Spacer { weight: 1 }
+      }
+    }
+  } else {
+    Column {
+      fill: true
+      gap: G
+      padding: [mg, screenTop + 6, mg, 0]
+      Poster { fill: width; weight: 1 }
+      Boxes { fill: width }
+      Spacer { height: screenInset + 2 }
+    }
+  }
+}

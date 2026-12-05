@@ -1,0 +1,941 @@
+{"a": "simonschubert/pocket-links", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/night-owl", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 1, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-farm", "b": "blankplusblank/glass-happiness", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/runeclash", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/wildkin", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 0.5}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 1, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/braincup", "b": "simonschubert/couch", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 0.5}
+{"a": "hirschnase/bandplan-dl", "b": "ssalentin/readeck", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/pixel-pinball", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 1.0}
+{"a": "jdblackwell/tetris", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 1, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/lemmy", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 1, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fireteam", "b": "madness807/libre", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 1, "looks": 1.0, "useful": 0.0}
+{"a": "alqtest/miami-night-call", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 1, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/delve", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 1, "looks": 0.5, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 1, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 1, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-cafe", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 1, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 1, "looks": 0.0, "useful": 0.0}
+{"a": "jdblackwell/tetris", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 2, "looks": 1.0, "useful": 0.0}
+{"a": "placq/reader", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 1.0, "useful": 1.0}
+{"a": "ssalentin/readeck", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 2, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/climbing", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 2, "looks": 0.0, "useful": 0.0}
+{"a": "blankplusblank/glass-happiness", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 2, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/warp-tube", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 2, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/lemmy", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 2, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/space-bounce", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 1.0, "useful": 1.0}
+{"a": "xonars/owl-guide", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 2, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/wanderlings", "b": "alqtest/miami-night-call", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 2, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/bastion", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 1.0, "useful": 0.5}
+{"a": "madness807/libre", "b": "simonschubert/sprocket-park", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/yoga", "b": "simonschubert/checkmate", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/idle-lemonade", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 2, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/couch", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 2, "looks": 0.0, "useful": 1.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/hn", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/pocket-links", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 2, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/runeclash", "b": "hirschnase/bandplan-dl", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 2, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 2, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/pixel-farm", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 2, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 2, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 2, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 2, "looks": 1.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "bekkenes/tintito", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/climbing", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 3, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "jdblackwell/tetris", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 3, "looks": 0.5, "useful": 0.5}
+{"a": "perminder-klair/pocket-blocks", "b": "blankplusblank/glass-happiness", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/idle-lemonade", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 3, "looks": 1.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/delve", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 3, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/crypto-market", "b": "placq/send-files", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 1.0, "useful": 1.0}
+{"a": "placq/reader", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 3, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/lemmy", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/night-owl", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.5, "useful": 1.0}
+{"a": "madness807/libre", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 3, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/warp-tube", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/yoga", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 1.0, "useful": 1.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/braincup", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 3, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/runeclash", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 3, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/gemblade", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 3, "looks": 0.0, "useful": 0.5}
+{"a": "ssalentin/readeck", "b": "simonschubert/climbing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.5}
+{"a": "jdblackwell/tetris", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/space-bounce", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "hirschnase/bandplan-dl", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "xonars/owl-guide", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pocket-links", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.0}
+{"a": "madness807/libre", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 4, "looks": 1.0, "useful": 0.5}
+{"a": "placq/reader", "b": "simonschubert/sprocket-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/pixel-farm", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 4, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/runeclash", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 4, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/couch", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 4, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/climbing", "b": "bekkenes/tintito", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "simonschubert/hn", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.0, "useful": 0.0}
+{"a": "placq/send-files", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "xonars/owl-guide", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/warp-tube", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 1.0}
+{"a": "jdblackwell/tetris", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/checkmate", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 1.0}
+{"a": "placq/reader", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 1.0}
+{"a": "hirschnase/bandplan-dl", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/braincup", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/lemmy", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 5, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/fireteam", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 5, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 0.5, "useful": 0.0}
+{"a": "madness807/libre", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/runeclash", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/mtg-cards", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/pixel-farm", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 5, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 5, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/bastion", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 5, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/climbing", "b": "placq/send-files", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/night-owl", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 6, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/space-bounce", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 6, "looks": 1.0, "useful": 0.0}
+{"a": "blankplusblank/glass-happiness", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 0.5}
+{"a": "jdblackwell/tetris", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/linux-commands", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/braincup", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/sky-raid", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 6, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/lemmy", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 6, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 6, "looks": 1.0, "useful": 0.5}
+{"a": "shafiqimtiaz/omagit", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lantern", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 6, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/bastion", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 6, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-pinball", "b": "simonschubert/pixel-farm", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 6, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/runeclash", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 6, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/climbing", "b": "jdblackwell/tetris", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 7, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "simonschubert/space-bounce", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 7, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 1.0, "useful": 0.5}
+{"a": "perminder-klair/solitaire", "b": "blankplusblank/glass-happiness", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/warp-tube", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 7, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pocket-links", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/braincup", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "simonschubert/lemmy", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 7, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "placq/reader", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lantern", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 0.5}
+{"a": "perminder-klair/pocket-blocks", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/runeclash", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "looks": 1.0, "useful": 0.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/pixel-farm", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 7, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/bastion", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/wildkin", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 7, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/climbing", "b": "perminder-klair/solitaire", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "jdblackwell/tetris", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "bekkenes/tintito", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "simonschubert/space-bounce", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "blankplusblank/glass-happiness", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "placq/send-files", "b": "placq/reader", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/lemmy", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 8, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "madness807/libre", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 8, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 8, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 8, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 8, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-cafe", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 8, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 8, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/gemblade", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 8, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/climbing", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 9, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "placq/send-files", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 9, "looks": 0.0, "useful": 0.5}
+{"a": "bekkenes/tintito", "b": "jdblackwell/tetris", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 9, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 9, "looks": 0.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/space-bounce", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 0.5, "useful": 0.0}
+{"a": "alqtest/miami-night-call", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/night-owl", "b": "simonschubert/hn", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/power-atlas", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pocket-links", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 9, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/delve", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 9, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 9, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 9, "looks": 1.0, "useful": 0.5}
+{"a": "madness807/libre", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 9, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/lantern", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 9, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 9, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 9, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/bastion", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 9, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/mtg-cards", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 9, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 9, "looks": 1.0, "useful": 0.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 9, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/climbing", "b": "ssalentin/koffan", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 10, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.0, "useful": 0.5}
+{"a": "bekkenes/tintito", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "blankplusblank/glass-happiness", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 10, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/warp-tube", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 10, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/lemmy", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 10, "looks": 0.0, "useful": 0.0}
+{"a": "placq/reader", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/kart-kingdom", "b": "madness807/libre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/delve", "b": "simonschubert/yoga", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 10, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/idle-lemonade", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 10, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/fireteam", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 10, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.0, "useful": 1.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/runeclash", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 10, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 10, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/climbing", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 11, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 0.5}
+{"a": "bekkenes/tintito", "b": "perminder-klair/solitaire", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 11, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 11, "looks": 1.0, "useful": 0.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 11, "looks": 1.0, "useful": 0.0}
+{"a": "jdblackwell/tetris", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 11, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/night-owl", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 11, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 11, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/pocket-blocks", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 11, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/lantern", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 11, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/bastion", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 11, "looks": 1.0, "useful": 0.5}
+{"a": "madness807/libre", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 11, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 11, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 11, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/climbing", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 12, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "ssalentin/koffan", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 1.0}
+{"a": "xonars/owl-guide", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 12, "looks": 0.5, "useful": 0.0}
+{"a": "placq/send-files", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 1.0}
+{"a": "blankplusblank/glass-happiness", "b": "simonschubert/hn", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 0.5, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/lemmy", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 12, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/checkmate", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 12, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/braincup", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 1.0}
+{"a": "madness807/libre", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 12, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/sprocket-park", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/lantern", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/pixel-pinball", "b": "simonschubert/bastion", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 12, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/runeclash", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/mtg-cards", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 1.0, "useful": 0.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 12, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/pixel-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 12, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/skyline-bay", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/space-bounce", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/pixel-fishing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/runeclash", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/yoga", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/skyline-bay", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 13, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/space-bounce", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 13, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/runeclash", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 13, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 13, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/yoga", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 13, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 13, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/night-owl", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/sky-raid", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "madness807/libre", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/cook", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "simonschubert/climbing", "ab": {"looks": "tie", "useful": "tie"}, "ba": {"looks": "tie", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 0.75}
+{"a": "ssalentin/cook", "b": "ssalentin/koffan", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.25}
+{"a": "ssalentin/cook", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/cook", "b": "simonschubert/hn", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "simonschubert/crypto-market", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "simonschubert/sprocket-park", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/cryptdeck", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 14, "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 14, "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/derelict", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "tie"}, "round": 14, "looks": 1.0, "useful": 0.25}
+{"a": "simonschubert/derelict", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/derelict", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/derelict", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/derelict", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/glider", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/glider", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/glider", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/glider", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/night-owl", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "madness807/libre", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/notes", "b": "placq/send-files", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "hirschnase/bandplan-dl", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "placq/reader", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/notes", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 14, "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "devbitx/number-slide", "b": "bekkenes/tintito", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "devbitx/number-slide", "b": "madness807/libre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "tie"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.25}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "madness807/libre", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/voxel-rally", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "tie"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 0.75}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/sky-raid", "ab": {"looks": "tie", "useful": "tie"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 0.75, "useful": 0.75}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 14, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 14, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/voxel-rally", "b": "madness807/libre", "ab": {"looks": "tie", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 14, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 0.5}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 14, "looks": 0.75, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 0.5}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 0.5}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 0.75}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 14, "looks": 0.0, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/couch", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 14, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 15, "looks": 1.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "ssalentin/koffan", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "placq/reader", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "madness807/libre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "simonschubert/notes", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "tie"}, "ba": {"looks": "B", "useful": "B"}, "round": 15, "looks": 1.0, "useful": 0.75}
+{"a": "cuggewii2-88/kosakata", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 15, "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/climbing", "ab": {"looks": "tie", "useful": "tie"}, "ba": {"looks": "B", "useful": "B"}, "round": 15, "looks": 0.75, "useful": 0.75}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/linux-commands", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/runeclash", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/notes", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 15, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "devbitx/number-slide", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 16, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 16, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "madness807/libre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 16, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 17, "looks": 1.0, "useful": 1.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/glider", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.5, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "alqtest/miami-night-call", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 17, "looks": 0.75, "useful": 1.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/pixel-cafe", "ab": {"looks": "tie", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.25, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 17, "looks": 1.0, "useful": 1.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 17, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 17, "looks": 1.0, "useful": 1.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/glider", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 17, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "alqtest/miami-night-call", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "tie"}, "round": 17, "looks": 1.0, "useful": 0.75}
+{"a": "dgtwt/color-relay", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 17, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 17, "looks": 1.0, "useful": 1.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 17, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 17, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "ghostonthe3rdfloor/drawer-settings", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 18, "looks": 1.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 18, "looks": 1.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 18, "looks": 1.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "simonschubert/hn", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "simonschubert/couch", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 18, "looks": 0.0, "useful": 1.0}
+{"a": "dgtwt/skilibre", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 18, "looks": 0.0, "useful": 1.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 18, "looks": 1.0, "useful": 1.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 18, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/air-hockey", "b": "alqtest/miami-night-call", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 18, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "tie"}, "round": 18, "looks": 0.5, "useful": 0.25}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 18, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 18, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 18, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 18, "looks": 0.0, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.5, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 18, "looks": 1.0, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.5}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 18, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "ssalentin/readeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "cuggewii2-88/kosakata", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "ssalentin/cook", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 19, "looks": 1.0, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 19, "looks": 1.0, "useful": 1.0}
+{"a": "dgtwt/skilibre", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "placq/send-files", "b": "ssalentin/koffan", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 0.5}
+{"a": "jdblackwell/tetris", "b": "dgtwt/twinmark", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/space-bounce", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/checkmate", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "blankplusblank/glass-happiness", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/yoga", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "dgtwt/color-relay", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 19, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.5}
+{"a": "madness807/libre", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 19, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 19, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 19, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/lantern", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "tie"}, "round": 19, "looks": 0.0, "useful": 0.75}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "tie"}, "round": 19, "looks": 0.0, "useful": 0.75}
+{"a": "simonschubert/runeclash", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 19, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/couch", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 19, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/cryptdeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/funfair", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 19, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "ssalentin/cook", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "ghostonthe3rdfloor/drawer-settings", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 1.0, "useful": 0.5}
+{"a": "dgtwt/skilibre", "b": "devbitx/number-slide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 1.0, "useful": 1.0}
+{"a": "cuggewii2-88/kosakata", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 1.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "simonschubert/space-bounce", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 20, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 20, "looks": 0.0, "useful": 0.0}
+{"a": "placq/send-files", "b": "jdblackwell/tetris", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 20, "looks": 0.0, "useful": 0.0}
+{"a": "blankplusblank/glass-happiness", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/solitaire", "b": "dgtwt/twinmark", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "dgtwt/color-relay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/warp-tube", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 20, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 20, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/glider", "b": "simonschubert/lemmy", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/hn", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/delve", "b": "simonschubert/pocket-links", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.5, "useful": 1.0}
+{"a": "placq/reader", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/pocket-blocks", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 0.5, "useful": 1.0}
+{"a": "madness807/libre", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lantern", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/sunset-heist", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 20, "looks": 1.0, "useful": 0.5}
+{"a": "simonschubert/gemblade", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 20, "looks": 0.0, "useful": 1.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 20, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 20, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/wildkin", "b": "simonschubert/funfair", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "tie"}, "round": 20, "looks": 0.0, "useful": 0.75}
+{"a": "zshadow168-hub/omarchy-real", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "ssalentin/cook", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "devbitx/number-slide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 21, "looks": 1.0, "useful": 1.0}
+{"a": "ssalentin/readeck", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 21, "looks": 1.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "cuggewii2-88/kosakata", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "alqtest/miami-night-call", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "placq/send-files", "b": "dgtwt/skilibre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "perminder-klair/solitaire", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "dgtwt/twinmark", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/checkmate", "b": "blankplusblank/glass-happiness", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 21, "looks": 1.0, "useful": 0.5}
+{"a": "jdblackwell/tetris", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "dgtwt/color-relay", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 21, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/night-owl", "b": "simonschubert/lemmy", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/hn", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "madness807/libre", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 21, "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/idle-lemonade", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/lantern", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/delve", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/runeclash", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 21, "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/sunset-heist", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/pixel-farm", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 21, "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/funfair", "b": "simonschubert/cryptdeck", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 21, "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "devbitx/number-slide", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 22, "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 22, "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 22, "looks": 0.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 22, "looks": 0.5, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "cuggewii2-88/kosakata", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 22, "looks": 1.0, "useful": 1.0}
+{"a": "placq/send-files", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 22, "looks": 0.0, "useful": 0.0}
+{"a": "xonars/owl-guide", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 22, "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/skilibre", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 22, "looks": 0.0, "useful": 1.0}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 22, "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 22, "looks": 1.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 22, "looks": 0.0, "useful": 1.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "devbitx/number-slide", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "bekkenes/tintito", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "dgtwt/skilibre", "ab": {"looks": "A", "useful": "tie"}, "ba": {"looks": "B", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.75}
+{"a": "placq/send-files", "b": "dgtwt/twinmark", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "xonars/owl-guide", "b": "cuggewii2-88/kosakata", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/warp-tube", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "ssalentin/koffan", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "dgtwt/color-relay", "b": "simonschubert/space-bounce", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "tie", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 0.75, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "jdblackwell/tetris", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/air-hockey", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "tie"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 0.25}
+{"a": "simonschubert/night-owl", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/delve", "b": "simonschubert/formula-1", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/pocket-blocks", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "madness807/libre", "b": "simonschubert/lantern", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/sunset-heist", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/runeclash", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/couch", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 23, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/pixel-farm", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 23, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "bekkenes/tintito", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.75}
+{"a": "zshadow168-hub/omarchy-real", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "xonars/owl-guide", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "cuggewii2-88/kosakata", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "dgtwt/color-relay", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "dgtwt/skilibre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/space-bounce", "b": "blankplusblank/glass-happiness", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "alqtest/miami-night-call", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/twinmark", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/braincup", "b": "simonschubert/hn", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.25}
+{"a": "simonschubert/power-atlas", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "tie"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.25}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/pocket-links", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/glider", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/delve", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/derelict", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/lantern", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "madness807/libre", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/gemblade", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 24, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/cryptdeck", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/pixel-farm", "ab": {"looks": "tie", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 24, "model": "claude-sonnet", "looks": 0.75, "useful": 0.0}
+{"a": "bashln/mahjong", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "dgtwt/color-relay", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "simonschubert/kart-kingdom", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 25, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "bashln/mahjong", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "bashln/mahjong", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 25, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "bashln/mahjong", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 25, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 26, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 26, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 26, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 26, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/islehold", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "tie"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 0.25}
+{"a": "simonschubert/islehold", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "aikudev/rail-rush", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/rail-rush", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/rail-rush", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 27, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 27, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/kart-kingdom", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/fireteam", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 28, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "vanyapoker/corsair", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 28, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 28, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "bekkenes/tintito", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "ssalentin/readeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "dgtwt/skilibre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "cuggewii2-88/kosakata", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "devbitx/number-slide", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "placq/send-files", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "xonars/owl-guide", "b": "dgtwt/twinmark", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "jdblackwell/tetris", "b": "blankplusblank/glass-happiness", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/space-bounce", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "dgtwt/color-relay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/warp-tube", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/checkmate", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "simonschubert/delve", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/ionfall", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/crypto-market", "b": "aikudev/rail-rush", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/islehold", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/braincup", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "placq/reader", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "bashln/mahjong", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "tie"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.25}
+{"a": "simonschubert/formula-1", "b": "simonschubert/sprocket-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "madness807/libre", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "simonschubert/lantern", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/mtg-cards", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "perminder-klair/pocket-blocks", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "vanyapoker/corsair", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/bastion", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/cryptdeck", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/notes", "b": "simonschubert/wildkin", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-farm", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 29, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "bekkenes/tintito", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "placq/send-files", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "devbitx/number-slide", "b": "ssalentin/readeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "cuggewii2-88/kosakata", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "dgtwt/skilibre", "b": "dgtwt/color-relay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "jdblackwell/tetris", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "blankplusblank/glass-happiness", "b": "dgtwt/twinmark", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "simonschubert/space-bounce", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/power-atlas", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/checkmate", "b": "simonschubert/islehold", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/pocket-links", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/kart-kingdom", "b": "shafiqimtiaz/omagit", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "aikudev/rail-rush", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/formula-1", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/delve", "b": "simonschubert/wanderlings", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/yoga", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sprocket-park", "b": "bashln/mahjong", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "placq/reader", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/pocket-blocks", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/lantern", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/mtg-cards", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "madness807/libre", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "vanyapoker/corsair", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/notes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 30, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/cryptdeck", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/couch", "b": "simonschubert/funfair", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 30, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "vanyapoker/corsair", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "tie", "useful": "A"}, "round": 31, "model": "claude-sonnet", "looks": 0.75, "useful": 0.0}
+{"a": "aikudev/block-rush", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "tie"}, "round": 31, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "aikudev/block-rush", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 31, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "aikudev/block-rush", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "simonschubert/islehold", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "aikudev/block-rush", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 31, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 32, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "serkonnet/full-screen-clock", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 32, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "serkonnet/full-screen-clock", "b": "dgtwt/color-relay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/checkmate", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/braincup", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/formula-1", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/lantern", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "serkonnet/full-screen-clock", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 32, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "zshadow168-hub/omarchy-real", "b": "dgtwt/skilibre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.75}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "serkonnet/full-screen-clock", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "ssalentin/readeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "bekkenes/tintito", "b": "dgtwt/twinmark", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "ghostonthe3rdfloor/wallpaper-cycle", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "cuggewii2-88/kosakata", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "ssalentin/koffan", "b": "simonschubert/hn", "ab": {"looks": "tie", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.25, "useful": 0.0}
+{"a": "simonschubert/warp-tube", "b": "dgtwt/color-relay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "jdblackwell/tetris", "b": "simonschubert/checkmate", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/linux-commands", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "hirschnase/bandplan-dl", "b": "simonschubert/pocket-links", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/idle-lemonade", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.75}
+{"a": "simonschubert/glider", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/formula-1", "b": "bashln/mahjong", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/derelict", "b": "simonschubert/snow-peak", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "madness807/libre", "b": "aikudev/rail-rush", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "perminder-klair/pocket-blocks", "b": "aikudev/block-rush", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/yoga", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fireteam", "b": "simonschubert/gemblade", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/sunset-heist", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "simonschubert/lantern", "b": "vanyapoker/corsair", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pixel-fishing", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/voxel-rally", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/pixel-farm", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/notes", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/cryptdeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.5, "useful": 0.5}
+{"a": "simonschubert/couch", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 33, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "zshadow168-hub/omarchy-real", "b": "cuggewii2-88/kosakata", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "placq/send-files", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "simonschubert/warp-tube", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "ssalentin/readeck", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "devbitx/number-slide", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.75}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "dgtwt/twinmark", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "bekkenes/tintito", "b": "dgtwt/skilibre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "ssalentin/koffan", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "serkonnet/full-screen-clock", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "alqtest/miami-night-call", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/space-bounce", "b": "simonschubert/checkmate", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "dgtwt/color-relay", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "blankplusblank/glass-happiness", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "simonschubert/air-hockey", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "perminder-klair/solitaire", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/wanderlings", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/delve", "b": "simonschubert/night-owl", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/hn", "b": "simonschubert/ionfall", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "shafiqimtiaz/omagit", "b": "simonschubert/crypto-market", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/formula-1", "ab": {"looks": "tie", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.75, "useful": 1.0}
+{"a": "simonschubert/islehold", "b": "simonschubert/yoga", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "madness807/libre", "b": "aikudev/block-rush", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "simonschubert/idle-lemonade", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/pixel-cafe", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/harbour-master", "b": "simonschubert/fireteam", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/lantern", "b": "simonschubert/sprocket-park", "ab": {"looks": "A", "useful": "tie"}, "ba": {"looks": "B", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.75}
+{"a": "simonschubert/pixel-fishing", "b": "bashln/mahjong", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "vanyapoker/corsair", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "tie"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.25}
+{"a": "simonschubert/runeclash", "b": "simonschubert/cryptdeck", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/mtg-cards", "b": "simonschubert/fox-lanes", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sky-raid", "b": "simonschubert/wildkin", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/bastion", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.75}
+{"a": "simonschubert/notes", "b": "simonschubert/pixel-park", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/voxel-rally", "b": "simonschubert/funfair", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 34, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "dgtwt/peg-pop-color-blindness-test", "b": "cuggewii2-88/kosakata", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/drawer-settings", "b": "serkonnet/full-screen-clock", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/cook", "b": "xonars/owl-guide", "ab": {"looks": "B", "useful": "tie"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.75}
+{"a": "devbitx/number-slide", "b": "placq/send-files", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "bekkenes/tintito", "b": "hirschnase/bandplan-dl", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.5}
+{"a": "ghostonthe3rdfloor/wallpaper-cycle", "b": "ssalentin/koffan", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ghostonthe3rdfloor/ollama", "b": "dgtwt/skilibre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "ssalentin/readeck", "b": "simonschubert/checkmate", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "blankplusblank/glass-happiness", "b": "dgtwt/color-relay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/space-bounce", "b": "dgtwt/twinmark", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "alqtest/miami-night-call", "b": "simonschubert/derelict", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/linux-commands", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/power-atlas", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/warp-tube", "b": "simonschubert/glider", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/air-hockey", "b": "perminder-klair/solitaire", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/braincup", "b": "placq/reader", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/pocket-links", "b": "simonschubert/yoga", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/kart-kingdom", "b": "simonschubert/crypto-market", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/wanderlings", "b": "bashln/mahjong", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "simonschubert/hn", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/ionfall", "b": "simonschubert/delve", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/idle-lemonade", "b": "simonschubert/night-owl", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "simonschubert/formula-1", "b": "perminder-klair/pocket-blocks", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "aikudev/rail-rush", "b": "simonschubert/fireteam", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.5, "useful": 1.0}
+{"a": "madness807/libre", "b": "simonschubert/islehold", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/lemmy", "b": "simonschubert/mtg-cards", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/snow-peak", "b": "vanyapoker/corsair", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/lantern", "b": "aikudev/block-rush", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/pixel-cafe", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sprocket-park", "b": "simonschubert/pixel-fishing", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/sunset-heist", "b": "simonschubert/couch", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/runeclash", "b": "simonschubert/funfair", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/gemblade", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "simonschubert/fox-lanes", "b": "simonschubert/cryptdeck", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 35, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "simonschubert/bastion", "b": "simonschubert/voxel-rally", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "simonschubert/pixel-park", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 35, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "hermes-os/die-trying", "b": "dgtwt/peg-pop-color-blindness-test", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 36, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "hermes-os/die-trying", "b": "jdblackwell/tetris", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/braincup", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/harbour-master", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "vanyapoker/corsair", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/sky-raid", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 36, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/wanderlings", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "hermes-os/die-trying", "b": "simonschubert/pixel-pinball", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 36, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}

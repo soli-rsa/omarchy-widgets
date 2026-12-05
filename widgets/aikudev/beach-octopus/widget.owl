@@ -1,0 +1,570 @@
+widget "Beach Octopus" {
+  size: 3x2
+  minSize: 2x2
+  padding: 0
+
+  meta {
+    owl: 23
+    description: "Pixel-art orange octopus on a transparent beach: creeps along the sand, dances to music, blows bubbles, waves, camouflages and naps in free time, and blinks or squirts ink on tap."
+    version: "1.5"
+    license: "MIT"
+    category: "pets"
+  }
+  requires { pacman: [] }
+
+  // Lightweight CPU budget: low fps while idle/bobbing, smooth boost on dance, crawl or ink.
+  fps: (moving || musicPlaying || inkUntil > gt || blinkUntil > gt) ? (modes.saver ? 10 : 18) : (modes.saver ? 5 : 10)
+
+  source modes = android.modes
+  source media = android.media
+
+  // Clock, autonomous movement & free-time behavior state
+  state gt = 0
+  state inited = false
+  state octoX = 150
+  state targetX = 150
+  state octoDir = 1         // 1 = facing right, -1 = facing left
+  state moving = false
+  state idleMode = "chill"  // "chill" | "bubble" | "wave" | "camo" | "nap"
+  state nextMoveAt = 2.4
+
+  // Click reaction state (blink or ink squirt)
+  state blinkUntil = -10
+  state nextAutoBlinkAt = 3.0
+  state inkUntil = -10
+  state inkAt = -10
+  state inkOriginX = 150
+  state inkDir = 1
+  state clickCount = 0
+
+  let musicPlaying = media != null && media.playing == true
+
+  // Orange palette mapped directly from the reference sprite's teal shades
+  let octoPal = {
+    k: #3D1606, // dark outline
+    d: #D14E0A, // darker orange shading
+    o: #FF7A18, // bright orange body
+    l: #FFA947, // light orange highlight
+    h: #FFF2C6, // glossy highlight pixels
+    e: #240B03, // dark eye
+    w: #FFFFFF  // white eye catchlight
+  }
+
+  // Sandy camouflage palette used briefly during free-time "camo" mode
+  let camoPal = {
+    k: #6E5124,
+    d: #C99F54,
+    o: #E8C57B,
+    l: #F7DEA1,
+    h: #FFF3D1,
+    e: #3B290E,
+    w: #FFFFFF
+  }
+
+  // 28x19 crawling octopus: slender side curls & tentacles hugging the sand flat
+  let frameIdle = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk......",
+    ".......klooooooooooodk......",
+    ".......koooooooooooodk......",
+    "..kk...kooewooooweoodk...kk.",
+    ".kllk..kooeeooooeeoodk..kllk",
+    ".kodk..koooooooooooodk..kdok",
+    ".kllk..klloooooooooodk..kllk",
+    "..kllk.klloooooooooodk.kllk.",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Idle bob pose: dome settles 1px lower while tentacles stay flat on the sand
+  let frameIdleBob = [
+    "............................",
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk......",
+    ".......klooooooooooodk......",
+    "..kk...koooooooooooodk...kk.",
+    ".kllk..kooewooooweoodk..kllk",
+    ".kodk..kooeeooooeeoodk..kdok",
+    ".kllk..klloooooooooodk..kllk",
+    "..kllk.klloooooooooodk.kllk.",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Crawling pose A: outer & lower tentacles ripple gently along the sand
+  let frameMoveA = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk......",
+    ".......klooooooooooodk......",
+    ".......koooooooooooodk......",
+    ".kk....kooewooooweoodk...kk.",
+    "kllk...kooeeooooeeoodk..kllk",
+    "kodk...koooooooooooodk..kdok",
+    ".kllk..klloooooooooodk..kllk",
+    "..kllk.klloooooooooodk.kllk.",
+    "...kllloooooooooooooodlllk..",
+    ".kkklloooollooooollooolllkk.",
+    "klllooolooolooolooololllllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddk.kddokddokkodkodd.kddk",
+    "..kkkk..kkkk.kk..kk.kkkk.kkk"
+  ]
+
+  // Crawling pose B: trailing tentacles pull forward along the sand
+  let frameMoveB = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk......",
+    ".......klooooooooooodk......",
+    ".......koooooooooooodk......",
+    "..kk...kooewooooweoodk....kk",
+    ".kllk..kooeeooooeeoodk...kll",
+    ".kodk..koooooooooooodk...kdo",
+    ".kllk..klloooooooooodk..kllk",
+    "..kllk.klloooooooooodk.kllk.",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkkk.",
+    ".klllloolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    "kdddk.kddokddokkodkoddk.kddk",
+    ".kkkk..kkkk.kk..kk.kkkk..kkk"
+  ]
+
+  // Blink pose: exact same sprite with eyes closed
+  let frameBlink = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk......",
+    ".......klooooooooooodk......",
+    ".......koooooooooooodk......",
+    "..kk...koooooooooooodk...kk.",
+    ".kllk..kookkoooookkodk..kllk",
+    ".kodk..koooooooooooodk..kdok",
+    ".kllk..klloooooooooodk..kllk",
+    "..kllk.klloooooooooodk.kllk.",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Dance pose A: happy eyes, left tentacle raised high to the music
+  let frameDanceA = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    "..kk...klhoooooooooodk......",
+    ".kllk..klooooooooooodk......",
+    ".kodk..koooooooooooodk......",
+    "..kllk.kookkoooookkodk......",
+    "...kllkkoooooooooooodk...kk.",
+    "....kllkoooooooooooodk..kllk",
+    ".....kkklloooooooooodk..kdok",
+    ".......klloooooooooodk..kllk",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Dance pose B: happy eyes, right tentacle raised high to the music
+  let frameDanceB = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk...kk.",
+    ".......klooooooooooodk..kllk",
+    ".......koooooooooooodk..kdok",
+    ".......kookkoooookkodk.kllk.",
+    "..kk...koooooooooooodkkllk..",
+    ".kllk..koooooooooooodkllk...",
+    ".kodk..klloooooooooodkkk....",
+    ".kllk..klloooooooooodk......",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Free-time friendly wave pose: right tentacle raised up while resting on sand
+  let frameWave = [
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk...kk.",
+    ".......klooooooooooodk..kllk",
+    ".......koooooooooooodk..kdok",
+    "..kk...kooewooooweoodk.kllk.",
+    ".kllk..kooeeooooeeoodkkllk..",
+    ".kodk..koooooooooooodkllk...",
+    ".kllk..klloooooooooodkkk....",
+    "..kllk.klloooooooooodk......",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Free-time cozy nap pose: settled 1px lower with eyes softly closed
+  let frameNap = [
+    "............................",
+    "...........kkkkkk...........",
+    ".........kkllllookk.........",
+    "........klhhlllloook........",
+    ".......klhhoooooooddk.......",
+    ".......klhoooooooooodk......",
+    ".......klhoooooooooodk......",
+    ".......klooooooooooodk......",
+    "..kk...koooooooooooodk...kk.",
+    ".kllk..kookkoooookkodk..kllk",
+    ".kodk..koooooooooooodk..kdok",
+    ".kllk..klloooooooooodk..kllk",
+    "..kllk.klloooooooooodk.kllk.",
+    "...kllloooooooooooooodlllk..",
+    "..kklloooollooooollooollkk..",
+    ".klllooolooolooolooolollllk.",
+    "kddookkllokllokkolkollkooddk",
+    ".kdddkkddokddokkodkodd.kddk.",
+    "..kkkk.kkkk.kk..kk.kkkk.kkk."
+  ]
+
+  // Pixel music note (6x6), tiny water bubble (3x3), and sleep z (4x4)
+  let noteArt = [
+    "...nnn",
+    "...n.n",
+    "...n..",
+    ".nnn..",
+    "nnnn..",
+    ".nn..."
+  ]
+  let bubbleArt = [
+    ".b.",
+    "b.b",
+    ".b."
+  ]
+  let zArt = [
+    "zzzz",
+    "..z.",
+    ".z..",
+    "zzzz"
+  ]
+
+  // Stepped pixel sun (9x9)
+  let sunArt = [
+    "...yyy...",
+    ".yyyyyyy.",
+    ".yyrrryy.",
+    "yyrrrrryy",
+    "yyrrrrryy",
+    "yyrrrrryy",
+    ".yyrrryy.",
+    ".yyyyyyy.",
+    "...yyy..."
+  ]
+  let sunPal = { r: #FFE45E, y: #FFAE34 }
+
+  // Beach shell (7x5)
+  let shellArt = [
+    "..ccc..",
+    ".clllc.",
+    "cclclcc",
+    "scscscs",
+    ".sssss."
+  ]
+  let shellPal = { c: #FFF2E3, l: #FFD4C4, s: #E38B7E }
+
+  // Tiny pixel crab (9x5)
+  let crabArt = [
+    "cc.....cc",
+    ".c.ccc.c.",
+    ".cwcccwc.",
+    ".ccccccc.",
+    "c.c.c.c.c"
+  ]
+  let crabPal = { c: #E34234, w: #FFFFFF }
+
+  // Ink cloud puff (6x5)
+  let inkArt = [
+    "..kk..",
+    ".kkkk.",
+    "kkkkkk",
+    ".kkkk.",
+    "..kk.."
+  ]
+
+  // Precomputed arena dimensions for hit-testing and sliding bounds
+  let arenaW = max(120, tileWidth ?? 297)
+  let arenaH = max(90, tileHeight ?? 197)
+  let tapPx = clamp(floor(min(arenaW, arenaH) / 42), 3, 5)
+  let tapOctoPx = clamp(floor(min(arenaW, arenaH) / 60), 3, 5)
+  let octoMargin = 16 * tapOctoPx
+
+  // Lightweight frame loop: advance clock, slide octopus, and trigger periodic auto-blinks
+  every frame {
+    gt = gt + dt
+
+    if !inited && tileWidth != null {
+      octoX = arenaW * 0.5
+      targetX = octoX
+      inited = true
+    }
+
+    if musicPlaying {
+      // Stop idle naps/camo immediately when music starts playing
+      if moving {
+        moving = false
+      }
+      if idleMode != "chill" {
+        idleMode = "chill"
+      }
+    } else if moving {
+      let dx = targetX - octoX
+      if abs(dx) <= 2.5 {
+        octoX = targetX
+        moving = false
+        idleMode = "chill"
+        nextMoveAt = gt + 2.2 + random() * 2.8
+      } else {
+        octoDir = dx >= 0 ? 1 : -1
+        octoX = clamp(octoX + sign(dx) * min(abs(dx), 16 * dt), octoMargin, arenaW - octoMargin)
+      }
+    } else if gt >= nextMoveAt {
+      let r = random()
+      if r < 0.42 {
+        // Slowly creep to a new spot on the sand
+        let span = max(24, arenaW - octoMargin * 2)
+        targetX = octoMargin + random() * span
+        if abs(targetX - octoX) > 12 {
+          octoDir = targetX >= octoX ? 1 : -1
+          moving = true
+          idleMode = "chill"
+        } else {
+          idleMode = "bubble"
+          nextMoveAt = gt + 2.6 + random() * 1.8
+        }
+      } else if r < 0.58 {
+        idleMode = "bubble"
+        nextMoveAt = gt + 2.8 + random() * 1.8
+      } else if r < 0.74 {
+        idleMode = "wave"
+        nextMoveAt = gt + 2.4 + random() * 1.6
+      } else if r < 0.88 {
+        idleMode = "camo"
+        nextMoveAt = gt + 2.8 + random() * 1.8
+      } else {
+        idleMode = "nap"
+        nextMoveAt = gt + 3.6 + random() * 2.4
+      }
+    }
+
+    if gt >= nextAutoBlinkAt && idleMode != "nap" && !musicPlaying {
+      blinkUntil = gt + 0.18
+      nextAutoBlinkAt = gt + 2.8 + random() * 3.6
+    }
+  }
+
+  // Transparent background — only sand + shoreline strip on land + stepped sun
+  Canvas {
+    fill: true
+
+    let px = clamp(floor(min(width, height) / 42), 3, 5)
+    let octoPx = clamp(floor(min(width, height) / 60), 3, 5)
+    let propPx = max(2, octoPx - 1)
+    let colsN = ceil(width / px)
+    let shoreY = height - 4 * px
+    let sandY = height - 2 * px
+
+    onTap: {
+      let tapSandY = arenaH - 2 * tapPx
+      let hitOcto = abs(x - octoX) <= 15 * tapOctoPx && y >= tapSandY - 22 * tapOctoPx && y <= tapSandY + 3 * tapOctoPx
+      if hitOcto {
+        clickCount = clickCount + 1
+        idleMode = "chill"
+        if (clickCount % 2 == 1 && random() < 0.7) || inkUntil > gt {
+          blinkUntil = gt + 0.30
+          haptic("light")
+        } else {
+          inkAt = gt
+          inkUntil = gt + 1.15
+          inkOriginX = octoX - octoDir * (12 * tapOctoPx)
+          inkDir = -octoDir
+          haptic("medium")
+        }
+      } else {
+        targetX = clamp(x, octoMargin, arenaW - octoMargin)
+        octoDir = targetX >= octoX ? 1 : -1
+        idleMode = "chill"
+        moving = true
+        haptic("light")
+      }
+    }
+
+    // Minimal corner brackets (matching cat widget style)
+    let tickCol = alpha(accent, 0.45)
+    rect(4, 4, 5, 1, fill: tickCol)
+    rect(4, 4, 1, 5, fill: tickCol)
+    rect(width - 9, 4, 5, 1, fill: tickCol)
+    rect(width - 5, 4, 1, 5, fill: tickCol)
+
+    // 1. Stepped pixel sun floating cleanly in upper-right transparent sky
+    sprite(sunArt, width - 10 * px, 2 * px, max(2, px - 1), palette: sunPal)
+
+    // 2. Blocky pixel shoreline waves shifting every few frames (only along land edge)
+    let waveStep = floor(gt * 2.2)
+    rect(0, shoreY, width, px, fill: alpha(#228CD4, 0.72))
+    for c in range(colsN) {
+      let wx = c * px
+      let crest = (c + waveStep) % 6 < 3 ? 1 : 0
+      if crest == 1 {
+        rect(wx, shoreY - px, px, px, fill: alpha(#48B5F5, 0.68))
+      }
+      if (c + waveStep + 1) % 6 < 2 {
+        rect(wx, shoreY, px, px, fill: alpha(#EBF9FF, 0.88))
+      }
+    }
+
+    // 3. Flat sand layers on land (wet shoreline strip + warm dry beach sand)
+    rect(0, shoreY + px, width, px, fill: #D8B470)
+    rect(0, sandY, width, px, fill: #F4D58D)
+    rect(0, sandY + px, width, px, fill: #E2BA6A)
+    for c in range(colsN) {
+      let sx = c * px
+      if (c + waveStep) % 5 == 0 {
+        rect(sx, shoreY + px, px, px, fill: #C69E57)
+      }
+      if c % 5 == 1 {
+        rect(sx, sandY, px, px, fill: #FFE4A6)
+      }
+      if c % 4 == 2 {
+        rect(sx, sandY + px, px, px, fill: #CFA352)
+      }
+    }
+
+    // 4. Shells & tiny pixel crab resting cleanly on the sand strip
+    sprite(shellArt, 2 * px, sandY - 4 * propPx, propPx, palette: shellPal)
+    sprite(shellArt, width - 5 * px, sandY - 4 * propPx, propPx, palette: shellPal)
+
+    let crabStep = floor(gt * 1.4) % 6
+    let crabShift = (crabStep < 3 ? crabStep : 5 - crabStep) * propPx
+    let crabX = floor((width * 0.68) / propPx) * propPx + crabShift
+    let crabY = sandY - 4 * propPx
+    sprite(crabArt, crabX, crabY, propPx, palette: crabPal)
+
+    // 5. Ink squirt cloud (chunky dark pixel puffs shooting backward)
+    if inkUntil > gt {
+      let ip = clamp((gt - inkAt) / 1.15, 0, 1)
+      let inkX = floor((inkOriginX + inkDir * ip * (8 * octoPx)) / octoPx) * octoPx
+      let inkY = floor((sandY - 10 * octoPx - sin(ip * 3.14159) * (3 * octoPx)) / octoPx) * octoPx
+      let inkAlpha = 1.0 - ip * 0.85
+      sprite(inkArt, inkX - 3 * octoPx, inkY, octoPx, palette: {k: alpha(#1E2233, inkAlpha)})
+      rect(inkX + inkDir * (5 * octoPx), inkY + 2 * octoPx, octoPx, octoPx, fill: alpha(#1E2233, inkAlpha))
+      rect(inkX + inkDir * (3 * octoPx), inkY - octoPx, octoPx, octoPx, fill: alpha(#303852, inkAlpha))
+    }
+
+    // 6. Crawling, dancing & free-time octopus (tentacles stay anchored along the sand)
+    let isDancing = musicPlaying && inkUntil <= gt
+    let danceFlip = isDancing ? (floor(gt * 2.2) % 2 == 0 ? 1 : -1) : octoDir
+    let dancePose = floor(gt * 4.4) % 2 == 0 ? frameDanceA : frameDanceB
+    let moveWiggle = floor(gt * 3.5) % 2 == 0 ? frameMoveA : frameMoveB
+    let idlePose = idleMode == "nap"
+      ? frameNap
+      : (idleMode == "wave"
+        ? (floor(gt * 3.2) % 2 == 0 ? frameWave : frameIdle)
+        : (idleMode == "camo"
+          ? frameIdleBob
+          : ((floor(gt * 2.2) % 2 == 0) ? frameIdle : frameIdleBob)))
+
+    let activeOcto = (blinkUntil > gt)
+      ? frameBlink
+      : (isDancing ? dancePose : (moving ? moveWiggle : idlePose))
+    let activePal = (!isDancing && !moving && idleMode == "camo") ? camoPal : octoPal
+
+    let drawX = floor(octoX / octoPx) * octoPx
+    let drawY = sandY - 18 * octoPx
+
+    // Crisp pixel shadow on the sand right under his tentacles
+    rect(drawX - 11 * octoPx, sandY, 22 * octoPx, octoPx, fill: alpha(#8C6530, 0.45))
+
+    if danceFlip < 0 {
+      scale(-1, 1, drawX, drawY) {
+        sprite(activeOcto, drawX - 14 * octoPx, drawY, octoPx, palette: activePal)
+      }
+    } else {
+      sprite(activeOcto, drawX - 14 * octoPx, drawY, octoPx, palette: activePal)
+    }
+
+    // Floating pixel music notes while dancing to music
+    if isDancing {
+      let nPx = max(2, floor(octoPx * 0.65))
+      for i in range(3) {
+        let np = (gt * 0.65 + i * 0.33) % 1
+        let nx = drawX + (i - 1) * (8 * octoPx) + sin(np * 6.28 + i) * 4
+        let ny = drawY - 2 * octoPx - np * (10 * octoPx)
+        let nCol = i == 0 ? cyan : (i == 1 ? yellow : #FF7A18)
+        sprite(noteArt, floor(nx), floor(ny), nPx, palette: {n: alpha(nCol, 1 - np * 0.85)})
+      }
+    }
+
+    // Free-time bubbles rising gently above the octopus
+    if !isDancing && !moving && idleMode == "bubble" {
+      let bPx = max(2, floor(octoPx * 0.6))
+      for i in range(2) {
+        let bp = (gt * 0.55 + i * 0.5) % 1
+        let bx = drawX + (i == 0 ? -4 : 5) * octoPx + sin(bp * 5 + i) * 2
+        let by = drawY - octoPx - bp * (9 * octoPx)
+        sprite(bubbleArt, floor(bx), floor(by), bPx, palette: {b: alpha(#B8F2FF, 1 - bp * 0.8)})
+      }
+    }
+
+    // Free-time sleepy Zzz while napping
+    if !isDancing && !moving && idleMode == "nap" {
+      let zPx = max(2, floor(octoPx * 0.55))
+      for i in range(2) {
+        let zp = (gt * 0.45 + i * 0.5) % 1
+        let zx = drawX + 5 * octoPx + zp * (4 * octoPx)
+        let zy = drawY + 2 * octoPx - zp * (8 * octoPx)
+        sprite(zArt, floor(zx), floor(zy), zPx, palette: {z: alpha(foreground, 0.75 * (1 - zp))})
+      }
+    }
+  }
+}

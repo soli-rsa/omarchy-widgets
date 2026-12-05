@@ -7,7 +7,7 @@ widget "Weather-pixel" {
   padding: 8
   // Pixel-art weather icons animate from time; keep the frame rate low.
   fps: 4
-  meta { description: "Pixel weather tile: current conditions, 24h/3-day forecasts, sun and moon. / Tile de clima pixel: condição atual, previsões de 24 h/3 dias, sol e lua."; version: "1.13"; license: "MIT"; category: "world"; owl: 27 }
+  meta { description: "Pixel weather tile: current conditions, 24h/3-day forecasts, sun and moon."; version: "1.13.1"; license: "MIT"; category: "world"; owl: 27 }
 
   // What it says, in the phone's language where it has a set. wttr names the sky and the moon in English, and
   // its own Indonesian misses newer conditions, so other languages name them from wttr's codes.

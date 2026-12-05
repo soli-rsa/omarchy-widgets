@@ -1,0 +1,8 @@
+# The store's preview (scripts/store-previews.sh): room 6, mid-jump between the swinging saws.
+still = true; best = [8.42,11.36,19.05,27.4,16.9,0,0,0,0,0]; deaths = 47; stains = [[{"x":5.9,"y":20.4,"s":12}],[{"x":6.4,"y":20.6,"s":40},{"x":7.2,"y":12.1,"s":77}],[{"x":3.6,"y":7.5,"s":301},{"x":8.7,"y":7.5,"s":18},{"x":4.4,"y":19.5,"s":222},{"x":11.2,"y":19.5,"s":9}],[{"x":5.3,"y":20.3,"s":5},{"x":9.2,"y":20.2,"s":91},{"x":9.4,"y":14.2,"s":640},{"x":5.9,"y":14.3,"s":133},{"x":8.1,"y":9.2,"s":58},{"x":8.4,"y":3.2,"s":707}],[{"x":4.9,"y":20.5,"s":66},{"x":6.5,"y":13.1,"s":404},{"x":8.5,"y":7.0,"s":250}],[{"x":7.9,"y":20.4,"s":211},{"x":6.3,"y":16.3,"s":87},{"x":9.1,"y":10.4,"s":512},{"x":4.7,"y":10.5,"s":64}],[],[],[],[]]; mode = "play"; room = 5; px = 10.1; py = 9.75; vx = 5.5; vy = -9; ground = false; facing = 1; wdir = 0; gt = 20; rt = 6.4; enterAt = 0; deadAt = -1; landAt = -10; running = false; parts = []
+# The rooms: five cleared, with their best times and where you died.
+mode = "rooms"
+# Room 4: over a saw on the way up.
+mode = "play"; room = 3; px = 6.5; py = 12.7; vx = -6; vy = 3; facing = -1; rt = 9.87; gt = 31
+# Paused.
+mode = "pause"

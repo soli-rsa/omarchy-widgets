@@ -1,0 +1,612 @@
+widget "spider" {
+  meta { owl: 21; description: "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."; version: "1.4.1"; license: "MIT"; category: "fun" }
+  size: 6x2
+  minSize: 3x2
+  padding: 0
+
+  // Everything lives in the tile, so there is nothing to install. The only source is the phone's modes,
+  // for fewer frames while the battery saver is on, and a shorter nap timer.
+  source modes = android.modes
+
+  // Left alone, it nods off after a couple of minutes (half a minute in battery saver) and wakes on a
+  // double tap. A sleeping pet needs one frame a second; walking and the pounce are worth more, and the
+  // jump is short.
+  let sleepAfter = modes.saver ? 30 : 120
+  fps: asleep ? 1 : mode == "jump" ? 60 : mode == "walk" || mode == "hunt" || mode == "crouch" || mode == "display" ? 30 : modes.saver ? 5 : 12
+
+  strings {
+    en { hint: "tap to drop a fly"; hunt: "stalking…"; pounce: "pounce!"; eat: "yum…"; flee: "eek!"; sleep: "zzz… double-tap to wake"; wake: "one more tap…"; groom: "grooming…"; scout: "looking around…"; display: "courting…"; stretch: "stretching…" }
+    ru { hint: "коснись — урони муху"; hunt: "охота…"; pounce: "прыжок!"; eat: "ням…"; flee: "ой!"; sleep: "zzz… двойной тап — разбудить"; wake: "ещё раз…"; groom: "чистится…"; scout: "оглядывается…"; display: "ухаживает…"; stretch: "потягивается…" }
+  }
+
+  // The spider's whole life: world position, camera, direction and mood. `t` is its own clock, so a pause
+  // in the animation doesn't make it jump in its sleep. `wx`/`camX` are in pixels: the camera follows the
+  // spider, so the background scrolls and it never reaches the tile edge.
+  state t = 0
+  state wx = 220
+  state camX = 0
+  state camInit = false
+  state dir = 1
+  state mode = "idle"
+  state modeT = 0
+  state wait = 0.8
+  state targetWX = 320
+  state flyOn = false
+  state flyWX = 420
+  state flyY = 0.62
+  state jumpFromWX = 220
+  state jumpToWX = 220
+  state jumpDur = 0.44
+  state jumpPeak = 0.2
+  state jumpKind = ""
+  state ateAt = -100
+  state tapAt = -100
+  state tapX = 0.5
+  state tapY = 0.6
+  // Sleep: `sinceTap` counts seconds (in `every 1s`) and doubles as the double-tap window once asleep.
+  state asleep = false
+  state sinceTap = 0
+  state wakeHint = false
+  // Extra behavior: occasional grooming, looking around, startled hops, and a small mood cycle.
+  state groom = 0
+  state lookAround = 0
+
+  // The peacock palette depends only on the theme, so mix it once here instead of on every frame.
+  // `feetX`/`feetFar` are static too. Everything else in the Canvas depends on time or the tile's size.
+  let back = mix(blue, background, 0.42)
+  let belly = mix(cyan, back, 0.40)
+  let legC = mix(cyan, back, 0.30)
+  let shade = mix(blue, background, 0.68)
+  let fuzz = mix(orange, bright_yellow, 0.30)
+  let cream = mix(foreground, background, 0.08)
+  let legPale = mix(cream, legC, 0.30)
+  let eye = mix(background, foreground, 0.16)
+  let pupil = mix(background, foreground, 0.05)
+  let band = mix(orange, bright_red, 0.25)
+  let glint = mix(white, bright_cyan, 0.15)
+  // Where the eight feet land, back to front.
+  let feetX = [-0.95, -0.62, 0.50, 0.90]
+  let feetFar = [-0.78, -0.48, 0.34, 0.72]
+
+  // Fixed scenery and hair directions, worked out once: the per-frame loops below only place
+  // them. The original file ran 60-odd trig and hash calls on every frame for these.
+  let pebbles = range(6).map(i => {x: hash(i, 21), y: hash(i, 22), r: 0.016 + hash(i, 23) * 0.024})
+  let grass = range(9).map(i => {x: hash(i, 31), h: 0.06 + hash(i, 32) * 0.14, lean: (hash(i, 33) - 0.5) * 0.12, c: 0.34 + hash(i, 34) * 0.22, p: i})
+  let speckles = range(4).map(i => {x: hash(i, 71) - 0.5, y: hash(i, 72) - 0.5, r: 0.008 + hash(i, 73) * 0.010})
+  let abdomenHair = range(8).map(i => {c: cos(pi + (i + 1) / 9 * pi), s: sin(pi + (i + 1) / 9 * pi)})
+  let headFuzz = range(5).map(i => {c: cos(pi + (i + 1) / 6 * pi), s: sin(pi + (i + 1) / 6 * pi)})
+  let headTop = range(3).map(i => {c: cos(-0.6 + i * 0.35), s: sin(-0.6 + i * 0.35), j: hash(i, 81)})
+  let chelHair = range(3).map(i => {c: cos(0.9 + i * 0.35), s: sin(0.9 + i * 0.35)})
+
+  // A little meadow depth behind the spider: reeds with seed heads, two low shrubs and three
+  // flowers. Everything is precomputed, drawn with lines and circles only, and kept faint so
+  // the spider stays the thing you see first. `p` is how much each one follows the camera.
+  let reeds = range(8).map(i => {x: hash(i, 91), h: 0.16 + hash(i, 92) * 0.26, lean: (hash(i, 93) - 0.5) * 0.10, a: 0.12 + hash(i, 94) * 0.12, p: 0.35 + hash(i, 95) * 0.20, head: i % 3 == 0})
+  let shrubs = range(2).map(i => {x: hash(i, 101), r: 0.045 + hash(i, 102) * 0.035, p: 0.45 + hash(i, 103) * 0.10})
+  let flowers = range(3).map(i => {x: hash(i, 111), h: 0.10 + hash(i, 112) * 0.16, lean: (hash(i, 113) - 0.5) * 0.08, p: 0.55 + hash(i, 114) * 0.10, c: i == 0 ? accent : i == 1 ? orange : cyan})
+
+  // Colors that mix colors already mixed above are static too.
+  let sheen = alpha(mix(belly, glint, 0.30), 0.40)
+  let chelC = mix(fuzz, background, 0.30)
+  let pedicelC = alpha(background, 0.45)
+  let bushFar = alpha(mix(green, background, 0.55), 0.25)
+  let bushNear = alpha(mix(green, background, 0.38), 0.28)
+  let bushBlue = alpha(mix(cyan, background, 0.62), 0.20)
+
+  // Real seconds since the last tap: it falls asleep after `sleepAfter`, and once asleep the same counter
+  // tells a double tap from a single one. It runs at 1 Hz, and no node reads it while awake, so it redraws nothing.
+  every 1s {
+    sinceTap = sinceTap + 1
+    if wakeHint && sinceTap > 2 { wakeHint = false }
+    if !asleep && (mode == "idle" || mode == "walk") && sinceTap >= sleepAfter {
+      asleep = true
+      mode = "idle"
+      modeT = t
+    }
+  }
+
+  // A tiny state machine, moved by dt so it keeps its speed at any frame rate. Coordinates are in world
+  // pixels: the camera follows the spider, so it can wander forever without hitting the tile edge.
+  every frame {
+    t = t + dt
+    let w = tileWidth ?? 540
+    let camTarget = wx - w * 0.50
+    if camInit {
+      // Same time constant at 12, 30 or 60 fps, so a change of frame rate doesn't make the
+      // background lurch: `dt * 60` keeps the old 0.10 at 60 fps.
+      camX = lerp(camX, camTarget, 1 - pow(0.90, dt * 60))
+    } else {
+      camX = wx - w * 0.45
+      camInit = true
+    }
+
+    if !asleep {
+      // Landing: a caught fly becomes dinner, anything else goes back to looking around.
+      if mode == "jump" && t - modeT >= jumpDur {
+        wx = jumpToWX
+        modeT = t
+        if jumpKind == "fly" {
+          flyOn = false
+          ateAt = t
+          mode = "eat"
+        } else {
+          mode = "idle"
+          wait = jumpKind == "flee" ? random(0.3, 0.9) : random(0.5, 1.8)
+        }
+      }
+
+      if mode == "eat" && t - modeT > 1.3 {
+        mode = random() < 0.32 ? "display" : "idle"
+        modeT = t
+        wait = random(0.7, 2.0)
+      }
+
+      if mode == "groom" && t - modeT > groom {
+        mode = "idle"
+        modeT = t
+        wait = random(0.6, 1.8)
+      }
+
+      if mode == "scout" && t - modeT > lookAround {
+        mode = "idle"
+        modeT = t
+        wait = random(0.4, 1.4)
+      }
+
+      if mode == "display" && t - modeT > 1.8 {
+        mode = "idle"
+        modeT = t
+        wait = random(0.7, 1.8)
+      }
+
+      if mode == "stretch" && t - modeT > 0.9 {
+        mode = "idle"
+        modeT = t
+        wait = random(0.3, 0.9)
+      }
+
+      // With a fly around, hunting beats everything else: turn, stalk, crouch, pounce.
+      if flyOn && mode != "jump" && mode != "eat" && mode != "groom" {
+        let dx = flyWX - wx
+        dir = dx >= 0 ? 1 : -1
+        if mode == "crouch" {
+          if t - modeT > 0.34 {
+            jumpFromWX = wx
+            jumpToWX = flyWX
+            jumpDur = 0.34 + clamp(abs(flyWX - wx) / 420, 0, 0.45)
+            jumpPeak = clamp(0.90 - flyY + 0.08, 0.18, 0.52)
+            jumpKind = "fly"
+            mode = "jump"
+            modeT = t
+          }
+        } else if abs(dx) > 18 {
+          mode = "hunt"
+          wx = wx + dir * 78 * dt
+        } else {
+          mode = "crouch"
+          modeT = t
+        }
+      } else if !flyOn && (mode == "idle" || mode == "walk") {
+        // No fly: wander, look around, groom, and now and then hop.
+        if mode == "walk" {
+          let dx = targetWX - wx
+          dir = dx >= 0 ? 1 : -1
+          if abs(dx) < 4 {
+            mode = "idle"
+            modeT = t
+            wait = random(0.6, 2.2)
+          } else {
+            wx = wx + dir * (42 + 18 * sin(t * 0.7)) * dt
+          }
+        } else {
+          wait = wait - dt
+          if wait <= 0 {
+            modeT = t
+            let r = random()
+            if r < 0.36 {
+              targetWX = wx + (random() < 0.5 ? -1 : 1) * random(50, 150)
+              mode = "walk"
+              wait = 999
+            } else if r < 0.52 {
+              dir = random() < 0.5 ? -1 : 1
+              mode = "scout"
+              lookAround = random(0.7, 1.8)
+            } else if r < 0.64 {
+              dir = random() < 0.5 ? -1 : 1
+              mode = "groom"
+              groom = random(1.0, 2.2)
+            } else if r < 0.72 {
+              dir = random() < 0.5 ? -1 : 1
+              mode = "display"
+            } else if r < 0.86 {
+              dir = random() < 0.5 ? -1 : 1
+              wait = random(0.8, 2.4)
+            } else {
+              jumpFromWX = wx
+              jumpToWX = wx + (random() < 0.5 ? -1 : 1) * random(35, 90)
+              jumpDur = 0.38 + random() * 0.12
+              jumpPeak = 0.12 + random() * 0.08
+              jumpKind = "hop"
+              mode = "jump"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  Box {
+    align: top
+    Canvas {
+      fill: true
+      ripple: false
+
+      // Asleep, a double tap wakes it; awake, a tap on the spider startles it and a tap anywhere else drops
+      // a fly for it to stalk. Taps are converted to world coordinates so the scrolling world feels natural.
+      onTap: {
+        let fx = clamp(x / (tileWidth ?? 540), 0, 1)
+        let fy = clamp(y / (tileHeight ?? 180), 0, 1)
+        let worldTapX = x + camX
+        tapX = fx
+        tapY = fy
+        tapAt = t
+
+        if asleep {
+          if sinceTap <= 1 {
+            asleep = false
+            sinceTap = 0
+            wakeHint = false
+            mode = "stretch"
+            modeT = t
+            wait = random(0.3, 0.9)
+            dir = worldTapX >= wx ? 1 : -1
+            haptic()
+          } else {
+            sinceTap = 0
+            wakeHint = true
+            haptic()
+          }
+        } else if abs(worldTapX - wx) < (tileWidth ?? 540) * 0.055 && fy > 0.40 && mode != "jump" {
+          sinceTap = 0
+          jumpFromWX = wx
+          jumpToWX = wx + (worldTapX > wx ? -1 : 1) * random(55, 120)
+          jumpDur = 0.42
+          jumpPeak = 0.24
+          jumpKind = "flee"
+          mode = "jump"
+          modeT = t
+          haptic()
+        } else {
+          sinceTap = 0
+          flyOn = true
+          flyWX = worldTapX
+          flyY = clamp(fy, 0.32, 0.78)
+          if mode == "idle" || mode == "walk" || mode == "scout" || mode == "groom" {
+            mode = "hunt"
+            modeT = t
+            wait = 999
+          }
+          haptic()
+        }
+      }
+
+      // The spider's size follows the tile, not the grid, so a narrow tile still fits it.
+      let u = clamp(min(width * 0.22, height * 0.60), 26, 96)
+      let groundY = height - max(9, height * 0.11)
+
+      // Camera follows the spider through the world. camX is smoothed in `every frame`.
+      let cam = camX
+
+      // Where it shows: in the air for a pounce, on the ground otherwise.
+      let jumpP = mode == "jump" ? clamp((t - modeT) / jumpDur, 0, 1) : 0
+      let air = mode == "jump" ? 4 * jumpPeak * height * jumpP * (1 - jumpP) : 0
+      let dispWX = mode == "jump" ? lerp(jumpFromWX, jumpToWX, jumpP) : wx
+      let face = mode == "jump" ? (jumpToWX >= jumpFromWX ? 1 : -1) : dir
+
+      let walking = mode == "walk" || mode == "hunt"
+      let crouch = mode == "crouch" ? clamp((t - modeT) / 0.34, 0, 1) : 0
+      let groomAmt = mode == "groom" ? (1 - abs(sin((t - modeT) * 3.2))) : 0
+      let scoutTurn = mode == "scout" ? sin((t - modeT) * 2.6) : 0
+      let displayAmt = mode == "display" ? sin(clamp((t - modeT) / 1.8, 0, 1) * pi) : 0
+      let stretchAmt = mode == "stretch" ? sin(clamp((t - modeT) / 0.9, 0, 1) * pi) : 0
+      let bob = walking ? abs(sin(t * 9)) * u * 0.025 : sin(t * 1.7) * u * (asleep ? 0.010 : 0.015)
+      let bx = dispWX - camX
+      // Asleep, it settles lower on its legs; courting, it lifts its front; waking, it stretches up.
+      let by = groundY - u * (asleep ? 0.22 : 0.33) - air - bob + crouch * u * 0.065 - displayAmt * u * 0.12 + stretchAmt * u * 0.03
+
+      // A well-fed spider's abdomen stretches for a while.
+      let fat = clamp(1 - (t - ateAt) / 14, 0, 1)
+
+      // Ground: a soft band, scrolling pebbles and grass so the spider can wander without hitting edges.
+      rect(0, groundY, width, max(0, height - groundY), fill: linear(0, groundY, 0, height, [alpha(surface, 0.50), alpha(background, 0)]))
+      rect(0, groundY, width, max(1, u * 0.035), fill: alpha(border, 0.60))
+
+      let worldW = max(width, 760)
+      for p in pebbles {
+        let wxp = (p.x * worldW - camX) % worldW
+        let rx = wxp - 30
+        let ry = groundY + u * (0.03 + p.y * 0.05)
+        circle(rx, ry, u * p.r, fill: alpha(muted, 0.28))
+      }
+
+      // Background meadow: reeds, shrubs and flowers behind the spider, on a slower parallax so
+      // they sit further back. Muted and low-contrast; the spider draws over all of them.
+      for r in reeds {
+        let rx = (r.x * worldW - camX * r.p) % worldW - 30
+        let tipX = rx + r.lean * u
+        let tipY = groundY - u * r.h
+        line(rx, groundY + u * 0.02, tipX, tipY, stroke: alpha(green, r.a), width: max(1, u * 0.010), cap: round)
+        if r.head { circle(tipX, tipY, u * 0.014, fill: alpha(fuzz, r.a + 0.10)) }
+      }
+      for s in shrubs {
+        let sx = (s.x * worldW - camX * s.p) % worldW - 30
+        circle(sx, groundY - u * 0.07, u * s.r, fill: bushFar)
+        circle(sx + u * s.r * 0.8, groundY - u * 0.04, u * s.r * 0.75, fill: bushNear)
+        circle(sx - u * s.r * 0.7, groundY - u * 0.03, u * s.r * 0.65, fill: bushBlue)
+      }
+      for f in flowers {
+        let fx = (f.x * worldW - camX * f.p) % worldW - 30
+        let tipX = fx + f.lean * u
+        let tipY = groundY - u * f.h
+        line(fx, groundY + u * 0.02, tipX, tipY, stroke: alpha(green, 0.32), width: max(1, u * 0.009), cap: round)
+        circle(tipX, tipY, u * 0.024, fill: alpha(f.c, 0.55))
+        circle(tipX, tipY, u * 0.009, fill: alpha(bright_yellow, 0.65))
+      }
+
+      // Its shadow on the ground, smaller while it is in the air. A squashed circle is the same
+      // oval as the old 16-point outline, without rebuilding the point list every frame.
+      let sh = 1 - clamp(air / (height * 0.55), 0, 0.75)
+      scale(1, 0.09 / 0.52, bx, groundY + u * 0.055) { circle(bx, groundY + u * 0.055, u * 0.52 * sh, fill: alpha(black, 0.16 * sh)) }
+
+      // Mirroring around its middle draws it facing the way it walks, while all legs stay one piece.
+      scale(face, 1, bx, by) {
+        // The legs go behind the body, so its outline stays clean: the far side first, darker and shorter.
+        for k in range(4) {
+          let hx = bx + (-0.04 + k * 0.09) * u
+          let hy = by + 0.07 * u - (mode == "jump" ? 0.02 * u : 0)
+          let rawX = bx + feetFar[k] * u
+          let ph = t * 8 + k * 2.1 + 2.5
+          let step = walking ? sin(ph) * 0.085 * u : 0
+          let lift = walking ? max(0, sin(ph + 1.4)) * 0.085 * u : 0
+          let spread = crouch * 0.05 * u * (rawX >= hx ? 1 : -1)
+          let restX = mode == "jump" ? lerp(rawX + step, hx, 0.42) : rawX + step + spread
+          let restY = mode == "jump" ? by + 0.20 * u : groundY - lift
+          // Asleep, the feet pull in under the body.
+          let footX = lerp(restX, hx, asleep ? 0.55 : 0)
+          let footY = lerp(restY, hy + 0.10 * u, asleep ? 0.55 : 0)
+          let kneeX = (hx + footX) / 2 + (footX - hx) * 0.34
+          let kneeY = min(hy, footY) - u * (mode == "jump" ? 0.20 : asleep ? 0.20 : 0.34)
+          // A real leg is three parts: the femur reaches up, the tibia comes down, the tarsus
+          // steps to the foot, with a joint at each bend.
+          let ankleX = lerp(kneeX, footX, 0.58) + (footX - hx) * 0.06
+          let ankleY = lerp(kneeY, footY, 0.62)
+          // One stroked path per leg instead of three: at tile size the joint dots carry the bends.
+          path([[hx, hy], [kneeX, kneeY], [ankleX, ankleY], [footX, footY]], closed: false, stroke: mix(shade, belly, 0.28), width: u * 0.036, cap: round)
+          circle(kneeX, kneeY, u * 0.034, fill: shade)
+        }
+
+        // The near-side legs, thicker, lighter and a little further out.
+        for k in range(4) {
+          let hx = bx + (-0.02 + k * 0.09) * u
+          let hy = by + 0.10 * u
+          let rawX = bx + feetX[k] * u
+          let ph = t * 8 + k * 2.1
+          let step = walking ? sin(ph) * 0.10 * u : 0
+          let lift = walking ? max(0, sin(ph + 1.4)) * 0.10 * u : 0
+          let spread = crouch * 0.07 * u * (rawX >= hx ? 1 : -1)
+          let groomLift = mode == "groom" && k == 3 ? groomAmt * u * 0.16 : 0
+          let groomIn = mode == "groom" && k == 3 ? groomAmt * u * 0.20 : 0
+          let wave = mode == "display" && k >= 2 ? displayAmt * (0.5 + 0.5 * sin(t * 14 + k)) : 0
+          let waveLift = wave * u * 0.16
+          let waveOut = wave * u * 0.10
+          let stretchOut = mode == "stretch" ? stretchAmt * u * 0.07 : 0
+          let restX = mode == "jump" ? lerp(rawX + step, hx, 0.35) : rawX + step + spread - groomIn + waveOut + stretchOut
+          let restY = mode == "jump" ? by + 0.22 * u : groundY - lift - groomLift - waveLift
+          let footX = lerp(restX, hx, asleep ? 0.62 : 0)
+          let footY = lerp(restY, hy + 0.14 * u, asleep ? 0.62 : 0)
+          let kneeX = (hx + footX) / 2 + (footX - hx) * 0.34
+          let kneeY = min(hy, footY) - u * (mode == "jump" ? 0.23 : asleep ? 0.22 : 0.37)
+          let ankleX = lerp(kneeX, footX, 0.58) + (footX - hx) * 0.06
+          let ankleY = lerp(kneeY, footY, 0.62)
+          // Two paths per leg, the lower one paler, with dots at the joints: the old three
+          // segments, foot hairs and fuzz cost about ten calls a leg.
+          path([[hx, hy], [kneeX, kneeY], [ankleX, ankleY]], closed: false, stroke: legC, width: u * 0.052, cap: round)
+          line(ankleX, ankleY, footX, footY, stroke: legPale, width: u * 0.028, cap: round)
+          circle(kneeX, kneeY, u * 0.040, fill: legC)
+          circle(ankleX, ankleY, u * 0.023, fill: legPale)
+          circle(footX, footY, u * 0.026, fill: shade)
+        }
+
+        // Abdomen: a soft gradient gives it volume; a hot peacock band, pale chevrons and cyan
+        // flank stripes make the species read even when the tile is small.
+        let acx = bx - 0.32 * u
+        let acy = by + 0.02 * u - displayAmt * u * 0.14
+        let arx = 0.34 * u * (1 + fat * 0.10 + displayAmt * 0.05)
+        let ary = 0.26 * u * (1 + fat * 0.10)
+        // The abdomen and its sheen are the same ovals as before, drawn as squashed circles:
+        // no 20-point point list or radial shader to build on every frame.
+        scale(1, ary / arx, acx, acy) {
+          circle(acx, acy, arx, fill: back)
+          circle(acx - 0.06 * u, acy - 0.07 * u, arx * 0.52, fill: alpha(mix(belly, glint, 0.30), 0.40))
+        }
+        for h in abdomenHair {
+          let ex = acx + arx * h.c
+          let ey = acy + ary * h.s
+          line(ex, ey, ex + h.c * 0.06 * u, ey + h.s * 0.09 * u, stroke: fuzz, width: u * 0.018, cap: round)
+        }
+        // Dusting of pale speckles over the flanks.
+        for s in speckles {
+          let sx = acx + s.x * arx * 1.40
+          let sy = acy + s.y * ary * 1.40
+          circle(sx, sy, u * s.r, fill: alpha(glint, 0.45))
+        }
+        // The peacock band: a hot orange teardrop down the middle, edged in pale cream.
+        scale(1, (ary * 0.64) / (arx * 0.30), acx - 0.02 * u, acy - 0.05 * u) {
+          circle(acx - 0.02 * u, acy - 0.05 * u, arx * 0.30, fill: band)
+        }
+        line(acx - 0.02 * u, acy - 0.13 * u, acx - 0.02 * u, acy + 0.09 * u, stroke: alpha(glint, 0.22), width: u * 0.030, cap: round)
+        path([[acx - 0.13 * u, acy - 0.16 * u], [acx - 0.15 * u, acy - 0.02 * u], [acx - 0.13 * u, acy + 0.12 * u]], closed: false, stroke: alpha(cream, 0.60), width: u * 0.022, cap: round)
+        path([[acx + 0.09 * u, acy - 0.16 * u], [acx + 0.11 * u, acy - 0.02 * u], [acx + 0.09 * u, acy + 0.12 * u]], closed: false, stroke: alpha(cream, 0.60), width: u * 0.022, cap: round)
+        // Blue flashes along the sides.
+        for s in range(2) {
+          let sx = acx + (s == 0 ? -0.80 : 0.80) * arx
+          path([[sx, acy - 0.13 * u], [sx + (s == 0 ? -0.02 : 0.02) * u, acy], [sx, acy + 0.13 * u]], closed: false, stroke: alpha(bright_cyan, 0.55), width: u * 0.026, cap: round)
+        }
+        // Two chevrons pointing forward, like a real jumping spider's white markings.
+        path([[acx - 0.16 * u, acy - 0.13 * u], [acx - 0.04 * u, acy - 0.20 * u], [acx + 0.08 * u, acy - 0.13 * u]], closed: false, stroke: cream, width: u * 0.035, cap: round)
+        path([[acx - 0.14 * u, acy + 0.01 * u], [acx - 0.02 * u, acy - 0.07 * u], [acx + 0.10 * u, acy + 0.01 * u]], closed: false, stroke: alpha(cream, 0.65), width: u * 0.030, cap: round)
+        line(acx + 0.20 * u, acy - 0.16 * u, acx + 0.30 * u, acy - 0.19 * u, stroke: fuzz, width: u * 0.020, cap: round)
+        // A few longer setae off the top edge.
+        for i in range(3) {
+          let hx2 = acx + (i / 2 - 0.5) * 0.26 * u
+          let hy2 = acy - ary * 0.94
+          line(hx2, hy2, hx2 + (hash(i, 74) - 0.5) * u * 0.03, hy2 - u * 0.035, stroke: alpha(fuzz, 0.55), width: max(1, u * 0.010), cap: round)
+        }
+        // Spinnerets at the back, and the dark pedicel where the two body parts meet.
+        line(acx - arx * 0.98, acy + 0.03 * u, acx - arx * 1.10, acy + 0.07 * u, stroke: shade, width: u * 0.020, cap: round)
+        line(acx - arx * 0.98, acy + 0.06 * u, acx - arx * 1.08, acy + 0.12 * u, stroke: shade, width: u * 0.016, cap: round)
+        circle(bx - 0.03 * u, by + 0.04 * u, 0.10 * u, fill: pedicelC)
+
+        // Cephalothorax: a flat body with the same highlight circles, a darker eye bank, its
+        // own fuzz, and the chelicerae below the front eyes.
+        let hcx = bx + 0.19 * u
+        let hcy = by + 0.00 * u
+        circle(hcx, hcy, 0.24 * u, fill: back)
+        circle(hcx - 0.06 * u, hcy - 0.07 * u, 0.16 * u, fill: sheen)
+        circle(hcx + 0.07 * u, hcy - 0.05 * u, 0.15 * u, fill: alpha(shade, 0.30))
+        for h in headFuzz {
+          line(hcx + 0.23 * u * h.c, hcy + 0.23 * u * h.s, hcx + 0.29 * u * h.c, hcy + 0.32 * u * h.s, stroke: fuzz, width: u * 0.016, cap: round)
+        }
+        for h in headTop {
+          let hx2 = hcx + 0.16 * u * h.c
+          let hy2 = hcy - 0.20 * u - 0.02 * u * h.s
+          line(hx2, hy2, hx2 + (h.j - 0.5) * u * 0.04, hy2 - u * 0.04, stroke: alpha(fuzz, 0.55), width: max(1, u * 0.011), cap: round)
+        }
+        // Chelicerae under the face, fuzzy, each ending in a dark fang.
+        let chx = bx + 0.30 * u
+        let chy = by + 0.10 * u
+        scale(1, 0.105 / 0.075, chx, chy) { circle(chx, chy, 0.075 * u, fill: chelC) }
+        for h in chelHair {
+          line(chx + 0.055 * u * h.c, chy + 0.09 * u * h.s, chx + 0.085 * u * h.c, chy + 0.13 * u * h.s, stroke: alpha(cream, 0.55), width: max(1, u * 0.010), cap: round)
+        }
+        line(chx + 0.01 * u, chy + 0.085 * u, chx + 0.035 * u, chy + 0.17 * u, stroke: pupil, width: u * 0.020, cap: round)
+
+        // Eight eyes. From the side the near four read clearly: the big front eye, a medium one
+        // above it, a smaller one on top and the smallest at the back; the far side's show only
+        // as slivers over the head's rim. They go on last, over the legs, so the face always reads.
+        let lookX = flyOn ? (flyWX - dispWX) : (sin(t * 0.55) * u * 2.2 + face * u + scoutTurn * u * 1.8)
+        let lookY = flyOn && mode != "eat" ? flyY * height - by : sin(t * 0.8) * u * 0.7
+        let lx = clamp(lookX * face / (u * 3), -1, 1)
+        let ly = clamp(lookY / (u * 3), -0.8, 0.8)
+        // Asleep, the eyes stay shut.
+        let blink = asleep || (t + 0.6) % 4.7 < 0.13
+        let eyes = [
+          {x: bx + 0.315 * u, y: by - 0.035 * u, r: 0.105 * u},
+          {x: bx + 0.205 * u, y: by - 0.120 * u, r: 0.060 * u},
+          {x: bx + 0.090 * u, y: by - 0.170 * u, r: 0.048 * u},
+          {x: bx + 0.010 * u, y: by - 0.075 * u, r: 0.036 * u}
+        ]
+        for e in eyes {
+          circle(e.x, e.y, e.r * 1.22, fill: mix(back, background, 0.30))
+          circle(e.x, e.y, e.r, fill: eye)
+          if blink {
+            line(e.x - e.r, e.y, e.x + e.r, e.y, stroke: back, width: e.r * 1.3, cap: round)
+          } else {
+            circle(e.x + lx * e.r * 0.34, e.y + ly * e.r * 0.34, e.r * 0.54, fill: pupil)
+            circle(e.x + lx * e.r * 0.34 - e.r * 0.17, e.y + ly * e.r * 0.34 - e.r * 0.17, e.r * 0.16, fill: glint)
+          }
+        }
+        // The far side's two eyes, just peeking over the top of the head.
+        for e in [
+          {x: bx + 0.165 * u, y: by - 0.215 * u, r: 0.030 * u},
+          {x: bx + 0.275 * u, y: by - 0.190 * u, r: 0.026 * u}
+        ] {
+          circle(e.x, e.y, e.r, fill: alpha(pupil, 0.60))
+          circle(e.x - e.r * 0.30, e.y - e.r * 0.30, e.r * 0.35, fill: alpha(glint, 0.55))
+        }
+
+        // Pedipalps in front of the face, twitching, faster while it chews or courts.
+        let chew = mode == "eat" ? sin(t * 18) * 0.02 * u : sin(t * 2.7 + displayAmt * 6) * (0.012 + displayAmt * 0.020) * u
+        line(bx + 0.32 * u, by + 0.12 * u, bx + 0.42 * u, by + 0.20 * u + chew, stroke: fuzz, width: u * 0.045, cap: round)
+        line(bx + 0.32 * u, by + 0.15 * u, bx + 0.40 * u, by + 0.25 * u - chew, stroke: fuzz, width: u * 0.040, cap: round)
+        circle(bx + 0.42 * u, by + 0.20 * u + chew, u * 0.028, fill: belly)
+        circle(bx + 0.40 * u, by + 0.25 * u - chew, u * 0.024, fill: belly)
+      }
+
+      // Zzz: three little letters drift up from its head and fade, a fresh one every few seconds.
+      if asleep {
+        let z0 = (sinceTap % 4) / 4
+        for i in range(2) {
+          let zp = (z0 + i / 2) % 1
+          let zx = bx + 0.46 * u + zp * 0.28 * u
+          let zy = by - 0.42 * u - zp * 0.52 * u
+          let zs = u * (0.05 + 0.03 * zp)
+          let zc = alpha(foreground, max(0, sin(zp * pi)) * 0.45)
+          let zw = max(1, u * 0.012)
+          line(zx, zy, zx + zs, zy, stroke: zc, width: zw, cap: round)
+          line(zx + zs, zy, zx, zy + zs, stroke: zc, width: zw, cap: round)
+          line(zx, zy + zs, zx + zs, zy + zs, stroke: zc, width: zw, cap: round)
+        }
+      }
+
+      // A ripple where the finger touched, but not while asleep: the first tap only wakes it.
+      let tapP = clamp((t - tapAt) / 0.7, 0, 1)
+      if !asleep && tapP < 1 {
+        circle(tapX * width, tapY * height, u * (0.10 + tapP * 0.55), stroke: alpha(accent, (1 - tapP) * 0.55), width: 1.5)
+      }
+
+      // The fly: buzzing in place in world space, then pulled into its mouth during a pounce, then chewed.
+      let eating = mode == "eat"
+      let eatP = eating ? clamp((t - modeT) / 1.3, 0, 1) : 0
+      let catchP = mode == "jump" && jumpKind == "fly" ? clamp((jumpP - 0.62) / 0.38, 0, 1) : 0
+      let mouthX = bx + face * 0.40 * u
+      let mouthY = by + 0.16 * u
+      let flySX = flyWX - camX + sin(t * 2.6) * u * 0.10
+      let flySY = flyY * height + sin(t * 3.9) * u * 0.08
+      let fwx = eating ? mouthX : lerp(flySX, mouthX, catchP)
+      let fwy = eating ? mouthY : lerp(flySY, mouthY, catchP)
+      let fr = u * 0.13 * (1 - eatP * 0.8)
+      if flyOn || eating || (mode == "jump" && jumpKind == "fly") {
+        let flap = abs(sin(t * 34)) * 0.5 + 0.5
+        circle(fwx - fr * 0.35, fwy - fr * 0.85, fr * 0.85 * flap, fill: alpha(foreground, 0.22))
+        circle(fwx + fr * 0.35, fwy - fr * 0.85, fr * 0.85 * flap, fill: alpha(foreground, 0.22))
+        circle(fwx, fwy, fr, fill: pupil)
+        circle(fwx + fr * 0.10, fwy - fr * 0.20, fr * 0.34, fill: alpha(red, 0.85))
+        line(fwx - fr * 0.5, fwy + fr * 0.4, fwx - fr * 0.8, fwy + fr * 0.9, stroke: pupil, width: max(1, u * 0.012), cap: round)
+        line(fwx + fr * 0.1, fwy + fr * 0.7, fwx + fr * 0.2, fwy + fr * 1.2, stroke: pupil, width: max(1, u * 0.012), cap: round)
+      }
+
+      // A few blades of grass in front, scrolling with the world so the spider is down in its little meadow.
+      for g in grass {
+        let gx = (g.x * worldW - camX) % worldW - 30
+        let gh = u * g.h
+        let lean = g.lean * u + sin(t * 0.7 + g.p) * u * 0.008
+        line(gx, groundY + u * 0.02, gx + lean, groundY - gh, stroke: alpha(green, g.c), width: max(1, u * 0.018), cap: round)
+        line(gx + lean * 0.55, groundY - gh * 0.55, gx + lean * 1.5 + u * 0.025, groundY - gh * 0.85, stroke: alpha(green, 0.26), width: max(1, u * 0.014), cap: round)
+      }
+
+    }
+
+    Text {
+      font: mono
+      style: small
+      color: muted
+      align: center
+      fill: width
+      padding: [8, 6, 8, 0]
+      maxLines: 1
+      // Sleep comes first, so the hint says how to wake it; a narrow tile still gets the short version.
+      text: asleep ? (wakeHint ? str.wake : str.sleep)
+        : (tileWidth ?? 540) < 280 ?(flyOn ? str.hunt : str.hint)
+        : mode == "eat" ? str.eat
+        : mode == "jump" && jumpKind == "fly" ? str.pounce
+        : mode == "jump" && jumpKind == "flee" ? str.flee
+        : mode == "groom" ? str.groom
+        : mode == "scout" ? str.scout
+        : mode == "display" ? str.display
+        : mode == "stretch" ? str.stretch
+        : flyOn ? str.hunt
+        : str.hint
+    }
+  }
+}
