@@ -1,0 +1,715 @@
+// 8-bit dialer face: the pinned contact (or the number being typed) on top with CALL and SMS, buttons for the
+// phone's contacts and dialer apps under it, a keypad below. The card's + picks a contact to pin from a searchable
+// list, and once one is pinned it turns into ... to pick another; three typed digits suggest a contact whose
+// number has them. A typed number that isn't a
+// contact turns the contacts button into SAVE, which offers to add it. Calls go through the phone's default dialer
+// (straight away once calling is allowed), SMS opens the default messaging app on that number.
+face "pixel dialer" {
+  meta { owl: 29; description: "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"; version: "1.4"; license: "MIT"; category: "productivity" }
+  page: -1
+
+  source c = android.calls
+  source apps = android.apps
+  // seconds, for the cursor's blink and to keep a double tap from placing two calls
+  source tick = clock every 1s
+
+  state digits = ""          // typed on the keypad
+  state pinNo = "" persist   // the number pinned to the card for quick dialing
+  state down = ""            // the key held down, drawn pushed in
+  state callAt = 0
+  state askedAt = 0
+  state picking = false      // the contact list for pinning is open
+  state q = ""               // its search
+  state openId = ""          // the contact in it whose numbers are unfolded
+  state favsOpen = false     // the list of starred contacts is open
+
+  let FONT = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let INK = #1a1c2c
+  let CREAM = #fff1e8
+  let AV = [#ff004d, #ffa300, #ffec27, #00e436, #29adff, #83769c, #ff77a8, #ab5236]
+  let LETTERS = {"2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ", "0": "+"}
+
+  // the phone's contacts and dialer apps: the usual ones, else a system app by its name
+  let CONTACT_PKGS = ["com.google.android.contacts", "com.samsung.android.app.contacts", "com.android.contacts", "com.oneplus.contacts", "com.huawei.contacts", "com.hihonor.contacts", "com.coloros.contacts", "com.oplus.contacts", "org.fossify.contacts", "com.simplemobiletools.contacts.pro"]
+  let PHONE_PKGS = ["com.google.android.dialer", "com.samsung.android.dialer", "com.android.dialer", "com.oneplus.dialer", "com.huawei.contacts", "com.coloros.phonemanager", "com.oplus.dialer", "org.fossify.phone", "com.simplemobiletools.dialer"]
+  let own = (apps ?? []).filter(a => a.profile == null)
+  let contactsApp = own.find(a => contains(CONTACT_PKGS, a.package)) ?? own.find(a => a.system && (contains(lower(a.name), "contact") || contains(lower(a.name), "контакт")))
+  let phoneApp = own.find(a => contains(PHONE_PKGS, a.package)) ?? own.find(a => a.system && (contains(lower(a.name), "phone") || contains(lower(a.name), "dialer") || contains(lower(a.name), "телефон")))
+
+  // a = body, o = ink lines (or the plus on SAVE)
+  let PHONE = """
+.aa........
+aaaa.......
+aaaa.......
+aaa........
+.aa........
+.aaa.......
+..aaa......
+...aaaa.aa.
+....aaaaaaa
+......aaaaa
+.......aaa.
+"""
+  let MAIL = """
+ooooooooooooo
+ooaaaaaaaaaoo
+oaoaaaaaaaoao
+oaaoaaaaaoaao
+oaaaoaaaoaaao
+oaaaaoooaaaao
+oaaaaaaaaaaao
+oaaaaaaaaaaao
+ooooooooooooo
+"""
+  let PERSON = """
+...aaaaa...
+..aaaaaaa..
+..aaaaaaa..
+..aaaaaaa..
+...aaaaa...
+...........
+.aaaaaaaaa.
+aaaaaaaaaaa
+aaaaaaaaaaa
+aaaaaaaaaaa
+"""
+  let ADD = """
+..aaaaa......
+.aaaaaaa.....
+.aaaaaaa..o..
+.aaaaaaa..o..
+..aaaaa.ooooo
+..........o..
+aaaaaaaaa.o..
+aaaaaaaaa....
+aaaaaaaaa....
+aaaaaaaaa....
+"""
+  let DIAL = """
+aaa.aaa.aaa
+aaa.aaa.aaa
+...........
+aaa.aaa.aaa
+aaa.aaa.aaa
+...........
+aaa.aaa.aaa
+aaa.aaa.aaa
+...........
+....aaa....
+....aaa....
+"""
+  let PLUS = """
+...aaa...
+...aaa...
+...aaa...
+aaaaaaaaa
+aaaaaaaaa
+aaaaaaaaa
+...aaa...
+...aaa...
+...aaa...
+"""
+  let STAR = """
+....a....
+....a....
+...aaa...
+aaaaaaaaa
+.aaaaaaa.
+..aaaaa..
+..aa.aa..
+.aa...aa.
+.a.....a.
+"""
+  let DOTS = """
+aaa.aaa.aaa
+aaa.aaa.aaa
+aaa.aaa.aaa
+"""
+  let BACK = """
+...aaaaaaaaa
+..aa.......a
+.aa..a...a.a
+aa....a.a..a
+a......a...a
+aa....a.a..a
+.aa..a...a.a
+..aa.......a
+...aaaaaaaaa
+"""
+
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let granted = c.contactsGranted ?? false
+  let people = c.contacts ?? []
+  let typing = digits != ""
+  // the number on the card: the one being typed, else the pinned one
+  let target = typing ? digits : pinNo
+  let isPinned = target != "" && target == pinNo
+  let tdig = replace(target, "+", "")
+  // a contact with that number; the last 7 digits match, so +374… and 0… find the same one
+  let tail = len(tdig) >= 7 ? sub(tdig, len(tdig) - 7, len(tdig)) : tdig
+  let known = len(tdig) < 3 ? null : people.find(p => p.dial.any(d => d == target || (len(tdig) >= 7 && endsWith(d, tail))))
+  let dialNo = target != "" ? target : null
+  let plain = dialNo != null && !contains(dialNo, "*") && !contains(dialNo, "#")
+  // a typed number that isn't a contact: the contacts button offers to save it
+  let unknown = typing && plain && len(tdig) >= 3 && known == null
+  // three digits or more that aren't a contact's number yet: a contact whose number has them, to pick with a tap
+  let sugg = typing && known == null && len(tdig) >= 3 ? people.find(p => p.dial.any(d => contains(d, tdig))) : null
+  let suggNo = sugg != null ? (sugg.dial.find(d => contains(d, tdig)) ?? sugg.dial[0]) : ""
+  let title = known != null ? known.name : (typing ? "NEW NUMBER" : (isPinned ? "PINNED" : "NO CONTACT"))
+  let shown = target != "" ? target : "tap + to pin one"
+  // the picker's list: everyone, or those matching the search, by name or by number once it's digits
+  let favs = people.filter(p => p.starred)
+  let qt = trim(q)
+  let qDigits = replace(replace(replace(replace(qt, " ", ""), "+", ""), "-", ""), "(", "")
+  let byNumber = qt != "" && match(qDigits, "^([0-9]+)$") != null
+  let found = qt == "" ? people : (byNumber ? people.filter(p => p.dial.any(d => contains(d, qDigits))) : rank(people, qt))
+  let dialing = tick - callAt < 3
+  let asking = tick - askedAt < 3
+  let blink = floor(tick) % 2 == 0
+  let dispW = (wide ? (tileWidth ?? 800) / 2 : (tileWidth ?? 400)) - 120
+  let dfs = clamp(floor(dispW / max(len(digits) + 1, 10)), 8, 20)
+
+  // An 8-bit raised block: ink outline with cut corners, light top-left, shade bottom-right; pushed in while held.
+  component Bevel(tone, pushed = false) {
+    Canvas {
+      let p = 3
+      let hi = pushed ? mix(tone, #000000, 0.35) : mix(tone, #ffffff, 0.28)
+      let lo = pushed ? mix(tone, #ffffff, 0.2) : mix(tone, #000000, 0.38)
+      rect(p, 0, width - 2 * p, p, color: INK)
+      rect(p, height - p, width - 2 * p, p, color: INK)
+      rect(0, p, p, height - 2 * p, color: INK)
+      rect(width - p, p, p, height - 2 * p, color: INK)
+      rect(p, p, width - 2 * p, height - 2 * p, color: pushed ? mix(tone, #000000, 0.12) : tone)
+      rect(p, p, width - 2 * p, p, color: hi)
+      rect(p, 2 * p, p, height - 4 * p, color: hi)
+      rect(p, height - 2 * p, width - 2 * p, p, color: lo)
+      rect(width - 2 * p, 2 * p, p, height - 4 * p, color: lo)
+    }
+  }
+
+  // A contact's block: its initial on a color of its own.
+  component Avatar(name, id, s = 52) {
+    Canvas {
+      size: s
+      let p = max(2, floor(s / 20))
+      let tone = id == "" ? mix(muted, background, 0.3) : mix(AV[min(7, floor(hash(id) * 8))], background, 0.22)
+      let ini = name == "" ? "?" : upper(sub(name, 0, 1))
+      let fs = floor(s * 0.38)
+      let o = 2 * p
+      let w = s - 2 * o
+      rect(o + p, o, w - 2 * p, p, color: INK)
+      rect(o + p, o + w - p, w - 2 * p, p, color: INK)
+      rect(o, o + p, p, w - 2 * p, color: INK)
+      rect(o + w - p, o + p, p, w - 2 * p, color: INK)
+      rect(o + p, o + p, w - 2 * p, w - 2 * p, color: tone)
+      rect(o + p, o + p, w - 2 * p, p, color: mix(tone, #ffffff, 0.3))
+      rect(o + p, o + w - 2 * p, w - 2 * p, p, color: mix(tone, #000000, 0.35))
+      text(ini, s / 2 + p, s / 2 + p, size: fs, align: center, color: INK, font: FONT)
+      text(ini, s / 2, s / 2, size: fs, align: center, color: CREAM, font: FONT)
+    }
+  }
+
+  // CALL, SMS, CONTACTS (SAVE) or DIALER: a pixel icon and a word on a raised block.
+  component Btn(id, tone, label, art, ok, plus = INK) {
+    Box {
+      weight: 1
+      height: 52
+      onPress: { if ok { down = id } }
+      onRelease: down = ""
+      onTap: {
+        if ok {
+          if id == "call" {
+            if !dialing {
+              haptic()
+              callAt = tick
+              calls("call", dialNo)
+              digits = ""
+            }
+          } else if id == "sms" {
+            haptic()
+            url("sms:" + enc(dialNo))
+            digits = ""
+          } else if id == "contacts" {
+            haptic()
+            if typing && plain {
+              // the contact with that number, or Android's offer to add a number it doesn't know
+              calls("contact", known ?? digits)
+            } else if contactsApp != null {
+              open(contactsApp.key)
+            } else {
+              url("content://contacts/people/")
+            }
+          } else {
+            haptic()
+            if typing {
+              url("tel:" + enc(digits))
+            } else if phoneApp != null {
+              open(phoneApp.key)
+            } else {
+              url("tel:")
+            }
+          }
+        }
+      }
+      Bevel { tone: ok ? tone : mix(tone, background, 0.7); pushed: down == id }
+      Canvas {
+        let ip = 2
+        let fs = 12
+        let sh = down == id ? 2 : 0
+        let aw = 13 * ip
+        let x0 = round((width - aw - 10 - len(label) * fs) / 2) + sh
+        let y0 = round(height / 2 - 5 * ip) + sh
+        sprite(art, x0 + ip, y0 + ip, ip, palette: {a: INK, o: INK})
+        sprite(art, x0, y0, ip, palette: {a: ok ? CREAM : muted, o: plus})
+        text(label, x0 + aw + 10 + 2, height / 2 + sh + 2, size: fs, color: INK, font: FONT)
+        text(label, x0 + aw + 10, height / 2 + sh, size: fs, color: ok ? CREAM : muted, font: FONT)
+      }
+    }
+  }
+
+  // A keypad key; held, 0 types +.
+  component Key(k) {
+    Box {
+      weight: 1
+      fill: height
+      onPress: down = "k" + k
+      onRelease: down = ""
+      onTap: { haptic("light"); digits = sub("${digits}${k}", 0, 24) }
+      onLongPress: { haptic("light"); digits = sub("${digits}${k == "0" ? "+" : k}", 0, 24) }
+      Bevel { tone: mix(background, foreground, 0.12); pushed: down == "k" + k }
+      Canvas {
+        let sh = down == "k" + k ? 2 : 0
+        let sub2 = get(LETTERS, k, "")
+        let fs = floor(clamp(height * 0.3, 12, 22))
+        let ky = sub2 == "" ? height / 2 : height * 0.42
+        text(k, width / 2 + sh + 2, ky + sh + 2, size: fs, align: center, color: INK, font: FONT)
+        text(k, width / 2 + sh, ky + sh, size: fs, align: center, color: foreground, font: FONT)
+        if sub2 != "" {
+          text(sub2, width / 2 + sh, height * 0.74 + sh, size: floor(clamp(height * 0.11, 6, 9)), align: center, color: muted, font: FONT)
+        }
+      }
+    }
+  }
+
+  // The number being typed, or the last one called, with CALL and SMS. Before contacts are allowed, a tap here
+  // asks for them, so typed numbers show their names; a long press opens the contact.
+  component Card() {
+    Box {
+      fill: width
+      background: alpha(background, 0.75)
+      frost: 1
+      border: 3
+      borderColor: INK
+      Column {
+        fill: width
+        padding: 14
+        gap: 12
+        Row {
+          fill: width
+          gap: 12
+          align: center
+          onTap: { if !granted && !asking { haptic(); askedAt = tick; calls("request") } }
+          onLongPress: { if known != null { calls("contact", known) } }
+          Avatar { name: known != null ? known.name : (target != "" ? "#" : "?"); id: known != null ? known.contact : ""; s: 64 }
+          Column {
+            weight: 1
+            gap: 8
+            Text { text: title; font: FONT; fontSize: 13; maxLines: 2; color: foreground }
+            Text { text: !granted && asking ? "asking..." : shown; font: FONT; fontSize: 9; color: !granted && target == "" ? accent : muted; maxLines: 1 }
+            if sugg != null {
+              // a contact whose number has the digits typed: a tap puts its number in, to call or pin
+              Box {
+                padding: [0, 4]
+                onTap: { haptic("light"); digits = suggNo }
+                Text { text: "> ${sugg.name}?"; font: FONT; fontSize: 9; color: accent; maxLines: 1 }
+              }
+            }
+          }
+          // + picks a contact to pin while none is; once one is, ... picks another (or unpins)
+          Box {
+            width: 48
+            height: 48
+            onPress: down = "pin"
+            onRelease: down = ""
+            onTap: { haptic(); picking = true; q = ""; openId = "" }
+            Bevel { tone: pinNo != "" ? mix(background, foreground, 0.16) : mix(yellow, background, 0.25); pushed: down == "pin" }
+            Canvas {
+              let sh = down == "pin" ? 2 : 0
+              let art = pinNo != "" ? DOTS : PLUS
+              let aw = pinNo != "" ? 22 : 18
+              let ah = pinNo != "" ? 6 : 18
+              let x0 = round(width / 2 - aw / 2) + sh
+              let y0 = round(height / 2 - ah / 2) + sh
+              sprite(art, x0 + 2, y0 + 2, 2, palette: {a: INK})
+              sprite(art, x0, y0, 2, palette: {a: CREAM})
+            }
+          }
+        }
+        Row {
+          fill: width
+          gap: 10
+          Btn { id: "call"; tone: mix(green, background, 0.15); label: "CALL"; art: PHONE; ok: dialNo != null && !dialing }
+          Btn { id: "sms"; tone: mix(blue, background, 0.15); label: "SMS"; art: MAIL; ok: plain }
+        }
+      }
+    }
+  }
+
+  // The phone's contacts and dialer apps; with a new number typed, SAVE adds it as a contact, and DIALER opens it there.
+  component Apps() {
+    Row {
+      fill: width
+      gap: 10
+      if unknown {
+        Btn { id: "contacts"; tone: mix(orange, background, 0.15); label: "SAVE"; art: ADD; ok: true; plus: yellow }
+      } else {
+        Btn { id: "contacts"; tone: mix(magenta, background, 0.2); label: typing && known != null ? "CONTACT" : "CONTACTS"; art: PERSON; ok: true }
+      }
+      Btn { id: "dialer"; tone: mix(cyan, background, 0.25); label: "DIALER"; art: DIAL; ok: true }
+      // the starred contacts, each with a handset to call
+      Box {
+        width: 56
+        height: 52
+        onPress: down = "favs"
+        onRelease: down = ""
+        onTap: { haptic(); favsOpen = true; openId = "" }
+        Bevel { tone: mix(yellow, background, 0.25); pushed: down == "favs" }
+        Canvas {
+          let sh = down == "favs" ? 2 : 0
+          let x0 = round(width / 2 - 9) + sh
+          let y0 = round(height / 2 - 9) + sh
+          sprite(STAR, x0 + 2, y0 + 2, 2, palette: {a: INK})
+          sprite(STAR, x0, y0, 2, palette: {a: CREAM})
+        }
+      }
+    }
+  }
+
+  // The number typed, on a sunken screen with a blinking cursor, and the delete key: held, it clears.
+  component Display() {
+    Row {
+      fill: width
+      height: 54
+      gap: 8
+      Box {
+        weight: 1
+        fill: height
+        align: center
+        Bevel { tone: mix(background, #000000, 0.3); pushed: true }
+        Text { text: typing ? "${digits}${blink ? "_" : " "}" : (blink ? "_" : " "); font: FONT; fontSize: dfs; color: green; align: center; fill: width; maxLines: 1 }
+      }
+      Box {
+        width: 64
+        fill: height
+        onPress: { if typing { down = "back" } }
+        onRelease: down = ""
+        onTap: { if typing { haptic("light"); digits = sub(digits, 0, len(digits) - 1) } }
+        onLongPress: { haptic(); digits = "" }
+        Bevel { tone: mix(background, foreground, typing ? 0.12 : 0.05); pushed: down == "back" }
+        Canvas {
+          let sh = down == "back" ? 2 : 0
+          sprite(BACK, round(width / 2 - 12) + sh, round(height / 2 - 9) + sh, 2, palette: {a: typing ? foreground : muted})
+        }
+      }
+    }
+  }
+
+  component Pad() {
+    Column {
+      fill: width
+      weight: 1
+      gap: 8
+      for row in [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["*", "0", "#"]] {
+        Row {
+          fill: width
+          weight: 1
+          gap: 8
+          for k in row { Key { k: k } }
+        }
+      }
+    }
+  }
+
+  // The contact list for pinning: a search over every contact with a number; a tap pins one, and one with several
+  // numbers unfolds them to pick from.
+  component Pick() {
+    Column {
+      fill: true
+      gap: 10
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        padding: [14, 8, 8, 8]
+        background: alpha(background, 0.75)
+        frost: 1
+        border: 3
+        borderColor: INK
+        Text { text: "PIN A CONTACT"; font: FONT; fontSize: 12; color: foreground; weight: 1; maxLines: 1 }
+        if pinNo != "" {
+          Box {
+            width: 88
+            height: 44
+            align: center
+            onPress: down = "unpin"
+            onRelease: down = ""
+            onTap: { haptic(); pinNo = ""; picking = false; q = "" }
+            Bevel { tone: mix(red, background, 0.3); pushed: down == "unpin" }
+            Text { text: "UNPIN"; font: FONT; fontSize: 9; color: CREAM; align: center; fill: width; maxLines: 1 }
+          }
+        }
+        Box {
+          width: 44
+          height: 44
+          align: center
+          onPress: down = "close"
+          onRelease: down = ""
+          onTap: { haptic("light"); picking = false; q = "" }
+          Bevel { tone: mix(background, foreground, 0.16); pushed: down == "close" }
+          Text { text: "X"; font: FONT; fontSize: 12; color: CREAM; align: center; fill: width; maxLines: 1 }
+        }
+      }
+      if !granted {
+        Box {
+          fill: width
+          height: 52
+          align: center
+          onTap: { if !asking { haptic(); askedAt = tick; calls("request") } }
+          Bevel { tone: mix(accent, background, 0.2) }
+          Text { text: asking ? "ASKING..." : "ALLOW CONTACTS"; font: FONT; fontSize: 10; color: INK; align: center; fill: width; maxLines: 1 }
+        }
+        Spacer { weight: 1 }
+      } else {
+        Box {
+          fill: width
+          height: 52
+          Bevel { tone: mix(background, #000000, 0.3); pushed: true }
+          Box {
+            fill: true
+            padding: [14, 0]
+            align: center
+            Input { text: q; placeholder: "search ${len(people)} contacts"; font: FONT; fontSize: 11; underline: false; fill: width; onChange: { q = value; openId = "" } }
+          }
+        }
+        Box {
+          fill: width
+          weight: 1
+          background: alpha(background, 0.75)
+          frost: 1
+          border: 3
+          borderColor: INK
+          if len(found) == 0 {
+            Text { text: qt == "" ? "no contacts with a number" : "no one matches"; font: FONT; fontSize: 9; color: muted; align: center; fill: width; padding: 20 }
+          }
+          Column {
+            fill: true
+            lazy: true
+            gap: 0
+            padding: [12, 6]
+            for p in found key "a:${p.contact}" {
+              let many = len(p.dial) > 1
+              let isOpen = openId == p.contact
+              let cur = pinNo != "" && p.dial.any(d => d == pinNo)
+              Column {
+                fill: width
+                gap: 0
+                Row {
+                  fill: width
+                  height: 60
+                  gap: 10
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    if many {
+                      openId = isOpen ? "" : p.contact
+                    } else {
+                      pinNo = p.dial[0]
+                      digits = ""
+                      picking = false
+                      q = ""
+                    }
+                  }
+                  Avatar { name: p.name; id: p.contact; s: 44 }
+                  Column {
+                    weight: 1
+                    gap: 6
+                    Text { text: p.name; font: FONT; fontSize: 10; color: cur ? yellow : foreground; maxLines: 1 }
+                    Text { text: many ? "${len(p.dial)} numbers" : p.numbers[0]; font: FONT; fontSize: 8; color: muted; maxLines: 1 }
+                  }
+                  if many { Text { text: isOpen ? "v" : ">"; font: FONT; fontSize: 10; color: accent } }
+                }
+                if isOpen {
+                  for n, j in p.numbers {
+                    Row {
+                      fill: width
+                      height: 44
+                      padding: [54, 0, 0, 0]
+                      align: center
+                      onTap: { haptic("light"); pinNo = p.dial[j]; digits = ""; picking = false; q = ""; openId = "" }
+                      Text { text: "> ${n}"; font: FONT; fontSize: 9; color: p.dial[j] == pinNo ? yellow : accent; maxLines: 1 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+
+  // A green handset that calls a number: busy for a moment once tapped, so a double tap places one call.
+  component CallKey(num, id, s = 48) {
+    Box {
+      width: s
+      height: s
+      onPress: down = id
+      onRelease: down = ""
+      onTap: { if !dialing { haptic(); callAt = tick; calls("call", num); favsOpen = false; openId = "" } }
+      Bevel { tone: dialing ? mix(green, background, 0.7) : mix(green, background, 0.15); pushed: down == id }
+      Canvas {
+        let sh = down == id ? 2 : 0
+        let x0 = round(width / 2 - 11) + sh
+        let y0 = round(height / 2 - 11) + sh
+        sprite(PHONE, x0 + 2, y0 + 2, 2, palette: {a: INK})
+        sprite(PHONE, x0, y0, 2, palette: {a: CREAM})
+      }
+    }
+  }
+
+  // The starred contacts: a handset on each calls it; one with several numbers unfolds them on a tap, each with
+  // its own handset; a long press opens the contact.
+  component FavList() {
+    Column {
+      fill: true
+      gap: 10
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        padding: [14, 8, 8, 8]
+        background: alpha(background, 0.75)
+        frost: 1
+        border: 3
+        borderColor: INK
+        Canvas { width: 18; height: 18; sprite(STAR, 0, 0, 2, palette: {a: yellow}) }
+        Text { text: "FAVORITES"; font: FONT; fontSize: 12; color: foreground; weight: 1; maxLines: 1 }
+        Box {
+          width: 44
+          height: 44
+          align: center
+          onPress: down = "close"
+          onRelease: down = ""
+          onTap: { haptic("light"); favsOpen = false; openId = "" }
+          Bevel { tone: mix(background, foreground, 0.16); pushed: down == "close" }
+          Text { text: "X"; font: FONT; fontSize: 12; color: CREAM; align: center; fill: width; maxLines: 1 }
+        }
+      }
+      if !granted {
+        Box {
+          fill: width
+          height: 52
+          align: center
+          onTap: { if !asking { haptic(); askedAt = tick; calls("request") } }
+          Bevel { tone: mix(accent, background, 0.2) }
+          Text { text: asking ? "ASKING..." : "ALLOW CONTACTS"; font: FONT; fontSize: 10; color: INK; align: center; fill: width; maxLines: 1 }
+        }
+        Spacer { weight: 1 }
+      } else {
+        Box {
+          fill: width
+          weight: 1
+          background: alpha(background, 0.75)
+          frost: 1
+          border: 3
+          borderColor: INK
+          if len(favs) == 0 {
+            Text { text: "no favorites yet: star contacts in your contacts app"; font: FONT; fontSize: 9; color: muted; align: center; fill: width; padding: 20 }
+          }
+          Column {
+            fill: true
+            lazy: true
+            gap: 0
+            padding: [12, 6]
+            for p in favs key "f:${p.contact}" {
+              let many = len(p.dial) > 1
+              let isOpen = openId == p.contact
+              Column {
+                fill: width
+                gap: 0
+                Row {
+                  fill: width
+                  height: 64
+                  gap: 10
+                  align: center
+                  onTap: { if many { haptic("light"); openId = isOpen ? "" : p.contact } }
+                  onLongPress: calls("contact", p)
+                  Avatar { name: p.name; id: p.contact; s: 44 }
+                  Column {
+                    weight: 1
+                    gap: 6
+                    Text { text: p.name; font: FONT; fontSize: 10; color: foreground; maxLines: 1 }
+                    Text { text: many ? "${len(p.dial)} numbers ${isOpen ? "v" : ">"}" : p.numbers[0]; font: FONT; fontSize: 8; color: many ? accent : muted; maxLines: 1 }
+                  }
+                  CallKey { num: p.dial[0]; id: "fc:${p.contact}" }
+                }
+                if isOpen {
+                  for n, j in p.numbers {
+                    Row {
+                      fill: width
+                      height: 52
+                      gap: 10
+                      padding: [54, 0, 0, 0]
+                      align: center
+                      Text { text: n; font: FONT; fontSize: 9; color: muted; weight: 1; maxLines: 1 }
+                      CallKey { num: p.dial[j]; id: "fn:${p.contact}:${j}"; s: 42 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+
+  if picking {
+    Pick {}
+  } else if favsOpen {
+    FavList {}
+  } else if wide {
+    Row {
+      fill: true
+      gap: 12
+      Column {
+        weight: 1
+        fill: height
+        gap: 10
+        Card {}
+        Apps {}
+        Spacer { weight: 1 }
+      }
+      Column {
+        weight: 1
+        fill: height
+        gap: 10
+        Display {}
+        Pad {}
+        Spacer { height: screenInset }
+      }
+    }
+  } else {
+    Column {
+      fill: true
+      gap: 10
+      Card {}
+      Apps {}
+      Display {}
+      Pad {}
+      Spacer { height: screenInset }
+    }
+  }
+}

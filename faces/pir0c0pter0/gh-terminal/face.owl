@@ -1,0 +1,149 @@
+// GitHub as a terminal session: profile, contributions, latest commits and repositories of the
+// account gh is logged in to (gh auth login). The command keeps its result in
+// ~/.cache/owl-github.json for 10 minutes; a tap on the top deletes it and fetches again.
+// Where GitHub's calendar leaves private work out (a token without read:user), the map adds the
+// account's own commits on the default branches of its 30 most recently pushed private repositories.
+face "gh terminal" {
+  meta { owl: 17; description: "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"; version: "1.0.1"; license: "MIT"; category: "dev" }
+  strings {
+    en { you: "you"; fetching: "fetching…"; nodata: "gh: no data — offline, or run: gh auth login"; followers: "followers"; less: "less"; more: "more"; week: "this week"; year: "this year"; nocommits: "(no recent commits)"; norepos: "(no repositories)"; stale: "stale"; hint: "row: open · top: reload"; retry: "tap the top to try again" }
+    pt { you: "voce"; fetching: "buscando…"; nodata: "gh: sem dados — sem rede, ou rode: gh auth login"; followers: "seguidores"; less: "menos"; more: "mais"; week: "esta semana"; year: "no ano"; nocommits: "(nenhum commit recente)"; norepos: "(nenhum repositório)"; stale: "antigo"; hint: "linha: abrir · topo: recarregar"; retry: "toque no topo para tentar de novo" }
+  }
+  padding: 0
+  background: alpha(background, 0.82)
+  requires { pacman: ["github-cli", "jq", "findutils", "coreutils"] }
+
+  source now = clock every 1m
+  source gh = cmd("""
+    c=~/.cache/owl-github.json; i=~/.cache/owl-github.id; mkdir -p ~/.cache
+    if [ -z "$(find "$c" -mmin -10 2>/dev/null)" ]; then
+      [ -s "$i" ] || timeout 15 gh api user -q .node_id > "$i" 2>/dev/null
+      out=$(timeout 30 gh api graphql -f id="$(cat "$i")" -f since="$(date -u -d '-17 weeks' +%Y-%m-%dT00:00:00Z)" -f year="$(date -u -d '-1 year' +%Y-%m-%dT00:00:00Z)" -f query='query($id:ID!,$since:GitTimestamp!,$year:GitTimestamp!){viewer{login name followers{totalCount} all:repositories(ownerAffiliations:OWNER,first:100,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name url isPrivate stargazerCount pushedAt primaryLanguage{name}}} recent:repositories(ownerAffiliations:OWNER,first:12,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name defaultBranchRef{target{... on Commit{history(first:10,author:{id:$id}){nodes{abbreviatedOid messageHeadline committedDate url}}}}}}} priv:repositories(privacy:PRIVATE,affiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER],first:30,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{defaultBranchRef{target{... on Commit{d:history(first:100,since:$since,author:{id:$id}){nodes{committedDate}} y:history(since:$year,author:{id:$id}){totalCount}}}}}} contributionsCollection{commitContributionsByRepository(maxRepositories:100){repository{isPrivate}} contributionCalendar{totalContributions weeks{firstDay contributionDays{date contributionCount}}}}}}' 2>/dev/null | jq -c '
+        def clean: (. // "") | gsub("[[:space:]]+";" ") | gsub("[^\\x{0020}-\\x{024F}]";"?");
+        def fit(n): clean | if length > n then .[0:n-1] + "…" else . + ((" " * (n - length)) // "") end;
+        def lfit(n): tostring | (((" " * (n - length)) // "") + .);
+        def lvl: if . == null then -1 elif . == 0 then 0 elif . < 2 then 1 elif . < 4 then 2 elif . < 8 then 3 else 4 end;
+        if .data.viewer then .data.viewer
+        | (.priv.nodes // []) as $pn
+        | ([.contributionsCollection.commitContributionsByRepository[]?.repository.isPrivate] | any) as $has
+        | (if $has then {} else ([$pn[] | .defaultBranchRef.target.d.nodes[]?.committedDate | fromdateiso8601 | localtime | strftime("%Y-%m-%d")] | reduce .[] as $x ({}; .[$x] += 1)) end) as $pd
+        | (if $has then 0 else ([$pn[] | .defaultBranchRef.target.y.totalCount // 0] | add // 0) end) as $py
+        | (.contributionsCollection.contributionCalendar.weeks[-16:] | map(.contributionDays | map(.contributionCount + ($pd[.date] // 0)))) as $wk
+        | {
+          updated: (now | floor),
+          login, name: (.name // "" | clean | .[0:30]),
+          followers: .followers.totalCount, total: .all.totalCount,
+          stars: (.all.nodes | map(.stargazerCount) | add // 0),
+          repos: (.all.nodes[0:8] | map({url, private: .isPrivate, name: (.name | fit(22)), lang: ((.primaryLanguage.name // "-") | fit(10)),
+            stars: (.stargazerCount | if . >= 1000 then ((. / 100 | floor) / 10 | tostring) + "k" else . end | lfit(4)), nostars: (.stargazerCount == 0), at: .pushedAt})),
+          commits: (.recent.nodes | map(.name as $r | (.defaultBranchRef.target.history.nodes // []) | map({repo: ($r | fit(12)), sha: .abbreviatedOid[0:7], msg: (.messageHeadline | fit(22)), at: .committedDate, url})) | add // [] | sort_by(.at) | reverse | .[0:12]),
+          year: (.contributionsCollection.contributionCalendar.totalContributions + $py),
+          week: ($wk[-1] | add // 0),
+          months: (.contributionsCollection.contributionCalendar.weeks[-16:] | map(.firstDay) | . as $d
+            | [range(0; length) | . as $k | select(($k == 0 and $d[0][5:7] == ($d[1] // $d[0])[5:7]) or ($k > 0 and $d[$k][5:7] != $d[$k-1][5:7])) | {at: $k, day: $d[$k]}]),
+          heat: ($wk | map(. + [null,null,null,null,null,null,null] | .[0:7] | map(lvl)) | transpose)
+        } else empty end' 2>/dev/null)
+      [ -n "$out" ] && printf '%s' "$out" > "$c.tmp" && mv "$c.tmp" "$c"
+    fi
+    cat "$c" 2>/dev/null || echo '{}'
+  """) every 15m json timeout 60s
+
+  state bump = null
+  on bump { refresh() }
+
+  let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+  let sp = "                                        "
+  let W = tileWidth ?? 412
+  let fs = clamp((W - 28) / 25.6, 9, 16)      // 48 colunas de 0.6 em cabem na largura
+  let ok = gh != null && gh.login != null
+  let loading = gh == null
+  let days = range(7).map(j => lower(take(fmtTime(parseTime("2026-08-23") + j * 86400 + 43200, "EEE"), 3)))
+  let months = reduce(ok ? gh.months : [], (acc, x) => acc + sub(sp, 0, 4 + 2 * x.at - len(acc)) + lower(take(fmtTime(parseTime(x.day) + 43200, "MMM"), 3)), "")
+  let glyphs = "·:=#@"
+  let art = ["        _", "  __ _| |__", " / _` | '_ \\", "| (_| | | | |", " \\__, |_| |_|", " |___/"]
+  let empty = range(7).map(j => range(16).map(i => 0))
+  let heat = ok ? gh.heat : empty
+  let stale = ok && now - gh.updated > 2400
+
+  Column {
+    fill: true
+    scroll: true
+    gap: 0
+    padding: [14, 10]
+    onPull: bump = run("rm -f ~/.cache/owl-github.json; date +%s%N")
+
+    // $ whoami — tocar recarrega
+    Column {
+      gap: 0
+      onTap: bump = run("rm -f ~/.cache/owl-github.json; date +%s%N")
+      for l in art {
+        Text { spans: [{text: l, color: green}]; font: mono; fontSize: fs; maxLines: 1 }
+      }
+      Spacer { height: 10 }
+      Text { spans: [{text: "${gh.login ?? str.you}@github", color: green, bold: true}, {text: ":~", color: blue}, {text: "$ ", color: accent, bold: true}, {text: "whoami", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+      if ok {
+        Text { spans: [gh.name || gh.login, {text: " (${gh.login})", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+        Text { spans: [{text: "${gh.total}", color: yellow}, {text: " repos · ", color: muted}, {text: "${gh.stars}", color: yellow}, {text: " stars · ", color: muted}, {text: "${gh.followers}", color: yellow}, {text: " ${str.followers}", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+      } else if loading {
+        Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+      } else {
+        Text { text: str.nodata; color: red; font: mono; fontSize: fs; maxLines: 2 }
+      }
+    }
+
+    Spacer { height: 14 }
+    Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "gh contrib --weeks 16", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+    Text { text: ok ? months : " "; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+    for row, j in heat {
+      Text {
+        spans: flatten([[{text: j % 2 == 1 ? "${days[j]} " : "    ", color: muted}], row.map(l => {text: l < 0 ? "  " : "${sub(glyphs, l, l + 1)} ", color: l <= 0 ? alpha(muted, 0.5) : alpha(green, 0.4 + l * 0.15), bold: l > 2})], 1)
+        font: mono; fontSize: fs; maxLines: 1
+      }
+    }
+    Text { spans: [{text: "    ${str.less} ", color: muted}, {text: "· ", color: alpha(muted, 0.5)}, {text: ": ", color: alpha(green, 0.55)}, {text: "= ", color: alpha(green, 0.7)}, {text: "# ", color: alpha(green, 0.85), bold: true}, {text: "@ ", color: green, bold: true}, {text: str.more, color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+    if ok {
+      Text { spans: [{text: "    "}, "${gh.week}", {text: " ${str.week} · ", color: muted}, "${fmtNum(gh.year)}", {text: " ${str.year}", color: muted}]; font: mono; fontSize: fs; maxLines: 1 }
+    }
+
+    Spacer { height: 14 }
+    Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "git log --oneline -12", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+    if ok && len(gh.commits ?? []) == 0 {
+      Text { text: str.nocommits; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+    }
+    if loading {
+      Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+    }
+    for c in gh.commits ?? [] {
+      Text {
+        spans: [{text: "${c.sha} ", color: accent}, {text: trim(c.repo), color: cyan}, {text: sub(sp, 0, 13 - len(trim(c.repo)))}, trim(c.msg), {text: sub(sp, 0, 23 - len(trim(c.msg)))}, {text: pad(fmtAgo(parseTime(c.at), now), 4, " "), color: muted}]
+        font: mono; fontSize: fs; maxLines: 1
+        padding: [0, 3]
+        onTap: url(c.url)
+      }
+    }
+
+    Spacer { height: 14 }
+    Text { spans: [{text: "$ ", color: accent, bold: true}, {text: "gh repo list --limit 8", bold: true}]; font: mono; fontSize: fs; maxLines: 1 }
+    if ok && len(gh.repos ?? []) == 0 {
+      Text { text: str.norepos; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+    }
+    if loading {
+      Text { text: str.fetching; color: muted; font: mono; fontSize: fs; maxLines: 1 }
+    }
+    for r in gh.repos ?? [] {
+      Text {
+        spans: [{text: r.private ? "prv " : "pub ", color: r.private ? yellow : muted}, {text: trim(r.name), bold: true}, {text: sub(sp, 0, 23 - len(trim(r.name)))}, {text: trim(r.lang), color: magenta}, {text: sub(sp, 0, 11 - len(trim(r.lang)))}, {text: "*", color: yellow}, {text: "${r.stars} ", color: r.nostars ? muted : foreground}, {text: pad(fmtAgo(parseTime(r.at), now), 4, " "), color: muted}]
+        font: mono; fontSize: fs; maxLines: 1
+        padding: [0, 3]
+        onTap: url(r.url)
+      }
+    }
+
+    Spacer { height: 14 }
+    Text {
+      spans: [{text: "# ", color: alpha(muted, 0.6)}, stale ? {text: "${str.stale} · ", color: yellow} : "", {text: ok ? "${fmtTime(gh.updated, "HH:mm")} · ${str.hint}" : str.retry, color: muted}]
+      font: mono; fontSize: fs; maxLines: 1
+    }
+    Spacer { height: screenInset }
+  }
+}

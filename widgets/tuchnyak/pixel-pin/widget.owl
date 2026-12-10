@@ -1,0 +1,159 @@
+// pixel pin: an 8-bit launcher button for Yandex Maps.
+// 1×1 — a red map pin; bigger — the pin on a pixel night map
+// (blocks, parks, a river, a yellow avenue), and where there's room a «MAPS» plate.
+// Tap opens the app (or its Play page when it isn't installed).
+widget "pixel pin" {
+  size: 1x1
+  minSize: 1x1
+  padding: 0
+  background: transparent
+  meta { owl: 11; description: "An 8-bit map pin that opens Yandex Maps: the red pin at 1x1, the pin on a pixel night map when bigger"; version: "1.0.1"; license: "MIT"; category: "world" }
+
+  source apps = android.apps
+  let pkg = "ru.yandex.yandexmaps"
+  let app = apps.find(a => a.package == pkg)
+    ?? apps.find(a => contains(lower(a.package), "yandexmaps") || lower(a.name) == "яндекс карты" || lower(a.name) == "yandex maps")
+
+  onTap: if app != null { open(app.key) } else { url("https://play.google.com/store/apps/details?id=${pkg}") }
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  // Фирменные цвета: красный Яндекса и жёлтый проспект
+  let RED = #fc3f1d
+  let YEL = #ffcc00
+  let INK = #1a1c2c
+
+  // пин 13×18: o — контур, r — красный, h — блик, s — тень, w — белая точка; кончик в (6, 17)
+  let PIN = [
+    "....ooooo....",
+    "..oohrrrroo..",
+    ".ohhrrrrrrro.",
+    ".ohrrrrrrrso.",
+    "ohrrrwwwrrrso",
+    "ohrrwwwwwrrso",
+    "orrrwwwwwrsso",
+    "orrrwwwwwrsso",
+    "orrrrwwwrrsso",
+    ".orrrrrrrsso.",
+    ".orrrrrrrsso.",
+    "..orrrrrsso..",
+    "...orrrrso...",
+    "...orrrsso...",
+    "....orrso....",
+    "....orsso....",
+    ".....oso.....",
+    "......o......"
+  ]
+  // тень пина на земле, центр в (3, 1)
+  let SHADOW = [
+    "..kkk..",
+    ".kkkkk.",
+    "..kkk.."
+  ]
+  let PINPAL = {o: INK, r: RED, h: mix(RED, #ffffff, 0.45), s: mix(RED, #000000, 0.35), w: #ffffff}
+
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+    Canvas {
+      fill: true
+      let s = min(width, height)
+      let icon = s < 90 && max(width, height) < s * 1.5
+
+      if icon {
+        // ── 1×1: только пин с тенью ──
+        let p = s * 0.86 / 19
+        let x0 = round((width - 13 * p) / 2)
+        let y0 = round((height - 19 * p) / 2)
+        sprite(SHADOW, x0 + 3 * p, y0 + 16 * p, p, palette: {k: alpha(#000000, 0.45)})
+        sprite(PIN, x0, y0, p, palette: PINPAL)
+      } else {
+        // ── карта ──
+        let p = max(2, floor(s / 30))
+        let wide = width > height * 1.8
+        // где кончик пина: по центру, а на широкой плитке — левее, справа табличка
+        let tipX = wide ? round(width * 0.27 / p) * p : round(width / 2 / p) * p
+        let tipY = round((height / 2 + 8 * p) / p) * p
+        let ox = tipX - p / 2
+        let oy = tipY - p / 2
+        let gx0 = -ceil(tipX / p) - 1
+        let gx1 = ceil((width - tipX) / p) + 1
+        let gy0 = -ceil(tipY / p) - 1
+        let gy1 = ceil((height - tipY) / p) + 1
+
+        // приглушённая ночная карта: всё близко к фону, ярким остаётся только пин
+        let LAND = mix(background, foreground, 0.04)
+        let BLD = mix(background, foreground, 0.08)
+        let STREET = mix(background, foreground, 0.14)
+        let PARK = mix(#2f7d4a, background, 0.62)
+        let WATER = mix(#2c6fbf, background, 0.55)
+
+        clip(0, 0, width, height) {
+          rect(0, 0, width, height, color: LAND)
+
+          // кварталы 8×7 между улицами: дом или изредка парк
+          for by in range(floor(gy0 / 7) - 1, floor(gy1 / 7) + 2) {
+            for bx in range(floor(gx0 / 8) - 1, floor(gx1 / 8) + 2) {
+              let bxl = ox + (bx * 8 + 4) * p
+              let byt = oy + (by * 7 + 3) * p
+              if hash(bx, by) < 0.12 {
+                rect(bxl, byt, 7 * p, 6 * p, color: PARK)
+              } else {
+                rect(bxl + p, byt + p, 5 * p, 4 * p, color: BLD)
+              }
+            }
+          }
+
+          // река: ступенчатая лента сверху-справа вниз-влево, ниже пина
+          for k in range(floor(gx0 / 3) - 1, floor(gx1 / 3) + 2) {
+            rect(ox + k * 3 * p, oy + (5 - k) * p, 3 * p, 3 * p, color: WATER)
+          }
+
+          // улицы — мосты над рекой
+          for bx in range(floor(gx0 / 8) - 1, floor(gx1 / 8) + 2) {
+            rect(ox + (bx * 8 + 3) * p, 0, p, height, color: STREET)
+          }
+          for by in range(floor(gy0 / 7) - 1, floor(gy1 / 7) + 2) {
+            rect(0, oy + (by * 7 + 2) * p, width, p, color: STREET)
+          }
+
+          // жёлтый проспект по диагонали ступеньками
+          for k in range(floor(gx0 / 2) - 1, floor(gx1 / 2) + 2) {
+            let ay = -12 + k
+            rect(ox + k * 2 * p, oy + ay * p, 2 * p, 2 * p, color: mix(YEL, background, 0.35))
+          }
+
+          // пин с тенью
+          sprite(SHADOW, ox - 3 * p, oy - p, p, palette: {k: alpha(#000000, 0.5)})
+          sprite(PIN, ox - 6 * p, oy - 17 * p, p, palette: PINPAL)
+
+          // табличка: на широкой — справа от пина, на большой — внизу
+          if wide {
+            let avail = width - tipX - 9 * p
+            let fs = max(6, floor(min(p * 2.6, height * 0.15, (avail - 6 * p) / 5)))
+            let lw = min(avail - 2 * p, fs * 4.5 + 6 * p)
+            let lx = tipX + 9 * p + round((avail - 2 * p - lw) / 2 / p) * p
+            let lh = fs * 2.4
+            let ly = (height - lh) / 2
+            rect(lx - p, ly - p, lw + 2 * p, lh + 2 * p, color: INK)
+            rect(lx, ly, lw, lh, color: alpha(background, 0.92))
+            rect(lx, ly, p, lh, color: RED)
+            text("MAPS", lx + p + (lw - p) / 2, ly + lh / 2, size: fs, align: center, color: foreground, font: pixelFont)
+          } else if s >= 150 {
+            let fs = max(6, floor(min(p * 2.2, (width - 6 * p) / 6)))
+            let lh = fs + 3 * p
+            let lw = width - 4 * p
+            let lx = 2 * p
+            let ly = height - lh - 2 * p
+            rect(lx - p, ly - p, lw + 2 * p, lh + 2 * p, color: INK)
+            rect(lx, ly, lw, lh, color: alpha(background, 0.92))
+            rect(lx, ly, p, lh, color: RED)
+            text("MAPS", lx + p + (lw - p) / 2, ly + lh / 2, size: fs, align: center, color: foreground, font: pixelFont)
+          }
+        }
+      }
+    }
+  }
+}

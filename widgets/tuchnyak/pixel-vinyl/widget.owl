@@ -1,0 +1,292 @@
+// pixel vinyl: an 8-bit launcher and player for Yandex Music.
+// 1×1 — a pixel vinyl record; its yellow-orange label spins while Yandex Music plays.
+// Bigger — the record with a tonearm (on the record while playing), a pixel equalizer that dances
+// while it plays (an imitation: Android doesn't share the sound itself), the track's title running
+// across a plate with its progress, and ⏮ ⏯ ⏭ buttons. Nothing animates while it's paused.
+// Tap opens the app (or its Play page). The play button starts Yandex Music when something else
+// has the player, and opens notification access when the launcher doesn't have it yet.
+widget "pixel vinyl" {
+  size: 1x1
+  minSize: 1x1
+  padding: 0
+  background: transparent
+  meta { owl: 19; description: "An 8-bit record player for Yandex Music: a vinyl that spins while it plays, with the track, an equalizer and controls when bigger"; version: "1.0.1"; license: "MIT"; category: "media" }
+
+  source modes = android.modes
+  source apps = android.apps
+  source m = android.media
+
+  let pkg = "ru.yandex.music"
+  let app = apps.find(a => a.package == pkg)
+    ?? apps.find(a => lower(a.name) == "яндекс музыка" || lower(a.name) == "yandex music")
+  let ym = m != null && m.package == pkg && m.title != null
+  let spin = ym && m.playing == true
+  let noAccess = m != null && m.available == false
+  let dur = ym ? num(m.duration, 0) : 0
+  let pos = ym ? clamp(num(m.position, 0), 0, max(dur, 0)) : 0
+  let title = ym ? m.title : "MUSIC"
+  let artist = ym ? (m.artist ?? "") : noAccess ? "PRESS PLAY: ACCESS" : "PRESS PLAY"
+
+  // the record, equalizer and title move only while it plays
+  fps: spin ? (modes.saver ? 6 : 12) : 1
+
+  onTap: if app != null { open(app.key) } else { url("https://play.google.com/store/apps/details?id=${pkg}") }
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  let YEL = #ffcc00
+  let ORG = #ff7a1a
+  let RED = #fc3f1d
+  let INK = #1a1c2c
+
+  // vinyl
+  let VIN = #15151b
+  let VIN2 = #1e1e27
+  let RIM = #3c3c4a
+  let GL1 = #4c4c5c
+  let GL2 = #2b2b36
+
+  // 7×7 button icons
+  let ICONS = {
+    toggle: ["x......", "xxx....", "xxxxx..", "xxxxxxx", "xxxxx..", "xxx....", "x......"],
+    pause: ["xx...xx", "xx...xx", "xx...xx", "xx...xx", "xx...xx", "xx...xx", "xx...xx"],
+    previous: ["x....x.", "x...xx.", "x..xxx.", "x.xxxx.", "x..xxx.", "x...xx.", "x....x."],
+    next: [".x....x", ".xx...x", ".xxx..x", ".xxxx.x", ".xxx..x", ".xx...x", ".x....x"]
+  }
+
+  // tile size inside the glass's padding
+  let W = (tileWidth ?? 70) - 10
+  let H = (tileHeight ?? 70) - 10
+  let S = min(W, H)
+  let mode = S < 90 && max(W, H) < S * 1.5 ? "icon"
+    : W < 90 ? "tall"
+    : H < 90 ? "strip"
+    : W > H * 1.5 ? "wide"
+    : S < 150 ? "square" : "big"
+  let gap = 5
+
+  // ── the record: static grooves and glint, a two-tone label that turns ──
+  component Record(arm) {
+    Canvas {
+      fill: true
+      let n = 22
+      let c = n / 2
+      let lbl = 4.6
+      let gw = arm ? n + 5 : n
+      let q = max(1, floor(min(width / gw, height / n)))
+      let ox = round((width - gw * q) / 2)
+      let oy = round((height - n * q) / 2)
+      for gy in range(n) {
+        for gx in range(n) {
+          let dx = gx + 0.5 - c
+          let dy = gy + 0.5 - c
+          let r = sqrt(dx * dx + dy * dy)
+          if r < c && r >= lbl {
+            let gl = abs(sin(rad(deg(atan2(dy, dx)) + 45)))
+            rect(ox + gx * q, oy + gy * q, q, q, color: r >= c - 0.9 ? RIM : gl < 0.18 && r < c - 1.5 ? GL1 : gl < 0.36 && r < c - 1.5 ? GL2 : floor(r) % 2 == 0 ? VIN : VIN2)
+          }
+        }
+      }
+      if spin {
+        let rot = time * 240
+        for gy in range(floor(c - lbl), ceil(c + lbl)) {
+          for gx in range(floor(c - lbl), ceil(c + lbl)) {
+            let dx = gx + 0.5 - c
+            let dy = gy + 0.5 - c
+            let r = sqrt(dx * dx + dy * dy)
+            if r < lbl {
+              rect(ox + gx * q, oy + gy * q, q, q, color: r < 1 ? INK : ((deg(atan2(dy, dx)) - rot) % 360 + 360) % 360 < 180 ? YEL : ORG)
+            }
+          }
+        }
+      } else {
+        for gy in range(floor(c - lbl), ceil(c + lbl)) {
+          for gx in range(floor(c - lbl), ceil(c + lbl)) {
+            let dx = gx + 0.5 - c
+            let dy = gy + 0.5 - c
+            let r = sqrt(dx * dx + dy * dy)
+            if r < lbl {
+              rect(ox + gx * q, oy + gy * q, q, q, color: r < 1 ? INK : ((deg(atan2(dy, dx)) - 20) % 360 + 360) % 360 < 180 ? YEL : ORG)
+            }
+          }
+        }
+      }
+      // tonearm: on the record while playing, parked beside it otherwise
+      if arm {
+        let px = n + 2
+        let py = 1
+        let hx = spin ? c + 5 : n + 2
+        let hy = spin ? c + 5 : n - 3
+        let steps = max(abs(hx - px), abs(hy - py))
+        for k in range(steps + 1) {
+          rect(ox + round(px + (hx - px) * k / steps) * q, oy + round(py + (hy - py) * k / steps) * q, q, q, color: #8a8a98)
+        }
+        rect(ox + (hx - 1) * q, oy + hy * q, 2 * q, 2 * q, color: #d4d4e0)
+        rect(ox + (px - 1) * q, oy + (py - 1) * q, 3 * q, 3 * q, color: #5a5a68)
+        rect(ox + px * q, oy + py * q, q, q, color: #b0b0bc)
+      }
+    }
+  }
+
+  // ── equalizer: pixel segments, red at the bottom to yellow at the top, with falling caps ──
+  component Eq() {
+    Canvas {
+      fill: true
+      let q = max(2, floor(width / (clamp(round(width / 14), 5, 14) * 3)))
+      let nb = floor((width + q) / (3 * q))
+      let ns = max(3, floor((height + q) / (2 * q)))
+      let x0 = round((width - (nb * 3 - 1) * q) / 2)
+      let y0 = round((height - (ns * 2 - 1) * q) / 2)
+      let DIM = mix(foreground, background, 0.88)
+      if spin {
+        let t = time
+        for i in range(nb) {
+          let a = 2.6 + hash(i) * 3.2
+          let b = 1.3 + hash(i, 1) * 1.5
+          let l0 = (0.5 + 0.5 * sin(t * a + i * 1.7)) * (0.6 + 0.4 * sin(t * b + i * 0.6))
+          let l1 = (0.5 + 0.5 * sin((t - 0.2) * a + i * 1.7)) * (0.6 + 0.4 * sin((t - 0.2) * b + i * 0.6)) - 0.08
+          let l2 = (0.5 + 0.5 * sin((t - 0.4) * a + i * 1.7)) * (0.6 + 0.4 * sin((t - 0.4) * b + i * 0.6)) - 0.16
+          let lit = 1 + round(l0 * (ns - 1))
+          let cap = min(ns - 1, max(lit, 1 + round(max(l1, l2) * (ns - 1))))
+          for j in range(ns) {
+            let f = j / max(1, ns - 1)
+            rect(x0 + i * 3 * q, y0 + (ns - 1 - j) * 2 * q, 2 * q, q, color: j < lit ? (f < 0.4 ? RED : f < 0.75 ? ORG : YEL) : j == cap ? mix(YEL, #ffffff, 0.5) : DIM)
+          }
+        }
+      } else {
+        for i in range(nb) {
+          for j in range(ns) {
+            rect(x0 + i * 3 * q, y0 + (ns - 1 - j) * 2 * q, 2 * q, q, color: j == 0 ? RED : DIM)
+          }
+        }
+      }
+    }
+  }
+
+  // ── plate: the title running across, the artist, the track's progress ──
+  component Info() {
+    Canvas {
+      fill: true
+      let fs = clamp(floor(height / 4.4), 6, 10)
+      let pad = 4 + fs / 2
+      let avail = width - pad - 4
+      let tfs = ym ? fs : min(fs, floor(avail / len(title)))
+      let tw = len(title) * tfs
+      let ty = height * 0.3
+      rect(0, 0, width, height, color: INK)
+      rect(2, 2, width - 4, height - 4, color: alpha(background, 0.92))
+      rect(2, 2, 3, (height - 4) / 2, color: YEL)
+      rect(2, 2 + (height - 4) / 2, 3, (height - 4) / 2, color: RED)
+      clip(pad, 2, avail, height - 4) {
+        if spin && tw > avail {
+          let off = (time * 22) % (tw + 3 * tfs)
+          text(title, pad - off, ty, size: tfs, color: foreground, font: pixelFont)
+          text(title, pad - off + tw + 3 * tfs, ty, size: tfs, color: foreground, font: pixelFont)
+        } else {
+          text(title, pad, ty, size: tfs, color: foreground, font: pixelFont)
+        }
+        text(artist, pad, height * 0.56, size: max(5, fs - 2), color: muted, font: pixelFont)
+      }
+      // progress in pixel steps
+      let by = round(height * 0.78)
+      let bh = max(2, round(fs / 3))
+      rect(pad, by, avail - 2, bh, color: mix(foreground, background, 0.85))
+      if dur > 0 {
+        rect(pad, by, max(bh, round((avail - 2) * pos / dur / bh) * bh), bh, color: YEL)
+      }
+    }
+  }
+
+  // ── a pixel button ──
+  component Btn(kind) {
+    Box {
+      weight: 1
+      fill: height
+      onTap: if kind == "toggle" {
+        if noAccess || ym { media("toggle") } else if app != null { open(app.key) }
+      } else if ym { media(kind) }
+      Canvas {
+        fill: true
+        let ic = kind == "toggle" && spin ? ICONS.pause : ICONS[kind]
+        let q = max(1, floor(min(width, height) * 0.42 / 7))
+        rect(0, 0, width, height, color: INK)
+        rect(2, 2, width - 4, height - 4, color: alpha(background, 0.92))
+        sprite(ic, round((width - 7 * q) / 2), round((height - 7 * q) / 2), q, palette: {x: kind == "toggle" ? YEL : ym ? foreground : mix(foreground, background, 0.6)})
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+
+    if mode == "icon" {
+      Record { arm: false }
+    } else if mode == "tall" {
+      Column {
+        fill: true
+        gap: gap
+        Box { fill: width; height: W; Record { arm: false } }
+        Box { fill: width; weight: 1; Eq { } }
+        Row { fill: width; height: round(W * 0.5); Btn { kind: "toggle" } }
+      }
+    } else if mode == "strip" {
+      Row {
+        fill: true
+        gap: gap
+        Box { width: H; fill: height; Record { arm: false } }
+        Box { weight: 1; fill: height; Info { } }
+        if W >= 230 {
+          Row { width: round(H * 1.6); fill: height; gap: 3; Btn { kind: "previous" } Btn { kind: "toggle" } Btn { kind: "next" } }
+        }
+      }
+    } else if mode == "wide" {
+      Row {
+        fill: true
+        gap: gap
+        Box { width: round(H * 1.08); fill: height; Record { arm: true } }
+        Column {
+          weight: 1
+          fill: height
+          gap: gap
+          Box { fill: width; weight: 1; Eq { } }
+          Box { fill: width; height: clamp(round(H * 0.3), 30, 44); Info { } }
+          Row { fill: width; height: clamp(round(H * 0.24), 24, 36); gap: 3; Btn { kind: "previous" } Btn { kind: "toggle" } Btn { kind: "next" } }
+        }
+      }
+    } else if mode == "square" && H > W * 1.5 {
+      // tall but too narrow for the big layout: the record on top, the equalizer, the plate and the buttons below
+      Column {
+        fill: true
+        gap: gap
+        Box { fill: width; height: W; Record { arm: true } }
+        Box { fill: width; weight: 1; Eq { } }
+        Box { fill: width; height: clamp(round(W * 0.34), 30, 44); Info { } }
+        Row { fill: width; height: clamp(round(W * 0.22), 22, 30); gap: 3; Btn { kind: "previous" } Btn { kind: "toggle" } Btn { kind: "next" } }
+      }
+    } else if mode == "square" {
+      Column {
+        fill: true
+        gap: gap
+        Box { fill: width; weight: 1; Record { arm: true } }
+        Row { fill: width; height: clamp(round(H * 0.22), 22, 30); gap: 3; Btn { kind: "previous" } Btn { kind: "toggle" } Btn { kind: "next" } }
+      }
+    } else {
+      Column {
+        fill: true
+        gap: gap
+        Row {
+          fill: width
+          weight: 1
+          gap: gap
+          Box { width: round(W * 0.55); fill: height; Record { arm: true } }
+          Box { weight: 1; fill: height; Eq { } }
+        }
+        Box { fill: width; height: clamp(round(H * 0.2), 30, 44); Info { } }
+        Row { fill: width; height: clamp(round(H * 0.16), 24, 36); gap: 3; Btn { kind: "previous" } Btn { kind: "toggle" } Btn { kind: "next" } }
+      }
+    }
+  }
+}

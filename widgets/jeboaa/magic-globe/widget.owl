@@ -1,0 +1,277 @@
+widget "magic globe" {
+  size: 4x4
+  minSize: 3x3
+  padding: 0
+  // Hold home still while a finger is on the tile, so dragging never turns the page.
+  lock: touching
+  fps: touching || mode != "free" ? 60 : modes.saver ? 10 : 20
+  source modes = android.modes
+
+  meta { owl: 23; description: "Your apps on a 3D globe you spin with a finger. Let go and the front app comes to the middle; tap within 3 seconds to open it."; version: "1.2.1"; license: "MIT"; category: "drawer" }
+
+  strings {
+    en {
+      loading: "loading apps…"
+      empty: "tap ✎ to add apps"
+      tapToOpen: "tap to open"
+      screenTitle: "apps on the globe"
+      selected: k => k == 1 ? "1 app selected" : "${k} apps selected"
+      mostUsed: "most used"
+      clear: "clear"
+      search: "search…"
+    }
+    tr {
+      loading: "uygulamalar yükleniyor…"
+      empty: "✎ ile uygulama ekle"
+      tapToOpen: "açmak için dokun"
+      screenTitle: "küredeki uygulamalar"
+      selected: k => "${k} uygulama seçili"
+      mostUsed: "en çok kullanılanlar"
+      clear: "temizle"
+      search: "ara…"
+    }
+  }
+
+  source d = android.drawer
+
+  state touching = false
+  // free: spins by itself · snap: the chosen icon turns to the front · hold: waits in the middle · fling: thrown
+  state mode = "free"
+  state target = ""
+  state holdLeft = 0
+  // Fling: angular speed (radians/second); caught says a finger stopped it mid-spin.
+  state wx = 0
+  state wy = 0
+  state caught = false
+  // The globe's rotation: a 3x3 matrix, row by row.
+  state rot = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+  // The apps picked (a list of keys); while null, the most used ones.
+  state picked = null persist
+  state query = ""
+
+  let all = (d.apps ?? []).filter(a => !a.paused)
+  let defaults = all.filter(a => a.hasIcon).sortBy(a => -(a.score ?? 0)).take(24)
+  let apps = picked == null ? defaults : picked.map(k => find(all, a => a.key == k)).filter(a => a != null)
+  let chosenKeys = apps.map(a => a.key)
+  let count = len(apps)
+  // Fibonacci sphere: points spread evenly over the surface.
+  let base = range(count).map(i => {
+    y: 1 - 2 * (i + 0.5) / count,
+    r: sqrt(1 - pow(1 - 2 * (i + 0.5) / count, 2)),
+    t: i * 2.399963
+  })
+  let pts = base.map((b, i) => {
+    x: rot[0] * cos(b.t) * b.r + rot[1] * b.y + rot[2] * sin(b.t) * b.r,
+    y: rot[3] * cos(b.t) * b.r + rot[4] * b.y + rot[5] * sin(b.t) * b.r,
+    z: rot[6] * cos(b.t) * b.r + rot[7] * b.y + rot[8] * sin(b.t) * b.r,
+    a: apps[i]
+  })
+  let order = pts.sortBy(p => p.z)
+  let front = last(order)
+  let focus = mode == "free" ? front : (find(pts, p => p.a.key == target) ?? front)
+  let cw = tileWidth ?? 200
+  let ch = tileHeight ?? 200
+  let rad0 = min(cw, ch - 30) / 2 - 40
+  let icon = clamp(rad0 * (count > 30 ? 0.34 : 0.42), 20, 52)
+  let typed = trim(query)
+  let listed = typed == "" ? all : rank(all, typed)
+
+  every frame {
+    if mode == "snap" {
+      // Turn the target icon to the front (0, 0, 1), about the axis p × z.
+      let p = find(pts, q => q.a.key == target)
+      if p == null {
+        mode = "free"
+      } else {
+        let L = sqrt(p.x * p.x + p.y * p.y)
+        let ang = acos(clamp(p.z, -1, 1))
+        if ang < 0.01 || L < 0.0001 {
+          mode = "hold"
+          holdLeft = 3
+          haptic("light")
+        } else {
+          let th = ang * min(1, dt * 7) + min(ang, dt * 0.3)
+          let kx = p.y / L
+          let ky = -p.x / L
+          let s = sin(th)
+          let c1 = 1 - cos(th)
+          let m = [1 + c1 * (kx * kx - 1), c1 * kx * ky, s * ky, c1 * kx * ky, 1 + c1 * (ky * ky - 1), -s * kx, -s * ky, s * kx, 1 - c1]
+          let r = rot
+          rot = range(9).map(k => m[floor(k / 3) * 3] * r[k % 3] + m[floor(k / 3) * 3 + 1] * r[3 + k % 3] + m[floor(k / 3) * 3 + 2] * r[6 + k % 3])
+        }
+      }
+    } else if mode == "fling" {
+      // Spins fast, slows with friction; once slow, the front app comes to the middle.
+      let f = pow(0.15, dt)
+      wx = wx * f
+      wy = wy * f
+      if sqrt(wx * wx + wy * wy) < 0.8 {
+        if front != null { target = front.a.key; mode = "snap" } else { mode = "free" }
+      } else {
+        let a = wx * dt
+        let b = wy * dt
+        let ca = cos(a)
+        let sa = sin(a)
+        let cb = cos(b)
+        let sb = sin(b)
+        let m = [ca, 0, sa, -sb * sa, cb, sb * ca, -cb * sa, -sb, cb * ca]
+        let r = rot
+        rot = range(9).map(k => m[floor(k / 3) * 3] * r[k % 3] + m[floor(k / 3) * 3 + 1] * r[3 + k % 3] + m[floor(k / 3) * 3 + 2] * r[6 + k % 3])
+      }
+    } else if mode == "hold" {
+      holdLeft = holdLeft - dt
+      if holdLeft <= 0 { mode = "free"; holdLeft = 0 }
+    } else if !touching && count > 0 {
+      // With no finger on it, turns slowly by itself.
+      let a = dt * 0.25
+      let ca = cos(a)
+      let sa = sin(a)
+      rot = range(9).map(k => k < 3 ? ca * rot[k] + sa * rot[6 + k] : (k < 6 ? rot[k] : -sa * rot[k - 6] + ca * rot[k]))
+    }
+  }
+
+  Box {
+    fill: true
+    align: topEnd
+
+    Canvas {
+      fill: true
+      ripple: false
+      onPress: {
+        touching = true
+        // A touch while it spins stops the globe and opens nothing.
+        caught = mode == "fling"
+        if caught { mode = "free" }
+      }
+      onRelease: touching = false
+      onDrag: {
+        mode = "free"
+        let a = dx / max(rad0, 40)
+        let b = dy / max(rad0, 40)
+        let ca = cos(a)
+        let sa = sin(a)
+        let cb = cos(b)
+        let sb = sin(b)
+        // M = Rx(b) · Ry(a); rot = M · rot
+        let m = [ca, 0, sa, -sb * sa, cb, sb * ca, -cb * sa, -sb, cb * ca]
+        let r = rot
+        rot = range(9).map(k => m[floor(k / 3) * 3] * r[k % 3] + m[floor(k / 3) * 3 + 1] * r[3 + k % 3] + m[floor(k / 3) * 3 + 2] * r[6 + k % 3])
+      }
+      onDragEnd: {
+        touching = false
+        let r = max(rad0, 40)
+        let speed = sqrt(vx * vx + vy * vy)
+        if speed > 350 {
+          let k = min(1, 18 * r / speed)
+          wx = vx / r * k
+          wy = vy / r * k
+          mode = "fling"
+        } else if front != null {
+          target = front.a.key
+          mode = "snap"
+        }
+      }
+      onTap: {
+        touching = false
+        let cx = cw / 2
+        let cy = ch / 2 - 8
+        let hit = first(pts.filter(p => p.z > -0.2).sortBy(p => pow(cx + p.x * rad0 - x, 2) + pow(cy + p.y * rad0 - y, 2)))
+        if caught {
+          caught = false
+          if front != null { target = front.a.key; mode = "snap" }
+        } else if hit != null {
+          haptic()
+          mode = "free"
+          open(hit.a.key)
+        }
+      }
+
+      let cx = cw / 2
+      let cy = ch / 2 - 8
+      circle(cx, cy, rad0 + icon * 0.6, fill: radial(cx, cy - rad0 * 0.4, rad0 * 1.6, [alpha(accent, 0.18), alpha(accent, 0.02)]))
+      circle(cx, cy, rad0 + icon * 0.6, stroke: alpha(accent, 0.35), width: 1)
+
+      for p in order {
+        let isFocus = focus != null && p.a.key == focus.a.key
+        let grow = isFocus && mode == "hold" ? 1.35 : 1
+        let sz = icon * (0.55 + 0.45 * (p.z + 1) / 2) * grow
+        let px = cx + p.x * rad0
+        let py = cy + p.y * rad0
+        layer(mode == "hold" && !isFocus ? 0.2 + 0.4 * (p.z + 1) / 2 : 0.25 + 0.75 * (p.z + 1) / 2) {
+          if isFocus {
+            circle(px, py, sz * 0.68, stroke: alpha(accent, 0.3), width: 3)
+            if mode == "hold" {
+              arc(px, py, sz * 0.68, 0, 360 * holdLeft / 3, stroke: accent, width: 3, cap: round)
+            } else {
+              circle(px, py, sz * 0.68, stroke: accent, width: 2)
+            }
+          }
+          if p.a.hasIcon {
+            image(p.a.icon, px - sz / 2, py - sz / 2, sz, sz, color: d.monochrome ? accent : null)
+          } else {
+            circle(px, py, sz / 2, fill: surface)
+            text(p.a.initials, px, py, size: sz * 0.35, align: center, color: accent)
+          }
+        }
+      }
+
+      if count == 0 {
+        text(picked == null ? str.loading : str.empty, cx, cy, align: center, color: muted)
+      } else if mode == "hold" {
+        text(focus.a.name, cx, ch - 22, align: center, size: 13, bold: true, color: foreground)
+        text(str.tapToOpen, cx, ch - 8, align: center, size: 10, color: accent)
+      } else {
+        text(focus.a.name, cx, ch - 14, align: center, size: 13, bold: true, color: foreground)
+      }
+    }
+
+    // Edit: add or remove apps
+    Box {
+      size: 36
+      align: center
+      onTap: screen()
+      Text { text: "✎"; fontSize: 16; color: muted }
+    }
+  }
+
+  screen {
+    title: str.screenTitle
+    Column {
+      fill: true
+      gap: 8
+      padding: 12
+      Row {
+        Text { text: str.selected(count); style: muted; weight: 1 }
+        Button { text: str.mostUsed; onTap: picked = null }
+        Button { text: str.clear; onTap: picked = [] }
+      }
+      Input { placeholder: str.search; text: query; onChange: query = value }
+      Column {
+        lazy: true
+        weight: 1
+        gap: 2
+        for a in listed key a.key {
+          let on = contains(chosenKeys, a.key)
+          Row {
+            gap: 12
+            padding: [8, 6]
+            radius: 10 * corners
+            background: on ? alpha(accent, 0.12) : transparent
+            onTap: picked = on ? chosenKeys.filter(k => k != a.key) : chosenKeys + [a.key]
+            Box {
+              size: 36
+              align: center
+              if a.hasIcon {
+                Image { src: a.icon; size: 36; tint: d.monochrome ? accent : null; label: a.label }
+              } else {
+                Text { text: a.initials; color: accent }
+              }
+            }
+            Text { text: a.name; weight: 1; maxLines: 1 }
+            Text { text: on ? "✓" : "+"; fontSize: 20; bold: true; color: on ? accent : muted }
+          }
+        }
+      }
+    }
+  }
+}

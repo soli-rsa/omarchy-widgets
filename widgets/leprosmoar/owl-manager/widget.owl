@@ -1,0 +1,609 @@
+widget "owl manager" {
+  size: 5x4
+  minSize: 3x2
+
+  meta {
+    owl: 24
+    description: "Turns your OWL widgets, apps, faces and panels on and off"
+    version: "1.0.1"
+    license: "MIT"
+    category: "system"
+  }
+
+  requires { pacman: ["python"] }
+
+  source items = cmd("""python3 -c '
+import os, re, glob, json
+
+base = os.path.expanduser("~/.config/omalauncher/widgets")
+rem = os.path.join(base, ".removed")
+errs = os.path.join(base, ".errors")
+system_files = {"drawer.owl", "keybar.owl", "strip.owl", "controls.owl"}
+decl_re = re.compile(r"^\s*(widget|app|face|panel|keybar|strip)\s+\"([^\"]+)\"")
+desc_re = re.compile(r"description\s*:\s*\"([^\"]+)\"")
+kind_ru = {
+    "widget": "виджет",
+    "app": "приложение",
+    "face": "экран",
+    "panel": "панель",
+    "keybar": "клавиши",
+    "strip": "полоса",
+}
+origin_ru = {
+    "mine": "мои свои",
+    "market": "маркет store",
+    "system": "системные",
+}
+
+items = []
+seen = set()
+
+for folder, enabled in ((base, True), (rem, False)):
+    if not os.path.isdir(folder):
+        continue
+    for path in sorted(glob.glob(os.path.join(folder, "*.owl"))):
+        fn = os.path.basename(path)
+        if fn.startswith(".") or fn == "15-owl-manager.owl" or fn in seen:
+            continue
+        kind, name, desc = "widget", fn[:-4], ""
+        mtime = 0.0
+        try:
+            mtime = os.path.getmtime(path)
+            with open(path, encoding="utf-8", errors="ignore") as f:
+                head = []
+                for _ in range(40):
+                    line = f.readline()
+                    if not line:
+                        break
+                    head.append(line)
+            for line in head:
+                s = line.strip()
+                if not s or s.startswith("//"):
+                    continue
+                m = decl_re.match(s)
+                if m:
+                    kind, name = m.group(1), m.group(2)
+                    break
+            dm = desc_re.search("".join(head))
+            if dm:
+                desc = dm.group(1)
+        except Exception:
+            pass
+        if kind == "widget" and name in ("owl manager", "owl менеджер"):
+            continue
+        seen.add(fn)
+        if fn in system_files:
+            origin = "system"
+        elif fn.startswith("market-"):
+            origin = "market"
+        else:
+            origin = "mine"
+        err_text = ""
+        if enabled:
+            ep = os.path.join(errs, fn + ".txt")
+            if os.path.isfile(ep):
+                try:
+                    with open(ep, encoding="utf-8", errors="ignore") as ef:
+                        for el in ef:
+                            el = el.strip()
+                            if el:
+                                err_text = el
+                                break
+                except Exception:
+                    pass
+        items.append({
+            "file": fn,
+            "name": name,
+            "kind": kind,
+            "origin": origin,
+            "enabled": enabled,
+            "desc": desc,
+            "error": err_text,
+            "mtime": mtime,
+            "alias": " ".join([fn, kind, kind_ru.get(kind, ""), origin, origin_ru.get(origin, "")]),
+        })
+
+order_origin = {"mine": 0, "market": 1, "system": 2}
+items.sort(key=lambda x: (order_origin.get(x["origin"], 9), -x["mtime"], x["file"].lower()))
+print(json.dumps(items, ensure_ascii=False))
+'""") every 1m json
+
+  state scope = "all" persist      // all | mine | market | system
+  state kind = "all" persist       // all | widget | app | face | panel
+  state status = "all"             // all | on | off
+  state q = ""
+  state pending = {}
+  state selected = ""
+
+  on items { pending = {} }
+
+  let allItems = items ?? []
+  let totalCount = len(allItems)
+  let activeCount = count(allItems, x => contains(pending, x.file) ? get(pending, x.file) : x.enabled)
+
+  let mineCount = count(allItems, x => x.origin == "mine")
+  let marketCount = count(allItems, x => x.origin == "market")
+  let systemCount = count(allItems, x => x.origin == "system")
+
+  let byScope = scope == "all" ? allItems : allItems.filter(x => x.origin == scope)
+  let byKind = kind == "all"
+    ? byScope
+    : kind == "panel"
+      ? byScope.filter(x => x.kind == "panel" || x.kind == "keybar" || x.kind == "strip")
+      : byScope.filter(x => x.kind == kind)
+
+  let tileList = byKind
+  let tileActive = count(tileList, x => contains(pending, x.file) ? get(pending, x.file) : x.enabled)
+
+  let byStatus = status == "all"
+    ? byKind
+    : byKind.filter(x => (contains(pending, x.file) ? get(pending, x.file) : x.enabled) == (status == "on"))
+  let screenList = trim(q) == "" ? byStatus : rank(byStatus, trim(q))
+  let selectedItem = selected == "" ? null : allItems.find(x => x.file == selected)
+
+  let compactTile = (tileHeight ?? 999) < 135
+  let narrowTile = (tileWidth ?? 999) < 230
+
+  component Toggle(on, small = false) {
+    Box {
+      width: small ? 30 : 40
+      height: small ? 17 : 22
+      radius: small ? 9 : 11
+      background: on ? accent : alpha(muted, 0.22)
+      border: 1
+      borderColor: on ? accent : alpha(border, 0.55)
+      animate background: tween(150ms, "out")
+      align: center
+      Box {
+        size: small ? 11 : 16
+        radius: small ? 6 : 8
+        background: on ? background : muted
+        offset: [on ? (small ? 6 : 9) : (small ? -6 : -9), 0]
+        animate offset: spring(0.75, 420)
+      }
+    }
+  }
+
+  component Chip(label, active, compact = false) {
+    Box {
+      padding: compact ? [6, 2] : [9, 4]
+      radius: 6 * corners
+      background: active ? alpha(accent, 0.22) : alpha(surface, 0.7)
+      border: 1
+      borderColor: active ? accent : alpha(border, 0.45)
+      Text {
+        text: label
+        fontSize: compact ? 10 : 11
+        bold: active
+        color: active ? accent : muted
+        maxLines: 1
+      }
+    }
+  }
+
+  component KindTag(k, compact = false) {
+    let label = k == "widget" ? (compact ? "W" : "виджет")
+      : k == "app" ? (compact ? "A" : "прил.")
+      : k == "face" ? (compact ? "F" : "экран")
+      : k == "panel" ? (compact ? "P" : "панель")
+      : k == "keybar" ? (compact ? "K" : "клавиши")
+      : (compact ? "S" : "полоса")
+    let col = k == "widget" ? blue
+      : k == "app" ? green
+      : k == "face" ? magenta
+      : k == "panel" ? yellow
+      : k == "keybar" ? cyan
+      : orange
+    if compact {
+      Box {
+        width: 18
+        height: 16
+        radius: 4 * corners
+        background: alpha(col, 0.18)
+        align: center
+        Text {
+          text: label
+          fontSize: 9
+          bold: true
+          font: mono
+          color: col
+          align: center
+          maxLines: 1
+        }
+      }
+    } else {
+      Row {
+        padding: [6, 2]
+        radius: 4 * corners
+        background: alpha(col, 0.18)
+        Text {
+          text: label
+          fontSize: 10
+          bold: true
+          font: mono
+          color: col
+          maxLines: 1
+        }
+      }
+    }
+  }
+
+  onTap: screen()
+
+  // ==================== HOME TILE ====================
+  Column {
+    gap: 5
+
+    Row {
+      gap: 6
+      align: center
+      onTap: screen()
+      Text { text: "OWL"; fontSize: 11; bold: true; color: accent }
+      Text {
+        text: items == null ? "…" : "${tileActive}/${len(tileList)}"
+        fontSize: 11
+        font: mono
+        color: muted
+        weight: 1
+        maxLines: 1
+      }
+      Text {
+        text: narrowTile ? "⤢" : "все ⤢"
+        fontSize: 10
+        color: foreground
+        padding: [6, 2]
+        radius: 5 * corners
+        background: alpha(surface, 0.75)
+        border: 1
+        borderColor: alpha(border, 0.45)
+        onTap: screen()
+      }
+    }
+
+    if !compactTile {
+      Row {
+        scroll: true
+        gap: 4
+        Box { onTap: { haptic("light"); scope = scope == "mine" ? "all" : "mine" }; Chip { label: "мои"; active: scope == "mine"; compact: true } }
+        Box { onTap: { haptic("light"); kind = "all" }; Chip { label: "все"; active: kind == "all"; compact: true } }
+        Box { onTap: { haptic("light"); kind = "widget" }; Chip { label: "видж."; active: kind == "widget"; compact: true } }
+        Box { onTap: { haptic("light"); kind = "app" }; Chip { label: "прил."; active: kind == "app"; compact: true } }
+        Box { onTap: { haptic("light"); kind = "face" }; Chip { label: "экраны"; active: kind == "face"; compact: true } }
+        Box { onTap: { haptic("light"); kind = "panel" }; Chip { label: "панели"; active: kind == "panel"; compact: true } }
+      }
+    }
+
+    if items == null {
+      Box {
+        weight: 1
+        align: center
+        Text { text: "загрузка…"; style: small; color: muted }
+      }
+    } else if len(tileList) == 0 {
+      Box {
+        weight: 1
+        align: center
+        Text { text: "нет элементов"; style: small; color: muted }
+      }
+    } else {
+      Column {
+        lazy: true
+        weight: 1
+        gap: 3
+        onPull: refresh()
+        for item in tileList key item.file {
+          let isOn = contains(pending, item.file) ? get(pending, item.file) : item.enabled
+          Row {
+            gap: 6
+            align: center
+            padding: [6, 4]
+            radius: 6 * corners
+            background: isOn ? alpha(surface, 0.85) : alpha(surface, 0.35)
+            border: 1
+            borderColor: item.error != "" ? alpha(red, 0.65) : isOn ? alpha(accent, 0.35) : alpha(border, 0.25)
+            onTap: {
+              let cur = contains(pending, item.file) ? get(pending, item.file) : item.enabled
+              let nextOn = !cur
+              let act = nextOn ? "on" : "off"
+              pending = set(pending, item.file, nextOn)
+              haptic("light")
+              run("f=${sh(item.file)}; act=${sh(act)}; d=$HOME/.config/omalauncher/widgets; mkdir -p \"$d/.removed\"; case \"$f\" in */*|.*|'') exit 1;; *.owl) ;; *) exit 1;; esac; if [ \"$act\" = off ] && [ -f \"$d/$f\" ]; then mv -f \"$d/$f\" \"$d/.removed/$f\"; elif [ \"$act\" = on ] && [ -f \"$d/.removed/$f\" ]; then mv -n \"$d/.removed/$f\" \"$d/$f\"; fi")
+            }
+            KindTag { k: item.kind; compact: true }
+            Column {
+              gap: 0
+              weight: 1
+              Text {
+                text: item.name
+                fontSize: 11
+                bold: isOn
+                color: isOn ? foreground : muted
+                maxLines: 1
+              }
+              if !narrowTile {
+                Text {
+                  text: item.error != "" ? "ошибка: ${item.error}" : item.file
+                  fontSize: 9
+                  font: mono
+                  color: item.error != "" ? red : alpha(muted, 0.75)
+                  maxLines: 1
+                }
+              }
+            }
+            if item.error != "" && narrowTile {
+              Text { text: "!"; fontSize: 11; bold: true; color: red }
+            }
+            Toggle { on: isOn; small: true }
+          }
+        }
+      }
+    }
+  }
+
+  // ==================== FULL SCREEN ====================
+  screen {
+    title: "OWL менеджер"
+
+    Column {
+      gap: 10
+      padding: [4, 2]
+
+      // Search & refresh row
+      Row {
+        gap: 8
+        align: center
+        Row {
+          weight: 1
+          gap: 6
+          align: center
+          padding: [10, 6]
+          radius: 8 * corners
+          background: alpha(surface, 0.9)
+          border: 1
+          borderColor: alpha(border, 0.6)
+          Text { text: "⌕"; fontSize: 14; color: muted }
+          Input {
+            text: q
+            placeholder: "поиск виджета, приложения, файла…"
+            underline: false
+            fontSize: 13
+            weight: 1
+            onChange: q = value
+          }
+          if q != "" {
+            Text {
+              text: "✕"
+              fontSize: 13
+              color: muted
+              padding: [4, 0]
+              onTap: q = ""
+            }
+          }
+        }
+        Text {
+          text: "↻"
+          fontSize: 15
+          color: accent
+          padding: [11, 7]
+          radius: 8 * corners
+          background: alpha(surface, 0.9)
+          border: 1
+          borderColor: alpha(border, 0.6)
+          onTap: { haptic("light"); refresh() }
+        }
+      }
+
+      // Origin filter chips
+      Row {
+        scroll: true
+        gap: 6
+        Box { onTap: { haptic("light"); scope = "all" }; Chip { label: "все (${totalCount})"; active: scope == "all" } }
+        Box { onTap: { haptic("light"); scope = "mine" }; Chip { label: "мои (${mineCount})"; active: scope == "mine" } }
+        Box { onTap: { haptic("light"); scope = "market" }; Chip { label: "маркет (${marketCount})"; active: scope == "market" } }
+        Box { onTap: { haptic("light"); scope = "system" }; Chip { label: "система (${systemCount})"; active: scope == "system" } }
+      }
+
+      // Kind filter chips
+      Row {
+        scroll: true
+        gap: 6
+        Box { onTap: { haptic("light"); kind = "all" }; Chip { label: "любой тип"; active: kind == "all" } }
+        Box { onTap: { haptic("light"); kind = "widget" }; Chip { label: "виджеты"; active: kind == "widget" } }
+        Box { onTap: { haptic("light"); kind = "app" }; Chip { label: "приложения"; active: kind == "app" } }
+        Box { onTap: { haptic("light"); kind = "face" }; Chip { label: "экраны"; active: kind == "face" } }
+        Box { onTap: { haptic("light"); kind = "panel" }; Chip { label: "панели"; active: kind == "panel" } }
+      }
+
+      // Stats & status filter line
+      Row {
+        gap: 8
+        align: center
+        Text {
+          text: "показано: ${len(screenList)} · вкл: ${activeCount}/${totalCount}"
+          style: small
+          color: muted
+          weight: 1
+          maxLines: 1
+        }
+        Text {
+          text: status == "all" ? "статус: все" : status == "on" ? "только вкл" : "только выкл"
+          fontSize: 10
+          bold: status != "all"
+          color: status != "all" ? accent : muted
+          padding: [7, 3]
+          radius: 5 * corners
+          background: status != "all" ? alpha(accent, 0.2) : alpha(surface, 0.7)
+          border: 1
+          borderColor: status != "all" ? accent : alpha(border, 0.45)
+          onTap: {
+            haptic("light")
+            status = status == "all" ? "on" : status == "on" ? "off" : "all"
+          }
+        }
+      }
+
+      // Items list
+      if items == null {
+        Box {
+          weight: 1
+          align: center
+          Text { text: "сканирование файлов…"; style: body; color: muted }
+        }
+      } else if len(screenList) == 0 {
+        Box {
+          weight: 1
+          align: center
+          Column {
+            align: center
+            gap: 6
+            Text { text: "ничего не найдено"; style: body; color: muted }
+            if q != "" || scope != "all" || kind != "all" || status != "all" {
+              Button {
+                text: "сбросить фильтры"
+                color: accent
+                onTap: { q = ""; scope = "all"; kind = "all"; status = "all" }
+              }
+            }
+          }
+        }
+      } else {
+        Column {
+          lazy: true
+          weight: 1
+          gap: 6
+          onPull: refresh()
+          for item in screenList key item.file {
+            let isOn = contains(pending, item.file) ? get(pending, item.file) : item.enabled
+            let isSel = selected == item.file
+            let originLabel = item.origin == "mine" ? "мои" : item.origin == "market" ? "маркет" : "система"
+            Column {
+              gap: 6
+              padding: [10, 9]
+              radius: 8 * corners
+              background: isSel ? alpha(accent, 0.12) : isOn ? alpha(surface, 0.9) : alpha(surface, 0.42)
+              border: 1
+              borderColor: item.error != "" ? alpha(red, 0.7) : isSel ? accent : isOn ? alpha(accent, 0.35) : alpha(border, 0.3)
+              onTap: {
+                let cur = contains(pending, item.file) ? get(pending, item.file) : item.enabled
+                let nextOn = !cur
+                let act = nextOn ? "on" : "off"
+                pending = set(pending, item.file, nextOn)
+                haptic("light")
+                run("f=${sh(item.file)}; act=${sh(act)}; d=$HOME/.config/omalauncher/widgets; mkdir -p \"$d/.removed\"; case \"$f\" in */*|.*|'') exit 1;; *.owl) ;; *) exit 1;; esac; if [ \"$act\" = off ] && [ -f \"$d/$f\" ]; then mv -f \"$d/$f\" \"$d/.removed/$f\"; elif [ \"$act\" = on ] && [ -f \"$d/.removed/$f\" ]; then mv -n \"$d/.removed/$f\" \"$d/$f\"; fi")
+              }
+              onLongPress: {
+                haptic("medium")
+                selected = selected == item.file ? "" : item.file
+              }
+
+              Row {
+                gap: 10
+                align: center
+                Column {
+                  gap: 3
+                  weight: 1
+                  Row {
+                    gap: 6
+                    align: center
+                    KindTag { k: item.kind }
+                    Text {
+                      text: item.name
+                      fontSize: 14
+                      bold: isOn
+                      color: isOn ? foreground : muted
+                      weight: 1
+                      maxLines: 1
+                    }
+                    Text {
+                      text: originLabel
+                      fontSize: 9
+                      color: item.origin == "mine" ? accent : muted
+                      padding: [5, 1]
+                      radius: 4 * corners
+                      background: alpha(muted, 0.14)
+                    }
+                  }
+                  Text {
+                    text: item.file
+                    fontSize: 11
+                    font: mono
+                    color: alpha(muted, 0.85)
+                    maxLines: 1
+                  }
+                  if item.error != "" {
+                    Text {
+                      text: "ошибка: ${item.error}"
+                      fontSize: 11
+                      color: red
+                      maxLines: 2
+                    }
+                  } else if item.desc != "" {
+                    Text {
+                      text: item.desc
+                      fontSize: 11
+                      color: alpha(muted, 0.8)
+                      maxLines: 1
+                    }
+                  }
+                }
+                Toggle { on: isOn }
+              }
+            }
+          }
+        }
+      }
+
+      // Details / quick actions bar for long-pressed item
+      if selectedItem != null {
+        let selOn = contains(pending, selectedItem.file) ? get(pending, selectedItem.file) : selectedItem.enabled
+        Column {
+          gap: 6
+          padding: [10, 8]
+          radius: 8 * corners
+          background: surface
+          border: 1
+          borderColor: accent
+          Row {
+            gap: 8
+            align: center
+            Text { text: selectedItem.file; fontSize: 12; font: mono; color: accent; weight: 1; maxLines: 1 }
+            Text { text: "✕"; fontSize: 13; color: muted; padding: [4, 0]; onTap: selected = "" }
+          }
+          if selectedItem.desc != "" {
+            Text { text: selectedItem.desc; style: small; color: foreground; maxLines: 3 }
+          }
+          if selectedItem.error != "" {
+            Text { text: selectedItem.error; style: small; color: red; maxLines: 4 }
+          }
+          Row {
+            gap: 8
+            if selOn {
+              Button {
+                text: "owl-check"
+                color: accent
+                onTap: terminal("owl-check ${sh(selectedItem.file)}; echo; read -n 1 -s -r -p 'Нажмите любую клавишу…'", selectedItem.file)
+              }
+            }
+            Button {
+              text: "копировать имя"
+              color: muted
+              onTap: { copy(selectedItem.file); haptic("light") }
+            }
+            Spacer { weight: 1 }
+            Button {
+              text: selOn ? "выключить" : "включить"
+              color: selOn ? red : green
+              onTap: {
+                let nextOn = !selOn
+                let act = nextOn ? "on" : "off"
+                pending = set(pending, selectedItem.file, nextOn)
+                haptic("light")
+                run("f=${sh(selectedItem.file)}; act=${sh(act)}; d=$HOME/.config/omalauncher/widgets; mkdir -p \"$d/.removed\"; case \"$f\" in */*|.*|'') exit 1;; *.owl) ;; *) exit 1;; esac; if [ \"$act\" = off ] && [ -f \"$d/$f\" ]; then mv -f \"$d/$f\" \"$d/.removed/$f\"; elif [ \"$act\" = on ] && [ -f \"$d/.removed/$f\" ]; then mv -n \"$d/.removed/$f\" \"$d/$f\"; fi")
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

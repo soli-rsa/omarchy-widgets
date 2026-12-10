@@ -1,0 +1,155 @@
+widget "todo" {
+  meta { owl: 18; description: "Quick ideas and tasks: tap the tile to write one with the keyboard, tick it off, or delete it with ✕"; version: "1.1"; license: "MIT"; category: "productivity" }
+  size: 3x4
+  minSize: 2x3
+
+  // What it says, in the phone's language where it has a set.
+  strings {
+    en {
+      title: "ideas"; allDone: "all done"; finished: "nothing left"; empty: "empty — tap ＋"
+      show: "show"; hide: "hide"; clear: "clear"; add: "＋ idea"
+      newTitle: "new idea"; editTitle: "edit"
+      ask: "what to write?"; hint: "you can fix the text"
+      placeholder: "an idea, a thought, a task…"; enter: "Enter — a new line"
+      save: "save"; cancel: "cancel"
+    }
+    ru {
+      title: "идеи"; allDone: "всё"; finished: "всё сделано"; empty: "пусто — нажми ＋"
+      show: "показать"; hide: "скрыть"; clear: "очистить"; add: "＋ идея"
+      newTitle: "новая идея"; editTitle: "править"
+      ask: "что записать?"; hint: "можно поправить текст"
+      placeholder: "идея, мысль, задача…"; enter: "Enter — новая строка"
+      save: "сохранить"; cancel: "отмена"
+    }
+  }
+
+  // [{text, done}], kept by the launcher across restarts.
+  state todos = [] persist
+  state hideDone = false persist
+  state draft = ""
+  state editIndex = -1
+
+  let n = len(todos)
+  let ndone = count(todos, t => t.done)
+  let shown = count(todos, t => !hideDone || !t.done)
+
+  // Tapping the tile itself (not a row) opens the editor.
+  onTap: { editIndex = -1; draft = ""; screen() }
+
+  Column {
+    gap: 6
+    fill: true
+
+    Row {
+      align: center
+      Text { text: str.title; style: muted; weight: 1 }
+      Text { text: ndone == n ? str.allDone : "${ndone}/${n}"; style: small; color: ndone == n ? green : muted; visible: n > 0 }
+    }
+
+    Progress { value: ndone; max: max(n, 1); color: green; visible: n > 0 }
+
+    if shown == 0 {
+      Box {
+        weight: 1
+        align: center
+        Text { text: n == 0 ? str.empty : str.finished; style: muted; align: center }
+      }
+    } else {
+      Column {
+        gap: 6
+        weight: 1
+        scroll: true
+        for item, i in todos {
+          Row {
+            gap: 8
+            align: center
+            visible: !hideDone || !item.done
+            Text {
+              text: item.done ? "☑" : "☐"
+              color: item.done ? muted : accent
+              fontSize: 18
+              onTap: todos = set(todos, i, merge(item, {done: !item.done}))
+            }
+            Text {
+              text: item.text
+              style: item.done ? "muted" : "body"
+              weight: 1
+              maxLines: 2
+              onTap: { editIndex = i; draft = item.text; screen() }
+            }
+            Text {
+              text: "✕"
+              style: small
+              color: muted
+              onTap: todos = remove(todos, i)
+            }
+          }
+        }
+      }
+    }
+
+    Row {
+      visible: ndone > 0
+      Text { text: hideDone ? str.show : str.hide; style: label; color: muted; onTap: hideDone = !hideDone }
+      Spacer { weight: 1 }
+      Text { text: str.clear; style: label; color: muted; onTap: todos = todos.filter(t => !t.done) }
+    }
+
+    Box {
+      fill: width
+      padding: [10, 8]
+      background: alpha(accent, 0.14)
+      radius: 8 * corners
+      onTap: { editIndex = -1; draft = ""; screen() }
+      Text { text: str.add; color: accent; bold: true; align: center }
+    }
+  }
+
+  screen {
+    title: editIndex < 0 ? str.newTitle : str.editTitle
+    Column {
+      gap: 12
+      fill: true
+      padding: 18
+
+      Text { text: editIndex < 0 ? str.ask : str.hint; style: muted }
+      Input {
+        text: draft
+        placeholder: str.placeholder
+        lines: 6
+        height: 220
+        fill: width
+        underline: false
+        padding: 12
+        background: alpha(surface, 0.5)
+        radius: 10 * corners
+        focus: true
+        onChange: draft = value
+      }
+      Text { text: str.enter; style: label; color: muted }
+      Spacer { weight: 1 }
+      Row {
+        gap: 8
+        Button {
+          text: str.save
+          weight: 1
+          onTap: {
+            let t = trim(draft)
+            if t != "" {
+              if editIndex >= 0 && editIndex < len(todos) {
+                todos = set(todos, editIndex, merge(todos[editIndex], {text: t}))
+              } else {
+                todos = todos + [{text: t, done: false}]
+              }
+              haptic()
+            }
+            editIndex = -1
+            draft = ""
+            close()
+          }
+        }
+        Button { text: str.cancel; onTap: { editIndex = -1; draft = ""; close() } }
+      }
+    }
+  }
+}

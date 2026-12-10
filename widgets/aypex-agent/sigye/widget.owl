@@ -8,7 +8,7 @@ widget "sigye" {
   size: 6x3
   minSize: 2x1
   padding: 0
-  meta { owl: 15; description: "sigye, the animated terminal clock, in a tile, with every setting a tap away. Downloads sigye's official release when you tap install. Uses more battery than a plain clock."; version: "1.0"; license: "MIT"; category: "time" }
+  meta { owl: 15; description: "sigye, the animated terminal clock, in a tile, with every setting a tap away. Downloads sigye's official release when you tap install. Uses more battery than a plain clock."; version: "1.1"; license: "MIT"; category: "time" }
   requires { pacman: ["python", "curl", "tar", "gzip", "tzdata", "tmux"] }
 
   // sigye's settings as JSON, its defaults filled in. It also stamps ~/.cache/sigye-owl/beat: the launcher polls only
@@ -48,6 +48,18 @@ widget "sigye" {
               out["_screen_ends"] = int(f.read().strip() or 0)
       except (OSError, ValueError):
           out["_screen_ends"] = 0
+      # down: the sigye in the tile, which wrote its pid and start time to tile.pid, is gone (a restart brings it back)
+      out["_tile_down"] = False
+      try:
+          with open(cache + "/tile.pid") as f:
+              pid, start = f.read().split()
+          try:
+              with open("/proc/" + str(int(pid)) + "/stat") as f:
+                  out["_tile_down"] = f.read().rsplit(chr(41), 1)[1].split()[19] != start
+          except OSError:
+              out["_tile_down"] = True
+      except (OSError, ValueError, IndexError):
+          pass
       out["_sigye"] = shutil.which("sigye", path=os.environ.get("PATH", "") + ":" + home + "/.local/bin")
       print(json.dumps(out))
     '""") every 15s json
@@ -63,6 +75,10 @@ widget "sigye" {
   state res = null
   on res first { gen = gen + 1 }       // `first`: the first edit after a reload counts too
   state install = null                 // what installing sigye printed
+  // The tile's clock can stop (Android ends its process now and then), and its restart hint sits under the sheet that
+  // opens the screen. A new tileRun restarts it: on its own once the poll sees it gone, or from the screen's button.
+  state tileRun = 0
+  when cfg._tile_down == true { tileRun = tileRun + 1 }
   // Every change to ~/.config/sigye/config.toml goes through here: a tap sets `edit` to [what, key, value, count],
   // and this writes it, one at a time. Only the keys and values below get in, so nothing reaches sigye's hook
   // commands (on_complete, on_start, on_break). The other settings, countdown events included, are kept, but the
@@ -284,8 +300,9 @@ widget "sigye" {
       }
     } else if cfg != null {
       Terminal {
-        command: "set -- ${sh(tileView)} ${int(cfg._mtime / 1000)}; " + """v=$1  # $2 (when the config last changed) restarts it on a change
+        command: "set -- ${sh(tileView)} ${int(cfg._mtime / 1000)} ${int(tileRun)}; " + """v=$1  # $2 (when the config last changed) and $3 restart it
           d="$HOME/.cache/sigye-owl/tile/sigye"; mkdir -p "$d"
+          echo "$$ $(sed "s/.*) //" /proc/$$/stat | cut -d" " -f20)" > "$HOME/.cache/sigye-owl/tile.pid"  # exec keeps both
           if [ "$v" = minimal ]; then m=true; a=; else m=false; a=--screensaver; fi
           { echo "minimal_mode = $m"; grep -v "^minimal_mode" "$HOME/.config/sigye/config.toml" 2>/dev/null; } > "$d/config.toml"
           rm -f "$d/fonts"; if [ -d "$HOME/.config/sigye/fonts" ]; then ln -s "$HOME/.config/sigye/fonts" "$d/fonts"; fi
@@ -442,6 +459,7 @@ widget "sigye" {
           gap: 6
           Box { onTap: tileView = "minimal"; Chip { label: "time only"; on: tileView == "minimal" } }
           Box { onTap: tileView = "full"; Chip { label: "time, date and background"; on: tileView == "full" } }
+          Box { onTap: tileRun = tileRun + 1; Chip { label: "restart the tile's clock"; on: false } }
         }
         Text { text: "sigye redraws all the time, in the tile and while this screen's clock runs, so it uses more battery than a plain clock; time only uses the least."; style: small; color: muted }
         Heading { label: "screen" }

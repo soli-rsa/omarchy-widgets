@@ -1,0 +1,111 @@
+widget "subq media" {
+  size: 6x2
+  minSize: 3x2
+  meta { owl: 17; description: "A terminal-style now playing: title, artist and app, a hairline progress and plain-text controls"; version: "1.0.2"; license: "MIT"; category: "fun" }
+
+  source m = android.media
+
+  let has = m != null && m.title != null
+  let playing = m != null && m.playing == true
+  let dur = num(m.duration, 0)
+  let pos = dur > 0 ? clamp(num(m.position, 0), 0, dur) : 0
+  // The ground is always near-black, so the text has fixed light inks rather than the theme's.
+  let ink = #e8e8e8
+  // The theme's green, lifted so it stays bright on the dark ground in light themes too.
+  let go = mix(green, #ffffff, 0.35)
+  let dim = alpha(ink, 0.42)
+  let line = alpha(ink, 0.12)
+  let allowed = m == null || m.available != false
+  let narrow = tileWidth != null && tileWidth < 280
+
+  component Key(label, kind, tint) {
+    Text {
+      text: label
+      font: mono
+      fontSize: 9
+      letterSpacing: 1
+      color: tint
+      padding: [4, 7]
+      border: 1
+      borderColor: alpha(tint, 0.35)
+      maxLines: 1
+      onTap: media(kind)
+    }
+  }
+
+  Box {
+    fill: true
+    background: alpha(mix(background, #000000, 0.88), 0.98)
+    onTap: { if !allowed { media("open") } }
+    Column {
+      fill: true
+      padding: [12, 12]
+      gap: 2
+      Row {
+        align: center
+        gap: 6
+        Box { width: 16; height: 1; background: go }
+        Text { text: "SUB"; font: mono; fontSize: 9; letterSpacing: 1.5; color: dim; maxLines: 1 }
+        Box {
+          width: 12
+          align: center
+          border: 1
+          borderColor: alpha(ink, 0.55)
+          padding: [0, 2]
+          Text { text: "Q"; font: mono; fontSize: 9; color: dim; maxLines: 1 }
+        }
+        Spacer { weight: 1 }
+        Text { text: playing ? "PLAYING" : "AUDIO"; font: mono; fontSize: 8; letterSpacing: 1.5; color: playing ? go : alpha(ink, 0.25); maxLines: 1 }
+      }
+      Row {
+        align: bottom
+        gap: 10
+        weight: 1
+        Column {
+          weight: 1
+          gap: 1
+          justify: center
+          Text { text: has ? m.title : allowed ? "NOTHING PLAYING" : "NO ACCESS"; font: mono; fontSize: narrow ? 12 : 15; fontWeight: 700; color: has ? ink : dim; maxLines: 1 }
+          Text {
+            text: has ? [m.artist, m.app].filter(x => x != null && x != "").join(" · ") : allowed ? "START MUSIC IN ANY APP" : "TAP TO ALLOW NOTIFICATION ACCESS";
+            font: mono; fontSize: 8; letterSpacing: 0.8; color: dim; maxLines: 1
+          }
+        }
+        Row {
+          align: center
+          gap: 5
+          if !narrow {
+            Key { label: "PREV"; kind: "previous"; tint: ink }
+          }
+          Key { label: playing ? "PAUSE" : "PLAY"; kind: "toggle"; tint: go }
+          if !narrow {
+            Key { label: "NEXT"; kind: "next"; tint: ink }
+          }
+        }
+      }
+      Spacer { height: 1; fill: width; background: line }
+      Row {
+        padding: [4, 0, 0, 0]
+        gap: 6
+        align: center
+        Text { text: dur > 0 ? "${floor(pos / 60)}:${pad(floor(pos % 60), 2, "0")}" : "--:--"; font: mono; fontSize: 8; color: dim; maxLines: 1 }
+        Box {
+          weight: 1
+          height: 3
+          align: center
+          Box { fill: width; height: 1; background: alpha(ink, 0.15) }
+          Row {
+            fill: true
+            Spacer { weight: dur > 0 ? clamp(pos / dur, 0.01, 1) : 0.01 }
+            Box { width: 5; height: 3; background: go }
+            Spacer { weight: dur > 0 ? 1 - clamp(pos / dur, 0.01, 1) : 0.99 }
+          }
+        }
+        Text { text: dur > 0 ? "${floor(dur / 60)}:${pad(floor(dur % 60), 2, "0")}" : "--:--"; font: mono; fontSize: 8; color: dim; maxLines: 1 }
+        if !narrow {
+          Text { text: "OPEN"; font: mono; fontSize: 8; letterSpacing: 1; color: go; padding: [0, 0, 0, 4]; onTap: media("open"); maxLines: 1 }
+        }
+      }
+    }
+  }
+}

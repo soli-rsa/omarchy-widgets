@@ -1,0 +1,251 @@
+widget "CineArchive — Recently Watched" {
+  meta { owl: 19; version: "1.2"; license: "MIT"; category: "media"; description: "Your last three films logged on Letterboxd, from its public RSS feed." }
+  size: 6x4
+  minSize: 3x3
+  padding: 0
+  background: #191714
+  onTap: screen()
+
+  state language = "" persist
+  let english = language == "en" || (language == "" && !startsWith(lang(), "pt"))
+  let syncDateFormat = english ? "MM/dd HH:mm" : "dd/MM HH:mm"
+  let pt = {
+    cached: "Cache de",
+    waiting: "Aguardando sincronização",
+    unavailable: "Feed indisponível. Confira o username e se o perfil é público.",
+    response: "O Letterboxd respondeu HTTP",
+    retry: "Tente atualizar.",
+    offline: "Sem conexão com o Letterboxd. Tente atualizar.",
+    invalidFeed: "O Letterboxd não retornou um feed RSS válido.",
+    unrated: "Sem avaliação",
+    noPoster: "Pôster indisponível",
+    settings: "Ajustes",
+    username: "Username do Letterboxd",
+    usernameHint: "seu_username",
+    saveUser: "Salvar username",
+    refresh: "Atualizar RSS",
+    disconnect: "Desconectar",
+    usernameRule: "Use letras, números ou sublinhado.",
+    language: "Idioma",
+    setup: "Toque para configurar o Letterboxd.",
+    noFilms: "Nenhuma sessão com data.",
+    loading: "Carregando as últimas sessões…",
+    recentCaps: "VISTOS RECENTEMENTE",
+    cache: "RSS INDISPONÍVEL · CACHE",
+    recent: "Vistos recentemente",
+    cadence: "O widget consulta o RSS a cada hora enquanto a página está ativa.",
+    open: "Abrir CineArchive",
+    locating: "Localizando CineArchive…",
+    notFound: "CineArchive não encontrado na gaveta de apps."
+  }
+  let en = {
+    cached: "Cached on",
+    waiting: "Waiting to sync",
+    unavailable: "Feed unavailable. Check the username and make sure the profile is public.",
+    response: "Letterboxd returned HTTP",
+    retry: "Try refreshing.",
+    offline: "Could not connect to Letterboxd. Try refreshing.",
+    invalidFeed: "Letterboxd did not return a valid RSS feed.",
+    unrated: "Unrated",
+    noPoster: "Poster unavailable",
+    settings: "Settings",
+    username: "Letterboxd username",
+    usernameHint: "your_username",
+    saveUser: "Save username",
+    refresh: "Refresh RSS",
+    disconnect: "Disconnect",
+    usernameRule: "Use letters, numbers or underscores.",
+    language: "Language",
+    setup: "Tap to set up Letterboxd.",
+    noFilms: "No dated entries.",
+    loading: "Loading recent films…",
+    recentCaps: "RECENTLY WATCHED",
+    cache: "RSS UNAVAILABLE · CACHED",
+    recent: "Recently Watched",
+    cadence: "The widget checks the RSS feed hourly while its page is active.",
+    open: "Open CineArchive",
+    locating: "Looking for CineArchive…",
+    notFound: "CineArchive was not found in the app drawer."
+  }
+  let ui = english ? en : pt
+
+  state username = "" persist
+  state draft = username
+  state cache = {} persist
+  let candidate = lower(trim(draft))
+  let validName = match(candidate, '^[a-z0-9_]{1,32}$') != null
+  source drawer = android.drawer
+  let cineApp = drawer.apps.find(app => app.kind == "owl" && app.name == "CineArchive")
+  source clockNow = clock every 1m
+  source rss = http(username == "" ? null : "https://letterboxd.com/${enc(username)}/rss/") every 1h timeout 15s status
+
+  // Parse the Letterboxd RSS projection. Keep descriptions separate from XML metadata.
+  let body = rss.out ?? ""
+  let feedOwner = lower(split(split(split(body, "<item>")[0], "<link>https://letterboxd.com/")[1] ?? "", "/")[0])
+  let feedMatches = feedOwner == username && username != ""
+  let feedOk = rss.ok && contains(body, "<rss ") && contains(body, "</channel>") && contains(body, "</rss>")
+  let items = feedOk ? split(body, "<item>").drop(1).map(part => split(part, "</item>")[0]) : []
+  let fields = ["title", "link", "pubDate", "letterboxd:filmTitle", "letterboxd:filmYear", "letterboxd:memberRating", "letterboxd:watchedDate"]
+  let headers = items.map(item => split(item, "<description>")[0])
+  let data = headers.map(head => fields.map(tag => split(split(head, "<" + tag + ">")[1] ?? "", "</" + tag + ">")[0]))
+  let descriptions = items.map(item => split(split(item, "<description><![CDATA[")[1] ?? "", "]]></description>")[0])
+  let entities = [["&quot;", '"'], ["&#34;", '"'], ["&#039;", "'"], ["&#39;", "'"], ["&apos;", "'"], ["&nbsp;", " "], ["&lt;", "<"], ["&gt;", ">"], ["&amp;", "&"]]
+  let decoded = data.map(row => [reduce(entities, (s, pair) => replace(s, pair[0], pair[1]), trim(row[0])), reduce(entities, (s, pair) => replace(s, pair[0], pair[1]), trim(row[3]))])
+  let slugs = data.map(row => match(row[1], '^https://letterboxd[.]com/(?:[a-zA-Z0-9_-]+/)?film/([a-zA-Z0-9_-]+)(?:/[0-9]+)?/?$')[0])
+  let dates = data.map(row => [parseTime(trim(row[6]), "yyyy-MM-dd", "UTC"), parseTime(trim(row[2]))])
+  let posters = descriptions.map(html => replace(match(html, '<img[^>]*[ ]src=["\x27]https://a[.]ltrbxd[.]com/([^"\x27<> ]+)["\x27]')[0] ?? "", "&amp;", "&"))
+
+  let entriesFromFeed = data.map((row, i) => {
+    id: i,
+    title: decoded[i][1] || decoded[i][0],
+    film: decoded[i][1] != "" && slugs[i] != null,
+    year: num(row[4], 0),
+    rating: row[5] == "" ? null : num(row[5]),
+    date: dates[i][0],
+    published: dates[i][1] ?? 0,
+    path: match(row[1], '^https://letterboxd[.]com/([a-zA-Z0-9_/-]+)$')[0],
+    slug: slugs[i],
+    poster: posters[i]
+  }).filter(item => item.title != "")
+  let watchedFromFeed = entriesFromFeed.filter(item => item.film && item.date != null).sortBy(item => -item.published).sortBy(item => -item.date)
+
+  let accepted = feedMatches && feedOk ? body : ""
+  on accepted first {
+    if value != "" {
+      cache = {owner: username, at: clockNow ?? 0, items: watchedFromFeed.take(3)}
+    }
+  }
+
+  on clockNow first {
+    if cache.owner == username && cache.at == 0 { cache = set(cache, "at", clockNow) }
+  }
+
+  let saved = cache.owner == username ? cache : {}
+  let entries = saved.items ?? []
+  let watched = entries
+  let syncLabel = saved.at > 0 ? ui.cached + " " + fmtTime(saved.at, syncDateFormat) : ui.waiting
+  let problem = rss == null || username == "" ? "" : !rss.ok ? (rss.code == 404 ? ui.unavailable : rss.code > 0 ? "${ui.response} ${rss.code}. ${ui.retry}" : ui.offline) : (!feedOk || !feedMatches) ? ui.invalidFeed : ""
+  // The settings form clears account-scoped data before changing the source URL.
+
+  let coal = #191714
+  let wine = #70232F
+  let cream = #E5D9BE
+  let gold = #B49A5D
+  let olive = #3B4842
+
+  component Heading(label) {
+    Column {
+      gap: 7
+      Text { text: label; font: serif; fontSize: 25; color: cream }
+      Spacer { fill: width; height: 1; background: gold; opacity: 0.45 }
+    }
+  }
+  component Stars(rating, small = false) {
+    Text {
+      text: rating == null ? (small ? "—" : ui.unrated) : take("★★★★★", floor(rating)) + (rating % 1 >= 0.5 ? "½" : "")
+      font: sans; color: gold; fontSize: small ? 11 : 15; maxLines: 1
+    }
+  }
+  component Poster(film, tall, compact = false) {
+    Box {
+      height: tall; fill: width; align: center; background: olive; clip: true
+      border: 1; borderColor: alpha(gold, 0.45); radius: 0
+      Text { text: film.poster == "" ? (compact ? "35 mm" : ui.noPoster) : ""; color: cream; font: serif; fontSize: 12; align: center }
+      if film.poster != "" {
+        Image { src: "https://a.ltrbxd.com/${film.poster}"; fit: cover; fill: true; label: film.title }
+      }
+    }
+  }
+
+  Column {
+    fill: true; padding: 8; gap: 5
+    Row {
+      fill: width; align: center; gap: 6; background: wine; padding: [7, 4]
+      Text { text: "CineArchive"; font: serif; bold: true; color: cream; fontSize: 16; weight: 1; maxLines: 1 }
+      Text { text: ui.settings; font: sans; color: cream; fontSize: 10; padding: [1, 4]; onTap: screen() }
+    }
+    if username == "" {
+      Text { text: ui.setup; font: serif; color: cream; fontSize: 14; padding: 5; onTap: screen() }
+    } else if len(watched) == 0 {
+      Text { text: problem || (saved.owner == username ? ui.noFilms : ui.loading); color: cream; font: serif; fontSize: 14; padding: 5; onTap: screen() }
+    } else {
+      Row {
+        fill: width; gap: 6; weight: 1
+        for film in watched key film.id {
+          Column {
+            weight: 1; gap: 3; fill: height; clip: true
+            onTap: url("https://letterboxd.com/film/${film.slug}/")
+            Box {
+              fill: width; weight: 1
+              Poster { film: film; tall: max(30, (tileHeight ?? 210) - 111); compact: true }
+            }
+            Text { text: film.title; font: serif; fontSize: (tileWidth ?? 290) < 230 ? 10 : 12; color: cream; maxLines: 2; minLines: 2 }
+            Stars { rating: film.rating; small: true }
+          }
+        }
+      }
+      Text { text: problem == "" ? ui.recentCaps : ui.cache; font: mono; fontSize: 9; letterSpacing: 0.7; color: gold; maxLines: 1 }
+    }
+  }
+  screen {
+    title: "CineArchive"
+    Column {
+      fill: true; scroll: true; background: coal; padding: 16; gap: 12
+      Heading { label: ui.recent }
+
+      Text { text: ui.username; font: sans; color: gold; fontSize: 13 }
+      Input { text: username; placeholder: ui.usernameHint; color: cream; onChange: draft = value
+        onSubmit: {
+          draft = value
+          if validName {
+            if username != candidate { cache = {}; username = candidate }
+            refresh()
+          }
+        }
+      }
+      Flow {
+        gap: 8
+        Text { text: ui.saveUser; color: cream; background: wine; padding: [10, 8]; font: sans; bold: true; fontSize: 13
+          onTap: {
+            if validName {
+              if username != candidate { cache = {}; username = candidate }
+              refresh()
+            }
+          }
+        }
+        if username != "" {
+          Text { text: ui.refresh; color: cream; background: olive; padding: [10, 8]; font: sans; bold: true; fontSize: 13; onTap: refresh() }
+          Text { text: ui.disconnect; color: gold; padding: [10, 8]; font: sans; fontSize: 13; onTap: { username = ""; draft = ""; cache = {} } }
+        }
+      }
+      if trim(draft) != "" && !validName {
+        Text { text: ui.usernameRule; font: sans; color: cream; fontSize: 13 }
+      }
+
+      if username != "" {
+        Text { text: syncLabel; color: gold; font: sans; fontSize: 12 }
+        if problem != "" { Text { text: problem; color: cream; font: sans; fontSize: 13 } }
+      }
+      Heading { label: ui.language }
+      Row {
+        gap: 8
+        Text {
+          text: "Português (Brasil)"; color: cream; background: english ? olive : wine
+          padding: [10, 8]; font: sans; fontSize: 13; bold: true; onTap: language = "pt-BR"
+        }
+        Text {
+          text: "English"; color: cream; background: english ? wine : olive
+          padding: [10, 8]; font: sans; fontSize: 13; bold: true; onTap: language = "en"
+        }
+      }
+      Text { text: ui.cadence; font: serif; color: cream; fontSize: 15 }
+      if cineApp != null {
+        Text { text: ui.open; font: sans; color: cream; background: wine; padding: 10
+          onTap: { close(); open(cineApp.key) }
+        }
+      } else {
+        Text { text: drawer == null ? ui.locating : ui.notFound; font: sans; color: gold; fontSize: 13 }
+      }
+    }
+  }
+}

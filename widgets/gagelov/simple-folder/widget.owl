@@ -1,0 +1,386 @@
+widget "simple-folder" {
+  // A folder like home's own: a 2×2 grid of icons on the tile, and a tap opens a panel of the apps right under it,
+  // over home, growing out of the tile and fading in. Tapping outside it or Back closes it, as a native folder does.
+  // In the open folder an icon dragged across the grid takes the place it's let go on, the rest closing up around it;
+  // the ✕ on an icon takes it out, and a long hold on an empty spot offers to add an app. The order and the apps stay.
+  meta { description: "A folder like home's own: a 2×2 grid of app icons, a tap opens a panel of the apps under the tile; drag icons to reorder, ✕ to remove, hold an empty spot to add"; version: "1.0.1"; license: "MIT"; category: "home"; owl: 29 }
+  size: 1x1
+  padding: 4
+  // A tap can come at any moment, and the panel starts on the next frame the tile draws: at one frame a second that
+  // was up to a second of nothing before it opened. So 20 at rest (10 in battery saver), and 60 while the folder opens
+  // or closes, while an icon is dragged, or a finger is on the tile. The tile is a handful of icons, cheap to redraw.
+  fps: pressed || closing || (open && opening < 14) || dragging >= 0 ? 60 : (modes.saver ? 10 : 20)
+  source modes = android.modes
+
+  // What the menus and the picker say, in the phone's language where it has a set, and in English where it doesn't.
+  strings {
+    en { add: "add app…"; done: "done"; search: "search"; nothing: "nothing found"; cancel: "cancel"; rename: "folder name" }
+    ru { add: "добавить приложение…"; done: "готово"; search: "поиск"; nothing: "ничего не найдено"; cancel: "отмена"; rename: "имя папки" }
+  }
+
+  source d = android.drawer
+
+  // The folder's name, under the tile and on its panel; the ✎ in the panel changes it, and it stays. Empty is a
+  // folder with no name.
+  state title = "" persist
+  // Renaming: the field is up while `renaming`, and `draft` is what is typed in it.
+  state renaming = false
+  state draft = ""
+  // What the folder holds, in order: its name and the app's package, or the drawer's key where it has one (a work
+  // profile's copy, a clone), so the drawer's own copy opens; `icon` is the drawer's icon when it has one.
+  state apps = [
+  ] persist
+
+  state open = false
+  // The opening and closing are counted in frames, so they never depend on a stale clock: 14 frames at 60 fps is
+  // the 230 ms a native folder takes. `closing` keeps the panel drawn while it shrinks back.
+  state opening = 0
+  state closing = false
+  state closingFrames = 0
+  state pressed = false
+  // The icon being dragged and how far it has moved, the picker that adds apps, and the add row that a long hold on
+  // an empty spot shows.
+  state dragging = -1
+  state dragDx = 0
+  state dragDy = 0
+  state picking = false
+  state q = ""
+  state addOpen = false
+
+  // Four to a row, 74 wide and 88 tall each: the panel is 320 with 12 of padding, so 4 × 74 fills it.
+  let cellW = 74
+  let cellH = 88
+  let n = len(apps)
+  // The add square ends the icons while the folder is edited, or while it holds nothing, and takes a cell of its own.
+  let addShown = addOpen || n == 0
+  let rows = ceil((n + (addShown ? 1 : 0)) / 4)
+  // Where the dragged icon would drop: the cells it has been taken across, kept inside the grid. While it moves,
+  // every other icon closes up towards its old place, so the spot it will land on is empty.
+  let shift = dragging >= 0 ? round(dragDy / cellH) * 4 + round(dragDx / cellW) : 0
+  let to = clamp(dragging + shift, 0, max(n - 1, 0))
+  // The keys and packages the folder holds, for the picker to leave those apps out.
+  let inFolder = flatten(map(apps, e => get(e, "key", "") != "" ? [get(e, "key", "")] : [get(e, "pkg", "")]))
+  // What the picker offers: the drawer's apps the folder doesn't hold, narrowed by what's typed.
+  let offered = filter(sortBy(d.apps ?? [], a => lower(a.name)), a => !contains(inFolder, get(a, "key", "")) && !contains(inFolder, last(split(first(split(get(a, "key", ""), "/")), ":"))) && (len(trim(q)) == 0 || contains(lower(a.name), lower(trim(q)))))
+
+  onTap: {
+    // A second tap on the tile closes it, as a native folder does.
+    if open {
+      open = false; closing = true; closingFrames = 0; addOpen = false; picking = false; q = ""; dragging = -1
+    } else {
+      open = true; opening = 0; closing = false; closingFrames = 0; addOpen = false; picking = false; q = ""
+    }
+  }
+
+  every frame {
+    if !open { renaming = false }
+    if open {
+      if opening < 14 { opening = opening + 1 }
+    } else if closing {
+      closingFrames = closingFrames + 1
+      if closingFrames >= 14 { closing = false }
+    }
+  }
+
+  // An app's icon: the drawer's, found by key so it stays right after an update; else as it was saved, else by package.
+  component FolderIcon(a, size) {
+    let live = a.key ? find(d.apps ?? [], x => x.key == a.key) : null
+    Image { src: live != null ? live.icon : (a.icon ?? (a.pkg ? "app:${a.pkg}" : "")); size: size; label: a.name ?? "" }
+  }
+
+  // One app in the open folder: dragged across the grid it takes the place it's let go on; the ✕ on it takes it out.
+  // `hidden` keeps the cell drawn but see-through (its icon is lifted), and `hole` is the gap the icon lands in.
+  // The cell's own structure must not change while it holds a drag: a branch that came or went under the finger
+  // would rebuild it, and the rebuilt cell would let go of the drag at once.
+  component AppCell(k, a, hole = false, hidden = false) {
+    Box {
+      width: cellW
+      height: cellH
+      align: center
+      opacity: hidden ? 0 : 1
+      if hole {
+        Spacer { width: cellW; height: cellH }
+      }
+      Column {
+        width: cellW
+        height: cellH
+        align: center
+        justify: center
+        gap: 6
+        padding: [4, 8]
+        radius: 12
+        onDrag: {
+          if dragging != k { dragging = k; dragDx = 0; dragDy = 0 }
+          dragDx = dragDx + dx
+          dragDy = dragDy + dy
+        }
+        onDragEnd: {
+          if dragging == k {
+            // It lands where it was let go: the drop spot `to`, among the others closed up.
+            if to != k && n > 1 {
+              let item = apps[k]
+              let without = flatten([take(apps, k), drop(apps, k + 1)])
+              apps = flatten([take(without, to), [item], drop(without, to)])
+              haptic()
+            }
+          }
+          dragging = -1
+          dragDx = 0
+          dragDy = 0
+        }
+        onTap: {
+          open = false; closing = true; closingFrames = 0; addOpen = false; picking = false; q = ""; dragging = -1
+          // A drawer key opens with open(), as the drawer itself opens it; androidApp() doesn't know those keys.
+          if a.key { open(a.key) } else { androidApp(a.pkg) }
+        }
+        FolderIcon { a: a; size: 48 }
+        Text { text: a.name ?? ""; style: small; align: center; maxLines: 1 }
+      }
+      // A red ✕ at the icon's top right corner while the add row is up, small enough not to be in the way.
+      if addOpen && dragging < 0 && !hole {
+        Box {
+          width: 20
+          height: 20
+          align: center
+          background: bright_red
+          border: 1
+          borderColor: bright_red
+          radius: 10
+          offset: [cellW / 2 - 12, -cellH / 2 + 12]
+          onTap: { haptic(); apps = remove(apps, k) }
+          Text { text: "✕"; fontSize: 10; color: background; align: center }
+        }
+      }
+    }
+  }
+
+  // The add square that ends the icons: a faint fill of the theme's color, its border and its + in that color.
+  component AddCell {
+    Box {
+      width: cellW
+      height: cellH
+      align: center
+      Column {
+        width: cellW
+        height: cellH
+        align: center
+        justify: center
+        gap: 6
+        padding: [4, 8]
+        radius: 12
+        onTap: { picking = true; q = "" }
+        Box {
+          size: 48
+          align: center
+          radius: 14
+          background: alpha(accent, 0.16)
+          border: 1
+          borderColor: accent
+          Text { text: "+"; fontSize: 28; color: accent; align: center }
+        }
+      }
+    }
+  }
+
+  // An empty spot in the panel: a hold turns on the editing (the crosses and the add square), a tap turns it off.
+  component Blank(w, h) {
+    Box {
+      width: w
+      height: h
+      repeats: true
+      onPress: {
+        if repeat == 8 && dragging < 0 {
+          haptic()
+          addOpen = true
+        } else if repeat == 0 && addOpen {
+          addOpen = false
+        }
+      }
+    }
+  }
+
+  Column {
+    fill: true
+    align: center
+    justify: center
+    gap: 4
+    // The tile presses in under the finger a little before the folder opens.
+    scale: pressed ? 0.92 : 1
+    animate scale: tween(80ms, "out")
+    onPress: pressed = true
+    onRelease: pressed = false
+
+    // The native folder tile: a 2×2 grid of icons at 0.47 of the app icon's size, the name under it.
+    let w = (tileWidth ?? 92) - 8
+    let h = (tileHeight ?? 92) - 8
+    let badge = min(w, h - 20) * 0.92
+    let mini = badge * 0.47
+    let g = badge * 0.06
+    // 0 at the tap, 1 when the animation is done: 14 frames, eased. Read only while the folder is open, so a
+    // closed tile does no animation work.
+    let k = open ? clamp(opening / 14.0, 0, 1) : 1
+    let e = k * k * (3 - 2 * k)
+    // Closing: the panel shrinks back and fades out over the 14 frames counted above.
+    let c = open ? 0 : clamp(closingFrames / 14.0, 0, 1)
+    let grow = open ? 0.72 + 0.28 * e : 1 - 0.28 * c
+    let fade = open ? e : 1 - c
+
+    // Nothing in it yet: the tile shows the add square itself, so the folder can be found and opened.
+    if len(apps) == 0 {
+      Box {
+        size: badge
+        align: center
+        radius: badge * 0.24
+        background: alpha(accent, 0.16)
+        border: 1
+        borderColor: accent
+        Text { text: "+"; fontSize: badge * 0.45; color: accent; align: center }
+      }
+    }
+    Column {
+      gap: g
+      Row {
+        gap: g
+        if len(apps) > 0 { FolderIcon { a: apps[0]; size: mini } }
+        if len(apps) > 1 { FolderIcon { a: apps[1]; size: mini } }
+      }
+      Row {
+        gap: g
+        if len(apps) > 2 { FolderIcon { a: apps[2]; size: mini } }
+        if len(apps) > 3 { FolderIcon { a: apps[3]; size: mini } }
+      }
+    }
+    Text { text: title; style: small; align: center; maxLines: 1 }
+
+    // The folder's panel: a framed box over home, just under the tile, dismissed by a tap outside it or Back.
+    Popup {
+      visible: open || closing
+      onDismiss: {
+        if !closing { open = false; closing = true; closingFrames = 0; addOpen = false; picking = false; q = ""; dragging = -1 }
+      }
+      position: below
+      gap: 10
+      width: 320
+      padding: 12
+      background: alpha(background, 0.55)
+      frost: tileFrost
+      border: 2
+      borderColor: border
+      radius: 20
+      // The panel grows out of the tile and fades in with it, and shrinks back as it closes.
+      scale: grow
+      opacity: fade
+
+      Column {
+        gap: 8
+        // Like home's own folder: its name at the top, and a ✕ to close it.
+        Row {
+          fill: width
+          align: center
+          if renaming {
+            // The name's field: Enter or "done" keeps what is typed, the empty text too, which leaves no name.
+            Input { weight: 1; text: draft; placeholder: get(str, "rename", "folder name"); fontSize: 14; underline: false; onChange: draft = value; onSubmit: { title = trim(draft); renaming = false } }
+            Text { text: get(str, "done", "done"); fontSize: 13; color: accent; padding: [8, 2]; onTap: { title = trim(draft); renaming = false } }
+          } else {
+            Text { text: title; style: small; color: muted; weight: 1; maxLines: 1 }
+            Text { text: "✎"; style: body; color: muted; padding: [8, 2, 4, 2]; onTap: { renaming = true; draft = title } }
+          }
+          Text { text: "✕"; style: body; padding: [8, 2]; onTap: { open = false; closing = true; closingFrames = 0; addOpen = false; picking = false; q = ""; dragging = -1; renaming = false } }
+        }
+
+        if picking {
+          // The picker: every app the drawer has that the folder doesn't hold, with a search field; a tap adds one.
+          Row {
+            fill: width
+            gap: 8
+            align: center
+            Input { weight: 1; text: q; placeholder: get(str, "search", "search"); fontSize: 14; underline: false; onChange: q = value }
+            Text { text: get(str, "done", "done"); fontSize: 13; color: accent; onTap: { picking = false; addOpen = false; q = "" } }
+          }
+          if len(offered) == 0 {
+            Text { text: get(str, "nothing", "nothing found"); style: small; color: muted }
+          }
+          Grid {
+            columns: 4
+            gap: 4
+            height: 300
+            lazy: true
+            for a in offered key a.key {
+              Column {
+                width: 74
+                align: center
+                gap: 3
+                padding: [0, 4]
+                onTap: {
+                  apps = flatten([apps, [{ name: a.name, key: a.key }]])
+                  haptic()
+                  q = ""
+                }
+                Image { src: a.icon; size: 40; label: a.name }
+                Text { text: a.name; fontSize: 9; maxLines: 1; align: center }
+              }
+            }
+          }
+        } else {
+          // The apps, four to a row. A Box draws the lifted icon last, so it stays over the grid while it's dragged.
+          Box {
+            align: center
+            Column {
+              for r in range(rows) key r {
+                Row {
+                  gap: 0
+                  for c in range(4) key c {
+                    let j = r * 4 + c
+                    if j < n {
+                      // One cell, always the same: while an icon is dragged the others close up towards its old
+                      // place, and the cell it will land on is the gap left for it; `idx` is the app a cell shows then.
+                      let hole = dragging >= 0 && j == to && to != dragging
+                      let idx = j == to ? j : j < to ? (j < dragging ? j : j + 1) : (j - 1 < dragging ? j - 1 : j)
+                      AppCell { k: j; a: apps[idx]; hole: hole; hidden: hole || idx == dragging }
+                    } else if addShown && j == n {
+                      AddCell { }
+                    } else {
+                      Blank { w: cellW; h: cellH }
+                    }
+                  }
+                }
+              }
+            }
+            // The icon under the finger: drawn over the others, from its own cell to where it has been taken.
+            if dragging >= 0 {
+              let k = dragging
+              let a = apps[dragging]
+              Column {
+                width: cellW
+                height: cellH
+                align: center
+                justify: center
+                gap: 6
+                padding: [4, 8]
+                radius: 12
+                scale: 1.08
+                offset: [(k % 4 - 1.5) * cellW + dragDx, (floor(k / 4) - (rows - 1) / 2) * cellH + dragDy]
+                FolderIcon { a: a; size: 48 }
+                Text { text: a.name ?? ""; style: small; align: center; maxLines: 1 }
+              }
+            }
+          }
+          // A thin band under the icons: a full grid still has a spot to hold, and a tap there puts the editing away.
+          Box {
+            fill: width
+            height: 22
+            repeats: true
+            onPress: {
+              if repeat == 8 && dragging < 0 {
+                haptic()
+                addOpen = true
+              } else if repeat == 0 && addOpen {
+                addOpen = false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

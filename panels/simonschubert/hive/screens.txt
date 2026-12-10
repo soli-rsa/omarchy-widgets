@@ -1,0 +1,3 @@
+# Close up on the most used, then pinched out to the whole hive (scripts/store-previews.sh).
+wait = 0; drawn = 0
+zoom = 0.5; drawn = 0

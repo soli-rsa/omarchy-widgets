@@ -1,0 +1,94 @@
+widget "country radio" {
+  size: 4x2
+  minSize: 3x2
+  meta { description: "Heartland Public Radio: classic country, Christmas and bluegrass gospel streams with the current song, in the background"; version: "1.0.1"; license: "MIT"; category: "media"; owl: 19 }
+  fps: playing ? 10 : 1
+
+  // mpg123 plays the MP3 streams (mpv and ffmpeg need bubblewrap, which can't run here) through the launcher's PulseAudio.
+  requires { pacman: ["mpg123", "libpulse", "util-linux", "coreutils", "grep", "bash"] }
+
+  // Prints the channel number while the player runs, else 0. A tap refreshes it at once.
+  source alive = cmd('d=~/.cache/hpr-radio; p=$(cat $d/pid 2>/dev/null); [ -n "$p" ] && kill -0 $p 2>/dev/null && cat $d/chan || echo 0') every 20s
+  // The player writes each ICY title line here; no polling.
+  source now = file("~/.cache/hpr-radio/now")
+
+  state busy = 0
+  state r = ""
+  on r { busy = 0 }
+
+  let chans = [
+    {n: 1, tag: "HPR1", sub: "Traditional", url: "https://us2.maindigitalstream.com/ssl/7713"},
+    {n: 2, tag: "HPR2", sub: "Today's", url: "https://us2.maindigitalstream.com/ssl/7735"},
+    {n: 3, tag: "HPR3", sub: "Christmas", url: "https://us2.maindigitalstream.com/ssl/7791"},
+    {n: 4, tag: "HPR4", sub: "Gospel", url: "https://us2.maindigitalstream.com/ssl/7739"}
+  ]
+  // Stops the player's process group, then prints a time so the tap's state changes.
+  let stopCmd = "d=~/.cache/hpr-radio; p=$(cat $d/pid 2>/dev/null); [ -n \"$p\" ] && kill -- -$p 2>/dev/null; rm -f $d/pid $d/chan; : > $d/now; sleep 0.3; date +%s%N"
+  let cur = int(num(alive, 0))
+  let playing = cur > 0
+  let icy = last(lines(now ?? "")) ?? ""
+  let track = contains(icy, "StreamTitle='") ? trim(split(split(icy, "StreamTitle='")[1], "';")[0]) : ""
+  let chan = chans.find(c => c.n == (busy > 0 ? busy : cur))
+  let status = busy > 0 ? "connecting…" : playing ? (track != "" ? track : "connecting…") : "tap a channel to listen"
+
+  component Chip(c) {
+    let on = c.n == cur
+    Column {
+      weight: 1
+      align: center
+      padding: [4, 7]
+      gap: 1
+      radius: 6 * corners
+      background: on ? accent : (c.n == busy ? alpha(accent, 0.3) : surface)
+      onTap: {
+        haptic()
+        if on {
+          busy = 0
+          r = run(stopCmd)
+        } else {
+          busy = c.n
+          r = run("setsid -f bash -c 'd=~/.cache/hpr-radio; mkdir -p $d; p=$(cat $d/pid 2>/dev/null); [ -n \"$p\" ] && kill -- -$p 2>/dev/null; echo $$ > $d/pid; echo $2 > $d/chan; : > $d/now; mpg123 -v -o pulse --timeout 10 -b 1024 --preload 0.2 $1 2>&1 | stdbuf -oL tr \"\\r\" \"\\n\" | grep --line-buffered -a \"^ICY-META\" > $d/now; [ \"$(cat $d/pid 2>/dev/null)\" = $$ ] && rm -f $d/pid $d/chan' hpr-radio ${sh(c.url)} ${sh(c.n)} </dev/null >/dev/null 2>&1; sleep 1.5; date +%s%N")
+        }
+      }
+      Text { text: c.tag; bold: true; color: on ? background : foreground; maxLines: 1 }
+      Text { text: c.sub; style: label; color: on ? background : muted; maxLines: 1 }
+    }
+  }
+
+  Column {
+    fill: true
+    gap: 6
+    Row {
+      align: center
+      gap: 8
+      Text { text: chan != null ? "${chan.tag} · ${chan.sub}" : "Heartland Public Radio"; style: label; color: accent; maxLines: 1; weight: 1 }
+      if playing {
+        Canvas {
+          width: 16
+          height: 14
+          for i in range(3) {
+            let h = height * (0.35 + 0.65 * abs(sin(time * (3 + i * 1.7) + i)))
+            rect(i * 6, height - h, 4, h, radius: 1, fill: accent)
+          }
+        }
+        Box {
+          size: 28
+          radius: 14 * corners
+          background: surface
+          align: center
+          onTap: { haptic(); r = run(stopCmd) }
+          Canvas {
+            rect(width * 0.3, height * 0.3, width * 0.4, height * 0.4, radius: 2, fill: foreground)
+          }
+        }
+      }
+    }
+    Text { text: status; style: title; color: playing ? foreground : muted; maxLines: 2; weight: 1 }
+    Row {
+      gap: 6
+      for c in chans key c.n {
+        Chip { c: c }
+      }
+    }
+  }
+}

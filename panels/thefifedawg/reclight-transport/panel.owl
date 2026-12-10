@@ -1,0 +1,262 @@
+panel "reclight transport" {
+  // Swipe down for a cassette deck's faceplate: a tape-counter clock, VU meters for battery, storage and volume, a
+  // volume fader, the transport keys for what's playing, three switches and a next-alarm line.
+  // Only theme color names are used, so it follows whichever theme is active; it's drawn for reclight.
+  meta { description: "Cassette deck faceplate: clock, VU meters, fader, keys"; version: "1.0"; license: "MIT"; category: "system"; owl: 13 }
+  opacity: 1
+
+  source bat = android.battery
+  source sys = android.system every 30s
+  source v = android.volume
+  source md = android.media
+  source m = android.modes
+  source al = android.alarm
+  source now = clock every 30s
+
+  let wide = (screenWidth ?? 400) > 560
+  let hhmm = fmtTime(now, "HHmm")
+  let sto = sys.storage != null && sys.storage.total > 0 ? sys.storage.used / sys.storage.total * 100 : 0
+  let dur = num(md.duration, 0)
+  let pos = num(md.position, 0)
+  let k = clamp((screenHeight ?? 620) / 620, 0.9, 1.3)
+  let frac = dur > 0 ? clamp(pos / dur, 0, 1) : 0
+
+  component Digit(ch, w, h) {
+    Box {
+      width: w
+      height: h
+      background: foreground
+      align: center
+      Canvas { line(3, height / 2, width - 3, height / 2, stroke: alpha(background, 0.15), width: 1) }
+      Text { text: ch; fontSize: h * 0.62; bold: true; color: background; align: center }
+    }
+  }
+  component Meter(value, label, shown) {
+    Column {
+      weight: 1
+      align: center
+      gap: 2
+      Canvas {
+        fill: width
+        height: 80 * k
+        let r = min(width * 0.42, height - 14)
+        let cx = width / 2
+        let cy = height - 6
+        for i in range(21) {
+          rotate(-55 + 5.5 * i, cx, cy) {
+            line(cx, cy - r, cx, cy - r + (i % 5 == 0 ? r * 0.16 : r * 0.09), stroke: i > 16 ? accent : foreground, width: i % 5 == 0 ? 2.4 : 1.4)
+          }
+        }
+        arc(cx, cy, r + 3, 33, 22, stroke: accent, width: 4)
+        rotate(-55 + 110 * clamp(num(value, 0) / 100, 0, 1), cx, cy) { line(cx, cy, cx, cy - r * 0.98, stroke: accent, width: 2.2) }
+        circle(cx, cy, r * 0.07, fill: foreground)
+      }
+      Text { text: label; fontSize: 10; bold: true; align: center }
+      Text { text: shown; fontSize: 15; bold: true; align: center }
+    }
+  }
+  component Key(kind, label) {
+    Column {
+      weight: 1
+      gap: 0
+      Column {
+        fill: width
+        height: 48 * k
+        align: center
+        justify: center
+        gap: 4
+        background: kind == "toggle" ? accent : selection
+        border: 2
+        borderColor: foreground
+        radius: 0
+        onTap: media(kind)
+        Canvas {
+          width: 30
+          height: 18
+          let c = kind == "toggle" ? background : foreground
+          let cx = width / 2
+          let cy = height / 2
+          if kind == "toggle" {
+            if md.playing {
+              rect(cx - 7, cy - 8, 5, 16, fill: c)
+              rect(cx + 2, cy - 8, 5, 16, fill: c)
+            } else {
+              path([[cx - 6, cy - 8], [cx + 8, cy], [cx - 6, cy + 8]], closed: true, fill: c)
+            }
+          } else if kind == "open" {
+            path([[cx - 8, cy + 1], [cx, cy - 8], [cx + 8, cy + 1]], closed: true, fill: c)
+            rect(cx - 8, cy + 4, 16, 4, fill: c)
+          } else {
+            let d = kind == "next" ? 1 : -1
+            for o in [-9, -1] { path([[cx + o * d, cy - 8], [cx + (o + 10) * d, cy], [cx + o * d, cy + 8]], closed: true, fill: c) }
+          }
+        }
+        Text { text: label; fontSize: 9; bold: true; align: center; color: kind == "toggle" ? background : foreground }
+      }
+      Box { fill: width; height: 4; background: foreground }
+    }
+  }
+  component Switch(label, on, note, act) {
+    Row {
+      weight: 1
+      height: 42
+      gap: 8
+      align: center
+      padding: [10, 0]
+      background: on ? selection : surface
+      border: 2
+      borderColor: foreground
+      radius: 0
+      onTap: {
+        if act == "torch" { torch("toggle") } else if act == "dnd" { dnd("toggle") } else { volume("toggle") }
+      }
+      Box { size: 9; radius: 5; background: on ? accent : background; border: 1; borderColor: foreground }
+      Column {
+        gap: 0
+        Text { text: label; fontSize: 10; bold: true }
+        Text { text: note; fontSize: 10; color: muted }
+      }
+    }
+  }
+  component Tape {
+    Canvas {
+      fill: width
+      height: 32
+      line(0, 12, width, 12, stroke: foreground, width: 2)
+      for i in range(41) {
+        let x = width * i / 40
+        line(x, 12 - (i % 10 == 0 ? 7 : 3.5), x, 12, stroke: x <= width * frac ? foreground : border, width: 1.2)
+      }
+      rect(0, 10, width * frac, 4, fill: accent)
+      rect(width * frac - 3, 2, 6, 14, fill: foreground)
+      text(pos > 0 || dur > 0 ? "${floor(pos / 60)}:${pad(floor(pos % 60), 2, "0")}" : "-:--", 0, 25, size: 11, color: muted)
+      text(dur > 0 ? "${floor(dur / 60)}:${pad(floor(dur % 60), 2, "0")}" : "-:--", width, 25, size: 11, color: muted, align: end)
+    }
+  }
+  component Playing {
+    Column {
+      gap: 6
+      Row {
+        fill: width
+        padding: [4, 8]
+        background: foreground
+        align: center
+        Text { text: "NOW PLAYING"; fontSize: 10; bold: true; color: background; weight: 1 }
+        Text { text: md.playing ? "PLAY" : "STOP"; fontSize: 10; bold: true; color: background }
+        Box { size: 9; radius: 5; background: md.playing ? accent : muted }
+      }
+      Column {
+        fill: width
+        gap: 2
+        onTap: media("open")
+        Text { text: md.title ?? "nothing on the deck"; fontSize: 19; bold: true; maxLines: 1 }
+        Text { text: md.artist ?? " "; fontSize: 12; color: muted; maxLines: 1 }
+      }
+      Tape { }
+    }
+  }
+  component Keys {
+    Row {
+      fill: width
+      gap: 8
+      Key { kind: "previous"; label: "REW" }
+      Key { kind: "toggle"; label: md.playing ? "PAUSE" : "PLAY" }
+      Key { kind: "next"; label: "FF" }
+      Key { kind: "open"; label: "OPEN" }
+    }
+  }
+  component Switches {
+    Row {
+      fill: width
+      gap: 8
+      Switch { label: "TORCH"; on: m.torch; note: m.torch ? "on" : "off"; act: "torch" }
+      Switch { label: "DND"; on: m.dnd; note: m.dnd ? (m.dndAllows ?? "on") : "off"; act: "dnd" }
+      Switch { label: "SOUND"; on: !v.muted; note: v.muted ? "muted" : "${v.level}%"; act: "sound" }
+    }
+  }
+  component Rule(h) {
+    Box { fill: width; height: h; background: foreground }
+  }
+  component Label(t) {
+    Text { text: t; fontSize: 10; bold: true; color: muted }
+  }
+
+  Column {
+    fill: true
+    gap: 10 * k
+    padding: 16
+    scroll: true
+
+    Row {
+      fill: width
+      align: center
+      Text { text: "TRANSPORT"; fontSize: 30; bold: true; weight: 1 }
+      Box { size: 14; radius: 7; background: accent; border: 1.6; borderColor: foreground }
+    }
+    Rule { h: 6 }
+    Spacer { weight: 1 }
+
+    Row {
+      fill: width
+      gap: 4
+      align: center
+      for i in range(4) {
+        Digit { ch: sub(hhmm, i, i + 1); w: wide ? 76 : 54; h: (wide ? 90 : 66) * k }
+      }
+      Column {
+        gap: 4
+        padding: [0, 0, 0, 10]
+        Text { text: upper(fmtTime(now, "EEE dd MMM")); fontSize: 13; bold: true }
+        Row {
+          gap: 6
+          Text { text: "alarm"; fontSize: 10; color: muted }
+          Text { text: al.set && al.time > now ? upper(fmtTime(al.time, "EEE HH:mm")) : "none"; fontSize: 13; bold: true; color: accent }
+        }
+      }
+    }
+    Spacer { weight: 1 }
+    Rule { h: 3 }
+
+    Row {
+      fill: width
+      gap: 0
+      Meter { value: bat.level; label: wide ? "BATTERY" : "BAT"; shown: "${round(num(bat.level, 0))}%" }
+      Meter { value: sto; label: wide ? "STORAGE" : "STO"; shown: "${round(sto)}%" }
+      Meter { value: v.level; label: wide ? "VOLUME" : "VOL"; shown: v.muted ? "mute" : "${v.level}%" }
+    }
+    Row {
+      fill: width
+      gap: 10
+      align: center
+      Label { t: "FADER" }
+      Slider { value: num(v.level, 0); min: 0; max: 100; step: 5; live: true; color: accent; track: surface; weight: 1; onChange: volume(value) }
+    }
+    Spacer { weight: 1 }
+    Rule { h: 3 }
+
+    if wide {
+      Row {
+        fill: width
+        gap: 14
+        Column {
+          weight: 1
+          gap: 10
+          Playing { }
+        }
+        Column {
+          weight: 1
+          gap: 10
+          Label { t: "KEYS" }
+          Keys { }
+          Label { t: "SWITCHES" }
+          Switches { }
+        }
+      }
+    } else {
+      Playing { }
+      Spacer { weight: 1 }
+      Keys { }
+      Switches { }
+    }
+  }
+}

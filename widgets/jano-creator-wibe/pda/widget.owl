@@ -1,0 +1,271 @@
+widget "pda" {
+  page: 1
+  order: 3
+  size: 6x3
+  minSize: 4x2
+  meta { owl: 21; description: "A PDA panel from the Zone: two pixel equalizer traces for mobile signal and Wi-Fi traffic, a Bluetooth status line, and the phone's charge and temperature, in amber on dark olive"; version: "1.3"; license: "MIT"; category: "fun" }
+
+  strings {
+    en {
+      status: t => t >= 40 ? "OVERHEAT" : t >= 35 ? "WARMING" : "NORMAL"
+      alpha: "ALPHA RADIATION"
+      gamma: "GAMMA RADIATION"
+      rate: (r, p) => "${fmtBytes(r)}/s · PEAK ${fmtBytes(p)}"
+      device: "PDA-2M"
+      brand: "DOSIMETER"
+      bluetoothOn: "BLUETOOTH ON"
+      bluetoothOff: "BLUETOOTH OFF"
+      zone: "ZONE · CHERNOBYL"
+      charge: "CHARGE"
+      temp: "TEMP"
+      signal: "SIGNAL"
+      background: "BACKGROUND"
+      hintSignal: "signal level"
+      hintWifi: "wifi level"
+    }
+    ru {
+      status: t => t >= 40 ? "ПЕРЕГРЕВ" : t >= 35 ? "НАГРЕВ" : "НОРМА"
+      alpha: "ИЗЛУЧЕНИЕ АЛЬФА"
+      gamma: "ИЗЛУЧЕНИЕ ГАММА"
+      rate: (r, p) => "${fmtBytes(r)}/с · ПИК ${fmtBytes(p)}"
+      device: "ПДА-2М"
+      brand: "ДОЗИМЕТР"
+      bluetoothOn: "БЛЮТУЗ ВКЛ"
+      bluetoothOff: "БЛЮТУЗ ВЫКЛ"
+      zone: "ЗОНА · ЧАЭС"
+      charge: "ЗАРЯД"
+      temp: "ТЕМП"
+      signal: "СВЯЗЬ"
+      background: "ФОН"
+      hintSignal: "уровень сигнала"
+      hintWifi: "уровень вайфай"
+    }
+  }
+
+  source now = clock every 1s
+  source bat = android.battery
+  source sim = android.sim
+  source net = android.network every 2s
+  source modes = android.modes
+  source volume = android.volume
+
+  let level = bat.level ?? 0
+  let charging = bat.charging ?? false
+  let temp = bat.temp ?? 0
+  let hist = history(temp, 48)
+  let signal = (sim.available && sim.present) ? (sim.signal ?? 0) : 0
+  let status = str.status(temp)
+  let statusColor = temp >= 40 ? red : temp >= 35 ? orange : green
+  let short = (tileHeight ?? 999) < 165
+  // Half the height of the letter "s" in the label font: lift the two header words by that much.
+  let halfS = 5
+
+  // Traffic rates from the byte counters: the difference from all networks minus mobile data is mostly Wi-Fi.
+  state netOld = null
+  state down = 0
+  state mobileDown = 0
+  on net {
+    if netOld != null && value.rx >= netOld.rx && value.uptime > netOld.uptime {
+      down = (value.rx - netOld.rx) / (value.uptime - netOld.uptime)
+      mobileDown = value.mobileRx != null && netOld.mobileRx != null && value.mobileRx >= netOld.mobileRx ? (value.mobileRx - netOld.mobileRx) / (value.uptime - netOld.uptime) : 0
+    }
+    netOld = value
+  }
+
+  // Alpha is four vertical bars for the four bars of mobile signal Android reports.
+  // Gamma keeps the raw Wi-Fi byte rate in its history, so every column is drawn against
+  // the same scale and the height really follows the numbers instead of a moving peak.
+  let gammaRate = max(0, down - mobileDown)
+  let histGammaRate = history(gammaRate, 48)
+  let gammaPeak = max(reduce(histGammaRate, (m, x) => max(m, x), 1), 1)
+  // OWL only exposes the Bluetooth radio and its audio link, which the header line shows.
+  let btOn = modes.bluetooth ?? false
+  let btAudio = volume.output != null && volume.output.type == "bluetooth"
+
+  // A tile can't take onLongPress (home owns it), so hold is detected with a repeating onPress.
+  state hint = null
+
+  component AlphaBars(reading, tint) {
+    Row {
+      align: center
+      gap: 6
+      Text {
+        text: str.alpha
+        style: label
+        color: muted
+        maxLines: 1
+        repeats: true
+        onPress: { if repeat >= 1 { hint = "signal" } }
+        onRelease: hint = null
+      }
+      Text { text: reading; style: label; color: tint; maxLines: 1 }
+      Canvas {
+        height: 10
+        weight: 1
+        let step = width / 4
+        let barW = max(step - 2, 2)
+        for i in range(4) {
+          let column = i < signal ? round((i + 1) / 4 * 10) : 0
+          rect(i * step, 0, 1, 10, fill: black)
+          rect(i * step + barW + 1, 0, 1, 10, fill: black)
+          for y in range(10) {
+            rect(i * step + 1, y, barW, 1, fill: y < column ? tint : alpha(tint, 0.1))
+          }
+        }
+      }
+    }
+  }
+
+  component RateBand(label, reading, trace, peak, tint) {
+    Column {
+      gap: 1
+      Row {
+        align: center
+        Text {
+          text: label
+          style: label
+          color: muted
+          maxLines: 1
+          repeats: true
+          onPress: { if repeat >= 1 { hint = "wifi" } }
+          onRelease: hint = null
+        }
+        Text { text: reading; style: label; color: tint; maxLines: 1 }
+      }
+      Canvas {
+        weight: 1
+        fill: width
+        let rows = max(round(height), 4)
+        let stripeRows = max(round(rows / 2), 1)
+        let n = max(len(trace), 1)
+        let step = width / n
+        let barW = max(step - 4, 2)
+        for h, i in trace {
+          // One scale for the whole window: height is proportional to the byte rate.
+          let stripes = clamp(round(h / peak * stripeRows), 0, stripeRows)
+          // Two black pixels on each side make every vertical column stand apart.
+          rect(i * step, 0, 2, rows, fill: black)
+          rect(i * step + barW + 2, 0, 2, rows, fill: black)
+          // One-pixel orange rows with one-pixel black separators between them.
+          for y in range(rows) {
+            let lit = y % 2 == 0 && y < stripes * 2
+            rect(i * step + 2, y, barW, 1, fill: lit ? tint : black)
+          }
+        }
+      }
+    }
+  }
+
+  background: linear(0, 0, 0, 1, [alpha(background, 0.97), alpha(dark_background, 0.98)])
+  padding: 8
+
+  Box {
+    Column {
+      fill: true
+      gap: 6
+
+      Row {
+        align: center
+        gap: 6
+        Text { text: str.brand; style: label; color: accent; bold: true; letterSpacing: 1; maxLines: 1; offset: [0, -halfS] }
+        Box { width: 6; height: 6; background: now % 2 == 0 ? accent : alpha(accent, 0.2); radius: 0 }
+        Text { text: str.device; style: label; color: muted; weight: 1; maxLines: 1; offset: [0, -halfS] }
+        Text { text: btOn ? (btAudio ? "🎧" : str.bluetoothOn) : str.bluetoothOff; style: label; color: btAudio ? cyan : btOn ? green : muted; weight: 1; maxLines: 1 }
+        if !short {
+          Text { text: str.zone; style: label; color: muted; maxLines: 1 }
+        }
+      }
+
+      Row {
+        weight: 1
+        align: center
+        gap: 12
+
+        Column {
+          weight: 1
+          fill: height
+          gap: 2
+          AlphaBars { reading: "${signal}/4"; tint: red }
+          RateBand { label: str.gamma; reading: str.rate(gammaRate, gammaPeak); trace: histGammaRate; peak: gammaPeak; tint: orange; weight: 1 }
+        }
+
+        if !short {
+          Box { width: 1; fill: height; background: alpha(foreground, 0.22) }
+
+          Column {
+            weight: 1
+            gap: 5
+            Row {
+              align: center
+              Text { text: str.charge; style: label; color: muted; weight: 1 }
+              Text { text: "${level}%"; style: small; color: level < 20 && !charging ? red : charging ? green : foreground; maxLines: 1 }
+            }
+            Progress {
+              value: level
+              max: 100
+              height: 5
+              color: level < 20 && !charging ? red : charging ? green : accent
+              track: alpha(foreground, 0.15)
+            }
+            Row {
+              align: center
+              Text { text: str.temp; style: label; color: muted; weight: 1 }
+              Text { text: "${fixed(temp, 1)}°C"; style: small; maxLines: 1 }
+            }
+            Row {
+              align: bottom
+              gap: 2
+              Text { text: str.signal; style: label; color: muted; weight: 1 }
+              for i in range(4) {
+                Box { width: 5; height: 3 + i * 3; background: i < signal ? accent : alpha(foreground, 0.16) }
+              }
+            }
+          }
+        }
+      }
+
+      if !short {
+        Row {
+          height: 20
+          align: center
+          gap: 8
+          Text { text: str.background; style: label; color: muted }
+          Sparkline {
+            values: hist
+            min: 20
+            max: 45
+            height: 18
+            weight: 1
+            color: statusColor
+            area: alpha(statusColor, 0.16)
+          }
+          Row {
+            align: center
+            gap: 4
+            Box { width: 5; height: 5; background: statusColor }
+            Text { text: status; style: label; color: statusColor; maxLines: 1 }
+          }
+        }
+      }
+    }
+
+    // Scanlines over the panel, without the old corner brackets.
+    Canvas {
+      fill: true
+      for y in range(0, height, 4) {
+        line(0, y, width, y, stroke: alpha(foreground, 0.028))
+      }
+    }
+
+    // A hold hint, framed flush in the top-right corner, in a half-larger font.
+    Canvas {
+      fill: true
+      let hintX = width - 110
+      let hintY = 18
+      if hint != null {
+        rect(hintX - 110, hintY - 18, 220, 36, radius: 3, fill: alpha(surface, 0.98), stroke: accent, width: 1)
+        text(hint == "signal" ? str.hintSignal : str.hintWifi, hintX, hintY, size: 18, bold: true, align: center, color: foreground)
+      }
+    }
+  }
+}

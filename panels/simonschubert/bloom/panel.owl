@@ -1,0 +1,208 @@
+panel "bloom" {
+  // An app drawer where an icon grows with use: the apps opened most are the biggest, with their names, and the
+  // ones never opened sit small at the end, A to Z. Opens fade by half every two weeks, so it follows what's used now.
+  // The idea of sizing icons by use comes from a launcher concept in a Mockuuups case study; see README.md.
+  meta { description: "An app drawer where icons grow with use: the apps you open most are the biggest, the ones you never open sit small at the end. It follows what you use now"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
+  asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  strings {
+    en { settings: "settings"; pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"; open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one"; unused: (n) => n == 1 ? "1 app not opened lately" : "${n} apps not opened lately" }
+    de { settings: "einstellungen"; pin: "zum startbildschirm hinzufügen"; info: "app-info"; uninstall: "deinstallieren"; remove: "entfernen"; edit: "bearbeiten"; voice: "per sprache bearbeiten"; share: "teilen"; open: "öffnen"; ask: "fragen"; askAgent: (bin, text) => "${bin} fragen: ${text}"; noAgent: "einen agenten fragen · einen installieren"; unused: (n) => n == 1 ? "1 app länger nicht geöffnet" : "${n} apps länger nicht geöffnet" }
+    es { settings: "configuración"; pin: "agregar a inicio"; info: "info de la app"; uninstall: "desinstalar"; remove: "quitar"; edit: "editar"; voice: "editar por voz"; share: "compartir"; open: "abrir"; ask: "preguntar"; askAgent: (bin, text) => "preguntar a ${bin}: ${text}"; noAgent: "preguntar a un agente · instalar uno"; unused: (n) => n == 1 ? "1 app sin abrir últimamente" : "${n} apps sin abrir últimamente" }
+    fr { settings: "paramètres"; pin: "ajouter à l'accueil"; info: "infos de l'appli"; uninstall: "désinstaller"; remove: "retirer"; edit: "modifier"; voice: "modifier à la voix"; share: "partager"; open: "ouvrir"; ask: "demander"; askAgent: (bin, text) => "demander à ${bin} : ${text}"; noAgent: "demander à un agent · en installer un"; unused: (n) => n == 1 ? "1 appli pas ouverte récemment" : "${n} applis pas ouvertes récemment" }
+    it { settings: "impostazioni"; pin: "aggiungi alla home"; info: "info app"; uninstall: "disinstalla"; remove: "rimuovi"; edit: "modifica"; voice: "modifica a voce"; share: "condividi"; open: "apri"; ask: "chiedi"; askAgent: (bin, text) => "chiedi a ${bin}: ${text}"; noAgent: "chiedi a un agente · installane uno"; unused: (n) => n == 1 ? "1 app non aperta di recente" : "${n} app non aperte di recente" }
+    pt { settings: "configurações"; pin: "adicionar à tela inicial"; info: "informações do app"; uninstall: "desinstalar"; remove: "remover"; edit: "editar"; voice: "editar por voz"; share: "compartilhar"; open: "abrir"; ask: "perguntar"; askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"; noAgent: "perguntar a um agente · instalar um"; unused: (n) => n == 1 ? "1 app não aberto há tempo" : "${n} apps não abertos há tempo" }
+    ru { settings: "настройки"; pin: "добавить на главный экран"; info: "о приложении"; uninstall: "удалить"; remove: "убрать"; edit: "изменить"; voice: "изменить голосом"; share: "поделиться"; open: "открыть"; ask: "спросить"; askAgent: (bin, text) => "спросить ${bin}: ${text}"; noAgent: "спросить агента · установить агента"; unused: (n) => "давно не открывались: ${n}" }
+    tr { settings: "ayarlar"; pin: "ana ekrana ekle"; info: "uygulama bilgisi"; uninstall: "kaldır"; remove: "çıkar"; edit: "düzenle"; voice: "sesle düzenle"; share: "paylaş"; open: "aç"; ask: "sor"; askAgent: (bin, text) => "${bin} ile sor: ${text}"; noAgent: "bir ajana sor · önce ajan yükle"; unused: (n) => "son zamanlarda açılmayan ${n} uygulama" }
+    id { settings: "setelan"; pin: "tambah ke layar utama"; info: "info aplikasi"; uninstall: "uninstal"; remove: "hapus"; edit: "edit"; voice: "edit dengan suara"; share: "bagikan"; open: "buka"; ask: "tanya"; askAgent: (bin, text) => "tanya ${bin}: ${text}"; noAgent: "tanya agen · instal satu"; unused: (n) => "${n} aplikasi jarang dibuka" }
+    zh { settings: "设置"; pin: "添加到主屏幕"; info: "应用信息"; uninstall: "卸载"; remove: "移除"; edit: "编辑"; voice: "语音编辑"; share: "分享"; open: "打开"; ask: "提问"; askAgent: (bin, text) => "问 ${bin}：${text}"; noAgent: "问智能体 · 先装一个"; unused: (n) => "${n} 个应用最近没打开" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  state menu = ""
+  state pick = null
+
+  let typed = trim(query)
+  let searching = typed != ""
+  let W = (screenWidth ?? 400) - 24
+  // From the smallest icon to the biggest, in dp; the room around each grows with it.
+  let lo = 40
+  let hi = min(124, floor(W / 3) - 16)
+  let used = d.apps.filter(a => (a.score ?? 0) > 0).sortBy(a => lower(a.name)).sortBy(a => -(a.score ?? 0))
+  let rest = d.apps.filter(a => (a.score ?? 0) <= 0).sortBy(a => lower(a.name))
+  let top = len(used) > 0 ? used[0].score : 1
+  // The size an app gets: by the square root of its share of the most used one's opens, so the middle stays apart.
+  let sized = used.map(a => {a: a, s: floor(lo + (hi - lo) * sqrt(a.score / top) + 0.5)})
+  // Into rows as wide as fit, the biggest first; a row then shares out what's left so its icons stand evenly.
+  let rows = reduce(sized, (acc, x) => [last(acc)].map(r =>
+    r != null && sum(r, y => y.s + 16) + x.s + 16 <= W && x.s >= r[0].s * 0.66 ? take(acc, len(acc) - 1) + [r + [x]] : acc + [[x]])[0], [])
+  let cols = max(1, floor(W / (lo + 22)))
+  let small = chunk(rest, cols)
+
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+
+  on typed { pick = null }
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  opacity: 0.97
+  keyboard: false
+  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The launcher's settings, as the stock drawer's button has them; the dot says system updates are waiting.
+  component SettingsButton() {
+    Box {
+      size: 44
+      radius: 22 * corners
+      background: surface
+      align: center
+      onTap: launcher("settings")
+      Image { src: gear; size: 22; tint: accent; label: str.settings }
+      Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
+    }
+  }
+
+  component Face(a, s) {
+    Box {
+      size: s
+      align: center
+      radius: s / 2 * corners
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.62 : s; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s / 3; color: accent }
+      }
+      if a.dot {
+        Box { align: topEnd; size: s; Box { size: max(8, s / 7); radius: max(4, s / 14); background: accent; border: 2; borderColor: background } }
+      }
+    }
+  }
+
+  component Menu(a) {
+    Popup {
+      visible: menu == a.key
+      position: below
+      onDismiss: menu = ""
+      width: 220
+      gap: 0
+      for w in a.actions {
+        Text { text: get(str, w, w); fontSize: 15; fill: width; padding: [14, 12]; onTap: { menu = ""; appAction(w, a.key) } }
+      }
+    }
+  }
+
+  // One app: the icon at its size, its name under it once it's big enough to carry one.
+  component Bloom(a, s, picked = false) {
+    Column {
+      width: s + 16
+      align: center
+      gap: 4
+      padding: [0, 6]
+      radius: 14 * corners
+      border: picked ? 2 : 0
+      borderColor: accent
+      opacity: a.paused ? 0.4 : 1
+      onTap: open(a.key)
+      onLongPress: { haptic(); menu = a.key }
+      Face { a: a; s: s }
+      if s >= 64 {
+        Text { text: a.name; fontSize: clamp(s / 6, 11, 15); align: center; maxLines: 1; fill: width; color: foreground }
+      }
+      if menu == a.key {
+        Menu { a: a }
+      }
+    }
+  }
+
+  Column {
+    gap: 0
+    Row { fill: width; gap: 0; padding: [0, 12, 12, 0]; Spacer { weight: 1 }; SettingsButton { } }
+    if searching {
+      Column {
+        weight: 1
+        fill: width
+        gap: 0
+        padding: [8, 0, 8, 0]
+        Column {
+          lazy: true
+          reverse: true
+          weight: 1
+          fill: width
+          gap: 0
+          for a, i in hits key a.key {
+            Row {
+              fill: width
+              gap: 14
+              padding: [10, 8]
+              align: center
+              radius: 12 * corners
+              border: i == chosen ? 2 : 0
+              borderColor: accent
+              opacity: a.paused ? 0.4 : 1
+              onTap: open(a.key)
+              Face { a: a; s: 44 }
+              Text { text: a.name; style: body; maxLines: 1; weight: 1 }
+            }
+          }
+        }
+        Row {
+          fill: width
+          gap: 10
+          padding: [14, 12]
+          border: chosen == -1 ? 2 : 0
+          borderColor: accent
+          radius: 12 * corners
+          onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+          Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+          Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+        }
+      }
+    } else {
+      Column {
+        lazy: true
+        weight: 1
+        fill: width
+        gap: 6
+        padding: [12, 4, 12, 12]
+        for r in rows key r[0].a.key {
+          Row {
+            fill: width
+            gap: 0
+            align: bottom
+            justify: spaceEvenly
+            for x in r key x.a.key { Bloom { a: x.a; s: x.s } }
+          }
+        }
+        if len(rest) > 0 {
+          Text { text: str.unused(len(rest)); style: label; padding: [6, 18, 6, 6]; fill: width; align: center }
+          for r in small key r[0].key {
+            Row {
+              fill: width
+              gap: 0
+              justify: spaceEvenly
+              for a in r key a.key { Bloom { a: a; s: lo } }
+              for s in range(cols - len(r)) { Spacer { width: lo + 16 } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

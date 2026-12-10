@@ -1,0 +1,1191 @@
+// Panelka: a 5-storey Soviet panel block like the ones in Kupchino, St Petersburg, drawn by a single shader on a chunky pixel grid with dithering.
+// Day and night go round: night, morning, day, evening; so do the seasons.
+// Windows light up and go dark at random, people move about in them. Every 8-20 seconds something happens in the street: tap to catch it.
+// Tap on the tile: catch an event; if nothing is going on, open the full screen with the album of what you have caught.
+// To show an event right away: owl-send <file> set demo 1   (1..13, -1 for off). Tapping an event in the album does the same.
+// To skip ahead in time or season: set tOff 100, set sOff 1800.
+widget "Panelka" {
+  size: 3x4
+  minSize: 2x3
+  padding: 0
+  background: #07071a
+
+  meta { owl: 24; description: "A pixel Soviet panel house from Kupchino, St Petersburg: day and night, seasons, lit windows and random street events to catch"; version: "1.0.1"; license: "MIT"; category: "fun" }
+
+  source now = clock every 1s
+  source modes = android.modes
+
+  // how many seconds each part of the day lasts: night, morning, day, evening. A season lasts SEA_LEN seconds.
+  let STG = [150, 90, 150, 90]
+  let SEA_LEN = 1800
+  let DAYLEN = STG[0] + STG[1] + STG[2] + STG[3]
+
+  state tOff = 0
+  state sOff = 0
+  let tsec = ((now ?? 0) + tOff) % DAYLEN
+  let seaT = ((now ?? 0) + sOff) % (4 * SEA_LEN)
+  let sea = seaT / SEA_LEN
+  let nA = STG[0]
+  let nB = STG[0] + STG[1]
+  let nC = STG[0] + STG[1] + STG[2]
+  let lx = tsec < nA ? 0 : tsec < nB ? (tsec - nA) / STG[1] : tsec < nC ? 1 : 1 - (tsec - nC) / STG[3]
+  let Lday = lx * lx * (3 - 2 * lx)
+
+  // The light of the hour and the season are worked out here once, not in every pixel of the shader.
+  let twil = tsec >= nA && tsec < nB ? sin(pi * (tsec - nA) / STG[1]) : tsec >= nC ? sin(pi * (tsec - nC) / STG[3]) : 0
+  let dusk = tsec >= nC ? 1 : 0
+  let sb = floor(sea)
+  let su = clamp((sea - sb - 0.88) / 0.12, 0, 1)
+  let sf = su * su * (3 - 2 * su)
+  let bi = sb % 4
+  let ni = (bi + 1) % 4
+  let SW = [(bi == 0 ? 1 - sf : 0) + (ni == 0 ? sf : 0), (bi == 1 ? 1 - sf : 0) + (ni == 1 ? sf : 0), (bi == 2 ? 1 - sf : 0) + (ni == 2 ? sf : 0), (bi == 3 ? 1 - sf : 0) + (ni == 3 ? sf : 0)]
+
+  // Events. when: any, day, night or winter; len: how many seconds it lasts.
+  let EVENTS = [
+    {k: 1, name: "Trolleybus", when: "any", len: 16, tint: #5a8fe0,
+      art: ["...p.......", "....p......", "wwwwwwwwwww", "wggwggwggwy", "wggwggwggwy", "bbbbbbbbbbb", "wwwwwwwwwww", ".kk.....kk.", ".kk.....kk."],
+      pal: {p: #8a8a96, w: #eef2f5, g: #7fb5d8, b: #3a6fbd, k: #3a3c52, y: #ffe26a}},
+    {k: 2, name: "Ambulance", when: "any", len: 11, tint: #6fa8ff,
+      art: ["....b.b....", "..wwwwww...", "wwwwwwwwwgg", "wrrrrrrrrwg", "wwwwwwwwwww", "wwwwwwwwwwy", ".kk.....kk.", ".kk.....kk.", "..........."],
+      pal: {w: #eef2f5, r: #e0302a, g: #7fb5d8, b: #4f9bff, k: #3a3c52, y: #ffe26a}},
+    {k: 3, name: "Cat on the balcony", when: "any", len: 14, tint: #ff9a3c,
+      art: ["..c...c....", "..ccccc....", "..cgcgc....", "..ccncc....", "...ccc.....", "..ccccc..c.", "..ccccc.cc.", "..cccccccc.", "...c...c..."],
+      pal: {c: #e0903a, g: #8bff6a, n: #ff9ab0}},
+    {k: 4, name: "Crows", when: "day", len: 12, tint: #9aa0b8,
+      art: ["...........", "k...k......", ".k.k....k.k", "..k......k.", "...........", "...........", "....k...k..", ".....k.k...", "......k...."],
+      pal: {k: #c9ccd8}},
+    {k: 5, name: "Plane", when: "any", len: 18, tint: #e8f0ff,
+      art: ["...........", "...........", "........w..", ".......ww..", "wwwwwwwwwwr", ".wwwwwwwww.", "....ww.....", "...........", "..........."],
+      pal: {w: #eef2f5, r: #ff4a4a}},
+    {k: 6, name: "Fireworks", when: "night", len: 17, tint: #ff6a8a,
+      art: ["....y......", ".r..y..r...", "..r.y.r....", "...ryr.....", "yyyy.yyyy..", "...ryr.....", "..r.y.r....", ".r..y..r...", "....y......"],
+      pal: {r: #ff5a6a, y: #ffd24a}},
+    {k: 7, name: "Dog walk", when: "any", len: 20, tint: #c9a070,
+      art: ["..hh.......", "..hh.......", ".ccc.......", ".cccl......", ".ccc.llldd.", ".c.c....dd.", ".c.c....d.d", "...........", "..........."],
+      pal: {h: #ffcfae, c: #4a7bd0, l: #c9ccd8, d: #a0703a}},
+    {k: 8, name: "Balloon", when: "day", len: 14, tint: #ff5a5a,
+      art: ["...rr......", "..rhrr.....", "..rrrr.....", "..rrrr.....", "...rr......", "....s......", ".....s.....", "....s......", ".....s....."],
+      pal: {r: #ff4a4a, h: #ffb0b0, s: #c9ccd8}},
+    {k: 9, name: "Smoker", when: "any", len: 16, tint: #ffb347,
+      art: ["wwwwwwwwwww", "wyyyyyyyyyw", "wyykkyyyyyw", "wyykkyyoyyw", "wyykkkyyyyw", "wwwwwwwwwww", ".......g...", "......g....", ".......g..."],
+      pal: {w: #8a8a96, y: #ffd36a, k: #3a2a2a, o: #ff6a2a, g: #c9ccd8}},
+    {k: 10, name: "Storm and blizzard", when: "any", len: 18, tint: #8a9abf,
+      art: ["...ggg.....", "..ggggg.gg.", ".ggggggggg.", "ggggggggggg", "....y......", "...yy......", "..yyy......", "....y......", "...y......."],
+      pal: {g: #8a96b0, y: #ffe14d}},
+    {k: 11, name: "Meteor", when: "night", len: 5, tint: #bfe0ff,
+      art: ["..........w", ".........ww", "........wwb", ".......wb..", "......wb...", ".....bb....", "....b......", "...b.......", "..........."],
+      pal: {w: #ffffff, b: #5bb8ff}},
+    {k: 12, name: "Grandfather Frost", when: "winter", len: 22, tint: #5a86ff,
+      art: ["...rrr....c", "...www....k", "..wwsw....k", "..wwww...kk", ".bbwwbb...k", "rbbbbbb...k", "rbbbbbb...k", "..wwwww...k", "..k...k...k"],
+      pal: {r: #d9302a, w: #f2f2f2, s: #f2c4a8, b: #3a62d8, k: #b08a4a, c: #8ae8ff}},
+    {k: 13, name: "Snow clearing", when: "winter", len: 20, tint: #ff9a2a,
+      art: ["...hh......", "...ss......", "..ooo......", "..oyo.k....", "..ooo..k...", "..ddd...k..", "..d.d....gg", "..k.k...wgg", "..........."],
+      pal: {h: #3a4a6a, s: #f2c4a8, o: #ff8a1a, y: #f0f060, d: #4a5078, k: #a88a50, g: #aab4c8, w: #ffffff}}
+  ]
+  let LENS = EVENTS.map(e => e.len)
+  let NAMES = EVENTS.map(e => e.name)
+  // what can happen now: crows only by day, fireworks and meteors at night, the winter events in winter
+  let OK = EVENTS.filter(e => e.when == "any" || (e.when == "day" && Lday > 0.45) || (e.when == "night" && Lday < 0.35) || (e.when == "winter" && SW[3] > 0.5))
+
+  state evKind = 0
+  state evT = 0
+  state evK = 1
+  state evWait = 8
+  state evGot = false
+  state demo = -1
+  state demoT = 0
+  state demoK = 1
+  state counts = {} persist
+  state msg = ""
+  state msgT = 9
+
+  let kind = demo >= 0 ? demo : evKind
+  let kt = demo >= 0 ? demoT : evT
+  let kk = demo >= 0 ? demoK : evK
+
+  // storm: builds up for 2.5 seconds, calms down at the end; 40% less light at night
+  let s1 = clamp(kt / 2.5, 0, 1)
+  let s2 = clamp((kt - 14.5) / 3.5, 0, 1)
+  let stormV = kind == 10 ? s1 * s1 * (3 - 2 * s1) * (1 - s2 * s2 * (3 - 2 * s2)) : 0
+  let LG = [Lday * (1 - 0.4 * stormV), twil, dusk, stormV]
+
+  fps: modes.saver ? 4 : kind > 0 ? 24 : 12
+
+  every frame {
+    if msgT < 3 { msgT = msgT + dt }
+    if demo >= 0 {
+      demoT = demoT + dt
+      if demoT > LENS[demo - 1] + 1 { demo = -1; demoT = 0 }
+    }
+    if evKind > 0 {
+      evT = evT + dt
+      if evT > LENS[evKind - 1] + 1 { evKind = 0; evT = 0; evWait = random(8, 20) }
+    }
+  }
+  every 1s {
+    if evKind == 0 && demo < 0 {
+      evT = evT + 1
+      if evT > evWait {
+        evKind = OK[random(len(OK))].k
+        evK = random(1, 999)
+        evT = 0
+        evGot = false
+      }
+    }
+  }
+
+  // House, sky, seasons and events: one shader on big pixels, the same on the tile and on the full screen.
+  component Scene(full = false) {
+    Box {
+      fill: true
+      onTap: {
+        if evKind > 0 && !evGot && demo < 0 {
+          evGot = true
+          counts = set(counts, str(evKind), get(counts, str(evKind), 0) + 1)
+          msg = "Caught: ${NAMES[evKind - 1]}"
+          msgT = 0
+          haptic()
+        } else {
+          if !full { screen() }
+        }
+      }
+
+      Shader {
+        fill: true
+        fallback: #07071a
+        uniforms: { tsec: tsec, sw: SW, lg: LG, kind: kind, ek: kk, et: kt, stg: STG }
+        code: """
+          uniform float tsec;
+          uniform float4 sw;
+          uniform float4 lg;
+          uniform float kind;
+          uniform float ek;
+          uniform float et;
+          uniform float4 stg;
+
+          const float FL = 5.0;
+          const float FH = 6.0;
+          const float RH = 2.0;
+          const float SECT = 28.0;
+          const float SIDE = 10.0;
+          const float GH = 11.0;
+          const float PI = 3.14159265;
+
+          float h21(float2 c) { return fract(sin(dot(c, float2(12.9898, 78.233))) * 43758.5453); }
+          float hh(float a, float b, float c, float d) { return h21(float2(a + b * 13.7 + c * 91.3, d * 41.1 + a * 7.7 + b * 3.3 + c * 0.7)); }
+          float bayer2(float2 a) { a = floor(a); return fract(dot(a, float2(0.5, a.y * 0.75))); }
+          float bayer4(float2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+          // a string-light bulb: red, yellow, blue and green in turn
+          float3 bulb(float k) {
+            float m = mod(floor(k), 4.0);
+            return m < 0.5 ? float3(1.0, 0.25, 0.22) : (m < 1.5 ? float3(1.0, 0.85, 0.30) : (m < 2.5 ? float3(0.35, 0.65, 1.0) : float3(0.40, 1.0, 0.45)));
+          }
+
+          // ---------- time of day, weather, season ----------
+          float dl() { return stg.x + stg.y + stg.z + stg.w; }
+          float tcur() { return mod(tsec, dl()); }
+          float storm() { return lg.w; }
+          float dayL() { return lg.x; }
+          float twi() { return lg.y; }
+          float isDusk() { return lg.z; }
+          float4 seaW() { return sw; }
+          float lightning() {
+            if (kind != 10.0) { return 0.0; }
+            float f = 0.0;
+            for (int i = 0; i < 3; i++) {
+              float fi = float(i);
+              float dt = et - (4.0 + fi * 4.5 + h21(float2(ek, fi)) * 2.0);
+              if (dt > 0.0 && dt < 0.35) { f = max(f, step(0.5, fract(dt * 7.0 + 0.2)) * 0.6 + 0.4 * (1.0 - dt / 0.35)); }
+            }
+            return f * (1.0 - seaW().w);
+          }
+          // a material seen in the light of the hour: bluish at night, orange at dawn and dusk
+          float3 lit(float3 c) {
+            float L = dayL();
+            float W = twi();
+            float3 col = mix(c * float3(0.30, 0.34, 0.55), c, L);
+            float3 warm = c * mix(float3(0.62, 0.52, 0.72), float3(1.20, 0.82, 0.62), L);
+            return mix(col, warm, W * 0.75);
+          }
+
+          // ---------- sky ----------
+          float cloudN(float cx, float cy) {
+            return 0.5 * sin(cx * 0.55 - time * 0.045 + sin(cy * 0.9) * 1.4) + 0.5 * sin(cx * 0.23 - time * 0.03 + cy * 0.4 + 1.3);
+          }
+          float3 skyCol(float2 a, float gy, float d) {
+            float L = dayL();
+            float Wt = twi();
+            float dsk = isDusk();
+            float4 w = seaW();
+            float y01 = clamp(a.y / gy, 0.0, 1.0);
+            float g = floor(y01 * 6.0 + d) / 6.0;
+            float3 top = mix(float3(0.04, 0.045, 0.12), float3(0.22, 0.55, 0.88), L);
+            float3 bot = mix(float3(0.10, 0.12, 0.28), float3(0.66, 0.85, 0.97), L);
+            float3 wt = mix(float3(0.36, 0.33, 0.62), float3(0.24, 0.18, 0.45), dsk);
+            float3 wb = mix(float3(0.98, 0.66, 0.45), float3(0.93, 0.45, 0.35), dsk);
+            top = mix(top, wt, Wt * 0.85);
+            bot = mix(bot, wb, Wt * 0.9);
+            float3 col = mix(top, bot, g);
+            float gray = dot(col, float3(0.3, 0.59, 0.11));
+            return mix(col, float3(gray), 0.12 * w.z + 0.28 * w.w + 0.6 * storm());
+          }
+          float3 sky(float2 c, float2 cf, float2 a, float W, float gy, float d) {
+            float L = dayL();
+            float Wt = twi();
+            float4 w = seaW();
+            float st = storm();
+            float dark = 1.0 - L;
+            float3 col = skyCol(a, gy, d);
+            // stars
+            if (dark > 0.25 && h21(cf) > 0.994 && dark > h21(cf + 5.0) * 0.9 + 0.1) {
+              float tw = h21(cf + floor(time * (0.6 + 2.0 * h21(cf + 3.1))));
+              col = tw > 0.3 ? float3(0.95, 0.95, 1.0) : mix(col, float3(0.9, 0.9, 1.0), 0.4);
+            }
+            float2 blk = floor(c / 13.0);
+            if (dark > 0.6 && h21(blk + 41.0) > 0.93 && a.y < gy * 0.7) {
+              float2 ctr = blk * 13.0 + 2.0 + floor(float2(h21(blk + 1.0), h21(blk + 2.0)) * 9.0);
+              float2 o = abs(c - ctr);
+              float arm = sin(time * 1.5 + h21(blk) * 6.28) > 0.0 ? 2.0 : 1.0;
+              if (o.x + o.y < 0.5) { col = float3(1.0); }
+              else if ((o.x < 0.5 && o.y <= arm) || (o.y < 0.5 && o.x <= arm)) { col = float3(0.55, 0.7, 1.0); }
+            }
+            float t = tcur();
+            float DL = dl();
+            // sun
+            if (t >= stg.x && st < 0.5) {
+              float u = (t - stg.x) / (DL - stg.x);
+              float2 sp = float2(W * (0.10 + 0.80 * u), gy * 0.9 - sin(PI * u) * gy * 0.8);
+              float dist = length(a - sp);
+              float3 sc = mix(float3(1.0, 0.95, 0.6), float3(1.0, 0.55, 0.22), Wt);
+              if (dist < 3.3) { col = sc; }
+              else if (dist < 7.0 && (1.0 - (dist - 3.3) / 3.7) * 0.8 > d) { col = mix(col, sc, 0.4); }
+            }
+            // moon
+            float ms = stg.x + stg.y + stg.z + 0.35 * stg.w;
+            float span = DL - ms + stg.x + 0.1 * stg.y;
+            float m = mod(t - ms + DL, DL) / span;
+            if (m < 1.0 && dark > 0.25 && st < 0.5) {
+              float2 mp = float2(W * (0.12 + 0.76 * m), gy * 0.85 - sin(PI * m) * gy * 0.72);
+              float dist = length(a - mp);
+              if (dist < 3.0) {
+                col = float3(0.94, 0.92, 0.78);
+                if (h21(floor(a - mp + 0.5) + 3.0) > 0.86) { col *= 0.8; }
+              } else if (dist < 6.5 && (1.0 - (dist - 3.0) / 3.5) * 0.45 > d) { col = mix(col, float3(0.7, 0.75, 1.0), 0.3); }
+            }
+            // clouds in fine pixels: light on top, darker underneath
+            float cx = floor(a.x * 2.0) * 0.25;
+            float cy = floor(a.y * 2.0) * 0.25;
+            float thr = 0.62 - 0.10 * w.z - 0.18 * w.w - 0.06 * w.x - 0.45 * st;
+            if (a.y < gy * 0.62 && a.y > 3.0 && cloudN(cx, cy) > thr) {
+              float3 cc = float3(0.84, 0.87, 0.94);
+              if (cloudN(cx, cy - 0.25) <= thr) { cc = float3(0.98, 0.98, 1.0); }
+              else if (cloudN(cx, cy + 0.25) <= thr) { cc = float3(0.66, 0.71, 0.82); }
+              col = lit(cc * (1.0 - 0.5 * st));
+            }
+            return col;
+          }
+
+          // ---------- the house ----------
+          float3 sandy(float s, float f, float c) { return float3(0.80, 0.73, 0.58) * (0.95 + 0.10 * h21(float2(s * 7.0 + c, f))); }
+
+          bool winOn(float id) {
+            float L = dayL();
+            float pL = mix(0.12, 0.50, 1.0 - L);
+            float slot = floor((time + h21(float2(id, 3.0)) * 40.0) / 24.0);
+            return h21(float2(id, slot + 11.0)) < pL;
+          }
+          // one pixel of a 4x4 window: sky in the glass, or the light with a curtain, a TV, someone walking
+          float4 winPix(float id, float wx, float wy, float fz, float2 sb) {
+            float L = dayL();
+            bool on = winOn(id) || fz > 0.5;
+            float k = h21(float2(id, 9.0));
+            float3 col = k < 0.45 ? float3(1.0, 0.83, 0.42) : (k < 0.7 ? float3(1.0, 0.70, 0.28) : (k < 0.88 ? float3(0.56, 0.82, 1.0) : float3(1.0, 0.95, 0.78)));
+            if (fz > 0.5) { col = float3(1.0, 0.80, 0.40); }
+            if (k >= 0.7 && k < 0.88 && fz < 0.5) { col *= 0.72 + 0.35 * step(0.5, h21(float2(id, floor(time * 7.0)))); }
+            float3 g = mix(float3(0.09, 0.10, 0.19), float3(0.56, 0.75, 0.90), L) + float3(0.22, 0.06, -0.08) * twi();
+            if (wx < 2.0 && wy < 1.0) { g = mix(g, float3(1.0), 0.30); }
+            float3 w = col;
+            if (!on) {
+              w = g;
+              if (wx == 2.0) { w *= 0.80; }
+            } else {
+            if (wx == 2.0) { w *= 0.80; }
+            if (h21(float2(id, 7.0)) < 0.3 && wx == 0.0) { w = mix(w, float3(0.75, 0.31, 0.23), 0.55); }
+            if (h21(float2(id, 5.0)) < 0.35) {
+              float tri = abs(fract(time * 0.45 + h21(float2(id, 6.0)) * 10.0) * 2.0 - 1.0);
+              if (wx == floor(tri * 3.999) && wy >= 1.0) { w = mix(w, float3(0.10, 0.06, 0.08), 0.88); }
+            }
+            }
+            // fine pixels: the white frame, a transom on the right sash, then the winter decorations
+            float fx = wx * 2.0 + sb.x;
+            float fy = wy * 2.0 + sb.y;
+            if (seaW().w > 0.5 && fx > 0.5 && fx < 6.5 && fy > 0.5 && fy < 6.5) {
+              float dk = h21(float2(id, 21.0));
+              float bk = floor(time * 2.5 + fx * 0.8 + id);
+              if (dk < 0.30) {
+                float gyl = (fx > 2.5 && fx < 4.5) ? 2.0 : 1.0;
+                if (fy == gyl) { w = mod(fx, 2.0) > 0.5 ? bulb(bk) : float3(0.08, 0.26, 0.14); }
+              } else if (dk < 0.55) {
+                float adx = abs(fx - 3.5);
+                float hw = fy < 2.5 ? 0.5 : (fy < 4.5 ? 1.5 : 2.5);
+                if (fy == 1.0 && adx < 0.6) { w = float3(1.0, 0.92, 0.35); }
+                else if (fy == 6.0 && adx < 0.6) { w = float3(0.36, 0.24, 0.16); }
+                else if (fy >= 2.0 && fy < 5.5 && adx <= hw) {
+                  w = h21(float2(fx + id, fy)) > 0.72 ? bulb(bk + fy) : float3(0.10, 0.46, 0.22) * (adx > hw - 0.6 ? 0.8 : 1.0);
+                }
+              }
+            }
+            if (fx < 0.5 || fx > 6.5 || fy < 0.5 || fy > 6.5) {
+              float3 fr = lit(float3(0.93, 0.92, 0.88));
+              if (fy > 6.5 || fx > 6.5) { fr *= 0.80; }
+              return float4(fr, 1.0);
+            }
+            if (fy == 2.0 && fx > 3.5) { return float4(lit(float3(0.93, 0.92, 0.88)) * 0.9, 1.0); }
+            return float4(w, 1.0);
+          }
+          // a 6x5 loggia: white or blue plastic, brown wood, grey siding, or an open balcony with washing
+          float4 loggiaPix(float t, float cl, float ly, float id, float fz, float snow, float2 sb) {
+            if (ly < 1.0) { return float4(0.0); }
+            if (snow > 0.5 && ly == 1.0 && sb.y == 1.0 && sb.x == 0.0 && h21(float2(id, 13.0)) < 0.45) { return float4(bulb(floor(time * 2.5) + cl), 1.0); }
+            float3 fr = float3(0.91, 0.93, 0.93);
+            if (t > 0.5 && t < 1.5) { fr = float3(0.35, 0.26, 0.20); }
+            else if (t > 1.5 && t < 2.5) { fr = float3(0.60, 0.63, 0.63); }
+            else if (t > 2.5 && t < 3.5) { fr = float3(0.49, 0.54, 0.54); }
+            else if (t > 3.5) { fr = float3(0.25, 0.48, 0.66); }
+            if (t > 2.5 && t < 3.5) {
+              if (ly >= 4.0) {
+                if (snow > 0.5 && ly == 4.0) { return float4(lit(float3(0.95, 0.97, 1.0)), 1.0); }
+                return float4(lit(fr), 1.0);
+              }
+              if (fz > 0.5) {
+                // the cat needs a backdrop it can be seen on: dark, and warm only for the black cat and the smoker
+                float qc = h21(float2(ek, 6.0));
+                bool warm = kind != 3.0 || (qc >= 0.55 && qc < 0.8);
+                return float4(warm ? float3(1.0, 0.80, 0.40) : float3(0.12, 0.14, 0.22), 1.0);
+              }
+              if (h21(float2(id, 8.0)) < 0.35 && cl == 1.0 + floor(h21(float2(id, 7.0)) * 3.0) && ly >= 2.0 && ly <= 3.0) {
+                float q = h21(float2(id, 2.0));
+                float3 lc = q < 0.25 ? float3(0.88, 0.22, 0.18) : (q < 0.5 ? float3(0.95, 0.95, 0.95) : (q < 0.75 ? float3(0.23, 0.48, 0.84) : float3(0.95, 0.72, 0.1)));
+                return float4(lit(lc), 1.0);
+              }
+              return float4(lit(float3(0.22, 0.24, 0.27)), 1.0);
+            }
+            float3 outc = lit(fr);
+            if (snow > 0.5 && ly == 1.0) { outc = mix(outc, lit(float3(0.95, 0.97, 1.0)), 0.8); }
+            if (cl >= 1.0 && cl <= 4.0 && ly >= 2.0 && ly <= 4.0) {
+              if (t > 1.5 && t < 2.5) { return float4(outc, 1.0); }
+              return winPix(id, cl - 1.0, ly - 2.0, fz, sb);
+            }
+            return float4(outc, 1.0);
+          }
+
+          // hx, hy: pixel counted from the house's top-left corner (the parapet is hy 0..1)
+          float4 facade(float hx, float hy, float nS, float fid, float2 sb, float2 rc) {
+            float bw = nS * SECT;
+            float bh = FL * FH + RH;
+            float snow = seaW().w;
+            float L = dayL();
+            if (hy < RH) {
+              if (hy >= 0.0) {
+                if (hy == 1.0 && sb.y == 1.0 && sb.x == 0.0 && snow > 0.5 && hx >= 0.0 && hx < bw && mod(hx, 2.0) < 0.5 && h21(float2(floor(hx / SECT), 55.0)) < 0.75) { return float4(bulb(floor(time * 2.5) + hx), 1.0); }
+                if (hx >= -1.0 && hx <= bw + SIDE) { return float4(lit(float3(0.50, 0.47, 0.40)), 1.0); }
+                return float4(0.0);
+              }
+              bool snowOk = rc.y == 0.0 || (rc.y > 0.0 ? hx > rc.x : hx < rc.x);
+              if (hy == -1.0 && snow > 0.5 && snowOk && hx >= -1.0 && hx <= bw + SIDE) { return float4(lit(float3(0.95, 0.97, 1.0)), 1.0); }
+              if (hy == -2.0 && snow > 0.5 && snowOk && hx >= 0.0 && hx <= bw + SIDE - 1.0 && h21(float2(floor(hx / 2.0), 12.0)) > 0.4) { return float4(lit(float3(0.97, 0.98, 1.0)), 1.0); }
+              if (hx >= 0.0 && hx < bw) {
+                float s = floor(hx / SECT);
+                float xs = hx - s * SECT;
+                float ax = 8.0 + floor(h21(float2(s, 42.0)) * 10.0);
+                if (hy >= -3.0 && hy <= -1.0 && xs == ax) { return float4(lit(float3(0.40, 0.38, 0.34)), 1.0); }
+                if (hy == -2.0 && abs(xs - ax) <= 1.0) { return float4(lit(float3(0.40, 0.38, 0.34)), 1.0); }
+              }
+              return float4(0.0);
+            }
+            float f = floor((hy - RH) / FH);
+            float ly = hy - RH - f * FH;
+            // end wall: a stack of loggias and a narrow window
+            if (hx >= bw) {
+              if (hx > bw + SIDE - 1.0) { return float4(0.0); }
+              float xt = hx - bw;
+              float3 sp = lit(sandy(9.0, f, 4.0) * 0.84);
+              if (ly == 0.0 || xt == 0.0) { return float4(sp * 0.85, 1.0); }
+              if (f < FL - 1.0) {
+                float t = floor(h21(float2(99.0 + floor(f / 2.0), 6.0)) * 5.0);
+                float id = 900.0 + f * 5.0 + 0.5;
+                if (xt >= 1.0 && xt <= 6.0) {
+                  float4 lp = loggiaPix(t, xt - 1.0, ly, id, 0.0, snow, sb);
+                  if (lp.a > 0.5) { return lp; }
+                }
+                if (xt == 8.0 && ly >= 1.0 && ly <= 4.0) { return winPix(id + 1.0, 3.0, ly - 1.0, 0.0, sb); }
+              }
+              return float4(sp, 1.0);
+            }
+            float s = clamp(floor(hx / SECT), 0.0, nS - 1.0);
+            float xs = hx - s * SECT;
+            float c = xs < 6.0 ? 0.0 : (xs < 12.0 ? 1.0 : (xs < 16.0 ? 4.0 : (xs < 22.0 ? 2.0 : 3.0)));
+            float cl = c == 0.0 ? xs : (c == 1.0 ? xs - 6.0 : (c == 4.0 ? xs - 12.0 : (c == 2.0 ? xs - 16.0 : xs - 22.0)));
+            float3 pan = lit(sandy(s, f, c));
+            float3 seam = pan * 0.82;
+            // the entrance: a door, a canopy, a lamp, and stair windows half a floor down
+            if (c == 4.0) {
+              if (f == FL - 1.0) {
+                if (hy >= bh - 5.0) {
+                  if (hy == bh - 4.0 && (xs == 13.0 || xs == 14.0)) { return float4(mix(lit(float3(0.35, 0.28, 0.22)), float3(1.0, 0.85, 0.5), 0.85 * (1.0 - L)), 1.0); }
+                  if (xs == 12.0 && hy == bh - 3.0) { return float4(lit(float3(0.85, 0.80, 0.60)), 1.0); }
+                  return float4(lit(float3(0.35, 0.28, 0.22)), 1.0);
+                }
+                if (hy == bh - 6.0) { return float4(lit(float3(0.50, 0.47, 0.40)), 1.0); }
+                if (hy == bh - 8.0 && (xs == 13.0 || xs == 14.0)) { return float4(L < 0.65 ? float3(1.0, 0.85, 0.45) : lit(float3(0.6, 0.6, 0.55)), 1.0); }
+              }
+              float hh2 = hy - RH + 2.0;
+              float k = floor(hh2 / FH);
+              float ly2 = hh2 - k * FH;
+              if ((xs == 13.0 || xs == 14.0) && k <= FL - 2.0 && ly2 <= 2.0) {
+                float p = mix(0.2, 0.85, 1.0 - L);
+                if (h21(float2(s * 9.0 + k, 77.0)) < p) { return float4(0.84, 0.94, 0.75, 1.0); }
+                return float4(mix(float3(0.09, 0.10, 0.19), float3(0.56, 0.75, 0.90), L), 1.0);
+              }
+              if (ly == 0.0 || xs == 0.0) { return float4(seam, 1.0); }
+              return float4(pan, 1.0);
+            }
+            // a shop on the ground floor: a sign above, a lit window below
+            bool shop = (s == 0.0 || h21(float2(s, 17.0)) < 0.3) && f == FL - 1.0;
+            if (shop && xs >= 1.0 && xs <= 21.0) {
+              float q = h21(float2(s, 18.0));
+              float3 sc = q < 0.25 ? float3(0.88, 0.22, 0.18) : (q < 0.5 ? float3(0.18, 0.62, 0.27) : (q < 0.75 ? float3(0.95, 0.72, 0.02) : float3(0.17, 0.42, 0.69)));
+              if (ly <= 1.0) { return float4(mix(lit(sc), sc * 1.1, 1.0 - L), 1.0); }
+              if (xs == 1.0 || xs == 21.0) { return float4(lit(float3(0.40, 0.38, 0.34)), 1.0); }
+              bool open = h21(float2(s, 19.0)) < 0.85;
+              float3 inner = open ? mix(float3(0.85, 0.78, 0.56), float3(1.0, 0.91, 0.66), 1.0 - L) : mix(float3(0.09, 0.10, 0.19), float3(0.56, 0.75, 0.90), L);
+              if (open && ly >= 4.0 && mod(xs, 3.0) < 2.0) {
+                float g = h21(float2(xs, s + 20.0));
+                inner = g < 0.25 ? float3(0.88, 0.30, 0.25) : (g < 0.5 ? float3(0.30, 0.65, 0.35) : (g < 0.75 ? float3(0.95, 0.80, 0.30) : float3(0.30, 0.50, 0.80)));
+              }
+              return float4(inner, 1.0);
+            }
+            if (ly == 0.0 || xs == 0.0) { return float4(seam, 1.0); }
+            float id = s * 37.0 + f * 5.0 + c + 0.5;
+            float fz = abs(id - fid) < 0.1 ? 1.0 : 0.0;
+            bool isLog = (c == 0.0 || c == 3.0) && hh(s, c, floor(f / 2.0), 1.0) < 0.65;
+            float t = hh(s, f, c, 4.0) < 0.3 ? floor(hh(s, f, c, 5.0) * 5.0) : floor(hh(s, c, floor(f / 3.0), 6.0) * 5.0);
+            if (fz > 0.5) { isLog = true; t = 3.0; }
+            if (isLog) {
+              float4 lp = loggiaPix(t, cl, ly, id, fz, snow, sb);
+              if (lp.a > 0.5) { return lp; }
+            }
+            if (cl >= 1.0 && cl <= 4.0 && ly >= 1.0 && ly <= 4.0) { return winPix(id, cl - 1.0, ly - 1.0, fz, sb); }
+            if (cl >= 1.0 && cl <= 4.0 && ly == 5.0) { return float4(lit(float3(0.93, 0.90, 0.82)), 1.0); }
+            if (winOn(id) || fz > 0.5) { pan = mix(pan, float3(1.0, 0.8, 0.4), 0.13 * (1.0 - L)); }
+            return float4(pan, 1.0);
+          }
+
+          // ---------- ground, trees, cars ----------
+          float3 groundCol(float2 c, float gy) {
+            float4 w = seaW();
+            float g = c.y - gy;
+            float3 grass = w.x * float3(0.50, 0.72, 0.35) + w.y * float3(0.36, 0.60, 0.26) + w.z * float3(0.60, 0.54, 0.29) + w.w * float3(0.90, 0.93, 0.97);
+            float3 col = grass;
+            if (g < 3.0) {
+              if (h21(c) < 0.16) { col *= 0.88; }
+              if (g == 0.0) { col *= 0.82; }
+              if (w.x > 0.4 && h21(c + 4.0) > 0.975) { col = float3(0.98, 0.88, 0.40); }
+              return lit(col);
+            }
+            if (g < 5.0) {
+              col = float3(0.66, 0.66, 0.62);
+              if (mod(c.x, 7.0) == 0.0) { col *= 0.85; }
+              col = mix(col, float3(0.92, 0.94, 0.98), w.w * (h21(c + 2.0) < 0.75 ? 0.85 : 0.0));
+              if (w.z > 0.4 && h21(c + 9.0) > 0.9) { col = float3(0.86, 0.50, 0.16); }
+              return lit(col);
+            }
+            col = float3(0.31, 0.32, 0.36);
+            if (h21(c + 1.0) < 0.2) { col *= 1.08; }
+            if (g == 9.0 && mod(c.x, 8.0) < 4.0) { col = float3(0.78, 0.75, 0.58); }
+            if (w.w > 0.5 && g == 5.0) { col = mix(col, float3(0.8, 0.84, 0.9), 0.6); }
+            if (w.x > 0.5 && g >= 6.0 && g <= 7.0 && h21(floor(c / float2(6.0, 2.0)) + 5.0) < 0.25) { col = mix(col, float3(0.55, 0.65, 0.8), 0.6); }
+            return lit(col);
+          }
+          float4 tree(float2 c, float2 a, float tx, float gy, float seed, float d) {
+            float4 w = seaW();
+            float leaf = w.x * 0.62 + w.y * 1.0 + w.z * 0.82;
+            if (c.x >= tx - 1.0 && c.x <= tx && c.y >= gy - 7.0 && c.y <= gy + 1.0) {
+              return float4(lit(float3(0.33, 0.23, 0.16) * (c.x == tx ? 0.8 : 1.0)), 1.0);
+            }
+            float cx = tx - 0.5;
+            float cy = gy - 12.0 + sin(seed) * 0.5;
+            float dx = a.x - cx;
+            float dy = a.y - cy;
+            float rad = 6.5 + sin(seed * 3.0) * 0.8;
+            float e = (dx * dx) / (rad * rad) + (dy * dy) / (rad * rad * 0.85);
+            if (e < 1.0 + (h21(c + seed) - 0.5) * 0.35 && h21(c + seed * 2.0) < leaf + 0.05) {
+              float sh = (dx + dy) * 0.05 + (d - 0.5) * 0.5;
+              float3 sp = h21(c + 3.0) > 0.88 ? float3(0.98, 0.88, 0.93) : float3(0.55, 0.80, 0.35);
+              float3 su = sh > 0.3 ? float3(0.17, 0.38, 0.21) : (sh < -0.25 ? float3(0.40, 0.65, 0.30) : float3(0.27, 0.52, 0.26));
+              float q = h21(c + 6.0);
+              float3 au = q < 0.35 ? float3(0.92, 0.52, 0.15) : (q < 0.65 ? float3(0.78, 0.28, 0.12) : (q < 0.9 ? float3(0.95, 0.78, 0.25) : float3(0.45, 0.60, 0.25)));
+              float3 cc = (sp * w.x + su * w.y + au * w.z) / (w.x + w.y + w.z + 0.0001);
+              return float4(lit(cc), 1.0);
+            }
+            float k = (gy - 7.0) - c.y;
+            if (k >= 0.0 && k <= 9.0 && abs(abs(c.x - cx) - k * 0.8) < 0.75 && h21(c + 8.0) > leaf * 0.8) {
+              if (w.w > 0.5 && h21(c) > 0.6) { return float4(lit(float3(0.95, 0.97, 1.0)), 1.0); }
+              return float4(lit(float3(0.33, 0.23, 0.16)), 1.0);
+            }
+            return float4(0.0);
+          }
+          float4 car(float2 c, float gy, float W, float slot) {
+            if (h21(float2(slot, 2.0)) < 0.3) { return float4(0.0); }
+            float x0 = floor(W * (0.08 + slot * 0.33) + h21(float2(slot, 1.0)) * 6.0);
+            float2 r = c - float2(x0, gy + 5.0);
+            if (r.x < 0.0 || r.x > 8.0 || r.y < 0.0 || r.y > 3.0) { return float4(0.0); }
+            float k = floor(h21(float2(slot, 3.0)) * 6.0);
+            float3 bc = k < 1.0 ? float3(0.72, 0.16, 0.14) : (k < 2.0 ? float3(0.15, 0.25, 0.50) : (k < 3.0 ? float3(0.90, 0.90, 0.90) : (k < 4.0 ? float3(0.65, 0.67, 0.70) : (k < 5.0 ? float3(0.20, 0.45, 0.25) : float3(0.85, 0.70, 0.15)))));
+            if (r.y == 0.0) {
+              if (r.x < 2.0 || r.x > 6.0) { return float4(0.0); }
+              if (seaW().w > 0.5) { return float4(lit(float3(0.95, 0.97, 1.0)), 1.0); }
+              return float4(lit(bc), 1.0);
+            }
+            if (r.y == 1.0) {
+              if (r.x < 1.0 || r.x > 7.0) { return float4(0.0); }
+              if (r.x == 4.0) { return float4(lit(bc), 1.0); }
+              return float4(lit(mix(float3(0.10, 0.12, 0.16), float3(0.55, 0.72, 0.85), dayL())), 1.0);
+            }
+            if (r.y == 3.0 && (r.x == 0.0 || r.x == 3.0 || r.x == 4.0 || r.x == 5.0 || r.x == 8.0)) { return float4(0.0); }
+            if (r.y == 3.0) { return float4(lit(float3(0.10, 0.10, 0.12)), 1.0); }
+            return float4(lit(bc), 1.0);
+          }
+
+          // ---------- wires ----------
+          float wireY(float x, float W, float by) {
+            float u = x / W * 2.0 - 1.0;
+            return max(3.0, by - 13.0) + 4.0 * (1.0 - u * u);
+          }
+
+          // ---------- events in the sky: behind the house ----------
+          // fireworks: when each shell goes up and what colour it is
+          float fwT0(float fi) { return 0.5 + fi * 3.1 + h21(float2(ek, 20.0 + fi)) * 0.9; }
+          float3 fwCol(float h) {
+            return h < 0.17 ? float3(1.0, 0.30, 0.28) : (h < 0.34 ? float3(1.0, 0.82, 0.25) : (h < 0.5 ? float3(0.35, 0.85, 1.0) : (h < 0.67 ? float3(0.45, 1.0, 0.45) : (h < 0.84 ? float3(0.80, 0.50, 1.0) : float3(1.0, 0.55, 0.80)))));
+          }
+          float4 evSky(float2 c, float2 a, float4 g4) {
+            float W = g4.x;
+            float gy = g4.z;
+            float by = g4.w;
+            float L = dayL();
+            float4 none = float4(0.0);
+            if (kind < 0.5) { return none; }
+            if (kind == 4.0) {
+              float u = et / 12.0;
+              if (u > 1.0) { return none; }
+              float dir = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+              float y0 = 6.0 + h21(float2(ek, 4.0)) * max(4.0, by - 22.0);
+              float x0 = dir > 0.0 ? -10.0 + u * (W + 24.0) : W + 10.0 - u * (W + 24.0);
+              for (int i = 0; i < 5; i++) {
+                float fi = float(i);
+                float2 q = c - floor(float2(x0 - dir * fi * 9.0, y0 + sin(fi * 2.1) * 4.0 + sin(et * 1.5 + fi)));
+                bool up = mod(floor(et * 5.0 + fi), 2.0) < 0.5;
+                bool hit = up ? ((q.y == 0.0 && (q.x == 0.0 || q.x == 4.0)) || (q.y == 1.0 && (q.x == 1.0 || q.x == 3.0)) || (q.y == 2.0 && q.x == 2.0))
+                              : ((q.y == 2.0 && (q.x == 0.0 || q.x == 4.0)) || (q.y == 1.0 && (q.x == 1.0 || q.x == 3.0)) || (q.y == 0.0 && q.x == 2.0));
+                if (hit) { return float4(lit(float3(0.08, 0.08, 0.10)), 1.0); }
+              }
+            } else if (kind == 5.0) {
+              float u = et / 18.0;
+              if (u > 1.0) { return none; }
+              float dir = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+              float y = floor(5.0 + h21(float2(ek, 4.0)) * 8.0);
+              float x = floor(dir > 0.0 ? -8.0 + u * (W + 16.0) : W + 8.0 - u * (W + 16.0));
+              float2 rel = c - float2(x, y);
+              float rear = dir > 0.0 ? 0.0 : 4.0;
+              if (rel.y == 0.0 && rel.x >= 0.0 && rel.x <= 4.0) {
+                if (rel.x == rear && fract(et) < 0.25) { return float4(1.0, 0.2, 0.2, 1.0); }
+                return float4(lit(float3(0.9, 0.92, 0.96)), 1.0);
+              }
+              if (rel.x == rear && rel.y == -1.0) { return float4(lit(float3(0.9, 0.92, 0.96)), 1.0); }
+              if (rel.x == 2.0 && rel.y == 1.0) { return fract(et * 1.4 + 0.5) < 0.12 ? float4(1.0, 1.0, 1.0, 1.0) : float4(lit(float3(0.8, 0.82, 0.88)), 1.0); }
+              float along = dir > 0.0 ? x - c.x : c.x - x;
+              if (L > 0.4 && rel.y == 0.0 && along > 5.0 && along < 34.0 && h21(float2(c.x, 5.0)) > along / 38.0) { return float4(0.96, 0.97, 1.0, 1.0); }
+            } else if (kind == 6.0) {
+              for (int i = 0; i < 4; i++) {
+                float fi = float(i);
+                float tt = et - fwT0(fi);
+                if (tt < 0.0 || tt > 5.0) { continue; }
+                float bxp = floor((0.12 + 0.76 * h21(float2(ek, 30.0 + fi))) * W);
+                float byp = floor(4.0 + h21(float2(ek, 40.0 + fi)) * max(6.0, gy * 0.38));
+                float hue = h21(float2(ek, 50.0 + fi));
+                float3 fc = fwCol(hue);
+                float3 fc2 = fwCol(fract(hue + 0.45));
+                float ty = floor(h21(float2(ek, 60.0 + fi)) * 3.0);
+                bool willow = ty > 0.5 && ty < 1.5;
+                if (tt < 1.0) {
+                  float k = tt;
+                  float ry = floor(mix(gy - 2.0, byp, 1.0 - (1.0 - k) * (1.0 - k)));
+                  float2 r = c - float2(bxp, ry);
+                  if (r.x == 0.0 && r.y >= 0.0 && r.y <= 4.0 && (r.y == 0.0 || h21(float2(r.y, floor(et * 14.0))) > 0.4)) { return float4(r.y == 0.0 ? float3(1.0, 0.95, 0.7) : float3(1.0, 0.6, 0.2), 1.0); }
+                } else {
+                  float tb = tt - 1.0;
+                  float rr = 2.0 + (ty > 1.5 ? 13.0 : 17.0) * (1.0 - exp(-tb * 2.6));
+                  float2 dv = a - float2(bxp + 0.5, byp + 0.5 + tb * tb * (willow ? 4.5 : 1.5));
+                  float fade = tb / 4.0;
+                  float dl = length(dv);
+                  if (tb < 0.35 && dl < 3.5 * (1.0 - tb * 2.5)) { return float4(1.0, 0.97, 0.85, 1.0); }
+                  if (dl < rr + 1.0) {
+                    float nr = willow ? 34.0 : 26.0;
+                    float sz = 6.2832 / nr;
+                    float kk2 = floor(atan(dv.y, dv.x) / sz + 0.5);
+                    float aa = kk2 * sz;
+                    float2 dr = float2(cos(aa), sin(aa));
+                    float along = dot(dv, dr);
+                    float perp = abs(dv.x * dr.y - dv.y * dr.x);
+                    float tail = willow ? 7.0 : (ty > 1.5 ? 5.0 : 4.0);
+                    float spark = h21(float2(kk2 + fi * 7.0, floor(et * 8.0)));
+                    if (perp < 0.45 && along <= rr && along > rr - tail && spark > fade * 0.7) {
+                      float k3 = (rr - along) / tail;
+                      float3 hc = willow ? float3(1.0, 0.80, 0.32) : ((ty > 1.5 && mod(kk2, 2.0) < 0.5) ? fc2 : fc);
+                      return float4(mix(float3(1.0, 0.97, 0.85), hc, clamp(k3 * 1.6 + tb * 0.5, 0.0, 1.0)) * (1.0 - fade * 0.55), 1.0);
+                    }
+                    if (ty < 0.5 && abs(dl - rr * 0.55) < 0.45 && h21(float2(kk2 + 40.0, fi + floor(et * 6.0))) > 0.35 + fade * 0.5) { return float4(fc2 * (1.0 - fade * 0.4), 1.0); }
+                    // glitter filling the burst
+                    if (dl < rr * 0.95 && h21(floor(a * 3.0) + float2(fi * 5.0, floor(et * 10.0))) > 0.955 + 0.04 * fade) { return float4(mix(fc, float3(1.0), 0.45) * (1.0 - fade * 0.5), 1.0); }
+                  }
+                }
+              }
+            } else if (kind == 11.0) {
+              if (et > 4.0) { return none; }
+              float side = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+              float2 dir = normalize(float2(side, 0.55));
+              float2 head = floor(float2(W * (0.15 + 0.7 * h21(float2(ek, 4.0))) - side * W * 0.3, 4.0) + dir * et * 45.0);
+              float2 rel = c - head;
+              float along = -dot(rel, dir);
+              float perp = abs(rel.x * dir.y - rel.y * dir.x);
+              if (head.y < gy * 0.8 && along > -0.5 && along < 14.0 && perp < 0.6) { return along < 1.5 ? float4(1.0, 1.0, 0.9, 1.0) : (along < 6.0 ? float4(0.6, 0.8, 1.0, 1.0) : float4(0.25, 0.35, 0.7, 1.0)); }
+            }
+            return none;
+          }
+
+          // ---------- events in front of the house ----------
+          float ambX(float W) {
+            float u = et / 10.0;
+            float dir = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+            return dir > 0.0 ? -18.0 + u * (W + 36.0) : W + 2.0 - u * (W + 36.0);
+          }
+          // where Grandfather Frost is (x of his sprite box, the row of his feet, 1 while he is in the air)
+          float3 morozPos(float u, float W, float gy, float by, float bx, float xr, float dir, float roofV) {
+            float xs = dir > 0.0 ? -10.0 : W + 2.0;
+            float xe = dir > 0.0 ? W + 2.0 : -10.0;
+            float g = gy + 4.0;
+            if (roofV < 0.5) { return float3(mix(xs, xe, u), g, 0.0); }
+            float rf = by - 2.0;
+            float L = bx;
+            float R = xr - 8.0;
+            float x0 = dir > 0.0 ? L - 8.0 : R + 8.0;
+            float x1 = dir > 0.0 ? L : R;
+            float x2 = dir > 0.0 ? R : L;
+            float x3 = dir > 0.0 ? R + 8.0 : L - 8.0;
+            if (u < 0.22) { return float3(mix(xs, x0, u / 0.22), g, 0.0); }
+            if (u < 0.30) { float k = (u - 0.22) / 0.08; return float3(mix(x0, x1, k), mix(g, rf, k) - 7.0 * sin(PI * k), 1.0); }
+            if (u < 0.70) { return float3(mix(x1, x2, (u - 0.30) / 0.40), rf, 0.0); }
+            if (u < 0.78) { float k = (u - 0.70) / 0.08; return float3(mix(x2, x3, k), mix(rf, g, k) - 7.0 * sin(PI * k), 1.0); }
+            return float3(mix(x3, xe, (u - 0.78) / 0.22), g, 0.0);
+          }
+          // where the snow shoveller stands: on the pavement, or on the roof (box left x)
+          float snowX(float u, float W, float bx, float xr, float dir, float roofV) {
+            if (roofV < 0.5) { return dir > 0.0 ? -12.0 + u * (W + 24.0) : W + 2.0 - u * (W + 24.0); }
+            float k = clamp((u - 0.04) / 0.92, 0.0, 1.0);
+            return dir > 0.0 ? mix(bx, xr - 13.0, k) : mix(xr - 13.0, bx, 1.0 - k);
+          }
+
+          float4 evFront(float2 c, float4 g4, float2 cell, float4 hv) {
+            float W = g4.x;
+            float H = g4.y;
+            float gy = g4.z;
+            float by = g4.w;
+            float L = dayL();
+            float4 none = float4(0.0);
+            if (kind < 0.5 || ((kind == 12.0 || kind == 13.0) && seaW().w < 0.5)) { return none; }
+            float dir = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+            if (kind == 1.0) {
+              float u = et / 16.0;
+              if (u > 1.0) { return none; }
+              float x = floor(dir > 0.0 ? -32.0 + u * (W + 64.0) : W + 2.0 - u * (W + 64.0));
+              float top = H - 11.0;
+              float2 rel = c - float2(x, top);
+              float pxb = x + (dir > 0.0 ? 9.0 : 20.0);
+              float dyp = top - c.y;
+              if (dyp >= 1.0) {
+                float wyp = floor(wireY(pxb, W, by));
+                if (c.y >= wyp && abs(c.x - floor(pxb - dir * floor(dyp * 0.4))) < 0.5) {
+                  if (c.y == wyp && L < 0.6 && h21(float2(floor(time * 9.0), 4.0)) > 0.8) { return float4(1.0, 1.0, 0.9, 1.0); }
+                  return float4(lit(float3(0.25, 0.25, 0.28)), 1.0);
+                }
+              }
+              if (rel.x >= 0.0 && rel.x < 30.0 && rel.y >= 0.0 && rel.y <= 9.0) {
+                float fr = dir > 0.0 ? rel.x : 29.0 - rel.x;
+                float ry = rel.y;
+                bool wheel = (fr >= 4.0 && fr <= 7.0) || (fr >= 21.0 && fr <= 24.0);
+                if (ry == 9.0) { return wheel ? float4(lit(float3(0.10, 0.10, 0.12)), 1.0) : none; }
+                if (ry == 8.0) { return wheel ? float4(lit(float3(0.10, 0.10, 0.12)), 1.0) : float4(lit(float3(0.75, 0.78, 0.82)), 1.0); }
+                if (ry == 0.0) { return (fr >= 1.0 && fr <= 28.0) ? float4(lit(float3(0.80, 0.82, 0.85)), 1.0) : none; }
+                if (ry == 1.0 && fr >= 23.0 && fr <= 27.0) { return float4(1.0, 0.65, 0.1, 1.0); }
+                if (ry >= 2.0 && ry <= 4.0 && fr >= 2.0 && fr <= 27.0 && mod(fr, 6.0) != 0.0) {
+                  float3 gl = mix(float3(1.0, 0.88, 0.55), float3(0.50, 0.70, 0.85), L);
+                  if (ry == 3.0 && h21(float2(floor(fr / 3.0), ek)) > 0.55) { gl = lit(float3(0.2, 0.15, 0.15)); }
+                  return float4(gl, 1.0);
+                }
+                if (ry == 6.0) {
+                  if (fr == 29.0 && L < 0.6) { return float4(1.0, 0.95, 0.7, 1.0); }
+                  if (fr == 0.0) { return float4(1.0, 0.2, 0.15, 1.0); }
+                  return float4(lit(float3(0.20, 0.42, 0.75)), 1.0);
+                }
+                if (ry >= 2.0 && ry <= 8.0 && (fr == 11.0 || fr == 12.0 || fr == 19.0 || fr == 20.0)) { return float4(lit(float3(0.50, 0.55, 0.60)), 1.0); }
+                return float4(lit(float3(0.92, 0.94, 0.96)), 1.0);
+              }
+            } else if (kind == 2.0) {
+              float u = et / 10.0;
+              if (u > 1.0) { return none; }
+              float x = floor(ambX(W));
+              float2 rel = c - float2(x, H - 8.0);
+              if (rel.x >= 0.0 && rel.x < 16.0 && rel.y >= 0.0 && rel.y <= 6.0) {
+                float fr = dir > 0.0 ? rel.x : 15.0 - rel.x;
+                float ry = rel.y;
+                bool wheel = (fr >= 2.0 && fr <= 4.0) || (fr >= 10.0 && fr <= 12.0);
+                if (ry == 0.0) {
+                  if (fr >= 7.0 && fr <= 10.0) {
+                    bool left = fr < 8.5;
+                    bool ph = mod(floor(time * 6.0), 2.0) < 0.5;
+                    return (left == ph) ? float4(0.35, 0.65, 1.0, 1.0) : float4(0.15, 0.25, 0.5, 1.0);
+                  }
+                  return none;
+                }
+                if (ry == 6.0) { return wheel ? float4(lit(float3(0.10, 0.10, 0.12)), 1.0) : none; }
+                if (ry == 5.0) { return wheel ? float4(lit(float3(0.10, 0.10, 0.12)), 1.0) : float4(lit(float3(0.35, 0.36, 0.40)), 1.0); }
+                if (ry == 1.0 && (fr < 1.0 || fr > 14.0)) { return none; }
+                if (ry == 2.0 && fr >= 11.0 && fr <= 14.0) { return float4(lit(float3(0.55, 0.75, 0.90)), 1.0); }
+                if (ry == 3.0) { return float4(lit(float3(0.85, 0.12, 0.12)), 1.0); }
+                if (ry == 4.0 && fr == 15.0 && L < 0.6) { return float4(1.0, 0.95, 0.6, 1.0); }
+                if (ry == 4.0 && fr == 0.0) { return float4(1.0, 0.2, 0.15, 1.0); }
+                return float4(lit(float3(0.93, 0.94, 0.96)), 1.0);
+              }
+            } else if (kind == 3.0) {
+              if (et < 0.6 || et > 13.4) { return none; }
+              float2 r = c - (cell + float2(1.0, 2.0));
+              float q = h21(float2(ek, 6.0));
+              float3 cc = q < 0.3 ? float3(0.95, 0.60, 0.25) : (q < 0.55 ? float3(0.50, 0.50, 0.55) : (q < 0.8 ? float3(0.12, 0.12, 0.14) : float3(0.9, 0.9, 0.88)));
+              bool blink = fract(et * 0.5) > 0.93;
+              if ((r.x == 0.0 || r.x == 2.0) && r.y == 0.0) { return float4(cc, 1.0); }
+              if (r.y == 1.0 && r.x >= 0.0 && r.x <= 2.0) {
+                if (r.x == 1.0) { return float4(1.0, 0.6, 0.65, 1.0); }
+                return blink ? float4(cc, 1.0) : float4(0.55, 1.0, 0.4, 1.0);
+              }
+              if (r.y >= 2.0 && r.y <= 3.0 && r.x >= 0.0 && r.x <= 2.0) { return float4(cc, 1.0); }
+              float wag = mod(floor(et * 3.0), 2.0);
+              if (r.x == 3.0 && r.y == 3.0) { return float4(cc, 1.0); }
+              if (r.x == 4.0 && r.y == 2.0 + wag) { return float4(cc, 1.0); }
+            } else if (kind == 7.0) {
+              float u = et / 20.0;
+              if (u > 1.0) { return none; }
+              float x = floor(dir > 0.0 ? -14.0 + u * (W + 28.0) : W + 10.0 - u * (W + 28.0));
+              float2 r = c - float2(x, gy - 2.0);
+              float q = h21(float2(ek, 6.0));
+              float3 coat = q < 0.25 ? float3(0.80, 0.25, 0.22) : (q < 0.5 ? float3(0.25, 0.45, 0.80) : (q < 0.75 ? float3(0.25, 0.60, 0.35) : float3(0.85, 0.65, 0.20)));
+              float fr = mod(floor(et * 4.0), 2.0);
+              if (r.y >= 0.0 && r.y <= 1.0 && r.x >= 0.0 && r.x <= 1.0) { return float4(lit(float3(1.0, 0.81, 0.68)), 1.0); }
+              if (r.y >= 2.0 && r.y <= 4.0 && r.x >= 0.0 && r.x <= 2.0) { return float4(lit(coat), 1.0); }
+              if (r.y >= 5.0 && r.y <= 6.0) {
+                bool leg = fr < 0.5 ? (r.x == 0.0 || r.x == 2.0) : (r.x == 1.0);
+                if (leg) { return float4(lit(float3(0.15, 0.15, 0.25)), 1.0); }
+              }
+              float2 dg = r - float2(dir > 0.0 ? 6.0 : -7.0, 3.0);
+              float3 dc = h21(float2(ek, 7.0)) > 0.5 ? float3(0.63, 0.44, 0.23) : float3(0.15, 0.13, 0.14);
+              if (dg.x >= 0.0 && dg.x <= 3.0 && dg.y >= 0.0 && dg.y <= 1.0) { return float4(lit(dc), 1.0); }
+              if (dg.y == 2.0 && (dg.x == 0.0 || dg.x == 3.0) && fr < 0.5) { return float4(lit(dc), 1.0); }
+              if (dg.y == 2.0 && (dg.x == 1.0 || dg.x == 2.0) && fr > 0.5) { return float4(lit(dc), 1.0); }
+              if (dg.y == -1.0 && dg.x == (dir > 0.0 ? 3.0 : 0.0)) { return float4(lit(dc), 1.0); }
+              if (r.y == 3.0 && ((dir > 0.0 && r.x >= 3.0 && r.x < 6.0) || (dir < 0.0 && r.x < 0.0 && r.x >= -3.0))) { return float4(lit(float3(0.78, 0.80, 0.85)), 1.0); }
+            } else if (kind == 8.0) {
+              if (et > 13.0) { return none; }
+              float2 p0 = cell + float2(3.0, 1.0);
+              float2 pos = floor(p0 + float2(sin(et * 1.4) * 2.5 + et * 0.4, -et * 5.0));
+              float2 r = c - pos;
+              float q = h21(float2(ek, 6.0));
+              float3 bc = q < 0.25 ? float3(1.0, 0.30, 0.30) : (q < 0.5 ? float3(0.30, 0.55, 1.0) : (q < 0.75 ? float3(1.0, 0.85, 0.2) : float3(0.4, 0.9, 0.4)));
+              bool body = (r.y == 0.0 && r.x == 1.0) || (r.y >= 1.0 && r.y <= 2.0 && r.x >= 0.0 && r.x <= 2.0) || (r.y == 3.0 && r.x == 1.0);
+              if (body) { return float4(r.x == 0.0 && r.y == 1.0 ? mix(bc, float3(1.0), 0.6) : bc, 1.0); }
+              if (r.y >= 4.0 && r.y <= 8.0 && r.x == 1.0 + floor(sin(et * 3.0 + r.y * 0.8) * 0.6 + 0.5)) { return float4(0.78, 0.8, 0.85, 1.0); }
+            } else if (kind == 9.0) {
+              if (et < 0.8 || et > 15.2) { return none; }
+              float2 r = c - cell;
+              if (r.y >= 1.0 && r.y <= 3.0 && r.x >= 1.0 && r.x <= 2.0) { return float4(0.10, 0.08, 0.10, 1.0); }
+              if (r.y == 2.0 && r.x == 3.0) { return float4(0.10, 0.08, 0.10, 1.0); }
+              if (r.y == 2.0 && r.x == 4.0) { return float4(1.0, 0.45 + 0.4 * sin(et * 4.0), 0.15, 1.0); }
+              for (int i = 0; i < 3; i++) {
+                float fi = float(i);
+                float tp = fract(et * 0.4 + fi * 0.33);
+                float2 sp = floor(cell + float2(4.5 + sin(et * 1.3 + fi * 2.0) * 1.2 * tp, 1.5 - tp * 9.0));
+                if (c.x == sp.x && c.y == sp.y && tp < 0.85 && h21(c + fi) > 0.25) { return float4(0.75, 0.77, 0.80, 1.0); }
+              }
+            } else if (kind == 12.0) {
+              float u = et / 22.0;
+              if (u > 1.0) { return none; }
+              float3 mp = morozPos(u, W, gy, by, hv.x, hv.y, dir, hv.z);
+              float fr = mp.z > 0.5 ? 0.0 : mod(floor(et * 4.0), 2.0);
+              float2 r = c - float2(floor(mp.x), floor(mp.y) - 8.0);
+              if (dir < 0.0) { r.x = 7.0 - r.x; }
+              if (r.x < 0.0 || r.x > 7.0 || r.y < 0.0 || r.y > 8.0) { return none; }
+              float3 cb = float3(0.23, 0.38, 0.85);
+              if (r.x == 7.0) { if (r.y == 0.0) { return float4(0.55, 0.92, 1.0, 1.0); } return float4(lit(float3(0.69, 0.54, 0.29)), 1.0); }
+              if (r.y == 0.0 && r.x >= 2.0 && r.x <= 4.0) { return float4(lit(float3(0.85, 0.12, 0.15)), 1.0); }
+              if (r.y == 1.0 && r.x >= 2.0 && r.x <= 4.0) { return float4(lit(float3(0.95, 0.95, 0.95)), 1.0); }
+              if (r.y == 2.0 && r.x >= 2.0 && r.x <= 4.0) { return float4(lit(r.x < 2.5 ? float3(0.95, 0.95, 0.95) : float3(0.95, 0.76, 0.66)), 1.0); }
+              if (r.y == 3.0 && r.x >= 2.0 && r.x <= 4.0) { return float4(lit(float3(0.95, 0.95, 0.95)), 1.0); }
+              if (r.y >= 4.0 && r.y <= 6.0 && r.x >= 1.0 && r.x <= 5.0) {
+                if (r.y == 4.0 && (r.x == 2.0 || r.x == 3.0)) { return float4(lit(float3(0.95, 0.95, 0.95)), 1.0); }
+                return float4(lit(cb), 1.0);
+              }
+              if (r.y == 7.0 && r.x >= 1.0 && r.x <= 5.0) { return float4(lit(float3(0.95, 0.95, 0.95)), 1.0); }
+              if (r.y == 8.0 && ((fr < 0.5 && (r.x == 2.0 || r.x == 4.0)) || (fr > 0.5 && (r.x == 1.0 || r.x == 3.0)))) { return float4(lit(float3(0.22, 0.16, 0.16)), 1.0); }
+              if (r.x == 0.0 && r.y >= 4.0 && r.y <= 6.0) { return float4(lit(float3(0.80, 0.15, 0.15)), 1.0); }
+              if (r.x == 6.0 && r.y == 5.0) { return float4(lit(cb), 1.0); }
+            } else if (kind == 13.0) {
+              float u = et / 20.0;
+              if (u > 1.0 || (hv.z > 0.5 && (u < 0.04 || u > 0.96))) { return none; }
+              float xw = snowX(u, W, hv.x, hv.y, dir, hv.z);
+              float fy = hv.z > 0.5 ? by - 2.0 : gy + 4.0;
+              float fr = mod(floor(et * 3.0), 2.0);
+              // snow thrown off the roof falls down the wall
+              if (hv.z > 0.5) {
+                for (int i = 0; i < 3; i++) {
+                  float fi = float(i);
+                  float p = fract(et * 0.7 + fi * 0.33);
+                  float2 q = c - floor(float2(xw + (dir > 0.0 ? 13.0 : -1.0) + (fi - 1.0) * 2.0, fy - 1.0 + p * p * (gy - fy + 4.0)));
+                  if (q.x >= 0.0 && q.x <= 1.0 && q.y >= 0.0 && q.y <= 1.0) { return float4(lit(float3(0.96, 0.98, 1.0)), 1.0); }
+                }
+              }
+              float2 r = c - float2(floor(xw), floor(fy) - 7.0);
+              if (dir < 0.0) { r.x = 12.0 - r.x; }
+              if (r.x < 0.0 || r.x > 12.0 || r.y < 0.0 || r.y > 7.0) { return none; }
+              if (r.y == 0.0 && (r.x == 2.0 || r.x == 3.0)) { return float4(lit(float3(0.20, 0.25, 0.38)), 1.0); }
+              if (r.y == 1.0 && (r.x == 2.0 || r.x == 3.0)) { return float4(lit(float3(0.95, 0.76, 0.66)), 1.0); }
+              if (r.y >= 2.0 && r.y <= 4.0 && r.x >= 1.0 && r.x <= 3.0) { return float4(r.y == 3.0 ? float3(0.94, 0.95, 0.55) : lit(float3(0.98, 0.52, 0.08)), 1.0); }
+              if (r.y >= 5.0 && r.y <= 7.0) {
+                bool leg = fr < 0.5 ? (r.x == 1.0 || r.x == 3.0) : (r.x == 2.0);
+                if (leg) { return float4(lit(float3(0.18, 0.20, 0.30)), 1.0); }
+              }
+              if ((r.x == 4.0 && r.y == 3.0) || (r.x == 5.0 && r.y == 4.0) || (r.x == 6.0 && r.y == 5.0)) { return float4(lit(float3(0.66, 0.54, 0.31)), 1.0); }
+              float sh = fr;
+              if (r.y >= 6.0 && r.y <= 7.0 && r.x >= 7.0 + sh && r.x <= 8.0 + sh) { return float4(lit(float3(0.68, 0.72, 0.78)), 1.0); }
+              // the pile of snow being pushed
+              if ((r.y == 7.0 && r.x >= 9.0 && r.x <= 12.0) || (r.y == 6.0 && r.x >= 10.0 && r.x <= 12.0) || (r.y == 5.0 && r.x >= 11.0 && r.x <= 12.0)) { return float4(lit(r.y == 7.0 ? float3(0.80, 0.85, 0.95) : float3(0.97, 0.98, 1.0)), 1.0); }
+            }
+            return none;
+          }
+
+          // the far skyline of Saint Petersburg as a plain silhouette: low blocks, the Peter and Paul spire,
+          // the Peter and Paul and Admiralty spires on the left and panel high-rises on the right, placed in the gaps
+          // on both sides of the house (xl, xr: its left and right edge) so that none looks like a tower on it.
+          // 0: nothing, 1: the silhouette, 2: gold. h is the height above the ground in art pixels.
+          float skyline(float2 a, float W, float gy, float xl, float xr) {
+            float h = gy - a.y;
+            if (h < 0.0 || h > 47.0) { return 0.0; }
+            float x = a.x;
+            if (h < 15.0 + 3.0 * h21(float2(floor(x / 3.0), 9.0))) { return 1.0; }
+            // Peter and Paul
+            float dx = x - xl * 0.35;
+            if (h < 22.0 && abs(dx) < 6.0) { return 1.0; }
+            if (h >= 22.0 && h < 46.0 && abs(dx) < max(0.4, 1.7 * (1.0 - (h - 22.0) / 24.0))) { return h > 42.0 ? 2.0 : 1.0; }
+            // the Admiralty
+            dx = x - xl * 0.80;
+            if (h < 22.0 && abs(dx) < 9.0) { return 1.0; }
+            if (h >= 22.0 && h < 45.0 && abs(dx) < max(0.4, 1.3 * (1.0 - (h - 22.0) / 23.0))) { return h > 40.0 ? 2.0 : 1.0; }
+            if (h >= 28.0 && h < 33.0 && abs(dx) < 2.6) { return 1.0; }
+            // plain panel high-rises on the right: boxes of different heights, a lift room on some
+            float bxr = x - xr + 4.0;
+            if (bxr > 0.0) {
+              float bi = floor(bxr / 5.0);
+              float bh = 18.0 + 22.0 * h21(float2(bi, 31.0));
+              if (h < bh) { return 1.0; }
+              if (h < bh + 2.0 && h21(float2(bi, 32.0)) > 0.5 && mod(bxr, 5.0) > 1.0 && mod(bxr, 5.0) < 3.5) { return 1.0; }
+            }
+            return 0.0;
+          }
+
+          // a conical fir tree in the yard, the kind the districts put up on their squares: tiers, tinsel, bulbs, a star
+          float4 fir(float2 cf, float2 af, float cx, float gy) {
+            float hf = gy + 1.0 - af.y;
+            if (hf < 0.0 || hf > 26.0) { return float4(0.0); }
+            float dx = af.x - cx;
+            float t = 25.0 - hf;
+            if (t < 1.6 && abs(dx) < 1.4 - max(t, 0.0) * 0.3) { return float4(1.0, 0.88, 0.30, 1.0); }
+            if (hf < 2.5) {
+              if (abs(dx) < 0.8) { return float4(lit(float3(0.33, 0.23, 0.16)), 1.0); }
+              return float4(0.0);
+            }
+            float u = t / 6.0;
+            float hw = 0.4 + floor(u) * 1.5 + fract(u) * 2.2;
+            if (t < 0.0 || abs(dx) > hw) { return float4(0.0); }
+            float3 g = float3(0.08, 0.36, 0.18);
+            if (fract(u) > 0.8) { g = float3(0.05, 0.25, 0.13); }
+            if (fract(u) < 0.18 && h21(cf) > 0.35) { return float4(lit(float3(0.95, 0.97, 1.0)), 1.0); }
+            if ((fract(u) > 0.82 && mod(cf.x, 2.0) < 0.5) || h21(cf + 3.0) > 0.94) { return float4(bulb(time * 2.5 + floor(af.x) + floor(hf)), 1.0); }
+            return float4(lit(g), 1.0);
+          }
+
+          half4 main(float2 p) {
+            float tall = size.y > size.x * 1.15 ? 1.0 : 0.0;
+            float P = 2.0 * max(2.0, floor(0.5 * min(size.x / mix(68.0, 62.0, tall), size.y / 58.0)));
+            float W = floor(size.x / P);
+            float H = floor(size.y / P);
+            float ox = floor((size.x - W * P) * 0.5);
+            float oy = size.y - H * P;
+            float2 c = floor((p - float2(ox, oy)) / P);
+            float2 cf = floor((p - float2(ox, oy)) / (P * 0.5));
+            float2 sb = cf - 2.0 * c;
+            float2 a = c + 0.5;
+            float2 af = (cf + 0.5) * 0.5;
+            float d = bayer4(cf);
+
+            float nS = clamp(floor((W - 24.0 - SIDE) / SECT), 1.0, 4.0);
+            float bw = nS * SECT;
+            float bx = floor((W - bw - SIDE) * 0.5);
+            float gy = H - GH;
+            float bh = FL * FH + RH;
+            float by = gy - bh;
+            float4 g4 = float4(W, H, gy, by);
+            float L = dayL();
+            float dark = 1.0 - L;
+            float4 w = seaW();
+            float st = storm();
+
+            // the window or loggia an event happens at (a cat, a balloon, a smoker, a drill)
+            float es = floor(h21(float2(ek, 2.0)) * nS);
+            float ef = floor(h21(float2(ek, 3.0)) * (FL - 1.0));
+            float ec = h21(float2(ek, 4.0)) > 0.5 ? 0.0 : 3.0;
+            bool atCell = kind == 3.0 || kind == 8.0 || kind == 9.0;
+            float fid = atCell ? es * 37.0 + ef * 5.0 + ec + 0.5 : -1.0;
+            float cxs = ec < 0.5 ? 0.0 : (ec < 1.5 ? 6.0 : (ec < 2.5 ? 16.0 : 22.0));
+            float2 cell = float2(bx + es * SECT + cxs, by + RH + ef * FH);
+
+            // snow shoveller: where he is, and the part of the roof he has cleared
+            float evDir = h21(float2(ek, 3.0)) > 0.5 ? 1.0 : -1.0;
+            float roofV = h21(float2(ek, 8.0)) > 0.5 ? 1.0 : 0.0;
+            float xrr = bx + bw + SIDE + 1.0;
+            float xw = snowX(et / 20.0, W, bx, xrr, evDir, roofV);
+            float2 rc = float2(0.0);
+            if (kind == 13.0 && roofV > 0.5) { rc = float2(xw + 6.0 - bx, evDir); }
+            float4 hv = float4(bx, xrr, roofV, 0.0);
+
+            float3 col = sky(c, cf, af, W, gy, d);
+            float4 e = evSky(c, af, g4);
+            if (e.a > 0.5) { col = e.rgb; }
+            float sk = skyline(af, W, gy, bx, xrr);
+            if (sk > 0.5) {
+              col = sk > 1.5 ? mix(col, lit(float3(1.0, 0.76, 0.22)), 0.70) : mix(col, lit(float3(0.42, 0.48, 0.64)), 0.80);
+              // tiny lit windows in the far houses after dark
+              if (sk < 1.5 && dark > 0.3) {
+                float2 wc = floor(af * 2.0);
+                if (mod(wc.x, 3.0) < 0.5 && mod(wc.y, 4.0) < 0.5 && h21(floor(wc / float2(3.0, 4.0)) + floor(time / 40.0) * 0.37 + 17.0) < 0.30 * dark) { col = float3(1.0, 0.80, 0.42) * 0.9; }
+              }
+            }
+
+            float hx = c.x - bx;
+            float hy = c.y - by;
+            if (hx >= -1.0 && hx <= bw + SIDE && hy >= -4.0 && hy < bh) {
+              float4 hs = facade(hx, hy, nS, fid, sb, rc);
+              if (hs.a > 0.5) { col = hs.rgb * (0.97 + 0.06 * h21(cf + 7.0)); }
+            }
+            if (c.y >= gy) { col = groundCol(c, gy); }
+            if (kind == 13.0 && roofV < 0.5 && w.w > 0.5 && c.y >= gy + 3.0 && c.y <= gy + 4.0 && (evDir > 0.0 ? c.x < xw + 6.0 : c.x > xw + 6.0)) {
+              col = lit(float3(0.55, 0.56, 0.57) * (mod(c.x, 7.0) < 0.5 ? 0.86 : 1.0));
+            }
+
+            bool leftHalf = c.x < W * 0.5;
+            float4 tr = tree(c, a, leftHalf ? 6.0 : W - 7.0, gy, leftHalf ? 1.7 : 4.3, d);
+            if (tr.a > 0.5) { col = tr.rgb; }
+            if (c.y >= gy + 5.0 && c.y <= gy + 8.0) {
+              for (int i = 0; i < 2; i++) {
+                float4 cr = car(c, gy, W, float(i) * 2.0);
+                if (cr.a > 0.5) { col = cr.rgb; }
+              }
+            }
+
+            // street lamps with a dithered halo at night
+            for (int i = 0; i < 2; i++) {
+              float lx = i == 0 ? bx - 5.0 : bx + bw + SIDE + 4.0;
+              if (lx > 8.0 && lx < W - 9.0) {
+                if (c.x == lx && c.y >= gy - 8.0 && c.y <= gy + 2.0) { col = lit(float3(0.28, 0.28, 0.32)); }
+                if (abs(c.x - lx) <= 1.0 && c.y == gy - 9.0) { col = dark > 0.3 ? float3(1.0, 0.88, 0.5) : lit(float3(0.55, 0.55, 0.5)); }
+                float dist = length(a - float2(lx + 0.5, gy - 8.0));
+                if (dark > 0.2 && dist > 1.5 && (1.0 - dist / 11.0) * dark > d * 0.9 + 0.1) { col = mix(col, float3(1.0, 0.85, 0.5), 0.30); }
+                // the pool of light on the pavement and the road under the lamp
+                float2 gp = float2((af.x - lx - 0.5) / 11.0, (af.y - gy - 3.0) / 6.5);
+                float pool = 1.0 - dot(gp, gp);
+                if (c.y >= gy && dark > 0.2 && pool * dark > d * 0.6 + 0.05) { col = mix(col, float3(1.0, 0.86, 0.52), 0.30 + 0.35 * pool); }
+              }
+            }
+
+            // the winter fir in the yard, to the right of the house
+            if (w.w > 0.5) {
+              float4 fr = fir(cf, af, min(bx + bw + SIDE + 1.0 + (W - bx - bw - SIDE - 1.0) * 0.45, W - 8.0), gy);
+              if (fr.a > 0.5) { col = fr.rgb; }
+            }
+
+            // trolleybus wires in front of everything
+            float wy = floor(wireY(af.x, W, by) * 2.0);
+            if (cf.y == wy || cf.y == wy + 1.0 || cf.y == wy + 6.0 || cf.y == wy + 7.0) { col = lit(float3(0.16, 0.16, 0.20)); }
+
+            float4 ef2 = evFront(c, g4, cell, hv);
+            if (ef2.a > 0.5) { col = ef2.rgb; }
+
+            // blue lights of the ambulance wash the street
+            if (kind == 2.0 && et < 10.0) {
+              float db = abs(a.x - (ambX(W) + 8.0));
+              float bl = (1.0 - db / 26.0) * (0.5 + 0.5 * dark);
+              bool leftOn = mod(floor(time * 6.0), 2.0) < 0.5;
+              bool leftSide = a.x < ambX(W) + 8.0;
+              if (dark > 0.3 && c.y > gy - 8.0 && bl > d * 0.9 + 0.1 && leftOn == leftSide) { col = mix(col, float3(0.25, 0.45, 1.0), 0.28); }
+            }
+
+            // falling snow, falling leaves, rain
+            float snowP = w.w * 0.010 + (w.w > 0.5 ? st * 0.05 : 0.0);
+            for (int i = 0; i < 2; i++) {
+              float fi = float(i);
+              float2 gs = float2(cf.x + sin(time * 0.6 + floor(cf.y / 10.0)) * 2.4 + fi * 22.0, cf.y - time * (12.0 + 8.0 * fi));
+              if (h21(floor(gs) + float2(fi * 13.0, 0.0)) > 1.0 - snowP * 0.5 * (1.0 - 0.25 * fi)) { col = lit(float3(0.97, 0.98, 1.0)) + float3(0.1); }
+            }
+            float2 gl = float2(c.x + sin(time * 0.9 + c.y * 0.2) * 2.0 + 31.0, c.y - time * 4.0);
+            if (h21(floor(gl)) > 1.0 - w.z * 0.006) {
+              float q = h21(floor(gl) + 5.0);
+              col = lit(q < 0.4 ? float3(0.92, 0.52, 0.15) : (q < 0.7 ? float3(0.78, 0.28, 0.12) : float3(0.95, 0.78, 0.25)));
+            }
+            if (st > 0.0 && w.w < 0.5) {
+              float colx = floor(cf.x + cf.y * 0.35);
+              float yy = cf.y - time * 70.0 + h21(float2(colx, 1.0)) * 80.0;
+              if (h21(float2(colx, floor(yy / 12.0))) > 1.0 - 0.10 * st && fract(yy / 12.0) < 0.5) { col = mix(col, float3(0.62, 0.72, 0.88), 0.8); }
+            }
+            // the flash of a firework lights everything for a moment
+            if (kind == 6.0) {
+              float fw = 0.0;
+              float3 fwc = float3(0.0);
+              for (int i = 0; i < 4; i++) {
+                float fi = float(i);
+                float tb = et - fwT0(fi) - 1.0;
+                if (tb > 0.0 && tb < 0.6) { fw = max(fw, exp(-tb * 7.0)); fwc = fwCol(h21(float2(ek, 50.0 + fi))); }
+              }
+              col += fwc * fw * (0.12 + 0.20 * dark);
+            }
+            float fl = lightning();
+            col = mix(col, float3(0.95, 0.97, 1.0), fl * 0.6);
+            return half4(half3(col), 1.0);
+          }
+        """
+      }
+
+      Column {
+        padding: 8
+        Text { visible: msgT < 2.5; text: msg; color: #ffd75a }
+      }
+    }
+  }
+
+  Scene { }
+
+  component EventKey(e) {
+    Box {
+      width: 52
+      padding: 3
+      background: demo == e.k ? alpha(e.tint, 0.25) : #10102a
+      border: 2
+      borderColor: demo == e.k ? e.tint : #2a2a55
+      radius: 0
+      ripple: false
+      onTap: {
+        // any event can be started right away from the album, except the winter ones out of winter;
+        // only catching a live one on the tile counts
+        if e.when == "winter" && SW[3] < 0.5 {
+          msg = "Winter only"
+          msgT = 0
+        } else {
+          demo = e.k
+          demoT = 0
+          demoK = random(1, 999)
+        }
+      }
+      Column {
+        align: center
+        gap: 2
+        Canvas {
+          width: 33
+          height: 27
+          if get(counts, str(e.k), 0) > 0 && (e.when != "winter" || SW[3] > 0.5) { sprite(e.art, 0, 0, 3, palette: e.pal) } else { sprite(e.art, 0, 0, 3, color: #23233f) }
+        }
+        Text { text: e.when == "winter" && SW[3] < 0.5 ? "winter" : (get(counts, str(e.k), 0) > 0 ? "×${get(counts, str(e.k), 0)}" : "?"); style: muted; color: #8a8ab0; align: center }
+      }
+    }
+  }
+
+  // the two time buttons and the album of caught events
+  component Gallery(cols) {
+    Row {
+      justify: center
+      gap: 6
+      padding: [6, 10]
+      fill: width
+      Box {
+        weight: 1
+        padding: [8, 6]
+        border: 2
+        borderColor: #2a2a55
+        ripple: false
+        onTap: tOff = tOff + (tsec < nA ? nA : tsec < nB ? nB : tsec < nC ? nC : DAYLEN) - tsec + 1
+        Text { text: "▸ time of day"; color: #e6e6f5; align: center }
+      }
+      Box {
+        weight: 1
+        padding: [8, 6]
+        border: 2
+        borderColor: #2a2a55
+        ripple: false
+        onTap: sOff = sOff + (floor(sea) + 1) * SEA_LEN - seaT + 1
+        Text { text: "▸ season"; color: #e6e6f5; align: center }
+      }
+    }
+    for row in chunk(EVENTS, cols) {
+      Row {
+        justify: center
+        gap: 6
+        padding: [3, 10]
+        fill: width
+        for e in row key e.k { EventKey { e: e } }
+      }
+    }
+  }
+
+  screen {
+    title: "Panelka"
+    if (screenWidth ?? 0) > (screenHeight ?? 1) {
+      Row {
+        fill: true
+        gap: 0
+        background: #07071a
+        Scene { full: true; weight: 1; fill: height }
+        Column {
+          width: 250
+          fill: height
+          scroll: true
+          Gallery { cols: 4 }
+        }
+      }
+    }
+    if (screenWidth ?? 0) <= (screenHeight ?? 1) {
+      Column {
+        fill: true
+        gap: 0
+        background: #07071a
+        Scene { full: true; weight: 1; fill: width }
+        Gallery { cols: 6 }
+      }
+    }
+  }
+}

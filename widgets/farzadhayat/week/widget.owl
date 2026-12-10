@@ -1,0 +1,930 @@
+widget "week" {
+  size: 6x9
+  minSize: 4x6
+  padding: 10
+  meta { owl: 18; description: "Your week: a week strip, the day as a fitted timeline, now and next, and an agenda. Works from the phone's calendars; sign in to Google for Tasks and past events."; version: "1.3"; license: "MIT"; category: "productivity" }
+
+  // Two ways to get events:
+  //  - the phone's calendars (android.calendar): no setup, no Linux, the next 14 days;
+  //  - optionally, Google itself, with the user's own OAuth client (set up from the widget):
+  //    any week, past ones too, every Google calendar, and Google Tasks.
+  // The sign-in is kept in ~/.config/owl-week (owner-only files) and only ever sent to Google.
+  source c = android.calendar
+  source now = clock every 30s
+
+  // ---- state -------------------------------------------------------------
+  state view = "day"        // tile: "day" or "tasks"
+  state tab = "agenda"      // screen: "agenda" or "cals"
+  state sel = 0             // selected day, counted from today
+  state dayX = 0            // finger offset while swiping the timeline
+  state weekX = 0           // ... and the week strip
+  state phoneOff = [] persist   // phone calendars hidden here (by name)
+  state calOn = [] persist      // Google calendars shown or hidden away from Google's defaults
+  state calOff = [] persist
+  state listOn = [] persist     // ... and task lists
+  state listOff = [] persist
+  state flipped = []            // tasks ticked or reopened here ({id, done, at}) until Google shows them so
+  state undoId = ""
+  state undoList = ""
+  state undoT = ""
+  state undoAge = 0
+  state showDone = false
+  state added = []              // tasks added here until Google lists them
+  state addDue = 0              // the new task's due date: 0 none, 1 today, 2 tomorrow
+
+  // ---- time --------------------------------------------------------------
+  let today = now - num(fmtTime(now, "H")) * 3600 - num(fmtTime(now, "m")) * 60 - num(fmtTime(now, "s"))
+  let dow = max(indexOf(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], fmtTime(today, "EEE", null, "en")), 0)
+  let weekStart = sel - (dow + sel) % 7    // Monday of the selected day's week, from today
+
+  // ---- Google (optional) -------------------------------------------------
+  // The selected week, the one before and three after. Prints {linked: false} until signed in.
+  source g = cmd("""
+    [ -f ~/.config/owl-week/token.json ] && command -v python3 >/dev/null || { echo '{"ok": true, "linked": false}'; exit 0; }
+    python3 -c 'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' '
+      import json, os, sys, time, hashlib, urllib.request, urllib.parse, urllib.error
+      from datetime import datetime
+      from concurrent.futures import ThreadPoolExecutor
+      CF = os.path.expanduser("~/.config/owl-week")
+      CA = os.path.expanduser("~/.cache/owl-week")
+      os.makedirs(CA, mode=0o700, exist_ok=True)
+      def load(p):
+          try:
+              return json.load(open(p))
+          except Exception:
+              return None
+      def save(p, d):
+          fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              json.dump(d, f)
+      cl = load(CF + "/client.json")
+      tk = load(CF + "/token.json")
+      a, b = int(sys.argv[2]), int(sys.argv[3])
+      hide = set(filter(None, sys.argv[4].split(",")))
+      show = set(filter(None, sys.argv[5].split(",")))
+      if not cl or not tk or not tk.get("refresh_token"):
+          print(json.dumps({"ok": True, "linked": False}))
+          sys.exit()
+      scope = tk.get("scope", "")
+      def token():
+          if tk.get("access_token") and tk.get("exp", 0) > time.time() + 60:
+              return tk["access_token"]
+          body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": tk["refresh_token"],
+                                         "client_id": cl["id"], "client_secret": cl["secret"]}).encode()
+          try:
+              r = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token", body, timeout=20))
+          except urllib.error.HTTPError as ex:
+              raise RuntimeError("signin" if ex.code in (400, 401) else "google " + str(ex.code))
+          tk["access_token"] = r["access_token"]
+          tk["exp"] = time.time() + r.get("expires_in", 3600)
+          save(CF + "/token.json", tk)
+          return tk["access_token"]
+      def get(url):
+          rq = urllib.request.Request(url, headers={"Authorization": "Bearer " + token()})
+          return json.load(urllib.request.urlopen(rq, timeout=20))
+      def iso(t):
+          return datetime.fromtimestamp(t).astimezone().isoformat()
+      def stamp(s):
+          return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
+      out = {"ok": True, "linked": True, "hasCal": "auth/calendar" in scope, "hasTasks": "auth/tasks" in scope}
+      key = hashlib.sha1(json.dumps(sys.argv[2:]).encode()).hexdigest()[:16]
+      try:
+          token()
+          if out["hasCal"]:
+              G = "https://www.googleapis.com/calendar/v3"
+              items = get(G + "/users/me/calendarList?maxResults=250").get("items", [])
+              cals = [{"id": i["id"], "label": i.get("summaryOverride") or i.get("summary") or "",
+                       "color": i.get("backgroundColor") or "#8e8e93", "sel": bool(i.get("selected", False))} for i in items]
+              vis = [x["id"] for x in cals if x["id"] in show or (x["sel"] and x["id"] not in hide)]
+              def evs(cid):
+                  res, page = [], None
+                  while True:
+                      q = {"singleEvents": "true", "orderBy": "startTime", "maxResults": 250, "timeMin": iso(a), "timeMax": iso(b)}
+                      if page:
+                          q["pageToken"] = page
+                      d = get(G + "/calendars/" + urllib.parse.quote(cid, safe="") + "/events?" + urllib.parse.urlencode(q))
+                      for it in d.get("items", []):
+                          st, en = it.get("start", {}), it.get("end", {})
+                          if it.get("status") == "cancelled":
+                              continue
+                          if any(x.get("self") and x.get("responseStatus") == "declined" for x in it.get("attendees", [])):
+                              continue
+                          e = {"id": it["id"], "cal": cid, "t": it.get("summary") or "", "loc": it.get("location") or "", "link": it.get("htmlLink") or ""}
+                          if "date" in st:
+                              e["sd"], e["ed"] = st["date"], en.get("date", st["date"])
+                          elif "dateTime" in st:
+                              e["s"], e["e"] = stamp(st["dateTime"]), stamp(en.get("dateTime", st["dateTime"]))
+                          else:
+                              continue
+                          res.append(e)
+                      page = d.get("nextPageToken")
+                      if not page:
+                          return res
+              with ThreadPoolExecutor(8) as p:
+                  out["events"] = [e for l in p.map(evs, vis) for e in l]
+              out["cals"] = cals
+          if out["hasTasks"]:
+              T = "https://tasks.googleapis.com/tasks/v1"
+              ls = get(T + "/users/@me/lists?maxResults=100").get("items", [])
+              dflt = get(T + "/users/@me/lists/@default").get("id")
+              out["lists"] = [{"id": l["id"], "title": l.get("title") or "", "def": l["id"] == dflt} for l in ls]
+              def tasks(lid):
+                  d = get(T + "/lists/" + urllib.parse.quote(lid, safe="") + "/tasks?showCompleted=true&showHidden=true&maxResults=100")
+                  return [{"id": t["id"], "list": lid, "t": t.get("title") or "", "due": (t.get("due") or "")[:10] or None,
+                           "done": t.get("status") == "completed", "ct": t.get("completed") or ""}
+                          for t in d.get("items", []) if t.get("title")]
+              with ThreadPoolExecutor(8) as p:
+                  ts = [t for l in p.map(tasks, [l["id"] for l in ls]) for t in l]
+              out["tasks"] = [t for t in ts if not t["done"]] + sorted([t for t in ts if t["done"]], key=lambda t: t["ct"], reverse=True)[:40]
+      except Exception as ex:
+          old = load(CA + "/" + key + ".json") or {"ok": True, "linked": True}
+          old["err"] = str(ex)[:120]
+          print(json.dumps(old, ensure_ascii=False))
+          sys.exit()
+      save(CA + "/" + key + ".json", out)
+      print(json.dumps(out, ensure_ascii=False))
+    '
+  """ + " ${floor(today + (weekStart - 7) * 86400)} ${floor(today + (weekStart + 22) * 86400)} ${sh(join(calOff, ','))} ${sh(join(calOn, ','))}") every 5m json timeout 60s optional
+  // Keep what was done here until Google's copy shows it, so a refresh that lands before Google
+  // has saved it doesn't undo it on screen; give up after two minutes (a change that failed).
+  on g {
+    flipped = filter(flipped, w => now - w.at < 120 && get(find(gd.tasks ?? [], t => t.id == w.id), "done", !w.done) != w.done)
+    added = filter(added, a => now - a.at < 120 && find(gd.tasks ?? [], t => t.list == a.list && t.t == a.t && !t.done) == null)
+  }
+  every 4s { if undoId != "" { undoAge = undoAge + 1; if undoAge >= 2 { undoId = "" } } }
+
+  let gd = g ?? {}
+  let linked = gd.linked == true
+  let signinErr = linked && gd.err == "signin"
+  let gcal = linked && gd.hasCal == true && gd.cals != null
+  let gtasks = linked && gd.hasTasks == true && gd.lists != null
+
+  // ---- events, from Google when signed in, else from the phone ---------------
+  let gcals = gd.cals ?? []
+  let gVis = gcals.filter(k => contains(calOn, k.id) ? true : contains(calOff, k.id) ? false : k.sel).map(k => k.id)
+  let gEvs = (gd.events ?? []).filter(e => contains(gVis, e.cal)).map(e => ({id: e.id, ev: null, link: e.link ?? "", t: e.t != "" ? e.t : "(no title)", s: e.sd != null ? parseTime(e.sd, "yyyy-MM-dd") : e.s, e: e.ed != null ? parseTime(e.ed, "yyyy-MM-dd") : e.e, dated: e.sd != null, loc: e.loc ?? "", c: get(find(gcals, k => k.id == e.cal), "color", "#8e8e93"), cn: get(find(gcals, k => k.id == e.cal), "label", "")}))
+  let pAll = c.events ?? []
+  let pNames = unique(pAll.map(e => e.calendar))
+  let pcals = pNames.map(n => ({name: n, color: get(find(pAll, e => e.calendar == n), "color", "#8e8e93")}))
+  let pEvs = pAll.filter(e => !contains(phoneOff, e.calendar)).map(e => ({id: e.id, ev: e, link: "", t: e.title != "" ? e.title : "(no title)", s: e.start, e: e.end, dated: e.allDay, loc: e.location, c: e.color ?? "#8e8e93", cn: e.calendar}))
+  let evc = (gcal ? gEvs : pEvs).map(e => merge(e, {allday: e.dated || e.e - e.s >= 86400}))
+  let ready = gcal || c.granted
+  // The phone hands over the next 14 days; Google any day.
+  let minSel = gcal ? -3650 : 0
+  let maxSel = gcal ? 3650 : 13
+
+  // ---- the selected day --------------------------------------------------
+  let ds = today + sel * 86400
+  let isToday = sel == 0
+  let dayEvs = evc.filter(e => e.s < ds + 86400 && e.e > ds)
+  let timed0 = dayEvs.filter(e => !e.allday).sortBy(e => e.s)
+  // Side-by-side columns for events that overlap.
+  let timed = timed0.map(e => ({ev: e, ov: timed0.filter(o => o.s < e.e && o.e > e.s)})).map(x => merge(x.ev, {lane: max(indexOf(x.ov.map(o => o.id), x.ev.id), 0), lanes: max(len(x.ov), 1)}))
+  let allDay = dayEvs.filter(e => e.allday)
+  let nowH = (now - today) / 3600
+  // The timeline shows only the hours that matter: the day's events (and now, today), at least 8 hours.
+  let startH = len(timed) > 0 ? floor((max(timed[0].s, ds) - ds) / 3600) : 9
+  let endH = len(timed) > 0 ? ceil(reduce(timed, (m, e) => max(m, min(e.e, ds + 86400) - ds), 0) / 3600) : 17
+  let lo = max(0, min(startH, isToday ? floor(nowH) : 24) - 1)
+  let hi = min(24, max(endH, isToday ? ceil(nowH) : 0) + 1)
+  let h1 = min(24, max(hi, lo + 8))
+  let h0 = max(0, min(lo, h1 - 8))
+  let relDay = sel == 0 ? "Today" : sel == 1 ? "Tomorrow" : sel == -1 ? "Yesterday" : sel > 0 ? "In ${sel} days" : "${0 - sel} days ago"
+
+  // ---- now and next ------------------------------------------------------
+  let upcoming = evc.filter(e => !e.allday && e.e > now).sortBy(e => e.s)
+  let cur = find(upcoming, e => e.s <= now)
+  let nxt = find(upcoming, e => e.s > now)
+  let ne = cur ?? nxt
+  let neSub = cur != null ? "ends in ${(cur.e - now < 3600 ? str(ceil((cur.e - now) / 60)) + 'm' : fmtDuration(ceil((cur.e - now) / 60) * 60))}" + (nxt != null && nxt.s < today + 86400 ? " · then ${fmtTime(nxt.s, 'HH:mm')}" : "") : nxt == null ? "" : nxt.s < today + 86400 ? "in ${(nxt.s - now < 3600 ? str(ceil((nxt.s - now) / 60)) + 'm' : fmtDuration(ceil((nxt.s - now) / 60) * 60))} · ${fmtTime(nxt.s, 'HH:mm')}–${fmtTime(nxt.e, 'HH:mm')}" : nxt.s < today + 2 * 86400 ? "tomorrow · ${fmtTime(nxt.s, 'HH:mm')}" : fmtTime(nxt.s, "EEE d MMM · HH:mm")
+  let curPct = cur != null ? (now - cur.s) / max(cur.e - cur.s, 1) * 100 : 0
+
+  // ---- the week strip ----------------------------------------------------
+  let week = range(7).map(i => ({n: weekStart + i, ds: today + (weekStart + i) * 86400, dots: unique(evc.filter(e => e.s < today + (weekStart + i + 1) * 86400 && e.e > today + (weekStart + i) * 86400).map(e => e.c)).take(3)}))
+
+  // ---- tasks (Google, when signed in) ------------------------------------
+  let lists = gd.lists ?? []
+  let listIds = lists.map(l => l.id)
+  let visLists = lists.filter(l => contains(listOn, l.id) ? true : contains(listOff, l.id) ? false : l.def).map(l => l.id)
+  let listColors = [blue, green, magenta, orange, cyan, yellow]
+  // New tasks go to the default list when it's shown, else to the first list shown.
+  let defList = get(find(lists, l => l.def), "id", "")
+  let addList = contains(visLists, defList) || len(visLists) == 0 ? defList : visLists[0]
+  // Added ones go first, as Google puts a new task at the top of its list.
+  let taskCards = (added + (gd.tasks ?? [])).filter(t => contains(visLists, t.list)).map(t => ({id: t.id, pend: t.pend ?? false, list: t.list, t: trim(t.t), due: t.due == null ? null : parseTime(t.due, "yyyy-MM-dd"), done: get(find(flipped, w => w.id == t.id), "done", t.done ?? false), listLabel: len(visLists) > 1 ? get(find(lists, l => l.id == t.list), "title", "") : "", c: listColors[max(indexOf(listIds, t.list), 0) % 6]})).map(t => merge(t, {d: t.due == null ? null : round((t.due - today) / 86400)})).sortBy(t => t.due ?? 9999999999)
+  let openCards = taskCards.filter(t => !t.done).map(t => merge(t, {when: t.d == null || t.d == 0 || t.d == 1 ? "" : t.d < 0 ? "${0 - t.d}d late" : t.d < 7 ? fmtTime(t.due, "EEE") : fmtTime(t.due, "d MMM"), tint: t.d == null ? muted : t.d < 0 ? red : t.d == 0 ? accent : t.d == 1 ? yellow : t.d < 7 ? blue : muted}))
+  let doneCards = taskCards.filter(t => t.done)
+  let urgent = count(openCards, t => t.d != null && t.d <= 0)
+  let taskGroups = [
+    {n: "Overdue", c: red, items: openCards.filter(t => t.d != null && t.d < 0)},
+    {n: "Today", c: accent, items: openCards.filter(t => t.d == 0)},
+    {n: "Tomorrow", c: yellow, items: openCards.filter(t => t.d == 1)},
+    {n: "This week", c: blue, items: openCards.filter(t => t.d != null && t.d >= 2 && t.d < 7)},
+    {n: "Later", c: muted, items: openCards.filter(t => t.d != null && t.d >= 7)},
+    {n: "No date", c: muted, items: openCards.filter(t => t.d == null)}
+  ]
+  // Due on the selected day (today also gathers what's overdue).
+  let dueSel = openCards.filter(t => t.d != null && (t.d == sel || (sel == 0 && t.d < 0)))
+
+  // ---- the screen's agenda -----------------------------------------------
+  let agenda = range(max(sel, minSel), max(sel, minSel) + 14, 1).map(n => ({n: n, ds: today + n * 86400, es: evc.filter(e => e.s < today + (n + 1) * 86400 && e.e > today + n * 86400).sortBy(e => e.allday ? 0 : e.s)})).filter(d => len(d.es) > 0)
+
+  // ---- Google sign-in, in a terminal --------------------------------------
+  // Walks through making your own Google OAuth client (a free Google Cloud project), then signs in
+  // in the browser with PKCE. Keeps the client and the sign-in in ~/.config/owl-week, owner-only.
+  let connectCmd = """
+    command -v python3 >/dev/null || pacman -S --needed --noconfirm python || exit 1
+    python3 -c 'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' '
+      import base64, getpass, hashlib, json, os, secrets, subprocess, sys, time, urllib.parse, urllib.request
+      from http.server import BaseHTTPRequestHandler, HTTPServer
+      CF = os.path.expanduser("~/.config/owl-week")
+      os.makedirs(CF, mode=0o700, exist_ok=True)
+      def save(p, d):
+          fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              json.dump(d, f)
+      def opn(u):
+          try:
+              subprocess.Popen(["xdg-open", u], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+          except Exception:
+              pass
+      print("Connect the week widget to Google")
+      print("=================================")
+      print("This lets the widget read your Google Calendar (any week, past events too) and your")
+      print("Google Tasks (tick them off from the widget). It talks only to Google, with your own")
+      print("free Google Cloud project, so nobody else is in between.")
+      print()
+      cl = None
+      try:
+          cl = json.load(open(CF + "/client.json"))
+      except Exception:
+          pass
+      if cl and input("Use the Google client saved before? [Y/n] ").strip().lower().startswith("n"):
+          cl = None
+      if not cl:
+          print()
+          print("Step 1 of 2: make your own Google client (once, about 5 minutes)")
+          print()
+          print(" 1. In console.cloud.google.com, create a project (any name).")
+          print(" 2. APIs and services > Library: enable the Google Calendar API and the Google Tasks API.")
+          print(" 3. Google Auth Platform (OAuth consent screen) > Get started: any app name, your email,")
+          print("    audience External. Then in Audience, press Publish app, so the sign-in does not")
+          print("    expire every 7 days. It stays unverified; that is fine for your own use.")
+          print(" 4. Clients > Create client > Desktop app. Copy its client ID and client secret.")
+          print()
+          if not input("Open console.cloud.google.com in the browser now? [Y/n] ").strip().lower().startswith("n"):
+              opn("https://console.cloud.google.com/auth/clients")
+          print()
+          cid = input("Client ID: ").strip()
+          sec = getpass.getpass("Client secret (hidden as you paste): ").strip()
+          if not cid.endswith(".apps.googleusercontent.com") or not sec:
+              input("That does not look like a Desktop client ID and secret. Press Enter to close, then try again.")
+              sys.exit(1)
+          cl = {"id": cid, "secret": sec}
+          save(CF + "/client.json", cl)
+      print()
+      print("Step 2 of 2: sign in")
+      w = input("Connect 1) Calendar and Tasks  2) Tasks only  3) Calendar only  [1] ").strip()
+      scopes = {"2": ["tasks"], "3": ["calendar.readonly"]}.get(w, ["calendar.readonly", "tasks"])
+      scope = " ".join("https://www.googleapis.com/auth/" + s for s in scopes)
+      ver = secrets.token_urlsafe(48)
+      chal = base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).decode().rstrip("=")
+      state = secrets.token_urlsafe(16)
+      got = {}
+      class H(BaseHTTPRequestHandler):
+          def do_GET(self):
+              q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+              if q.get("state", [""])[0] == state:
+                  got["code"] = q.get("code", [""])[0]
+                  got["error"] = q.get("error", [""])[0]
+              self.send_response(200)
+              self.send_header("Content-Type", "text/plain; charset=utf-8")
+              self.end_headers()
+              self.wfile.write(b"Done. You can close this tab and go back to the launcher.")
+          def log_message(self, *a):
+              pass
+      srv = HTTPServer(("127.0.0.1", 0), H)
+      srv.timeout = 600
+      redir = "http://127.0.0.1:" + str(srv.server_address[1])
+      url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
+          "response_type": "code", "client_id": cl["id"], "redirect_uri": redir, "scope": scope,
+          "access_type": "offline", "prompt": "consent", "state": state,
+          "code_challenge": chal, "code_challenge_method": "S256"})
+      print()
+      print("Opening Google in the browser. If it does not open, copy this link:")
+      print(url)
+      print()
+      print("On the unverified-app screen, choose Advanced, then Go to (your app).")
+      opn(url)
+      t0 = time.time()
+      while "code" not in got and time.time() - t0 < 600:
+          srv.handle_request()
+      if not got.get("code"):
+          input("No sign-in came back (" + (got.get("error") or "timed out") + "). Press Enter to close.")
+          sys.exit(1)
+      body = urllib.parse.urlencode({"grant_type": "authorization_code", "code": got["code"], "redirect_uri": redir,
+                                     "client_id": cl["id"], "client_secret": cl["secret"], "code_verifier": ver}).encode()
+      try:
+          tok = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token", body, timeout=30))
+      except Exception as ex:
+          input("Google said no: " + str(ex) + ". Check the client ID and secret, then press Enter.")
+          sys.exit(1)
+      tok["exp"] = time.time() + tok.get("expires_in", 3600)
+      save(CF + "/token.json", tok)
+      print()
+      input("Connected. The widget updates within a few seconds. Press Enter to close.")
+    '
+  """
+
+  // Signs out at Google and forgets the sign-in (the client stays, for signing in again).
+  let disconnectCmd = """
+    python3 -c 'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' '
+      import json, os, shutil, urllib.parse, urllib.request
+      p = os.path.expanduser("~/.config/owl-week/token.json")
+      try:
+          t = json.load(open(p))
+          urllib.request.urlopen("https://oauth2.googleapis.com/revoke", urllib.parse.urlencode({"token": t.get("refresh_token") or t.get("access_token")}).encode(), timeout=15)
+      except Exception:
+          pass
+      if os.path.exists(p):
+          os.remove(p)
+      shutil.rmtree(os.path.expanduser("~/.cache/owl-week"), ignore_errors=True)
+    '
+  """
+
+  // Adds a task to Google Tasks: the list, the title and the due day (yyyy-MM-dd, or "" for none) follow it.
+  let addCmd = """
+    python3 -c 'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' '
+      import json, os, sys, time, urllib.parse, urllib.request
+      CF = os.path.expanduser("~/.config/owl-week")
+      cl = json.load(open(CF + "/client.json"))
+      tk = json.load(open(CF + "/token.json"))
+      if not (tk.get("access_token") and tk.get("exp", 0) > time.time() + 60):
+          body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": tk["refresh_token"], "client_id": cl["id"], "client_secret": cl["secret"]}).encode()
+          r = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token", body, timeout=20))
+          tk["access_token"], tk["exp"] = r["access_token"], time.time() + r.get("expires_in", 3600)
+          fd = os.open(CF + "/token.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w") as f:
+              json.dump(tk, f)
+      body = {"title": sys.argv[3]}
+      if sys.argv[4]:
+          body["due"] = sys.argv[4] + "T00:00:00.000Z"
+      rq = urllib.request.Request("https://tasks.googleapis.com/tasks/v1/lists/" + urllib.parse.quote(sys.argv[2], safe="") + "/tasks",
+                                  data=json.dumps(body).encode(), method="POST",
+                                  headers={"Authorization": "Bearer " + tk["access_token"], "Content-Type": "application/json"})
+      urllib.request.urlopen(rq, timeout=20).read()
+    '
+  """
+
+  // A task with its tick ring: tapping the ring completes it (with undo), the rest opens Google Tasks.
+  component TaskRow(t) {
+    Row {
+      gap: 4
+      align: center
+      padding: [0, 1, 8, 1]
+      background: alpha(foreground, 0.05)
+      radius: 10 * corners
+      Box {
+        size: 46
+        align: center
+        onTap: {
+         if !t.pend {
+          flipped = filter(flipped, w => w.id != t.id) + [{id: t.id, done: true, at: now}]
+          undoId = t.id
+          undoList = t.list
+          undoT = t.t
+          undoAge = 0
+          haptic()
+          run("""
+            python3 -c 'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' '
+              import json, os, sys, time, urllib.parse, urllib.request
+              CF = os.path.expanduser("~/.config/owl-week")
+              cl = json.load(open(CF + "/client.json"))
+              tk = json.load(open(CF + "/token.json"))
+              if not (tk.get("access_token") and tk.get("exp", 0) > time.time() + 60):
+                  body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": tk["refresh_token"], "client_id": cl["id"], "client_secret": cl["secret"]}).encode()
+                  r = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token", body, timeout=20))
+                  tk["access_token"], tk["exp"] = r["access_token"], time.time() + r.get("expires_in", 3600)
+                  fd = os.open(CF + "/token.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                  with os.fdopen(fd, "w") as f:
+                      json.dump(tk, f)
+              done = sys.argv[4] == "done"
+              body = {"status": "completed"} if done else {"status": "needsAction", "completed": None}
+              q = lambda s: urllib.parse.quote(s, safe="")
+              rq = urllib.request.Request("https://tasks.googleapis.com/tasks/v1/lists/" + q(sys.argv[2]) + "/tasks/" + q(sys.argv[3]),
+                                          data=json.dumps(body).encode(), method="PATCH",
+                                          headers={"Authorization": "Bearer " + tk["access_token"], "Content-Type": "application/json"})
+              urllib.request.urlopen(rq, timeout=20).read()
+            '
+          """ + " ${sh(t.list)} ${sh(t.id)} done")
+         }
+        }
+        Box { size: 22; border: 2; borderColor: alpha(t.c, t.pend ? 0.4 : 1); radius: 11 }
+      }
+      Column {
+        weight: 1
+        gap: 0
+        onTap: androidApp("com.google.android.apps.tasks")
+        Text { text: t.t; fontSize: 12; maxLines: 1 }
+        if t.listLabel != "" {
+          Text { text: t.listLabel; fontSize: 9; color: alpha(t.c, 0.9); maxLines: 1 }
+        }
+      }
+      if t.when != "" {
+        Text { text: t.when; fontSize: 10; bold: true; color: t.tint; background: alpha(t.tint, 0.15); radius: 6 * corners; padding: [7, 3]; maxLines: 1 }
+      }
+    }
+  }
+
+  // Ticks a completed task open again (undo, or from the Completed section).
+  component ReopenRing(t, col) {
+    Box {
+      size: 46
+      align: center
+      onTap: {
+        flipped = filter(flipped, w => w.id != t.id) + [{id: t.id, done: false, at: now}]
+        undoId = ""
+        run("""
+          python3 -c 'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' '
+            import json, os, sys, time, urllib.parse, urllib.request
+            CF = os.path.expanduser("~/.config/owl-week")
+            cl = json.load(open(CF + "/client.json"))
+            tk = json.load(open(CF + "/token.json"))
+            if not (tk.get("access_token") and tk.get("exp", 0) > time.time() + 60):
+                body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": tk["refresh_token"], "client_id": cl["id"], "client_secret": cl["secret"]}).encode()
+                r = json.load(urllib.request.urlopen("https://oauth2.googleapis.com/token", body, timeout=20))
+                tk["access_token"], tk["exp"] = r["access_token"], time.time() + r.get("expires_in", 3600)
+                fd = os.open(CF + "/token.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as f:
+                    json.dump(tk, f)
+            q = lambda s: urllib.parse.quote(s, safe="")
+            rq = urllib.request.Request("https://tasks.googleapis.com/tasks/v1/lists/" + q(sys.argv[2]) + "/tasks/" + q(sys.argv[3]),
+                                        data=json.dumps({"status": "needsAction", "completed": None}).encode(), method="PATCH",
+                                        headers={"Authorization": "Bearer " + tk["access_token"], "Content-Type": "application/json"})
+            urllib.request.urlopen(rq, timeout=20).read()
+          '
+        """ + " ${sh(t.list)} ${sh(t.id)}")
+      }
+      Box { size: 22; background: alpha(col, 0.7); radius: 11; align: center
+        Text { text: "✓"; fontSize: 13; bold: true; color: background; width: 22; align: center }
+      }
+    }
+  }
+
+  Column {
+    gap: 8
+
+    // ---- header: the selected day, the view switch, the calendar app -----
+    Row {
+      gap: 8
+      align: center
+      Column {
+        weight: 1
+        gap: 0
+        onTap: sel = 0
+        Text { text: upper("${fmtTime(ds, 'EEEE')} · ${relDay}"); fontSize: 10; bold: true; letterSpacing: 0.8; color: isToday ? accent : muted; maxLines: 1 }
+        Text { text: fmtTime(ds, "d MMMM"); fontSize: 22; fontWeight: 700; maxLines: 1 }
+      }
+      Row {
+        gap: 2
+        padding: 3
+        align: center
+        background: alpha(foreground, 0.06)
+        radius: 10 * corners
+        Text { text: "Day"; fontSize: 12; bold: true; padding: [12, 5]; radius: 8 * corners; color: view == "day" ? background : muted; background: view == "day" ? accent : transparent; animate background: tween(150ms, "out"); onTap: view = "day" }
+        Text { spans: urgent > 0 ? ["Tasks ", {text: str(urgent), color: view == "tasks" ? background : red}] : ["Tasks"]; fontSize: 12; bold: true; padding: [12, 5]; radius: 8 * corners; color: view == "tasks" ? background : muted; background: view == "tasks" ? accent : transparent; animate background: tween(150ms, "out"); onTap: view = "tasks" }
+      }
+      Text { text: "⋯"; fontSize: 18; bold: true; color: muted; padding: [8, 2]; onTap: { tab = "cals"; screen() } }
+    }
+
+    if signinErr {
+      Row {
+        gap: 8
+        align: center
+        padding: [10, 6]
+        background: alpha(orange, 0.16)
+        radius: 10 * corners
+        Text { text: "Google sign-in expired"; fontSize: 11; weight: 1; maxLines: 1 }
+        Text { text: "SIGN IN"; fontSize: 11; bold: true; color: orange; onTap: terminal(connectCmd, "connect Google") }
+      }
+    }
+
+    if view == "day" {
+      if !ready {
+        Column {
+          weight: 1
+          justify: center
+          gap: 10
+          Text { text: "Your week, from the phone's calendars"; align: center }
+          Text { text: "Works with the Google (or any) accounts already on your phone. Nothing is read until you allow it."; style: small; color: muted; align: center }
+          Button { text: "allow calendar"; onTap: calendar("request") }
+          Text { text: "or sign in to Google for past events and Tasks"; style: small; color: accent; align: center; onTap: terminal(connectCmd, "connect Google") }
+        }
+      } else {
+
+        // ---- the week: tap a day, swipe for another week -----------------
+        Row {
+          gap: 3
+          drag: horizontal
+          offset: [weekX, 0]
+          animate offset: spring(0.8, 400)
+          onDrag: weekX = weekX + dx
+          onDragEnd: {
+            if (weekX < -40 || vx < -600) && sel + 7 <= maxSel { sel = sel + 7; haptic() } else if (weekX > 40 || vx > 600) && sel > minSel { sel = max(sel - 7, minSel); haptic() }
+            weekX = 0
+          }
+          for d in week key d.n {
+            Column {
+              weight: 1
+              gap: 2
+              align: center
+              padding: [0, 6]
+              radius: 10 * corners
+              background: d.n == sel ? accent : d.n == 0 ? alpha(accent, 0.12) : transparent
+              animate background: tween(150ms, "out")
+              onTap: { if d.n >= minSel && d.n <= maxSel { sel = d.n } }
+              Text { text: fmtTime(d.ds, "EEE"); fontSize: 10; align: center; color: d.n == sel ? alpha(background, 0.75) : d.n < minSel ? alpha(muted, 0.4) : d.n < 0 ? alpha(muted, 0.6) : muted; maxLines: 1 }
+              Text { text: fmtTime(d.ds, "d"); fontSize: 16; fontWeight: 700; align: center; color: d.n == sel ? background : d.n == 0 ? accent : d.n < minSel ? alpha(muted, 0.4) : d.n < 0 ? muted : foreground; maxLines: 1 }
+              Row {
+                gap: 3
+                height: 5
+                justify: center
+                for col, i in d.dots {
+                  Box { size: 5; radius: 3; background: d.n == sel ? background : col }
+                }
+              }
+            }
+          }
+        }
+
+        // ---- what's on now, or next (today only) --------------------------
+        if isToday && ne != null {
+          Row {
+            gap: 10
+            align: center
+            padding: [10, 8, 10, 8]
+            background: alpha(ne.c, 0.14)
+            radius: 12 * corners
+            onTap: { tab = "agenda"; screen() }
+            Box { width: 4; height: 34; background: ne.c; radius: 2 }
+            Column {
+              weight: 1
+              gap: 2
+              Text { spans: [{text: cur != null ? "NOW" : "NEXT", bold: true, color: ne.c, letterSpacing: 0.8}, {text: "  ${neSub}", color: muted}]; fontSize: 10; maxLines: 1 }
+              Text { text: ne.t; fontSize: 14; bold: true; maxLines: 1 }
+              if cur != null {
+                Progress { value: curPct; color: ne.c; track: alpha(ne.c, 0.2); height: 3; fill: width }
+              }
+            }
+            if ne.loc != "" {
+              Text { text: "map"; fontSize: 11; bold: true; color: ne.c; background: alpha(ne.c, 0.18); radius: 8 * corners; padding: [10, 6]; onTap: url("geo:0,0?q=${enc(ne.loc)}") }
+            }
+          }
+        }
+
+        // ---- all-day events ----------------------------------------------
+        if len(allDay) > 0 {
+          Row {
+            gap: 4
+            for a in allDay.take(3) key a.id {
+              Text { text: a.t; fontSize: 10; bold: true; maxLines: 1; weight: 1; padding: [8, 3]; background: alpha(a.c, 0.3); radius: 6 * corners; onTap: { if a.ev != null { calendar("open", a.ev) } else if a.link != "" { url(a.link) } } }
+            }
+          }
+        }
+
+        // ---- the day: swipe for the next or previous one, tap for the agenda --
+        Box {
+          weight: 1
+          drag: horizontal
+          offset: [dayX, 0]
+          animate offset: spring(0.8, 400)
+          opacity: max(0.3, 1 - abs(dayX) / 300)
+          onDrag: dayX = dayX + dx
+          onDragEnd: {
+            if (dayX < -50 || vx < -700) && sel < maxSel { sel = sel + 1; haptic() } else if (dayX > 50 || vx > 700) && sel > minSel { sel = sel - 1; haptic() }
+            dayX = 0
+          }
+          onTap: { tab = "agenda"; screen() }
+          Canvas {
+            let top = 7
+            let ph = (height - 14) / (h1 - h0)
+            let gw = 24
+            for h in range(h0, h1 + 1, 1) {
+              line(gw, top + (h - h0) * ph, width, top + (h - h0) * ph, stroke: alpha(border, 0.55), width: 1)
+              text(pad(h, 2, "0"), 0, top + (h - h0) * ph, size: 9, color: muted)
+            }
+            for e in timed {
+              let y1 = top + ((max(e.s, ds) - ds) / 3600 - h0) * ph
+              let hh = max((min(e.e, ds + 86400) - max(e.s, ds)) / 3600 * ph, 16)
+              let cw = (width - gw - 4) / e.lanes
+              let x = gw + 4 + e.lane * cw
+              let past = (isToday && e.e <= now) || sel < 0
+              rect(x, y1 + 1, cw - 3, hh - 2, fill: alpha(e.c, past ? 0.12 : 0.26), radius: 6 * corners)
+              rect(x, y1 + 1, 3, hh - 2, fill: alpha(e.c, past ? 0.45 : 1))
+              clip(x + 4, y1 + 1, cw - 8, hh - 2) {
+                if hh >= 30 {
+                  text(e.t, x + 9, y1 + 11, size: 11, bold: true, color: past ? muted : foreground)
+                  text("${fmtTime(e.s, 'HH:mm')}–${fmtTime(e.e, 'HH:mm')}${e.loc != '' ? '  ·  ' + split(e.loc, ',')[0] : ''}", x + 9, y1 + 24, size: 9, color: muted)
+                } else {
+                  text([{text: e.t, bold: true, color: past ? muted : foreground}, {text: "  ${fmtTime(e.s, 'HH:mm')}", color: muted, fontSize: 9}], x + 9, y1 + hh / 2, size: 10)
+                }
+              }
+            }
+            if isToday && nowH >= h0 && nowH <= h1 {
+              let ny = top + (nowH - h0) * ph
+              line(gw, ny, width, ny, stroke: red, width: 1.5)
+              circle(gw, ny, 3.5, fill: red)
+            }
+            if len(timed) == 0 {
+              rect(gw + 4, height / 2 - 26, width - gw - 4, 52, fill: alpha(background, 0.85), radius: 12 * corners)
+              text(len(allDay) > 0 ? "Only all-day events" : "Nothing scheduled", (width + gw) / 2, height / 2 - 8, size: 13, bold: true, align: center, color: foreground)
+              text(isToday ? "enjoy the free time" : "a clear day", (width + gw) / 2, height / 2 + 10, size: 10, align: center, color: muted)
+            }
+          }
+        }
+
+        // ---- tasks due that day (left out on a short tile, so the day has room;
+        // the Tasks switch still counts what's due) ---------------------------
+        if len(dueSel) > 0 && (tileHeight ?? 999) >= 500 {
+          Column {
+            gap: 4
+            Row {
+              align: center
+              Text { text: isToday ? "DUE TODAY" : "DUE ${upper(fmtTime(ds, 'EEE'))}"; fontSize: 10; bold: true; letterSpacing: 0.8; color: muted; weight: 1 }
+              if len(dueSel) > 2 {
+                Text { text: "+${len(dueSel) - 2} more ›"; fontSize: 10; bold: true; color: accent; onTap: view = "tasks" }
+              }
+            }
+            for t in dueSel.take(2) key t.id {
+              TaskRow { t: t }
+            }
+          }
+        }
+      }
+    } else if !gtasks {
+
+      // ---- tasks, not connected yet ------------------------------------
+      Column {
+        weight: 1
+        justify: center
+        gap: 10
+        padding: [12, 0]
+        Text { text: "Google Tasks"; fontSize: 16; bold: true; align: center }
+        Text { text: linked ? "You signed in to Google without Tasks. Sign in again and pick Calendar and Tasks." : "See what's due, grouped by day, and tick tasks off right here. Signing in also brings in your whole Google Calendar: past events and any week ahead."; style: small; color: muted; align: center }
+        Text { text: "Needs Linux in the launcher and your own free Google Cloud client; the setup walks you through it in about 5 minutes."; style: small; color: muted; align: center }
+        Button { text: "connect Google"; onTap: terminal(connectCmd, "connect Google") }
+      }
+    } else {
+
+      // ---- tasks -------------------------------------------------------
+      Column {
+        weight: 1
+        scroll: true
+        gap: 4
+        onPull: refresh()
+        Row {
+          gap: 6
+          align: center
+          padding: [2, 0, 0, 2]
+          Text { spans: [{text: str(len(openCards)), bold: true}, {text: " open", color: muted}]; fontSize: 13; weight: 1 }
+        }
+        // ---- add a task: type it, pick when it's due, send -----------------
+        Row {
+          gap: 6
+          align: center
+          padding: [10, 2, 6, 2]
+          background: alpha(foreground, 0.05)
+          radius: 10 * corners
+          Text { text: "+"; fontSize: 16; bold: true; color: accent }
+          Input {
+            weight: 1
+            placeholder: addDue == 1 ? "add a task for today" : addDue == 2 ? "add a task for tomorrow" : "add a task"
+            fontSize: 12
+            underline: false
+            clear: true
+            onSubmit: {
+              if trim(value) != "" && addList != "" {
+                added = added + [{id: "new:${now}:${len(added)}", pend: true, at: now, list: addList, t: trim(value), due: addDue == 0 ? null : fmtTime(today + (addDue - 1) * 86400, "yyyy-MM-dd"), done: false}]
+                haptic()
+                run(addCmd + " ${sh(addList)} ${sh(trim(value))} ${sh(addDue == 0 ? '' : fmtTime(today + (addDue - 1) * 86400, 'yyyy-MM-dd'))}")
+              }
+            }
+          }
+          Text { text: addDue == 1 ? "today" : addDue == 2 ? "tmrw" : "no date"; fontSize: 10; bold: true; color: addDue == 0 ? muted : addDue == 1 ? accent : yellow; background: alpha(addDue == 0 ? foreground : addDue == 1 ? accent : yellow, 0.12); radius: 6 * corners; padding: [7, 3]; onTap: addDue = (addDue + 1) % 3 }
+        }
+        if undoId != "" {
+          Row {
+            gap: 8
+            align: center
+            padding: [10, 7]
+            background: alpha(green, 0.16)
+            radius: 10 * corners
+            Text { text: "✓ ${undoT}"; fontSize: 11; maxLines: 1; weight: 1 }
+            ReopenRing { t: {id: undoId, list: undoList}; col: green }
+          }
+        }
+        if len(openCards) == 0 {
+          Text { text: "All done — nothing open in the lists you show."; style: muted; align: center; padding: [0, 20] }
+        }
+        for gr in taskGroups key gr.n {
+          if len(gr.items) > 0 {
+            Row {
+              gap: 6
+              align: center
+              padding: [2, 8, 2, 2]
+              Box { width: 3; height: 11; background: gr.c; radius: 2 }
+              Text { text: upper(gr.n); fontSize: 10; bold: true; letterSpacing: 0.8; color: gr.c; weight: 1 }
+              Text { text: str(len(gr.items)); fontSize: 10; color: muted }
+            }
+            for t in gr.items key t.id {
+              TaskRow { t: t }
+            }
+          }
+        }
+        if len(doneCards) > 0 {
+          Row {
+            gap: 6
+            align: center
+            padding: [2, 10, 2, 4]
+            onTap: showDone = !showDone
+            Box { width: 3; height: 11; background: muted; radius: 2 }
+            Text { text: "COMPLETED"; fontSize: 10; bold: true; letterSpacing: 0.8; color: muted; weight: 1 }
+            Text { text: "${len(doneCards)} ${showDone ? '▾' : '▸'}"; fontSize: 10; color: muted }
+          }
+          if showDone {
+            for t in doneCards key t.id {
+              Row {
+                gap: 4
+                align: center
+                padding: [0, 1, 8, 1]
+                background: alpha(foreground, 0.03)
+                radius: 10 * corners
+                ReopenRing { t: t; col: t.c }
+                Text { text: t.t; fontSize: 12; maxLines: 1; color: muted; weight: 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ---- full screen: the agenda, calendars and lists, the Google account ---
+  screen {
+    title: "week"
+    Column {
+      gap: 10
+      Row {
+        gap: 2
+        padding: 3
+        background: alpha(foreground, 0.06)
+        radius: 10 * corners
+        Text { text: "Agenda"; weight: 1; align: center; fontSize: 13; bold: true; padding: [0, 7]; radius: 8 * corners; color: tab == "agenda" ? background : muted; background: tab == "agenda" ? accent : transparent; onTap: tab = "agenda" }
+        Text { text: "Settings"; weight: 1; align: center; fontSize: 13; bold: true; padding: [0, 7]; radius: 8 * corners; color: tab == "cals" ? background : muted; background: tab == "cals" ? accent : transparent; onTap: tab = "cals" }
+      }
+      if tab == "agenda" {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 6
+          onPull: refresh()
+          if !ready {
+            Button { text: "allow calendar"; onTap: calendar("request") }
+          } else if len(agenda) == 0 {
+            Text { text: "Nothing in the next two weeks."; style: muted; align: center; padding: [0, 24] }
+          }
+          for d in agenda key d.n {
+            Row {
+              gap: 8
+              align: center
+              padding: [2, 10, 2, 2]
+              Text { text: fmtTime(d.ds, "d"); fontSize: 22; fontWeight: 700; color: d.n == 0 ? accent : foreground }
+              Column {
+                gap: 0
+                weight: 1
+                Text { text: upper(fmtTime(d.ds, "EEEE")); fontSize: 10; bold: true; letterSpacing: 0.8; color: d.n == 0 ? accent : muted }
+                Text { text: d.n == 0 ? "Today" : d.n == 1 ? "Tomorrow" : fmtTime(d.ds, "MMMM"); fontSize: 11; color: muted }
+              }
+            }
+            for e in d.es key e.id {
+              Row {
+                gap: 10
+                align: center
+                padding: [10, 8]
+                background: alpha(e.c, d.n == 0 && !e.allday && e.e <= now ? 0.06 : 0.14)
+                radius: 12 * corners
+                onTap: { if e.ev != null { calendar("open", e.ev) } else if e.link != "" { url(e.link) } }
+                Box { width: 4; height: 36; background: e.c; radius: 2 }
+                Column {
+                  width: 52
+                  gap: 0
+                  Text { text: e.allday ? "all day" : e.s < d.ds ? "…" : fmtTime(e.s, "HH:mm"); fontSize: 13; bold: true }
+                  if !e.allday {
+                    Text { text: e.e > d.ds + 86400 ? "…" : fmtTime(e.e, "HH:mm"); fontSize: 11; color: muted }
+                  }
+                }
+                Column {
+                  weight: 1
+                  gap: 1
+                  Text { text: e.t; fontSize: 14; bold: true; maxLines: 2 }
+                  Text { text: e.loc != "" ? "${e.cn} · ${e.loc}" : e.cn; fontSize: 11; color: muted; maxLines: 1 }
+                }
+                if e.loc != "" {
+                  Text { text: "map"; fontSize: 11; bold: true; color: e.c; background: alpha(e.c, 0.18); radius: 8 * corners; padding: [10, 6]; onTap: url("geo:0,0?q=${enc(e.loc)}") }
+                }
+              }
+            }
+          }
+          Spacer { height: 6 }
+          Button { text: "open calendar app"; onTap: calendar("open") }
+        }
+      } else {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 4
+
+          // ---- the Google account ------------------------------------------
+          Text { text: "GOOGLE"; fontSize: 10; bold: true; letterSpacing: 0.8; color: muted }
+          Column {
+            gap: 6
+            padding: [12, 10]
+            background: alpha(foreground, 0.05)
+            radius: 10 * corners
+            Text { text: !linked ? "Not connected: events come from the phone's calendars (the next 14 days)." : signinErr ? "The sign-in expired. Sign in again to keep Google up to date." : gd.err != null ? "Couldn't reach Google just now; showing the last copy." : "Connected: " + join((gd.hasCal == true ? ["Calendar"] : []) + (gd.hasTasks == true ? ["Tasks"] : []), " and ") + "."; fontSize: 12 }
+            if !linked {
+              Text { text: "Connect for past events, any week ahead, every Google calendar and Google Tasks. Needs Linux and your own free Google Cloud client; the setup explains it."; style: small; color: muted }
+            }
+            Row {
+              gap: 8
+              Button { text: linked ? "sign in again" : "connect Google"; onTap: terminal(connectCmd, "connect Google") }
+              if linked {
+                Button { text: "disconnect"; onTap: run(disconnectCmd) }
+              }
+            }
+          }
+          Spacer { height: 10 }
+
+          // ---- calendars ---------------------------------------------------
+          Text { text: gcal ? "GOOGLE CALENDARS" : "CALENDARS WITH EVENTS IN THE NEXT TWO WEEKS"; fontSize: 10; bold: true; letterSpacing: 0.8; color: muted }
+          if gcal {
+            for k in gcals.sortBy(k => lower(k.label)) key k.id {
+              let on = contains(calOn, k.id) ? true : contains(calOff, k.id) ? false : k.sel
+              Row {
+                gap: 10
+                align: center
+                padding: [10, 9]
+                background: on ? alpha(k.color, 0.16) : transparent
+                radius: 10 * corners
+                onTap: {
+                  calOff = on ? calOff + [k.id] : filter(calOff, q => q != k.id)
+                  calOn = on ? filter(calOn, q => q != k.id) : calOn + [k.id]
+                }
+                Box { size: 16; background: on ? k.color : transparent; border: 2; borderColor: k.color; radius: 4 * corners }
+                Text { text: k.label; weight: 1; maxLines: 1; color: on ? foreground : muted }
+              }
+            }
+          } else {
+            for k in pcals.sortBy(k => lower(k.name)) key k.name {
+              let on = !contains(phoneOff, k.name)
+              Row {
+                gap: 10
+                align: center
+                padding: [10, 9]
+                background: on ? alpha(k.color, 0.16) : transparent
+                radius: 10 * corners
+                onTap: phoneOff = on ? phoneOff + [k.name] : filter(phoneOff, q => q != k.name)
+                Box { size: 16; background: on ? k.color : transparent; border: 2; borderColor: k.color; radius: 4 * corners }
+                Text { text: k.name; weight: 1; maxLines: 1; color: on ? foreground : muted }
+              }
+            }
+          }
+
+          // ---- task lists --------------------------------------------------
+          if gtasks {
+            Spacer { height: 10 }
+            Text { text: "TASK LISTS"; fontSize: 10; bold: true; letterSpacing: 0.8; color: muted }
+            for l, i in lists key l.id {
+              let on = contains(listOn, l.id) ? true : contains(listOff, l.id) ? false : l.def
+              Row {
+                gap: 10
+                align: center
+                padding: [10, 9]
+                background: on ? alpha(listColors[i % 6], 0.16) : transparent
+                radius: 10 * corners
+                onTap: {
+                  listOff = on ? listOff + [l.id] : filter(listOff, q => q != l.id)
+                  listOn = on ? filter(listOn, q => q != l.id) : listOn + [l.id]
+                }
+                Box { size: 16; background: on ? listColors[i % 6] : transparent; border: 2; borderColor: listColors[i % 6]; radius: 8 }
+                Text { text: l.title; weight: 1; maxLines: 1; color: on ? foreground : muted }
+              }
+            }
+          }
+          Spacer { height: 10 }
+          Button { text: "show defaults"; onTap: { phoneOff = []; calOn = []; calOff = []; listOn = []; listOff = [] } }
+        }
+      }
+    }
+  }
+}

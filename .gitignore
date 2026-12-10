@@ -9,4 +9,5 @@ collage/
 runtimes/swiftui/.build/
 runtimes/swiftui/.swiftpm/
 faces.json
+panels.json
 __pycache__/

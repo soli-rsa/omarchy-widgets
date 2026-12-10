@@ -1,0 +1,4799 @@
+widget "Mail" {
+  // Почтовый клиент для домашнего экрана: himalaya забирает письма по IMAP
+  // или через API Microsoft Graph, виджет показывает непрочитанные и даёт
+  // читать, отвечать и писать. Конфиг и токены лежат зашифрованными (age),
+  // в файле виджета секретов нет.
+  meta { owl: 27; description: "Read, search, reply to and send mail from IMAP or Microsoft 365 accounts with encrypted local credentials"; version: "1.2.1"; license: "MIT"; category: "productivity" }
+  requires { pacman: ["himalaya", "python", "age"] }
+  size: 6x5
+  minSize: 4x3
+  padding: 0
+
+  strings {
+    en {
+      title: "Mail"
+      inbox: "Inbox"
+      unread: "Unread"
+      compose: "Compose"
+      settings: "More"
+      connect: "Connect mail"
+      check: "Check"
+      loading: "Loading…"
+      offline: "Offline"
+      not_connected: "Mail not connected"
+      no_mail: "No mail"
+      all_read: "All read"
+      open: "Open"
+      back: "Back"
+      send: "Send"
+      sending: "Sending…"
+      sent: "Sent"
+      delete: "Delete"
+      deleted: "Moved to trash"
+      attachments: "Attachments"
+      download: "Download"
+      downloading: "Downloading…"
+      downloaded: "Downloaded from email"
+      saved_to: "Saved to Downloads"
+      mark_unread: "Mark unread"
+      mark_read: "Mark read"
+      no_subject: "(no subject)"
+      accounts: "Accounts"
+      default: "default"
+      no_account: "No mail account yet"
+      setup_hint: "Tap Connect mail: the wizard asks for the address and an app password (Microsoft: sign in with a code), checks the sign-in and encrypts the data. The password is never stored in this widget."
+      encrypted: "Encrypted config (age)"
+      config: "Config"
+      refresh: "Refresh"
+      search_ph: "Search sender or subject"
+      reply_ph: "Reply…"
+      to_ph: "To"
+      subject_ph: "Subject"
+      body_ph: "Message"
+      reconnect: "Reconfigure"
+      tap_connect: "Tap to connect mail"
+      helper_failed: "Could not set up the mail helper"
+      no_body: "No readable text in this message"
+      send_failed: a => "Could not send: ${a}"
+      unread_n: a => a == 1 ? "1 unread" : "${a} unread"
+    }
+    ru {
+      title: "Почта"
+      inbox: "Входящие"
+      unread: "Непрочитанные"
+      compose: "Написать"
+      settings: "Ещё"
+      connect: "Подключить почту"
+      check: "Проверить"
+      loading: "Загрузка…"
+      offline: "Нет связи"
+      not_connected: "Почта не подключена"
+      no_mail: "Писем нет"
+      all_read: "Всё прочитано"
+      open: "Открыть"
+      back: "Назад"
+      send: "Отправить"
+      sending: "Отправляю…"
+      sent: "Отправлено"
+      delete: "Удалить"
+      deleted: "Перемещено в корзину"
+      attachments: "Вложения"
+      download: "Скачать"
+      downloading: "Скачиваю…"
+      downloaded: "Скачано из письма"
+      saved_to: "Сохранено в Downloads"
+      mark_unread: "Не прочитано"
+      mark_read: "Прочитано"
+      no_subject: "(без темы)"
+      accounts: "Аккаунты"
+      default: "по умолчанию"
+      no_account: "Почта ещё не подключена"
+      setup_hint: "Нажмите «Подключить почту»: мастер спросит адрес и пароль приложения (для Microsoft — вход по коду), проверит вход и зашифрует данные. Пароль не хранится в виджете."
+      encrypted: "Конфиг зашифрован (age)"
+      config: "Конфиг"
+      refresh: "Обновить"
+      search_ph: "Поиск по отправителю или теме"
+      reply_ph: "Ответ…"
+      to_ph: "Кому"
+      subject_ph: "Тема"
+      body_ph: "Сообщение"
+      reconnect: "Перенастроить"
+      tap_connect: "Нажмите, чтобы подключить почту"
+      helper_failed: "Не удалось установить почтовый помощник"
+      no_body: "В письме нет читаемого текста"
+      send_failed: a => "Не удалось отправить: ${a}"
+      unread_n: a => a % 10 == 1 && a % 100 != 11 ? "${a} непрочитанное" : "${a} непрочитанных"
+    }
+    uk {
+      title: "Пошта"
+      inbox: "Вхідні"
+      unread: "Непрочитані"
+      compose: "Написати"
+      settings: "Ще"
+      connect: "Підключити пошту"
+      check: "Перевірити"
+      loading: "Завантаження…"
+      offline: "Немає зв'язку"
+      not_connected: "Пошта не підключена"
+      no_mail: "Листів немає"
+      all_read: "Усе прочитано"
+      open: "Відкрити"
+      back: "Назад"
+      send: "Надіслати"
+      sending: "Надсилаю…"
+      sent: "Надіслано"
+      delete: "Видалити"
+      deleted: "Переміщено до кошика"
+      attachments: "Вкладення"
+      download: "Завантажити"
+      downloading: "Завантажую…"
+      downloaded: "Завантажено"
+      saved_to: "Збережено в Downloads"
+      mark_unread: "Позначити непрочитаним"
+      mark_read: "Позначити прочитаним"
+      no_subject: "(без теми)"
+      accounts: "Облікові записи"
+      default: "за замовчуванням"
+      no_account: "Пошту ще не підключено"
+      setup_hint: "Торкніться «Підключити пошту»: майстер запитає адресу й пароль застосунку, перевірить вхід і зашифрує дані. Пароль не зберігається у віджеті."
+      encrypted: "Конфіг зашифровано (age)"
+      config: "Конфіг"
+      refresh: "Оновити"
+      search_ph: "Пошук за відправником або темою"
+      reply_ph: "Відповідь…"
+      to_ph: "Кому"
+      subject_ph: "Тема"
+      body_ph: "Повідомлення"
+      reconnect: "Переналаштувати"
+      tap_connect: "Торкніться, щоб підключити пошту"
+      helper_failed: "Не вдалося встановити поштовий помічник"
+      no_body: "У листі немає читабельного тексту"
+      send_failed: a => "Не вдалося надіслати: ${a}"
+      unread_n: a => a % 10 == 1 && a % 100 != 11 ? "${a} непрочитаний" : "${a} непрочитаних"
+    }
+    de {
+      title: "E-Mail"
+      inbox: "Posteingang"
+      unread: "Ungelesen"
+      compose: "Schreiben"
+      settings: "Mehr"
+      connect: "E-Mail verbinden"
+      check: "Prüfen"
+      loading: "Lädt…"
+      offline: "Offline"
+      not_connected: "E-Mail nicht verbunden"
+      no_mail: "Keine E-Mail"
+      all_read: "Alles gelesen"
+      open: "Öffnen"
+      back: "Zurück"
+      send: "Senden"
+      sending: "Senden…"
+      sent: "Gesendet"
+      delete: "Löschen"
+      deleted: "In den Papierkorb verschoben"
+      attachments: "Anhänge"
+      download: "Herunterladen"
+      downloading: "Wird geladen…"
+      downloaded: "Heruntergeladen"
+      saved_to: "In Downloads gespeichert"
+      mark_unread: "Als ungelesen"
+      mark_read: "Als gelesen"
+      no_subject: "(kein Betreff)"
+      accounts: "Konten"
+      default: "Standard"
+      no_account: "Noch kein E-Mail-Konto"
+      setup_hint: "Tippen Sie auf „E-Mail verbinden“: Der Assistent fragt nach Adresse und App-Passwort, prüft die Anmeldung und verschlüsselt die Daten. Das Passwort bleibt nicht im Widget."
+      encrypted: "Konfiguration verschlüsselt (age)"
+      config: "Konfiguration"
+      refresh: "Aktualisieren"
+      search_ph: "Absender oder Betreff suchen"
+      reply_ph: "Antwort…"
+      to_ph: "An"
+      subject_ph: "Betreff"
+      body_ph: "Nachricht"
+      reconnect: "Neu einrichten"
+      tap_connect: "Tippen, um E-Mail zu verbinden"
+      helper_failed: "Der E-Mail-Helfer konnte nicht eingerichtet werden"
+      no_body: "Kein lesbarer Text in dieser Nachricht"
+      send_failed: a => "Senden fehlgeschlagen: ${a}"
+      unread_n: a => a == 1 ? "1 ungelesen" : "${a} ungelesen"
+    }
+    fr {
+      title: "Courrier"
+      inbox: "Boîte de réception"
+      unread: "Non lus"
+      compose: "Écrire"
+      settings: "Plus"
+      connect: "Connecter le courrier"
+      check: "Vérifier"
+      loading: "Chargement…"
+      offline: "Hors ligne"
+      not_connected: "Courrier non connecté"
+      no_mail: "Aucun courrier"
+      all_read: "Tout est lu"
+      open: "Ouvrir"
+      back: "Retour"
+      send: "Envoyer"
+      sending: "Envoi…"
+      sent: "Envoyé"
+      delete: "Supprimer"
+      deleted: "Déplacé dans la corbeille"
+      attachments: "Pièces jointes"
+      download: "Télécharger"
+      downloading: "Téléchargement…"
+      downloaded: "Téléchargé"
+      saved_to: "Enregistré dans Downloads"
+      mark_unread: "Marquer non lu"
+      mark_read: "Marquer comme lu"
+      no_subject: "(sans objet)"
+      accounts: "Comptes"
+      default: "par défaut"
+      no_account: "Aucun compte de courrier"
+      setup_hint: "Touchez « Connecter le courrier » : l’assistant demande l’adresse et un mot de passe d’application, vérifie la connexion et chiffre les données. Le mot de passe n’est pas stocké dans ce widget."
+      encrypted: "Configuration chiffrée (age)"
+      config: "Configuration"
+      refresh: "Actualiser"
+      search_ph: "Rechercher expéditeur ou objet"
+      reply_ph: "Réponse…"
+      to_ph: "À"
+      subject_ph: "Objet"
+      body_ph: "Message"
+      reconnect: "Reconfigurer"
+      tap_connect: "Touchez pour connecter le courrier"
+      helper_failed: "Impossible d’installer l’assistant de courrier"
+      no_body: "Aucun texte lisible dans ce message"
+      send_failed: a => "Envoi impossible : ${a}"
+      unread_n: a => a == 1 ? "1 non lu" : "${a} non lus"
+    }
+    es {
+      title: "Correo"
+      inbox: "Bandeja de entrada"
+      unread: "No leídos"
+      compose: "Escribir"
+      settings: "Más"
+      connect: "Conectar correo"
+      check: "Comprobar"
+      loading: "Cargando…"
+      offline: "Sin conexión"
+      not_connected: "Correo no conectado"
+      no_mail: "No hay correo"
+      all_read: "Todo leído"
+      open: "Abrir"
+      back: "Atrás"
+      send: "Enviar"
+      sending: "Enviando…"
+      sent: "Enviado"
+      delete: "Eliminar"
+      deleted: "Movido a la papelera"
+      attachments: "Adjuntos"
+      download: "Descargar"
+      downloading: "Descargando…"
+      downloaded: "Descargado"
+      saved_to: "Guardado en Downloads"
+      mark_unread: "Marcar como no leído"
+      mark_read: "Marcar como leído"
+      no_subject: "(sin asunto)"
+      accounts: "Cuentas"
+      default: "predeterminada"
+      no_account: "Aún no hay cuenta de correo"
+      setup_hint: "Toque «Conectar correo»: el asistente pide la dirección y una contraseña de aplicación, comprueba el acceso y cifra los datos. La contraseña no se guarda en este widget."
+      encrypted: "Configuración cifrada (age)"
+      config: "Configuración"
+      refresh: "Actualizar"
+      search_ph: "Buscar remitente o asunto"
+      reply_ph: "Respuesta…"
+      to_ph: "Para"
+      subject_ph: "Asunto"
+      body_ph: "Mensaje"
+      reconnect: "Reconfigurar"
+      tap_connect: "Toque para conectar el correo"
+      helper_failed: "No se pudo instalar el ayudante de correo"
+      no_body: "No hay texto legible en este mensaje"
+      send_failed: a => "No se pudo enviar: ${a}"
+      unread_n: a => a == 1 ? "1 sin leer" : "${a} sin leer"
+    }
+    pt {
+      title: "Correio"
+      inbox: "Caixa de entrada"
+      unread: "Não lidas"
+      compose: "Escrever"
+      settings: "Mais"
+      connect: "Conectar e-mail"
+      check: "Verificar"
+      loading: "Carregando…"
+      offline: "Sem conexão"
+      not_connected: "E-mail não conectado"
+      no_mail: "Nenhum e-mail"
+      all_read: "Tudo lido"
+      open: "Abrir"
+      back: "Voltar"
+      send: "Enviar"
+      sending: "Enviando…"
+      sent: "Enviado"
+      delete: "Excluir"
+      deleted: "Movido para a lixeira"
+      attachments: "Anexos"
+      download: "Baixar"
+      downloading: "Baixando…"
+      downloaded: "Baixado"
+      saved_to: "Salvo em Downloads"
+      mark_unread: "Marcar como não lida"
+      mark_read: "Marcar como lida"
+      no_subject: "(sem assunto)"
+      accounts: "Contas"
+      default: "padrão"
+      no_account: "Ainda não há conta de e-mail"
+      setup_hint: "Toque em «Conectar e-mail»: o assistente pede o endereço e uma senha de aplicativo, testa o acesso e criptografa os dados. A senha não fica neste widget."
+      encrypted: "Configuração criptografada (age)"
+      config: "Configuração"
+      refresh: "Atualizar"
+      search_ph: "Buscar remetente ou assunto"
+      reply_ph: "Resposta…"
+      to_ph: "Para"
+      subject_ph: "Assunto"
+      body_ph: "Mensagem"
+      reconnect: "Reconfigurar"
+      tap_connect: "Toque para conectar o e-mail"
+      helper_failed: "Não foi possível instalar o assistente de e-mail"
+      no_body: "Não há texto legível nesta mensagem"
+      send_failed: a => "Não foi possível enviar: ${a}"
+      unread_n: a => a == 1 ? "1 não lida" : "${a} não lidas"
+    }
+    it {
+      title: "Posta"
+      inbox: "Posta in arrivo"
+      unread: "Non letti"
+      compose: "Scrivi"
+      settings: "Altro"
+      connect: "Connetti posta"
+      check: "Controlla"
+      loading: "Caricamento…"
+      offline: "Offline"
+      not_connected: "Posta non connessa"
+      no_mail: "Nessuna posta"
+      all_read: "Tutto letto"
+      open: "Apri"
+      back: "Indietro"
+      send: "Invia"
+      sending: "Invio…"
+      sent: "Inviato"
+      delete: "Elimina"
+      deleted: "Spostato nel cestino"
+      attachments: "Allegati"
+      download: "Scarica"
+      downloading: "Download…"
+      downloaded: "Scaricato"
+      saved_to: "Salvato in Downloads"
+      mark_unread: "Segna come non letto"
+      mark_read: "Segna come letto"
+      no_subject: "(senza oggetto)"
+      accounts: "Account"
+      default: "predefinito"
+      no_account: "Nessun account di posta"
+      setup_hint: "Tocca «Connetti posta»: la procedura chiede indirizzo e password per le app, verifica l’accesso e cifra i dati. La password non viene salvata in questo widget."
+      encrypted: "Configurazione cifrata (age)"
+      config: "Configurazione"
+      refresh: "Aggiorna"
+      search_ph: "Cerca mittente o oggetto"
+      reply_ph: "Risposta…"
+      to_ph: "A"
+      subject_ph: "Oggetto"
+      body_ph: "Messaggio"
+      reconnect: "Riconfigura"
+      tap_connect: "Tocca per connettere la posta"
+      helper_failed: "Impossibile installare l’assistente della posta"
+      no_body: "Nessun testo leggibile in questo messaggio"
+      send_failed: a => "Invio non riuscito: ${a}"
+      unread_n: a => a == 1 ? "1 non letto" : "${a} non letti"
+    }
+    nl {
+      title: "Mail"
+      inbox: "Postvak in"
+      unread: "Ongelezen"
+      compose: "Schrijven"
+      settings: "Meer"
+      connect: "Mail koppelen"
+      check: "Controleren"
+      loading: "Laden…"
+      offline: "Offline"
+      not_connected: "Mail niet gekoppeld"
+      no_mail: "Geen mail"
+      all_read: "Alles gelezen"
+      open: "Openen"
+      back: "Terug"
+      send: "Verzenden"
+      sending: "Verzenden…"
+      sent: "Verzonden"
+      delete: "Verwijderen"
+      deleted: "Naar prullenbak verplaatst"
+      attachments: "Bijlagen"
+      download: "Downloaden"
+      downloading: "Downloaden…"
+      downloaded: "Gedownload"
+      saved_to: "Opgeslagen in Downloads"
+      mark_unread: "Als ongelezen markeren"
+      mark_read: "Als gelezen markeren"
+      no_subject: "(geen onderwerp)"
+      accounts: "Accounts"
+      default: "standaard"
+      no_account: "Nog geen mailaccount"
+      setup_hint: "Tik op ‘Mail koppelen’: de wizard vraagt om het adres en een app-wachtwoord, test de aanmelding en versleutelt de gegevens. Het wachtwoord wordt niet in deze widget opgeslagen."
+      encrypted: "Configuratie versleuteld (age)"
+      config: "Configuratie"
+      refresh: "Vernieuwen"
+      search_ph: "Zoek afzender of onderwerp"
+      reply_ph: "Antwoord…"
+      to_ph: "Aan"
+      subject_ph: "Onderwerp"
+      body_ph: "Bericht"
+      reconnect: "Opnieuw instellen"
+      tap_connect: "Tik om mail te koppelen"
+      helper_failed: "De mailhelper kon niet worden ingesteld"
+      no_body: "Geen leesbare tekst in dit bericht"
+      send_failed: a => "Verzenden mislukt: ${a}"
+      unread_n: a => a == 1 ? "1 ongelezen" : "${a} ongelezen"
+    }
+    pl {
+      title: "Poczta"
+      inbox: "Odebrane"
+      unread: "Nieprzeczytane"
+      compose: "Napisz"
+      settings: "Więcej"
+      connect: "Połącz pocztę"
+      check: "Sprawdź"
+      loading: "Ładowanie…"
+      offline: "Brak połączenia"
+      not_connected: "Poczta niepołączona"
+      no_mail: "Brak wiadomości"
+      all_read: "Wszystko przeczytane"
+      open: "Otwórz"
+      back: "Wstecz"
+      send: "Wyślij"
+      sending: "Wysyłanie…"
+      sent: "Wysłano"
+      delete: "Usuń"
+      deleted: "Przeniesiono do kosza"
+      attachments: "Załączniki"
+      download: "Pobierz"
+      downloading: "Pobieranie…"
+      downloaded: "Pobrano"
+      saved_to: "Zapisano w Downloads"
+      mark_unread: "Oznacz jako nieprzeczytane"
+      mark_read: "Oznacz jako przeczytane"
+      no_subject: "(bez tematu)"
+      accounts: "Konta"
+      default: "domyślne"
+      no_account: "Brak konta poczty"
+      setup_hint: "Dotknij „Połącz pocztę”: kreator zapyta o adres i hasło aplikacji, sprawdzi logowanie i zaszyfruje dane. Hasło nie jest przechowywane w tym widżecie."
+      encrypted: "Konfiguracja zaszyfrowana (age)"
+      config: "Konfiguracja"
+      refresh: "Odśwież"
+      search_ph: "Szukaj nadawcy lub tematu"
+      reply_ph: "Odpowiedź…"
+      to_ph: "Do"
+      subject_ph: "Temat"
+      body_ph: "Wiadomość"
+      reconnect: "Skonfiguruj ponownie"
+      tap_connect: "Dotknij, aby połączyć pocztę"
+      helper_failed: "Nie udało się zainstalować pomocnika poczty"
+      no_body: "Brak czytelnego tekstu w tej wiadomości"
+      send_failed: a => "Nie udało się wysłać: ${a}"
+      unread_n: a => a == 1 ? "1 nieprzeczytana" : "${a} nieprzeczytanych"
+    }
+    cs {
+      title: "Pošta"
+      inbox: "Doručená pošta"
+      unread: "Nepřečtené"
+      compose: "Napsat"
+      settings: "Více"
+      connect: "Připojit poštu"
+      check: "Zkontrolovat"
+      loading: "Načítání…"
+      offline: "Bez připojení"
+      not_connected: "Pošta není připojena"
+      no_mail: "Žádná pošta"
+      all_read: "Vše přečteno"
+      open: "Otevřít"
+      back: "Zpět"
+      send: "Odeslat"
+      sending: "Odesílání…"
+      sent: "Odesláno"
+      delete: "Smazat"
+      deleted: "Přesunuto do koše"
+      attachments: "Přílohy"
+      download: "Stáhnout"
+      downloading: "Stahuji…"
+      downloaded: "Staženo"
+      saved_to: "Uloženo do Downloads"
+      mark_unread: "Označit jako nepřečtené"
+      mark_read: "Označit jako přečtené"
+      no_subject: "(bez předmětu)"
+      accounts: "Účty"
+      default: "výchozí"
+      no_account: "Zatím žádný poštovní účet"
+      setup_hint: "Klepněte na „Připojit poštu“: průvodce se zeptá na adresu a heslo aplikace, ověří přihlášení a zašifruje data. Heslo se v tomto widgetu neukládá."
+      encrypted: "Konfigurace zašifrována (age)"
+      config: "Konfigurace"
+      refresh: "Obnovit"
+      search_ph: "Hledat odesílatele nebo předmět"
+      reply_ph: "Odpověď…"
+      to_ph: "Komu"
+      subject_ph: "Předmět"
+      body_ph: "Zpráva"
+      reconnect: "Nastavit znovu"
+      tap_connect: "Klepněte pro připojení pošty"
+      helper_failed: "Pomocníka pošty se nepodařilo nainstalovat"
+      no_body: "V této zprávě není čitelný text"
+      send_failed: a => "Odeslání selhalo: ${a}"
+      unread_n: a => a == 1 ? "1 nepřečtená" : "${a} nepřečtených"
+    }
+    tr {
+      title: "Posta"
+      inbox: "Gelen kutusu"
+      unread: "Okunmamış"
+      compose: "Yaz"
+      settings: "Daha fazla"
+      connect: "Postayı bağla"
+      check: "Denetle"
+      loading: "Yükleniyor…"
+      offline: "Çevrimdışı"
+      not_connected: "Posta bağlı değil"
+      no_mail: "Posta yok"
+      all_read: "Tümü okundu"
+      open: "Aç"
+      back: "Geri"
+      send: "Gönder"
+      sending: "Gönderiliyor…"
+      sent: "Gönderildi"
+      delete: "Sil"
+      deleted: "Çöp kutusuna taşındı"
+      attachments: "Ekler"
+      download: "İndir"
+      downloading: "İndiriliyor…"
+      downloaded: "İndirildi"
+      saved_to: "Downloads klasörüne kaydedildi"
+      mark_unread: "Okunmadı olarak işaretle"
+      mark_read: "Okundu olarak işaretle"
+      no_subject: "(konu yok)"
+      accounts: "Hesaplar"
+      default: "varsayılan"
+      no_account: "Henüz posta hesabı yok"
+      setup_hint: "«Postayı bağla» öğesine dokunun: sihirbaz adresi ve uygulama parolasını sorar, girişi dener ve verileri şifreler. Parola bu widget’ta saklanmaz."
+      encrypted: "Yapılandırma şifreli (age)"
+      config: "Yapılandırma"
+      refresh: "Yenile"
+      search_ph: "Gönderen veya konu ara"
+      reply_ph: "Yanıt…"
+      to_ph: "Kime"
+      subject_ph: "Konu"
+      body_ph: "İleti"
+      reconnect: "Yeniden yapılandır"
+      tap_connect: "Postayı bağlamak için dokunun"
+      helper_failed: "Posta yardımcısı kurulamadı"
+      no_body: "Bu iletide okunabilir metin yok"
+      send_failed: a => "Gönderilemedi: ${a}"
+      unread_n: a => a == 1 ? "1 okunmamış" : "${a} okunmamış"
+    }
+    id {
+      title: "Surat"
+      inbox: "Kotak masuk"
+      unread: "Belum dibaca"
+      compose: "Tulis"
+      settings: "Lainnya"
+      connect: "Hubungkan surat"
+      check: "Periksa"
+      loading: "Memuat…"
+      offline: "Luring"
+      not_connected: "Surat belum terhubung"
+      no_mail: "Tidak ada surat"
+      all_read: "Semua terbaca"
+      open: "Buka"
+      back: "Kembali"
+      send: "Kirim"
+      sending: "Mengirim…"
+      sent: "Terkirim"
+      delete: "Hapus"
+      deleted: "Dipindahkan ke sampah"
+      attachments: "Lampiran"
+      download: "Unduh"
+      downloading: "Mengunduh…"
+      downloaded: "Terunduh"
+      saved_to: "Disimpan ke Downloads"
+      mark_unread: "Tandai belum dibaca"
+      mark_read: "Tandai sudah dibaca"
+      no_subject: "(tanpa subjek)"
+      accounts: "Akun"
+      default: "bawaan"
+      no_account: "Belum ada akun surat"
+      setup_hint: "Ketuk «Hubungkan surat»: panduan meminta alamat dan kata sandi aplikasi, menguji masuk, lalu mengenkripsi data. Kata sandi tidak disimpan di widget ini."
+      encrypted: "Konfigurasi terenkripsi (age)"
+      config: "Konfigurasi"
+      refresh: "Segarkan"
+      search_ph: "Cari pengirim atau subjek"
+      reply_ph: "Balasan…"
+      to_ph: "Kepada"
+      subject_ph: "Subjek"
+      body_ph: "Pesan"
+      reconnect: "Atur ulang"
+      tap_connect: "Ketuk untuk menghubungkan surat"
+      helper_failed: "Gagal memasang pembantu surat"
+      no_body: "Tidak ada teks yang bisa dibaca di pesan ini"
+      send_failed: a => "Gagal mengirim: ${a}"
+      unread_n: a => a == 1 ? "1 belum dibaca" : "${a} belum dibaca"
+    }
+    vi {
+      title: "Thư"
+      inbox: "Hộp thư đến"
+      unread: "Chưa đọc"
+      compose: "Viết"
+      settings: "Thêm"
+      connect: "Kết nối thư"
+      check: "Kiểm tra"
+      loading: "Đang tải…"
+      offline: "Ngoại tuyến"
+      not_connected: "Thư chưa kết nối"
+      no_mail: "Không có thư"
+      all_read: "Đã đọc hết"
+      open: "Mở"
+      back: "Quay lại"
+      send: "Gửi"
+      sending: "Đang gửi…"
+      sent: "Đã gửi"
+      delete: "Xóa"
+      deleted: "Đã chuyển vào thùng rác"
+      attachments: "Tệp đính kèm"
+      download: "Tải xuống"
+      downloading: "Đang tải…"
+      downloaded: "Đã tải xong"
+      saved_to: "Đã lưu vào Downloads"
+      mark_unread: "Đánh dấu chưa đọc"
+      mark_read: "Đánh dấu đã đọc"
+      no_subject: "(không có tiêu đề)"
+      accounts: "Tài khoản"
+      default: "mặc định"
+      no_account: "Chưa có tài khoản thư"
+      setup_hint: "Chạm «Kết nối thư»: trình hướng dẫn hỏi địa chỉ và mật khẩu ứng dụng, kiểm tra đăng nhập và mã hóa dữ liệu. Mật khẩu không được lưu trong widget này."
+      encrypted: "Cấu hình đã mã hóa (age)"
+      config: "Cấu hình"
+      refresh: "Làm mới"
+      search_ph: "Tìm người gửi hoặc tiêu đề"
+      reply_ph: "Trả lời…"
+      to_ph: "Đến"
+      subject_ph: "Tiêu đề"
+      body_ph: "Tin nhắn"
+      reconnect: "Cấu hình lại"
+      tap_connect: "Chạm để kết nối thư"
+      helper_failed: "Không cài được trợ lý thư"
+      no_body: "Không có văn bản đọc được trong thư này"
+      send_failed: a => "Không gửi được: ${a}"
+      unread_n: a => a == 1 ? "1 chưa đọc" : "${a} chưa đọc"
+    }
+    ja {
+      title: "メール"
+      inbox: "受信トレイ"
+      unread: "未読"
+      compose: "作成"
+      settings: "その他"
+      connect: "メールを接続"
+      check: "確認"
+      loading: "読み込み中…"
+      offline: "オフライン"
+      not_connected: "メール未接続"
+      no_mail: "メールなし"
+      all_read: "すべて既読"
+      open: "開く"
+      back: "戻る"
+      send: "送信"
+      sending: "送信中…"
+      sent: "送信済み"
+      delete: "削除"
+      deleted: "ゴミ箱に移動しました"
+      attachments: "添付ファイル"
+      download: "ダウンロード"
+      downloading: "ダウンロード中…"
+      downloaded: "ダウンロード完了"
+      saved_to: "Downloadsに保存"
+      mark_unread: "未読にする"
+      mark_read: "既読にする"
+      no_subject: "(件名なし)"
+      accounts: "アカウント"
+      default: "既定"
+      no_account: "メールアカウントがありません"
+      setup_hint: "「メールを接続」をタップすると、ウィザードがアドレスとアプリパスワードを尋ね、ログインを確認してデータを暗号化します。パスワードはこのウィジェットに保存されません。"
+      encrypted: "設定は暗号化済み (age)"
+      config: "設定"
+      refresh: "更新"
+      search_ph: "送信者または件名を検索"
+      reply_ph: "返信…"
+      to_ph: "宛先"
+      subject_ph: "件名"
+      body_ph: "本文"
+      reconnect: "再設定"
+      tap_connect: "タップしてメールを接続"
+      helper_failed: "メールヘルパーを準備できませんでした"
+      no_body: "このメッセージに読めるテキストがありません"
+      send_failed: a => "送信できませんでした: ${a}"
+      unread_n: a => "${a} 件の未読"
+    }
+    ko {
+      title: "메일"
+      inbox: "받은편지함"
+      unread: "안 읽음"
+      compose: "작성"
+      settings: "더보기"
+      connect: "메일 연결"
+      check: "확인"
+      loading: "불러오는 중…"
+      offline: "오프라인"
+      not_connected: "메일 연결 안 됨"
+      no_mail: "메일 없음"
+      all_read: "모두 읽음"
+      open: "열기"
+      back: "뒤로"
+      send: "보내기"
+      sending: "보내는 중…"
+      sent: "보냄"
+      delete: "삭제"
+      deleted: "휴지통으로 이동함"
+      attachments: "첨부파일"
+      download: "다운로드"
+      downloading: "다운로드 중…"
+      downloaded: "메일에서 다운로드 완료"
+      saved_to: "Downloads에 저장됨"
+      mark_unread: "안 읽음으로 표시"
+      mark_read: "읽음으로 표시"
+      no_subject: "(제목 없음)"
+      accounts: "계정"
+      default: "기본"
+      no_account: "메일 계정이 없습니다"
+      setup_hint: "«메일 연결»을 누르면 마법사가 주소와 앱 비밀번호를 묻고 로그인을 확인한 뒤 데이터를 암호화합니다. 비밀번호는 이 위젯에 저장되지 않습니다."
+      encrypted: "설정이 암호화됨 (age)"
+      config: "설정"
+      refresh: "새로고침"
+      search_ph: "보낸 사람 또는 제목 검색"
+      reply_ph: "답장…"
+      to_ph: "받는 사람"
+      subject_ph: "제목"
+      body_ph: "내용"
+      reconnect: "다시 설정"
+      tap_connect: "눌러서 메일 연결"
+      helper_failed: "메일 도우미를 준비하지 못했습니다"
+      no_body: "이 메일에 읽을 수 있는 텍스트가 없습니다"
+      send_failed: a => "보내지 못했습니다: ${a}"
+      unread_n: a => "안 읽음 ${a}개"
+    }
+    zh {
+      title: "邮件"
+      inbox: "收件箱"
+      unread: "未读"
+      compose: "写邮件"
+      settings: "更多"
+      connect: "连接邮箱"
+      check: "检查"
+      loading: "加载中…"
+      offline: "离线"
+      not_connected: "邮箱未连接"
+      no_mail: "没有邮件"
+      all_read: "全部已读"
+      open: "打开"
+      back: "返回"
+      send: "发送"
+      sending: "发送中…"
+      sent: "已发送"
+      delete: "删除"
+      deleted: "已移到废纸篓"
+      attachments: "附件"
+      download: "下载"
+      downloading: "从邮件下载中…"
+      downloaded: "已从邮件下载"
+      saved_to: "已保存到 Downloads"
+      mark_unread: "标为未读"
+      mark_read: "标为已读"
+      no_subject: "（无主题）"
+      accounts: "账户"
+      default: "默认"
+      no_account: "还没有邮箱账户"
+      setup_hint: "点按“连接邮箱”：向导会询问地址和应用密码，验证登录并加密数据。密码不会保存在此小组件中。"
+      encrypted: "配置已加密 (age)"
+      config: "配置"
+      refresh: "刷新"
+      search_ph: "搜索发件人或主题"
+      reply_ph: "回复…"
+      to_ph: "收件人"
+      subject_ph: "主题"
+      body_ph: "正文"
+      reconnect: "重新配置"
+      tap_connect: "点按连接邮箱"
+      helper_failed: "无法安装邮件助手"
+      no_body: "这封邮件没有可读文本"
+      send_failed: a => "发送失败：${a}"
+      unread_n: a => "${a} 封未读"
+    }
+    ar {
+      title: "البريد"
+      inbox: "الوارد"
+      unread: "غير المقروء"
+      compose: "كتابة"
+      settings: "المزيد"
+      connect: "ربط البريد"
+      check: "فحص"
+      loading: "جارٍ التحميل…"
+      offline: "دون اتصال"
+      not_connected: "البريد غير متصل"
+      no_mail: "لا بريد"
+      all_read: "تمت قراءة الكل"
+      open: "فتح"
+      back: "رجوع"
+      send: "إرسال"
+      sending: "جارٍ الإرسال…"
+      sent: "أُرسل"
+      delete: "حذف"
+      deleted: "نُقل إلى المهملات"
+      attachments: "المرفقات"
+      download: "تنزيل"
+      downloading: "جارٍ التنزيل من البريد…"
+      downloaded: "تم التنزيل من البريد"
+      saved_to: "تم الحفظ في Downloads"
+      mark_unread: "وضع علامة غير مقروء"
+      mark_read: "وضع علامة مقروء"
+      no_subject: "(بلا موضوع)"
+      accounts: "الحسابات"
+      default: "افتراضي"
+      no_account: "لا يوجد حساب بريد بعد"
+      setup_hint: "اضغط «ربط البريد»: يسأل المعالج عن العنوان وكلمة مرور التطبيق، ويتحقق من الدخول ويشفّر البيانات. لا تُحفظ كلمة المرور في هذا الودجت."
+      encrypted: "الإعدادات مشفّرة (age)"
+      config: "الإعدادات"
+      refresh: "تحديث"
+      search_ph: "ابحث عن المرسل أو الموضوع"
+      reply_ph: "رد…"
+      to_ph: "إلى"
+      subject_ph: "الموضوع"
+      body_ph: "الرسالة"
+      reconnect: "إعادة الإعداد"
+      tap_connect: "اضغط لربط البريد"
+      helper_failed: "تعذّر إعداد مساعد البريد"
+      no_body: "لا يوجد نص قابل للقراءة في هذه الرسالة"
+      send_failed: a => "تعذّر الإرسال: ${a}"
+      unread_n: a => a == 1 ? "رسالة غير مقروءة" : "${a} غير مقروء"
+    }
+    he {
+      title: "דואר"
+      inbox: "דואר נכנס"
+      unread: "שלא נקראו"
+      compose: "כתיבה"
+      settings: "עוד"
+      connect: "חבר דואר"
+      check: "בדיקה"
+      loading: "טוען…"
+      offline: "לא מקוון"
+      not_connected: "הדואר לא מחובר"
+      no_mail: "אין דואר"
+      all_read: "הכול נקרא"
+      open: "פתח"
+      back: "חזרה"
+      send: "שלח"
+      sending: "שולח…"
+      sent: "נשלח"
+      delete: "מחק"
+      deleted: "הועבר לאשפה"
+      attachments: "קבצים מצורפים"
+      download: "הורדה"
+      downloading: "מוריד…"
+      downloaded: "הורד"
+      saved_to: "נשמר ב-Downloads"
+      mark_unread: "סמן כלא נקרא"
+      mark_read: "סמן כנקרא"
+      no_subject: "(ללא נושא)"
+      accounts: "חשבונות"
+      default: "ברירת מחדל"
+      no_account: "אין עדיין חשבון דואר"
+      setup_hint: "הקש על «חבר דואר»: האשף ישאל על הכתובת וסיסמת אפליקציה, יבדוק את הכניסה ויצפין את הנתונים. הסיסמה אינה נשמרת בוידג'ט הזה."
+      encrypted: "ההגדרות מוצפנות (age)"
+      config: "הגדרות"
+      refresh: "רענן"
+      search_ph: "חפש שולח או נושא"
+      reply_ph: "תשובה…"
+      to_ph: "אל"
+      subject_ph: "נושא"
+      body_ph: "הודעה"
+      reconnect: "הגדר מחדש"
+      tap_connect: "הקש כדי לחבר דואר"
+      helper_failed: "לא ניתן להתקין את עוזר הדואר"
+      no_body: "אין טקסט קריא בהודעה הזו"
+      send_failed: a => "השליחה נכשלה: ${a}"
+      unread_n: a => a == 1 ? "אחד שלא נקרא" : "${a} שלא נקראו"
+    }
+    hi {
+      title: "मेल"
+      inbox: "इनबॉक्स"
+      unread: "अपठित"
+      compose: "लिखें"
+      settings: "और"
+      connect: "मेल जोड़ें"
+      check: "जाँचें"
+      loading: "लोड हो रहा है…"
+      offline: "ऑफ़लाइन"
+      not_connected: "मेल जुड़ा नहीं है"
+      no_mail: "कोई मेल नहीं"
+      all_read: "सब पढ़ा गया"
+      open: "खोलें"
+      back: "वापस"
+      send: "भेजें"
+      sending: "भेजा जा रहा है…"
+      sent: "भेजा गया"
+      delete: "हटाएँ"
+      deleted: "कचरे में ले जाया गया"
+      attachments: "अटैचमेंट"
+      download: "डाउनलोड"
+      downloading: "मेल से डाउनलोड हो रहा है…"
+      downloaded: "मेल से डाउनलोड हुआ"
+      saved_to: "Downloads में सहेजा गया"
+      mark_unread: "अपठित चिह्नित करें"
+      mark_read: "पढ़ा हुआ चिह्नित करें"
+      no_subject: "(कोई विषय नहीं)"
+      accounts: "खाते"
+      default: "डिफ़ॉल्ट"
+      no_account: "अभी कोई मेल खाता नहीं"
+      setup_hint: "«मेल जोड़ें» दबाएँ: विज़ार्ड पता और ऐप पासवर्ड पूछेगा, लॉगिन जाँचेगा और डेटा को एन्क्रिप्ट करेगा। पासवर्ड इस विजेट में नहीं रखा जाता।"
+      encrypted: "कॉन्फ़िग एन्क्रिप्टेड है (age)"
+      config: "कॉन्फ़िग"
+      refresh: "ताज़ा करें"
+      search_ph: "प्रेषक या विषय खोजें"
+      reply_ph: "उत्तर…"
+      to_ph: "प्रति"
+      subject_ph: "विषय"
+      body_ph: "संदेश"
+      reconnect: "फिर से सेट करें"
+      tap_connect: "मेल जोड़ने के लिए दबाएँ"
+      helper_failed: "मेल सहायक सेट नहीं हो सका"
+      no_body: "इस संदेश में पढ़ने योग्य पाठ नहीं है"
+      send_failed: a => "भेजा नहीं जा सका: ${a}"
+      unread_n: a => "${a} अपठित"
+    }
+  }
+
+  // Помощник — короткий процесс, который говорит с himalaya и печатает JSON.
+  // Он пишется в ~/.cache/owl-mail при первом запуске и при смене версии.
+  source helper = cmd("""
+t="$HOME/.cache/owl-mail"
+mkdir -p "$t"
+if [ "$(cat "$t/tag" 2>/dev/null)" = "owl-mail-31" ]; then echo ok; exit 0; fi
+cat > "$t/mail.py" <<'OWLMAIL'
+#!/usr/bin/env python3
+'''owl-mail: a small bridge between the owl mail widget and himalaya.
+
+Every call prints one JSON object, except the setup wizard and the vault
+commands, which talk to a person or to Ortie.
+
+Secrets are never kept in clear: the himalaya configuration, the Ortie
+token and anything else sensitive are encrypted with age, and the age key
+lives in the launcher's private storage on this phone. A decrypted copy
+exists only in memory-backed /dev/shm while one himalaya command runs.
+'''
+
+import atexit
+import getpass
+import hashlib
+import html
+import json
+import os
+import platform
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import tomllib
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+os.umask(0o077)
+
+HOME = Path.home()
+CONFIG = Path(
+    os.environ.get("HIMALAYA_CONFIG", "~/.config/himalaya/config.toml")
+).expanduser()
+STATE_DIR = Path(
+    os.environ.get("OWL_MAIL_STATE", "~/.local/share/owl-mail")
+).expanduser()
+CACHE_DIR = Path(
+    os.environ.get("OWL_MAIL_CACHE", "~/.cache/owl-mail")
+).expanduser()
+VAULT_DIR = STATE_DIR / "vault"
+AGE_KEY = STATE_DIR / "age.key"
+AGE_PUB = STATE_DIR / "age.pub"
+SEALED = STATE_DIR / "config.age"
+MSG_CACHE = STATE_DIR / "msg-cache.age"
+SETUP_MARK = CACHE_DIR / "setup"
+ORTIE_CFG = Path(
+    os.environ.get("OWL_MAIL_ORTIE", "~/.config/owl-mail/ortie-msgraph.toml")
+).expanduser()
+ORTIE_LOCAL = HOME / ".local/bin/ortie"
+HELPER = Path(__file__).resolve()
+
+HIMALAYA = shutil.which("himalaya") or "/usr/bin/himalaya"
+AGE = shutil.which("age") or "/usr/bin/age"
+AGE_KEYGEN = shutil.which("age-keygen") or "/usr/bin/age-keygen"
+TIMEOUT = 120
+
+ORTIE_VERSION = "3.1.0"
+ORTIE_SHA256 = {
+    "aarch64-linux": "bd197bc0e5ecaddb3831cd2ec09c62a6657e4c0b262787c814bdb5512202f6b2",
+    "armv6l-linux": "820e3280505eff05dd9fd71ce0505160247b9af30ab47e1dea29d00603ef4524",
+    "armv7l-linux": "f0cf0af56c96a7b3cf89f9d2e23c5882f8c81352543a53c9c26fd9ecacd0acd3",
+    "i686-linux": "a60f30e32aa184f1662206ef508da942ed963ee179b09fd43173e59d1f090348",
+    "x86_64-linux": "2ea194ef3d83b992bca31171c1b7700c36dbaec90e9a9bd8c2cb84f3c8b83c60",
+}
+
+
+# ---------------------------------------------------------------- utilities
+
+
+def ensure_dirs():
+    for folder in (STATE_DIR, VAULT_DIR, CACHE_DIR, ORTIE_CFG.parent):
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            os.chmod(folder, 0o700)
+        except OSError:
+            pass
+
+
+def display_path(path):
+    try:
+        return "~/" + str(Path(path).relative_to(HOME))
+    except (ValueError, TypeError):
+        return str(path)
+
+
+def write_private(path, data):
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+
+
+def remove_private(path):
+    path = Path(path)
+    try:
+        size = path.stat().st_size
+        with path.open("r+b") as stream:
+            stream.write(b"\0" * size)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        pass
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+def temp_dir():
+    shm = Path("/dev/shm")
+    if shm.is_dir() and os.access(shm, os.W_OK):
+        return shm
+    folder = STATE_DIR / "tmp"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        os.chmod(folder, 0o700)
+    except OSError:
+        return None
+    return folder
+
+
+def write_temp(data, suffix=""):
+    fd, name = tempfile.mkstemp(
+        prefix="owl-mail-", suffix=suffix, dir=str(temp_dir() or CACHE_DIR)
+    )
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+    atexit.register(lambda: remove_private(name))
+    return name
+
+
+# --------------------------------------------------------------------- age
+
+
+def age_key():
+    ensure_dirs()
+    if not AGE_KEY.exists():
+        proc = subprocess.run(
+            [AGE_KEYGEN, "-o", str(AGE_KEY)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if proc.returncode != 0 or not AGE_KEY.exists():
+            raise RuntimeError(
+                (proc.stderr or "age-keygen failed").strip()[:300]
+            )
+    try:
+        os.chmod(AGE_KEY, 0o600)
+    except OSError:
+        pass
+    return AGE_KEY
+
+
+def age_recipient():
+    key = age_key()
+    if not AGE_PUB.exists():
+        proc = subprocess.run(
+            [AGE_KEYGEN, "-y", str(key)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError((proc.stderr or "age-keygen -y failed").strip())
+        write_private(AGE_PUB, (proc.stdout.strip() + "\n").encode())
+    return AGE_PUB.read_text().strip()
+
+
+def encrypt_bytes(data):
+    proc = subprocess.run(
+        [AGE, "-e", "-r", age_recipient()],
+        input=data,
+        capture_output=True,
+        timeout=60,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or b"age failed").decode()[:300])
+    return proc.stdout
+
+
+def decrypt_bytes(data):
+    key = age_key()
+    proc = subprocess.run(
+        [AGE, "-d", "-i", str(key)],
+        input=data,
+        capture_output=True,
+        timeout=60,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError((proc.stderr or b"age -d failed").decode()[:300])
+    return proc.stdout
+
+
+def seal_text(text):
+    ensure_dirs()
+    write_private(SEALED, encrypt_bytes(text.encode("utf-8")))
+    try:
+        os.chmod(SEALED, 0o600)
+    except OSError:
+        pass
+    remove_private(CONFIG)
+
+
+def seal_config(force=False):
+    '''Encrypt a plaintext himalaya config, then delete the plaintext.'''
+    if not CONFIG.exists():
+        return False
+    if not force:
+        if SETUP_MARK.exists():
+            return False
+        try:
+            if time.time() - CONFIG.stat().st_mtime < 30:
+                return False
+        except OSError:
+            return False
+    try:
+        text = CONFIG.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    # A half-written config must not replace the good sealed one.
+    if not valid_config_text(text):
+        return False
+    seal_text(text)
+    return True
+
+
+# ---------------------------------------------------------------- config
+
+
+_CONFIG_TEXT = None
+_TMP_CONFIG = None
+
+
+def parse_config_text(text):
+    try:
+        data = tomllib.loads(text)
+    except (tomllib.TOMLDecodeError, TypeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def valid_config_text(text):
+    data = parse_config_text(text)
+    return bool(data and data.get("accounts"))
+
+
+def config_text(refresh=False):
+    global _CONFIG_TEXT
+    if _CONFIG_TEXT is not None and not refresh:
+        return _CONFIG_TEXT
+    text = ""
+    # A valid plaintext config wins: it is the one himalaya (or its own
+    # wizard) just wrote, and the next command seals it.
+    if CONFIG.exists():
+        try:
+            candidate = CONFIG.read_text(encoding="utf-8")
+        except OSError:
+            candidate = ""
+        if valid_config_text(candidate):
+            text = candidate
+    if not text and SEALED.exists():
+        try:
+            sealed = decrypt_bytes(SEALED.read_bytes()).decode("utf-8")
+        except (OSError, RuntimeError, UnicodeDecodeError):
+            sealed = ""
+        if valid_config_text(sealed):
+            text = sealed
+    _CONFIG_TEXT = text
+    return text
+
+
+def config_args():
+    global _TMP_CONFIG
+    if _TMP_CONFIG is not None:
+        return ["-c", _TMP_CONFIG] if _TMP_CONFIG else []
+    text = config_text()
+    if not text:
+        _TMP_CONFIG = ""
+        return []
+    _TMP_CONFIG = write_temp(text.encode("utf-8"), suffix=".toml")
+    return ["-c", _TMP_CONFIG]
+
+
+def read_config():
+    text = config_text()
+    if not text:
+        return {}
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def toml_str(value):
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+# -------------------------------------------------------------- himalaya
+
+
+def run(args, timeout=TIMEOUT):
+    '''Run himalaya with --json; return (parsed_data, error_text).'''
+    try:
+        proc = subprocess.run(
+            [HIMALAYA, *config_args(), "--json", *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except FileNotFoundError:
+        return None, "himalaya is not installed"
+    except subprocess.TimeoutExpired:
+        return None, "himalaya timed out"
+
+    out = (proc.stdout or "").strip()
+    data = None
+    if out:
+        try:
+            data = json.loads(out)
+        except ValueError:
+            data = None
+
+    if isinstance(data, dict) and data.get("error"):
+        return None, str(data["error"])[:500]
+    if proc.returncode != 0:
+        message = (proc.stderr or "").strip() or "himalaya failed"
+        if isinstance(data, dict):
+            message = str(data.get("error") or message)
+        return None, message[:500]
+    if data is None:
+        return None, (proc.stderr or out or "himalaya returned no JSON")[:500]
+    return data, None
+
+
+def run_action(args, timeout=TIMEOUT):
+    '''Run himalaya without needing JSON back; return (ok, error).'''
+    try:
+        proc = subprocess.run(
+            [HIMALAYA, *config_args(), *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except FileNotFoundError:
+        return False, "himalaya is not installed"
+    except subprocess.TimeoutExpired:
+        return False, "himalaya timed out"
+    if proc.returncode == 0:
+        return True, None
+    message = (proc.stderr or proc.stdout or "").strip()
+    try:
+        parsed = json.loads(proc.stdout or "")
+        if isinstance(parsed, dict) and parsed.get("error"):
+            message = str(parsed["error"])
+    except ValueError:
+        pass
+    return False, (message or "himalaya failed")[:500]
+
+
+def test_config(text, account):
+    '''Write a temporary config and run `himalaya account check` on it.
+
+    `account check` exits 0 even when a backend fails, so the JSON report is
+    what decides; the returned text is meant for a person.
+    '''
+    path = write_temp(text.encode("utf-8"), suffix=".toml")
+    try:
+        proc = subprocess.run(
+            [HIMALAYA, "-c", path, "--json", "account", "check", "-a", account],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        return False, str(exc)
+    raw = (proc.stdout or "").strip()
+    report = None
+    try:
+        report = json.loads(raw)
+    except ValueError:
+        pass
+    if isinstance(report, dict) and isinstance(report.get("backends"), list):
+        lines = []
+        ok = bool(report["backends"])
+        for backend in report["backends"]:
+            name = str(backend.get("backend") or "?")
+            good = bool(backend.get("ok"))
+            ok = ok and good
+            if good:
+                lines.append(f"{name}: OK")
+            else:
+                lines.append(f"{name}: FAIL ({backend.get('error') or 'no answer'})")
+        return ok, "\n".join(lines)
+    output = "\n".join(
+        part.strip() for part in (proc.stdout, proc.stderr) if part.strip()
+    )
+    return proc.returncode == 0 and "FAIL" not in output, output[:4000]
+
+
+# ------------------------------------------------------------------ vault
+
+
+def vault_name(name):
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", str(name or "")).strip(".-")
+    return name or "secret"
+
+
+def vault_path(name):
+    return VAULT_DIR / (vault_name(name) + ".age")
+
+
+def vault_get(name):
+    path = vault_path(name)
+    if not path.exists():
+        print("no token stored", file=sys.stderr)
+        return 1
+    sys.stdout.buffer.write(decrypt_bytes(path.read_bytes()))
+    return 0
+
+
+def vault_put(name):
+    data = sys.stdin.buffer.read()
+    if not data:
+        print("no token on stdin", file=sys.stderr)
+        return 1
+    ensure_dirs()
+    write_private(vault_path(name), encrypt_bytes(data))
+    return 0
+
+
+# -------------------------------------------------------------- accounts
+
+
+def accounts():
+    data, error = run(["account", "list"], timeout=20)
+    if data is None:
+        return [], error
+    result = []
+    for item in data.get("accounts") or []:
+        if not isinstance(item, dict):
+            continue
+        aname = item.get("name") or ""
+        result.append(
+            {
+                "name": aname,
+                "default": bool(item.get("default")),
+                "backends": item.get("backends") or [],
+                "email": email_of(aname),
+            }
+        )
+    return result, None
+
+
+def pick_account(requested):
+    found, error = accounts()
+    names = [a["name"] for a in found]
+    if requested and requested in names:
+        return requested, found, None
+    for account in found:
+        if account.get("default"):
+            return account["name"], found, None
+    if names:
+        return names[0], found, None
+    return "", found, error or "no mail account"
+
+
+def email_of(name):
+    config = read_config()
+    account = (config.get("accounts") or {}).get(name) or {}
+    return str(account.get("email") or account.get("from") or "")
+
+
+def iso_time(text):
+    try:
+        return int(datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp())
+    except (TypeError, ValueError):
+        return None
+
+
+def compact(text, limit=6000):
+    text = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()[:limit]
+
+
+IMG_DIR = CACHE_DIR / "img"
+IMG_RUNTIME_DIR = None
+
+
+def get_img_runtime_dir():
+    global IMG_RUNTIME_DIR
+    if IMG_RUNTIME_DIR is None:
+        base = temp_dir()
+        IMG_RUNTIME_DIR = (Path(base) / "owl-mail-img") if base else (CACHE_DIR / "img-runtime")
+    return IMG_RUNTIME_DIR
+
+
+def ensure_img_dir():
+    try:
+        IMG_DIR.mkdir(parents=True, exist_ok=True)
+        os.chmod(IMG_DIR, 0o700)
+    except OSError:
+        pass
+
+
+def ensure_img_runtime_dir():
+    try:
+        d = get_img_runtime_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        os.chmod(d, 0o700)
+    except OSError:
+        pass
+
+
+def _runtime_img_name(enc_path):
+    p = Path(str(enc_path))
+    name = p.name
+    if name.endswith(".age"):
+        name = name[:-4]
+    # keep extension if present, else .img
+    if "." not in name:
+        name = name + ".img"
+    return name
+
+
+def runtime_image_path(path):
+    # Return a decrypted/displayable local path for a cached image.
+    # Supports encrypted (*.age) files and legacy plaintext files in IMG_DIR.
+    if not path:
+        return None
+    p = Path(str(path))
+    try:
+        if not p.exists():
+            # maybe stored as encrypted but caller passed plain name
+            if not str(p).endswith(".age"):
+                alt = Path(str(p) + ".age")
+                if alt.exists():
+                    p = alt
+                else:
+                    return None
+            else:
+                return None
+        # Legacy plaintext image (pre-encryption cache)
+        if not p.name.endswith(".age"):
+            return str(p)
+        ensure_img_runtime_dir()
+        out = get_img_runtime_dir() / _runtime_img_name(p)
+        # Reuse decrypted file when sizes/timestamps make sense.
+        try:
+            if out.exists() and out.stat().st_size > 0 and out.stat().st_mtime >= p.stat().st_mtime:
+                return str(out)
+        except OSError:
+            pass
+        data = decrypt_bytes(p.read_bytes())
+        tmp = out.with_name(out.name + ".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, out)
+        return str(out)
+    except Exception:
+        return None
+
+
+def save_image(data, ext="jpg"):
+    ensure_img_dir()
+    digest = hashlib.sha256(data).hexdigest()[:16]
+    path = IMG_DIR / f"{digest}.{ext}.age"
+    if not path.exists():
+        try:
+            write_private(path, encrypt_bytes(data))
+        except Exception:
+            return None
+    return str(path)
+
+
+def _sniff_image_ext(data, ctype="", url=""):
+    ctype = (ctype or "").lower()
+    lower = (url or "").lower()
+    head = data[:16] if data else b""
+    if head.startswith(b"\x89PNG\r\n\x1a\n") or "png" in ctype or lower.endswith(".png"):
+        return "png"
+    if head.startswith((b"GIF87a", b"GIF89a")) or "gif" in ctype or lower.endswith(".gif"):
+        return "gif"
+    if head.startswith(b"RIFF") and data[8:12] == b"WEBP" or "webp" in ctype or lower.endswith(".webp"):
+        return "webp"
+    if head.startswith(b"\xff\xd8\xff") or "jpeg" in ctype or "jpg" in ctype or lower.endswith(".jpg") or lower.endswith(".jpeg"):
+        return "jpg"
+    if head.lstrip().startswith(b"<svg") or "svg" in ctype or lower.endswith(".svg"):
+        return "svg"
+    return None
+
+
+def _fetch_image_via_curl(url, timeout=15):
+    curl = shutil.which("curl")
+    if not curl:
+        return None, "", ""
+    try:
+        # -L follow redirects, --compressed for some CDNs, --fail for HTTP errors
+        cmd = [
+            curl, "-L", "--silent", "--show-error", "--fail",
+            "--max-time", str(int(timeout)),
+            "--connect-timeout", "8",
+            "-H", "Accept: image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            "-H", "Accept-Language: en-US,en;q=0.9,ru;q=0.8",
+            "--output", "-",
+            "--dump-header", "-",
+            url,
+        ]
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=int(timeout) + 3)
+        if p.returncode != 0 or not p.stdout:
+            return None, "", ""
+        blob = p.stdout
+        # curl --dump-header - writes headers before body; split on CRLFCRLF or LFLF (may include redirects)
+        sep = b"\r\n\r\n"
+        idx = blob.rfind(sep)
+        if idx == -1:
+            sep = b"\n\n"
+            idx = blob.rfind(sep)
+        if idx == -1:
+            return None, "", ""
+        headers_blob = blob[:idx].decode("utf-8", "ignore")
+        data = blob[idx + len(sep):]
+        ctype = ""
+        for line in headers_blob.splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                if k.strip().lower() == "content-type":
+                    ctype = v.strip().lower()
+        return data, ctype, headers_blob
+    except Exception:
+        return None, "", ""
+
+
+def fetch_image(url, timeout=15):
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9,ru;q=0.8",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = (resp.headers.get_content_type() or "").lower()
+            raw_ctype = (resp.headers.get("content-type") or "").lower()
+            data = resp.read(4 * 1024 * 1024)  # max 4 MB
+        if not data:
+            raise ValueError("empty")
+        ext = _sniff_image_ext(data, ctype=ctype or raw_ctype, url=url)
+        # Some CDNs return image bytes with wrong/missing content-type (e.g. text/plain).
+        if not ext:
+            if ctype and ctype.startswith("image/"):
+                ext = "jpg"
+            elif data[:256].lstrip().startswith((b"<html", b"<!doctype", b"<?xml")):
+                raise ValueError("not-image")
+            else:
+                # try sniff anyway on unknown type
+                pass
+        if ext:
+            return save_image(data, ext)
+    except Exception:
+        pass
+
+    # Fallback: curl handles some TLS/CDN cases better than urllib in this environment.
+    data, ctype, _headers = _fetch_image_via_curl(url, timeout=timeout)
+    try:
+        if not data:
+            return None
+        if len(data) > 4 * 1024 * 1024:
+            data = data[:4 * 1024 * 1024]
+        ctype = (ctype or "").lower()
+        ext = _sniff_image_ext(data, ctype=ctype, url=url)
+        if not ext:
+            if ctype.startswith("image/"):
+                ext = "jpg"
+            elif data[:256].lstrip().startswith((b"<html", b"<!doctype", b"<?xml")):
+                return None
+            else:
+                return None
+        return save_image(data, ext)
+    except Exception:
+        return None
+
+
+def resolve_image(src_attr, cid_map, allow_remote_fetch=True):
+    # Return (local_path_or_url, is_url) for an img src attribute.
+    s = (src_attr or "").strip()
+    if not s:
+        return None, False
+    if s.startswith("data:image/"):
+        # data:image/png;base64,....
+        try:
+            header, b64 = s.split(",", 1)
+            ext = re.search(r"data:image/([a-z0-9.+-]+)", header, re.I)
+            ext = ((ext.group(1) if ext else "jpg").lower().replace("jpeg", "jpg"))
+            if ext not in ("jpg", "png", "gif", "webp", "svg"):
+                ext = "jpg"
+            import base64
+            data = base64.b64decode(b64, validate=False)
+            return save_image(data, ext), False
+        except Exception:
+            return None, False
+    if s.startswith("cid:"):
+        cid_raw = s[4:].strip()
+        cid = cid_raw.strip("<>").strip()
+        path = cid_map.get(cid) or cid_map.get(cid.lower()) or cid_map.get(cid_raw)
+        return (path, False) if path else (None, False)
+    if s.startswith("https://") or s.startswith("http://"):
+        if allow_remote_fetch and s.startswith("https://"):
+            local = fetch_image(s)
+            if local:
+                return local, False
+        # Keep URL as fallback (widget may show it when online); cache will mark as remote.
+        return s, True
+    return None, False
+
+
+def _img_attr(tag, name):
+    _q = chr(34) + chr(39)
+    m = re.search(r"\b" + re.escape(name) + r"\s*=\s*[" + _q + r"]([^" + _q + r"]*)[" + _q + r"]", tag, re.I)
+    if m:
+        return html.unescape((m.group(1) or "")).strip()
+    m = re.search(r"\b" + re.escape(name) + r"\s*=\s*([^\s>]+)", tag, re.I)
+    return html.unescape((m.group(1) or "")).strip() if m else ""
+
+
+def _pick_img_src(tag):
+    for name in ("src", "data-src", "data-original", "data-lazy-src", "data-image", "data-url"):
+        val = _img_attr(tag, name)
+        if val and not val.lower().startswith("data:image/gif;base64,r0lgod"):  # common lazy placeholder
+            return val
+    srcset = _img_attr(tag, "srcset") or _img_attr(tag, "data-srcset")
+    if srcset:
+        # take first URL from srcset
+        first = srcset.split(",")[0].strip().split()[0].strip()
+        if first:
+            return first
+    return ""
+
+
+def _bg_urls_from_tag(tag):
+    urls = []
+    for mm in re.finditer(r"background-image\s*:\s*url\(([\"']?)([^\"')]+)\1\)", tag, re.I):
+        u = html.unescape((mm.group(2) or "").strip())
+        if u:
+            urls.append(u)
+    m2 = re.search(r"\bbackground\s*=\s*([\"'])([^\"']+)\1", tag, re.I)
+    if m2:
+        u = html.unescape((m2.group(2) or "").strip())
+        if u and u.lower().startswith(("http://", "https://", "data:", "cid:")):
+            urls.append(u)
+    # de-dup preserving order
+    out = []
+    seen = set()
+    for u in urls:
+        if u in seen:
+            continue
+        seen.add(u)
+        out.append(u)
+    return out
+
+
+def _is_hidden_tag(tag):
+    # crude but useful for email preheaders / hidden blocks
+    m = re.search(r"\bstyle\s*=\s*([\"'])(.*?)\1", tag, re.I | re.S)
+    style = (m.group(2) or "").lower() if m else ""
+    if not style:
+        return False
+    compact = style.replace(" ", "")
+    if "display:none" in compact or "visibility:hidden" in compact:
+        return True
+    if re.search(r"max-height\s*:\s*0", style) and re.search(r"overflow\s*:\s*hidden", style):
+        return True
+    if re.search(r"\bopacity\s*:\s*0(?:\.0+)?\b", style) and ("font-size:1px" in compact or "font-size:0" in compact):
+        return True
+    return False
+
+
+def group_image_markers(text, images=None):
+    # Collapse consecutive image markers separated only by whitespace into a row marker.
+    # ||IMG:1||  ||IMG:2||  ->  ||IMGR:1,2||
+    # Skip grouping for large/banner-like images so they stay on their own line.
+    if not text:
+        return text
+    img_by_idx = {}
+    for im in (images or []):
+        try:
+            img_by_idx[int(im.get("index"))] = im
+        except Exception:
+            pass
+
+    def _is_large(idx):
+        im = img_by_idx.get(idx) or {}
+        w = int(im.get("w") or 0)
+        return w >= 260
+
+    pat = re.compile(r'(?:\|\|IMG:\d+\|\|(?:\s*(?:\|\|IMG:\d+\|\|))+)' )
+    def repl(m):
+        ids = [int(x) for x in re.findall(r'\|\|IMG:(\d+)\|\|', m.group(0))]
+        if len(ids) <= 1:
+            return m.group(0)
+        out = []
+        buf = []
+        def flush():
+            nonlocal buf
+            if not buf:
+                return
+            if len(buf) == 1:
+                out.append(f"||IMG:{buf[0]}||")
+            else:
+                out.append("||IMGR:" + ",".join(str(x) for x in buf) + "||")
+            buf = []
+        for idx in ids:
+            if _is_large(idx):
+                flush()
+                out.append(f"||IMG:{idx}||")
+            else:
+                buf.append(idx)
+        flush()
+        return "\n".join(out)
+    return pat.sub(repl, text)
+
+
+def extract_images(html_source, parts, cid_map, fetch_remote=False, max_images=40):
+    # Return (text_with_placeholders, images_list).
+    # images_list: [{index, src, alt, is_url}]
+    # Placeholders in text: ||IMG:N|| and ||IMGR:1,2||
+    images = []
+    counter = [0]
+
+    def add_image(src, alt="", img_w=0, img_h=0):
+        lower_src = (src or "").lower()
+        if not src:
+            return ""
+        if img_w == 1 or img_h == 1:
+            return ""
+        if any(x in lower_src for x in ("tracking", "pixel", "open.", "/beacon", "spacer.gif", "transparent.gif")) and (img_w <= 2 or img_h <= 2 or (img_w == 0 and img_h == 0)):
+            return ""
+        if 0 < img_w < 16 or 0 < img_h < 16:
+            return ""
+        if counter[0] >= max_images:
+            return f"[🖼 {alt}]" if alt else "[🖼]"
+        path_or_url, is_url = resolve_image(src, cid_map, allow_remote_fetch=fetch_remote)
+        if not path_or_url:
+            return f"[🖼 {alt}]" if alt else ""
+        idx = counter[0]
+        counter[0] += 1
+        images.append({
+            "index": idx,
+            "src": path_or_url,
+            "alt": alt,
+            "is_url": is_url,
+            "w": img_w,
+            "h": img_h,
+        })
+        return f"||IMG:{idx}||"
+
+    def replace_img(m):
+        tag = m.group(0)
+        if _is_hidden_tag(tag):
+            return ""
+        src = _pick_img_src(tag)
+        alt = _img_attr(tag, "alt")
+        if not src:
+            return ""
+        # Parse width and height from tag attributes or inline style
+        w_m = re.search(r"\bwidth\s*=\s*[" + chr(34) + chr(39) + r"]?(\d+)", tag, re.I)
+        h_m = re.search(r"\bheight\s*=\s*[" + chr(34) + chr(39) + r"]?(\d+)", tag, re.I)
+        if not w_m:
+            w_m = re.search(r"\b(?:max-)?width\s*:\s*(\d+)px", tag, re.I)
+        if not h_m:
+            h_m = re.search(r"\b(?:max-)?height\s*:\s*(\d+)px", tag, re.I)
+        img_w = int(w_m.group(1)) if w_m else 0
+        img_h = int(h_m.group(1)) if h_m else 0
+        return add_image(src, alt=alt, img_w=img_w, img_h=img_h)
+
+    def replace_bg_tag(m):
+        tag = m.group(0)
+        if _is_hidden_tag(tag):
+            return tag
+        markers = []
+        for src in _bg_urls_from_tag(tag):
+            lower = src.lower()
+            # Decorative CSS backgrounds usually shouldn't become content images.
+            if any(x in lower for x in ("/bg", "background", "pattern")):
+                continue
+            marker = add_image(src, alt="", img_w=0, img_h=0)
+            if marker:
+                markers.append(marker)
+        if markers:
+            return " ".join(markers) + " " + tag
+        return tag
+
+    source = re.sub(r"(?is)<(script|style|head|noscript|svg)\b.*?</\1>", " ", html_source)
+    source = re.sub(r"(?is)<!--.*?-->", " ", source)
+    # Remove hidden/preheader blocks (common in newsletters).
+    hidden_block_pat = re.compile(
+        r'(?is)<(span|div|p|td|table|font)\b[^>]*style\s*=\s*(["\'])(?:(?!\2).)*?(?:display\s*:\s*none|visibility\s*:\s*hidden|max-height\s*:\s*0(?:px)?|opacity\s*:\s*0(?:\.0+)?)(?:(?!\2).)*?\2[^>]*>.*?</\1>'
+    )
+    for _ in range(3):
+        new_source = hidden_block_pat.sub(" ", source)
+        if new_source == source:
+            break
+        source = new_source
+    # Drop standalone hidden tags too.
+    source = re.sub(r'(?is)<[^>]+style\s*=\s*(["\'])(?:(?!\1).)*?(?:display\s*:\s*none|visibility\s*:\s*hidden)(?:(?!\1).)*?\1[^>]*>', " ", source)
+    source = re.sub(r"(?i)<img\b[^>]*>", replace_img, source)
+    source = re.sub(r"(?i)<(td|th|table|div|body)\b[^>]*background-image\s*:[^>]*>", replace_bg_tag, source)
+    source = re.sub(r"(?i)<br\s*/?>", "\n", source)
+    # table-aware separators: keep row/cell structure readable
+    source = re.sub(r"(?i)</(td|th)>", "\t", source)
+    source = re.sub(r"(?i)</tr>", "\n", source)
+    source = re.sub(r"(?i)</(p|div|li|h[1-6]|blockquote|section|article|header|footer|table|figure|figcaption|pre)>", "\n", source)
+    source = re.sub(r"(?i)<li\b[^>]*>", "\n• ", source)
+    source = re.sub(r"<[^>]*>", "", source)
+    text = html.unescape(source)
+    # remove zero-width/invisible junk often used in preheaders
+    text = text.replace("\u200c", "").replace("\u200b", "").replace("\ufeff", "").replace("\xa0", " ")
+    text = re.sub(r"[\u034f\u200d\u2060]+", "", text)
+    # normalize tabs/spaces around table cell separators
+    text = re.sub(r"[ \t]*\t[ \t]*", "\t", text)
+    text = re.sub(r"\t{2,}", "\t", text)
+    # Convert simple 2-column receipt rows into "label: value"
+    lines = []
+    for raw in text.split("\n"):
+        line = raw.strip()
+        if not line:
+            lines.append("")
+            continue
+        parts = [p.strip() for p in line.split("\t") if p.strip()]
+        if len(parts) == 2:
+            left, right = parts
+            # avoid turning normal sentences into key:value oddly
+            if len(left) <= 40 and len(right) <= 60:
+                line = f"{left}: {right}"
+            else:
+                line = f"{left} {right}"
+        elif len(parts) > 2:
+            line = "  ".join(parts)
+        else:
+            line = re.sub(r"[ \t]{2,}", " ", line).strip()
+        lines.append(line)
+    text = "\n".join(lines)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    lines = [ln.strip() for ln in text.split("\n")]
+    if lines and len(lines[0]) <= 140 and ("оценк" in lines[0].lower() or "preview" in lines[0].lower()) and len(lines) > 2:
+        if len(lines) > 1 and (lines[1] == "" or lines[1].startswith("||IMG")):
+            lines = lines[1:]
+    text = "\n".join(lines).strip()
+    text = group_image_markers(text, images)
+    return text, images
+
+
+def _header_text(value):
+    # himalaya may return nested header objects like {'Text': 'x'} or {'ContentType': {...}}
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (int, float, bool)):
+        return str(value)
+    if isinstance(value, dict):
+        # common shapes
+        for k in ("Text", "text", "Value", "value", "display", "Display"):
+            if k in value and isinstance(value[k], (str, int, float)):
+                return str(value[k])
+        # Content-Type like object
+        ct = value.get("ContentType") if isinstance(value.get("ContentType"), dict) else None
+        if ct:
+            ctype = str(ct.get("c_type") or "").strip()
+            sub = str(ct.get("c_subtype") or "").strip()
+            if ctype and sub:
+                return f"{ctype}/{sub}"
+            if ctype:
+                return ctype
+        # fallback: first scalar
+        for v in value.values():
+            t = _header_text(v)
+            if t:
+                return t
+        return ""
+    if isinstance(value, list):
+        for v in value:
+            t = _header_text(v)
+            if t:
+                return t
+        return ""
+    return str(value)
+
+
+def headers_get(headers, name):
+    # headers may be a dict {k: v} or a list [{name, value}, ...]
+    name_l = name.lower().replace("-", "_")
+    aliases = {name_l, name_l.replace("_", "-")}
+    # common himalaya json names
+    if name_l in ("content_id", "content-id"):
+        aliases.update({"content_id", "content-id", "contentid"})
+    if name_l in ("content_type", "content-type"):
+        aliases.update({"content_type", "content-type", "contenttype"})
+    if name_l in ("content_disposition", "content-disposition"):
+        aliases.update({"content_disposition", "content-disposition"})
+
+    if isinstance(headers, dict):
+        for k, v in headers.items():
+            kl = str(k).lower()
+            if kl in aliases or kl.replace("-", "_") in aliases:
+                return _header_text(v).strip()
+    elif isinstance(headers, list):
+        for item in headers:
+            if isinstance(item, dict):
+                k = str(item.get("name") or item.get("key") or "").lower()
+                if k in aliases or k.replace("-", "_") in aliases:
+                    return _header_text(item.get("value")).strip()
+    return ""
+
+
+def _part_bytes(part):
+    body = (part or {}).get("body") or {}
+    # himalaya JSON variants
+    for key in ("Binary", "binary", "InlineBinary", "inline_binary", "AttachmentBinary", "attachment_binary"):
+        raw = body.get(key)
+        if raw is None:
+            continue
+        if isinstance(raw, str):
+            try:
+                import base64
+                return base64.b64decode(raw, validate=False)
+            except Exception:
+                # sometimes already plain text/base64-ish oddities; ignore
+                return None
+        if isinstance(raw, list):
+            # e.g. [137,80,...]
+            try:
+                if raw and all(isinstance(x, int) for x in raw[:20]):
+                    return bytes((x & 255) for x in raw)
+            except Exception:
+                return None
+        if isinstance(raw, dict):
+            # nested shapes like {"data":[...]} or {"Bytes":[...]}
+            for k in ("data", "bytes", "Bytes", "content"):
+                v = raw.get(k)
+                if isinstance(v, str):
+                    try:
+                        import base64
+                        return base64.b64decode(v, validate=False)
+                    except Exception:
+                        pass
+                if isinstance(v, list) and v and all(isinstance(x, int) for x in v[:20]):
+                    try:
+                        return bytes((x & 255) for x in v)
+                    except Exception:
+                        pass
+    return None
+
+
+def build_cid_map(parts):
+    # Map Content-ID -> local file path for inline attachments.
+    cid_map = {}
+    for part in parts:
+        if not isinstance(part, dict):
+            continue
+        headers = part.get("headers") or {}
+        cid_raw = headers_get(headers, "content-id").strip()
+        cid = cid_raw.strip("<>").strip()
+        if not cid:
+            continue
+        data = _part_bytes(part)
+        if not data:
+            continue
+        ctype = headers_get(headers, "content-type").lower()
+        # infer ext from content-type or bytes
+        ext = _sniff_image_ext(data, ctype=ctype) or "bin"
+        # only keep image-like inline parts for cid rendering
+        if ext == "bin":
+            for t in ("png", "gif", "webp", "svg", "jpg", "jpeg"):
+                if t in ctype:
+                    ext = "jpg" if t == "jpeg" else t
+                    break
+        if ext == "bin":
+            continue
+        p = save_image(data, ext)
+        if p:
+            cid_map[cid] = p
+            cid_map[cid.lower()] = p
+            cid_map[cid_raw] = p
+            cid_map[f"<{cid}>"] = p
+    return cid_map
+
+
+def html_text(source):
+    source = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", source)
+    source = re.sub(r"(?i)<br\s*/?>", "\n", source)
+    source = re.sub(r"(?i)</(p|div|li|tr|h[1-6]|blockquote)>", "\n", source)
+    source = re.sub(r"<[^>]*>", "", source)
+    return html.unescape(source)
+
+
+def envelope(item):
+    sender = (item.get("from") or [{}])[0] or {}
+    flags = item.get("flags") or []
+    names = {f.get("iana") for f in flags if isinstance(f, dict)}
+    raw = {f.get("raw") for f in flags if isinstance(f, dict)}
+    date = item.get("date") or ""
+    return {
+        "id": str(item.get("id") or ""),
+        "subject": item.get("subject") or "",
+        "sender": sender.get("name") or sender.get("email") or "",
+        "email": sender.get("email") or "",
+        "date": date,
+        "ts": iso_time(date),
+        "unread": "seen" not in names and "\\Seen" not in raw,
+        "flagged": "flagged" in names or "\\Flagged" in raw,
+        "attach": bool(item.get("has-attachment")),
+        "size": item.get("size"),
+    }
+
+
+NET_FAILS_PATH = STATE_DIR / "net-fails.json"
+NET_FAIL_THRESHOLD = 2
+
+
+def load_net_fails():
+    try:
+        data = json.loads(NET_FAILS_PATH.read_text())
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_net_fails(data):
+    try:
+        write_private(NET_FAILS_PATH, json.dumps(data, ensure_ascii=False).encode("utf-8"))
+    except Exception:
+        pass
+
+
+def mark_net_result(account, ok, error=None):
+    data = load_net_fails()
+    rec = data.get(account) if isinstance(data.get(account), dict) else {}
+    fails = int(rec.get("fails") or 0)
+    if ok:
+        fails = 0
+        rec.pop("error", None)
+    else:
+        fails += 1
+        if error:
+            rec["error"] = str(error)[:300]
+    rec["fails"] = fails
+    rec["ts"] = int(time.time())
+    data[account] = rec
+    save_net_fails(data)
+    return fails
+
+
+def net_status(accounts_list=None):
+    data = load_net_fails()
+    names = [a.get("name") for a in (accounts_list or []) if a.get("name")]
+    if not names:
+        names = list(data.keys())
+    out = {}
+    for name in names:
+        rec = data.get(name) if isinstance(data.get(name), dict) else {}
+        fails = int(rec.get("fails") or 0)
+        out[name] = {"fails": fails, "offline": fails >= NET_FAIL_THRESHOLD, "error": rec.get("error") or ""}
+    offline = [n for n, v in out.items() if v.get("offline")]
+    return {
+        "accounts": out,
+        "offlineAccounts": offline,
+        "allOffline": bool(names) and len(offline) == len(names),
+        "anyOffline": bool(offline),
+    }
+
+
+def cache_list_put(account, folder, envs):
+    data = cache_load()
+    lists = data.setdefault("__lists__", {})
+    key = f"{account}|{(folder or 'Inbox').lower()}"
+    lists[key] = {
+        "account": account,
+        "folder": folder or "Inbox",
+        "ts": int(time.time()),
+        "envelopes": envs[:100],
+    }
+    cache_save(data)
+
+
+def cache_list_get(account, folder, limit=30):
+    data = cache_load()
+    lists = data.get("__lists__") or {}
+    key = f"{account}|{(folder or 'Inbox').lower()}"
+    rec = lists.get(key) or {}
+    envs = rec.get("envelopes") or []
+    return envs[:max(1, min(int(limit or 30), 100))], rec.get("ts")
+
+
+def status(requested):
+    name, found, error = pick_account(requested)
+    return {
+        "ok": bool(name),
+        "configured": bool(name),
+        "account": name,
+        "email": email_of(name) if name else "",
+        "accounts": found,
+        "config": display_path(SEALED if SEALED.exists() else CONFIG),
+        "exists": SEALED.exists() or CONFIG.exists(),
+        "encrypted": SEALED.exists(),
+        "net": net_status(found),
+        "error": None if name else (error or "no mail account"),
+    }
+
+
+
+
+def envelope_list_all(limit, folder):
+    found, error = accounts()
+    if not found:
+        return {"ok": False, "error": error or "no mail account", "envelopes": []}
+    limit = max(1, min(int(limit or 30), 100))
+    result = []
+    errors = []
+    for account in found:
+        name = account["name"]
+        args = ["envelope", "list", "-s", str(limit), "-a", name]
+        if folder and folder.lower() not in ("inbox", "входящие"):
+            args += ["-m", folder]
+        data, err = run(args)
+        if data is None:
+            mark_net_result(name, False, err)
+            if err:
+                errors.append(f"{name}: {err}")
+            cached, _cached_ts = cache_list_get(name, folder, limit)
+            for env in cached:
+                env = dict(env)
+                env["account"] = env.get("account") or name
+                env["stale"] = True
+                result.append(env)
+            continue
+        envs = [envelope(item) for item in data.get("envelopes") or []]
+        for env in envs:
+            env["account"] = name
+            cached = cache_get(env["id"])
+            if cached:
+                raw = (cached.get("text") or "").replace("\n", " ").strip()
+                env["preview"] = raw[:100] if raw else ""
+            else:
+                env["preview"] = ""
+        cache_list_put(name, folder, envs)
+        mark_net_result(name, True)
+        result.extend(envs)
+    result.sort(key=lambda e: e.get("ts") or 0, reverse=True)
+    net = net_status(found)
+    return {
+        "ok": len(errors) == 0,
+        "envelopes": result[:limit],
+        "error": "; ".join(errors)[:500] if errors else None,
+        "partial": bool(errors and result),
+        "cached": bool(errors and result),
+        "net": net,
+        "offline": net.get("anyOffline", False),
+        "allOffline": net.get("allOffline", False),
+    }
+
+
+def mailbox_list(requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error, "mailboxes": []}
+    data, error = run(["mailbox", "list", "-a", name], timeout=60)
+    if data is None:
+        return {"ok": False, "error": error, "mailboxes": []}
+    mailboxes = []
+    for item in data.get("mailboxes") or []:
+        if not isinstance(item, dict):
+            continue
+        mailboxes.append({
+            "name": item.get("name") or "",
+            "display": item.get("name") or "",
+            "role": item.get("role") or "",
+            "unread": item.get("unread"),
+            "total": item.get("total"),
+        })
+    return {"ok": True, "mailboxes": mailboxes, "error": None}
+
+
+def _normalize_account_name(name):
+    name = str(name or "").strip()
+    if not name:
+        return ""
+    # TOML bare key for [accounts.<name>] must be simple/safe.
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
+        return ""
+    return name
+
+
+def delete_account(name):
+    if not name:
+        return {"ok": False, "error": "no account name"}
+    text = config_text(refresh=True)
+    if not text:
+        return {"ok": False, "error": "no config"}
+    # Remove the [accounts.<name>] section and everything until the next section.
+    pat = re.compile(
+        r"\[accounts\." + re.escape(name) + r"\].*?(?=\n\[|\Z)", re.S
+    )
+    new_text = pat.sub("", text).strip()
+    if new_text:
+        seal_text(new_text)
+    else:
+        # Last account removed: delete the sealed config entirely.
+        try:
+            SEALED.unlink()
+        except OSError:
+            pass
+    return {"ok": True, "error": None}
+
+
+def rename_account(old, new):
+    old = str(old or "").strip()
+    new = _normalize_account_name(new)
+    if not old:
+        return {"ok": False, "error": "no account name"}
+    if not new:
+        return {"ok": False, "error": "invalid new name"}
+    if old == new:
+        return {"ok": True, "name": new, "renamed": False}
+    text = config_text(refresh=True)
+    if not text:
+        return {"ok": False, "error": "no config"}
+
+    old_pat = re.compile(r"(?m)^\[accounts\." + re.escape(old) + r"\](?=\s*$)")
+    new_pat = re.compile(r"(?m)^\[accounts\." + re.escape(new) + r"\](?=\s*$)")
+    if not old_pat.search(text):
+        # stale UI / double tap: already renamed
+        if new_pat.search(text):
+            return {"ok": True, "name": new, "old": old, "renamed": False}
+        return {"ok": False, "error": "account not found"}
+    if new_pat.search(text):
+        return {"ok": False, "error": "account name already exists"}
+
+    # Rename section header and any nested tables under it.
+    new_text = re.sub(
+        r"(?m)^(\[accounts\.)" + re.escape(old) + r"((?:\.[^\]]+)?)\](\s*)$",
+        r"\1" + new.replace("\\", "\\\\") + r"\2]\3",
+        text,
+    )
+    if new_text == text:
+        return {"ok": False, "error": "account not found"}
+    seal_text(new_text)
+
+    # Migrate net-fail counters.
+    nf = load_net_fails()
+    if isinstance(nf, dict) and old in nf and new not in nf:
+        nf[new] = nf.pop(old)
+        save_net_fails(nf)
+    elif isinstance(nf, dict) and old in nf and new in nf:
+        # keep newer? just drop old
+        nf.pop(old, None)
+        save_net_fails(nf)
+
+    # Migrate cached list snapshots keyed by "account|folder".
+    data = cache_load()
+    lists = data.get("__lists__")
+    if isinstance(lists, dict):
+        changed = False
+        new_lists = {}
+        for k, v in lists.items():
+            if isinstance(k, str) and k.startswith(old + "|"):
+                nk = new + k[len(old):]
+                if isinstance(v, dict):
+                    v = dict(v)
+                    v["account"] = new
+                if nk not in new_lists:
+                    new_lists[nk] = v
+                changed = True
+            else:
+                if isinstance(v, dict) and v.get("account") == old:
+                    v = dict(v); v["account"] = new; changed = True
+                new_lists[k] = v
+        if changed:
+            data["__lists__"] = new_lists
+            cache_save(data)
+
+    return {"ok": True, "name": new, "old": old, "renamed": True}
+
+def envelope_list(filter_name, limit, requested, folder=""):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error, "envelopes": []}
+    limit = max(1, min(int(limit or 30), 100))
+    folder_args = ["-m", folder] if folder and folder.lower() not in ("inbox", "входящие") else []
+    if filter_name == "unread":
+        args = [
+            "envelope", "search", "-s", str(limit), "-a", name, *folder_args, "not flag seen",
+        ]
+    else:
+        args = [
+            "envelope", "list", "-s", str(limit), "-a", name, *folder_args,
+        ]
+    data, error = run(args)
+    if data is None:
+        mark_net_result(name, False, error)
+        cached, cached_ts = cache_list_get(name, folder, limit)
+        if cached:
+            return {
+                "ok": True,
+                "envelopes": cached,
+                "error": error,
+                "cached": True,
+                "stale": True,
+                "cachedAt": cached_ts,
+            }
+        return {"ok": False, "error": error, "envelopes": [], "cached": False}
+    envs = [envelope(item) for item in data.get("envelopes") or []]
+    # Cache only normal inbox/list view (not unread-only search) so fallback is predictable.
+    if filter_name != "unread":
+        cache_list_put(name, folder, envs)
+    mark_net_result(name, True)
+    return {
+        "ok": True,
+        "envelopes": envs,
+        "error": None,
+        "cached": False,
+    }
+
+
+def count(requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error, "unread": None, "total": None}
+    data, error = run(["mailbox", "list", "--counts", "-a", name], timeout=150)
+    if data is not None:
+        for item in data.get("mailboxes") or []:
+            role = str(item.get("role") or "").lower()
+            label = str(item.get("name") or "").lower()
+            if role == "inbox" or label in ("inbox", "входящие"):
+                if item.get("unread") is not None:
+                    mark_net_result(name, True)
+                    return {
+                        "ok": True,
+                        "unread": item.get("unread"),
+                        "total": item.get("total"),
+                        "exact": True,
+                        "error": None,
+                    }
+                break
+    # Maildir and some backends have no counts: count recent unread instead.
+    data, error = run(
+        ["envelope", "search", "-s", "101", "-a", name,
+         "not flag seen"],
+        timeout=150,
+    )
+    if data is None:
+        mark_net_result(name, False, error)
+        return {"ok": False, "error": error, "unread": None, "total": None}
+    mark_net_result(name, True)
+    found = len(data.get("envelopes") or [])
+    return {
+        "ok": True,
+        "unread": found if found < 101 else 100,
+        "total": None,
+        "exact": False,
+        "error": None,
+    }
+
+
+
+MSG_CACHE_DEFAULT = 5
+
+
+
+def cache_prefetch(limit_per_account=None, folder=""):
+    # Silently cache the newest N messages for every account.
+    if limit_per_account is None:
+        limit_per_account = MSG_CACHE_DEFAULT
+    limit_per_account = max(1, min(int(limit_per_account), 50))
+    found, _err = accounts()
+    cached_now = 0
+    errors = []
+    for acc in found:
+        name = acc["name"]
+        folder_args = ["-m", folder] if folder and folder.lower() not in ("inbox", "входящие") else []
+        data, err = run(["envelope", "list", "-s", str(limit_per_account), "-a", name, *folder_args])
+        if data is None:
+            errors.append(f"{name}: {err}")
+            continue
+        for item in (data.get("envelopes") or [])[:limit_per_account]:
+            mid = str(item.get("id") or "")
+            if not mid:
+                continue
+            if cache_get(mid):
+                continue  # already cached
+            msg_data, err = run(["message", "read", mid, "-a", name])
+            if msg_data is None:
+                continue
+            parts = msg_data.get("parts") or []
+            cid_map = build_cid_map(parts)
+            text = ""
+            images = []
+            plain_text = ""
+            html_text_value = ""
+            html_images = []
+            for index in msg_data.get("text_body") or []:
+                if isinstance(index, int) and 0 <= index < len(parts):
+                    body = (parts[index] or {}).get("body") or {}
+                    if body.get("Text") is not None:
+                        plain_text = str(body["Text"])
+                        break
+            if not plain_text:
+                for part in parts:
+                    body = (part or {}).get("body") or {}
+                    if body.get("Text"):
+                        plain_text = str(body["Text"])
+                        break
+            for index in msg_data.get("html_body") or []:
+                if isinstance(index, int) and 0 <= index < len(parts):
+                    body = (parts[index] or {}).get("body") or {}
+                    if body.get("Html") is not None:
+                        html_text_value, html_images = extract_images(str(body["Html"]), parts, cid_map, fetch_remote=False)
+                        break
+            if not html_text_value and not html_images:
+                for part in parts:
+                    body = (part or {}).get("body") or {}
+                    if body.get("Html") and not html_text_value:
+                        html_text_value, html_images = extract_images(str(body["Html"]), parts, cid_map, fetch_remote=False)
+                        break
+            if html_images:
+                text = html_text_value or plain_text
+                images = html_images
+            elif plain_text:
+                text = plain_text
+                images = []
+            else:
+                text = html_text_value
+                images = html_images
+            cache_put(mid, compact(text) or "…", images, limit=limit_per_account * len(found))
+            cached_now += 1
+    return {"ok": True, "cached": cached_now, "errors": errors}
+
+def cache_load():
+    # Returns dict {mid: {text, images_stripped, ts}} decrypted from age
+    if not MSG_CACHE.exists():
+        return {}
+    try:
+        raw = decrypt_bytes(MSG_CACHE.read_bytes()).decode("utf-8")
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def cache_save(data):
+    try:
+        raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        write_private(MSG_CACHE, encrypt_bytes(raw))
+    except Exception:
+        pass
+
+
+def cache_put(mid, text, images, limit=None, attachments=None):
+    # Store text; keep local cached image paths, but never remote URLs (privacy).
+    if limit is None:
+        limit = MSG_CACHE_DEFAULT
+    limit = max(1, min(int(limit), 50))
+    data = cache_load()
+    images_meta = []
+    for i in images:
+        meta = {"index": i.get("index", 0), "alt": i.get("alt", ""), "w": i.get("w", 0)}
+        src = i.get("src")
+        is_url = bool(i.get("is_url"))
+        # Keep only local files under our cache dir.
+        if src and not is_url:
+            try:
+                p = str(src)
+                if p.startswith(str(IMG_DIR)):
+                    meta["src"] = p
+            except Exception:
+                pass
+        elif is_url:
+            meta["remote"] = True
+        images_meta.append(meta)
+    rec = {"text": text, "images": images_meta, "ts": int(time.time())}
+    if isinstance(attachments, list):
+        atts_meta = []
+        for a in attachments:
+            if not isinstance(a, dict):
+                continue
+            atts_meta.append({
+                "id": str(a.get("id") or ""),
+                "filename": a.get("filename") or a.get("name") or "",
+                "mime": a.get("mime") or "",
+                "size": a.get("size"),
+                "inline": bool(a.get("inline")),
+            })
+        rec["attachments"] = atts_meta
+    data[mid] = rec
+    # Keep only the newest `limit` entries
+    if len(data) > limit:
+        sorted_keys = sorted(data, key=lambda k: data[k].get("ts", 0), reverse=True)
+        data = {k: data[k] for k in sorted_keys[:limit]}
+    cache_save(data)
+
+
+def cache_get(mid):
+    data = cache_load()
+    return data.get(mid)
+
+
+def cache_clear():
+    try:
+        MSG_CACHE.unlink(missing_ok=True)
+    except Exception:
+        pass
+    # Also clear image files
+    try:
+        import shutil
+        if IMG_DIR.exists():
+            shutil.rmtree(IMG_DIR, ignore_errors=True)
+        IMG_DIR.mkdir(parents=True, exist_ok=True)
+        os.chmod(IMG_DIR, 0o700)
+        rd = get_img_runtime_dir()
+        if rd.exists() and str(rd) != str(IMG_DIR):
+            shutil.rmtree(rd, ignore_errors=True)
+    except Exception:
+        pass
+    return {"ok": True, "cleared": True}
+
+
+def cache_info():
+    data = cache_load()
+    img_count = len(list(IMG_DIR.glob("*"))) if IMG_DIR.exists() else 0
+    img_size = sum(f.stat().st_size for f in IMG_DIR.glob("*") if f.is_file()) if IMG_DIR.exists() else 0
+    rd = get_img_runtime_dir()
+    rt_count = len(list(rd.glob("*"))) if rd.exists() else 0
+    return {
+        "ok": True,
+        "entries": len(data),
+        "img_files": img_count,
+        "img_kb": img_size // 1024,
+        "img_runtime_files": rt_count,
+    }
+
+def _mark_seen_async(mid, account):
+    # Best-effort: don't slow down cached reads.
+    try:
+        text = config_text()
+        if not text:
+            return
+        fd, name = tempfile.mkstemp(prefix="owl-mail-seen-", suffix=".toml", dir=str(temp_dir() or CACHE_DIR))
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(text.encode("utf-8"))
+        cmd = (
+            f"{shlex.quote(HIMALAYA)} -c {shlex.quote(name)} flag add --flag seen -a {shlex.quote(account)} {shlex.quote(mid)} "
+            f">/dev/null 2>&1; rm -f {shlex.quote(name)}"
+        )
+        subprocess.Popen(
+            ["sh", "-c", cmd],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except Exception:
+        try:
+            if 'name' in locals():
+                remove_private(name)
+        except Exception:
+            pass
+
+
+def _cached_images_for_return(cached):
+    imgs = []
+    for i in (cached.get("images") or []):
+        if not isinstance(i, dict):
+            continue
+        src = i.get("src")
+        local = runtime_image_path(src) if src else None
+        if local and os.path.exists(str(local)):
+            imgs.append({"index": i.get("index", 0), "alt": i.get("alt", ""), "w": i.get("w", 0), "src": str(local), "is_url": False})
+        else:
+            # No local cached image available; keep alt/placeholder metadata.
+            imgs.append({"index": i.get("index", 0), "alt": i.get("alt", ""), "w": i.get("w", 0), "missing": True, "remote": bool(i.get("remote"))})
+    return imgs
+
+
+def _spawn_bg_refresh(mid, account, limit=None, allow_remote_images=False):
+    try:
+        args = [sys.executable, str(HELPER), "read", str(mid), "--account", str(account), "--refresh", "1", "--bg", "1"]
+        if limit is not None:
+            args += ["--cache-limit", str(limit)]
+        args += ["--remote-images", "1" if allow_remote_images else "0"]
+        subprocess.Popen(
+            args,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except Exception:
+        pass
+
+
+def read_message(mid, requested, limit=None, refresh=False, bg=False, allow_remote_images=False):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error, "text": "", "images": [], "cached": False}
+
+    cached = cache_get(mid)
+    if cached and not refresh:
+        imgs = _cached_images_for_return(cached)
+        missing_remote = any((i.get("missing") or i.get("remote")) for i in imgs)
+        # Show cache immediately. If images are missing and this is an interactive read,
+        # refresh in background so next open has local images. Message body won't change.
+        if missing_remote and not bg and allow_remote_images:
+            last = int(cached.get("img_fetch_ts") or 0)
+            if time.time() - last > 300:
+                cached["img_fetch_ts"] = int(time.time())
+                data = cache_load()
+                data[mid] = cached
+                cache_save(data)
+                _spawn_bg_refresh(mid, name, limit=limit, allow_remote_images=True)
+        _mark_seen_async(mid, name)
+        atts = cached.get("attachments") if isinstance(cached.get("attachments"), list) else None
+        out = {"ok": True, "text": cached.get("text") or "", "images": imgs, "cached": True, "error": None}
+        if atts is not None:
+            out["attachments"] = atts
+        return out
+
+    data, error = run(
+        ["message", "read", mid, "--seen", "-a", name]
+    )
+    if data is None:
+        # Try cache on failure
+        if cached:
+            out = {"ok": True, "text": cached.get("text") or "", "images": _cached_images_for_return(cached), "cached": True, "error": error}
+            if isinstance(cached.get("attachments"), list):
+                out["attachments"] = cached.get("attachments")
+            return out
+        return {"ok": False, "error": error, "text": "", "images": [], "attachments": [], "cached": False}
+    parts = data.get("parts") or []
+    cid_map = build_cid_map(parts)
+    text = ""
+    images = []
+    plain_text = ""
+    html_text_value = ""
+    html_images = []
+    # Collect plain text
+    for index in data.get("text_body") or []:
+        if isinstance(index, int) and 0 <= index < len(parts):
+            body = (parts[index] or {}).get("body") or {}
+            if body.get("Text") is not None:
+                plain_text = str(body["Text"])
+                break
+    if not plain_text:
+        for part in parts:
+            body = (part or {}).get("body") or {}
+            if body.get("Text"):
+                plain_text = str(body["Text"])
+                break
+    # Collect HTML (for images/rich content)
+    for index in data.get("html_body") or []:
+        if isinstance(index, int) and 0 <= index < len(parts):
+            body = (parts[index] or {}).get("body") or {}
+            if body.get("Html") is not None:
+                html_text_value, html_images = extract_images(
+                    str(body["Html"]), parts, cid_map, fetch_remote=allow_remote_images
+                )
+                break
+    if not html_text_value and not html_images:
+        for part in parts:
+            body = (part or {}).get("body") or {}
+            if body.get("Html") and not html_text_value:
+                html_text_value, html_images = extract_images(
+                    str(body["Html"]), parts, cid_map, fetch_remote=allow_remote_images, max_images=40
+                )
+                break
+
+    # Prefer HTML when it contains images (newsletters) or when plain text is missing.
+    if html_images:
+        text = html_text_value or plain_text
+        images = html_images
+    elif plain_text:
+        text = plain_text
+        images = []
+    else:
+        text = html_text_value
+        images = html_images
+    text = compact(text) or "…"
+    atts = list_attachments(mid, requested)
+    attachments = atts.get("attachments") if atts.get("ok") else []
+    cache_put(mid, text, images, limit=limit, attachments=attachments)
+    mark_net_result(name, True)
+    display_images = []
+    for im in images:
+        if not isinstance(im, dict):
+            continue
+        dim = dict(im)
+        src = dim.get("src")
+        if src and not dim.get("is_url"):
+            local = runtime_image_path(src)
+            if local:
+                dim["src"] = local
+        display_images.append(dim)
+    return {"ok": True, "text": text, "images": display_images, "attachments": attachments, "cached": False, "error": None}
+
+
+def set_read(mid, unread, requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error}
+    action = "remove" if unread else "add"
+    ok, error = run_action(
+        ["flag", action, "--flag", "seen", "-a", name, mid]
+    )
+    return {"ok": ok, "error": error}
+
+
+def body_file(body):
+    return write_temp(str(body or "").encode("utf-8"), suffix=".txt")
+
+
+def reply(mid, body, requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error}
+    path = body_file(body)
+    ok, error = run_action(
+        ["message", "reply", mid, "--body-file", path, "--send",
+         "-a", name]
+    )
+    return {"ok": ok, "error": error}
+
+
+def send(to, subject, body, requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error}
+    path = body_file(body)
+    ok, error = run_action(
+        ["message", "compose", "-t", to, "-s", subject, "--body-file", path,
+         "--send", "-a", name]
+    )
+    return {"ok": ok, "error": error}
+
+
+def delete(mid, requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error}
+    ok, error = run_action(["message", "delete", "-a", name, mid])
+    if ok:
+        return {"ok": True, "error": None}
+
+    # Fallback for accounts/backends where himalaya can't auto-resolve trash.
+    err = str(error or "")
+    if "trash mailbox" in err.lower() or "cannot determine the trash mailbox" in err.lower():
+        cfg = read_config()
+        acct = ((cfg.get("accounts") or {}).get(name) or {}) if isinstance(cfg, dict) else {}
+        aliases = (acct.get("mailbox") or {}).get("alias") or {}
+        trash_alias = aliases.get("trash") if isinstance(aliases, dict) else None
+        candidates = [trash_alias] if trash_alias else []
+        # common names
+        candidates += ["Trash", "[Gmail]/Корзина", "[Gmail]/Trash", "Удаленные", "Deleted Items"]
+        # role-based fallback
+        data, _ = run(["mailbox", "list", "-a", name], timeout=60)
+        if isinstance(data, dict):
+            for m in (data.get("mailboxes") or []):
+                if not isinstance(m, dict):
+                    continue
+                role = str(m.get("role") or "").lower()
+                nm = str(m.get("name") or "")
+                if role == "trash" and nm:
+                    candidates.insert(0, nm)
+        seen = set()
+        for dest in candidates:
+            if not dest or not isinstance(dest, str):
+                continue
+            k = dest.lower()
+            if k in seen:
+                continue
+            seen.add(k)
+            ok2, err2 = run_action(["message", "move", "-a", name, "--to", dest, str(mid)], timeout=120)
+            if ok2:
+                return {"ok": True, "error": None, "movedTo": dest}
+        return {"ok": False, "error": err or "delete failed"}
+    return {"ok": ok, "error": error}
+
+
+def list_attachments(mid, requested):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error, "attachments": []}
+    data, error = run(["attachment", "list", "-a", name, str(mid)], timeout=60)
+    if data is None:
+        return {"ok": False, "error": error, "attachments": []}
+    items = []
+    for a in (data.get("attachments") or []):
+        if not isinstance(a, dict):
+            continue
+        items.append({
+            "id": str(a.get("id") or ""),
+            "filename": a.get("filename") or a.get("name") or f"attachment-{a.get('id') or ''}",
+            "mime": a.get("mime") or a.get("content_type") or "",
+            "size": a.get("size"),
+            "inline": bool(a.get("inline")),
+        })
+    return {"ok": True, "attachments": items, "error": None}
+
+
+def _safe_filename(name, fallback="attachment.bin"):
+    name = str(name or "").strip().replace("\x00", "")
+    name = os.path.basename(name.replace("\\", "/"))
+    name = re.sub(r"[^A-Za-z0-9._ ()\[\]-]+", "_", name).strip(" .")
+    if not name:
+        name = fallback
+    return name[:180]
+
+
+def download_attachment(mid, att_id, requested, filename_hint=""):
+    name, _found, error = pick_account(requested)
+    if not name:
+        return {"ok": False, "error": error}
+
+    candidates = [Path("/sdcard/Download"), HOME / "Downloads", CACHE_DIR / "downloads"]
+    dest_dir = None
+    for d in candidates:
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            if os.access(str(d), os.W_OK):
+                dest_dir = d
+                break
+        except Exception:
+            continue
+    if dest_dir is None:
+        return {"ok": False, "error": "no writable download directory"}
+
+    filename = _safe_filename(filename_hint) if filename_hint else ""
+    if not filename or filename == "attachment.bin":
+        lst = list_attachments(mid, requested)
+        if lst.get("ok"):
+            for a in lst.get("attachments") or []:
+                if str(a.get("id")) == str(att_id):
+                    filename = _safe_filename(a.get("filename") or filename_hint or f"attachment-{att_id}")
+                    break
+    if not filename:
+        filename = _safe_filename(f"attachment-{att_id}")
+
+    out = dest_dir / filename
+    if out.exists():
+        stem = out.stem
+        suf = out.suffix
+        for i in range(1, 1000):
+            cand = dest_dir / f"{stem}-{i}{suf}"
+            if not cand.exists():
+                out = cand
+                break
+
+    data, err = run([
+        "attachment", "download", "-a", name, str(mid), str(att_id), "-d", str(out.parent)
+    ], timeout=180)
+    if data is None:
+        # fallback to action for non-json cases
+        ok2, err2 = run_action([
+            "attachment", "download", "-a", name, str(mid), str(att_id), "-d", str(out.parent)
+        ], timeout=180)
+        if not ok2:
+            return {"ok": False, "error": err2 or err or "download failed"}
+
+    # Try to determine saved path from JSON result
+    chosen = None
+    if isinstance(data, dict):
+        atts = data.get("attachments") or []
+        for a in atts:
+            if not isinstance(a, dict):
+                continue
+            p = a.get("path") or a.get("filepath")
+            if p and os.path.exists(str(p)):
+                chosen = Path(str(p))
+                break
+        if chosen is None:
+            p = data.get("path") or data.get("filepath")
+            if p and os.path.exists(str(p)):
+                chosen = Path(str(p))
+
+    expected = dest_dir / filename
+    if chosen is None and expected.exists():
+        chosen = expected
+    if chosen is None:
+        lst = list_attachments(mid, requested)
+        names = []
+        if lst.get("ok"):
+            for a in lst.get("attachments") or []:
+                if str(a.get("id")) == str(att_id):
+                    names.append(_safe_filename(a.get("filename") or ""))
+        for n in names:
+            p = dest_dir / n
+            if p.exists():
+                chosen = p
+                break
+    if chosen is None:
+        files = [p for p in dest_dir.iterdir() if p.is_file()]
+        files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+        for p in files:
+            if p.suffix != ".tmp":
+                chosen = p
+                break
+    if chosen is None:
+        return {"ok": False, "error": "downloaded but file not found"}
+
+    final_path = chosen
+    if chosen.name != out.name and not out.exists():
+        try:
+            chosen.rename(out)
+            final_path = out
+        except Exception:
+            final_path = chosen
+
+    return {"ok": True, "path": str(final_path), "name": final_path.name, "dir": str(final_path.parent)}
+
+
+# ------------------------------------------------------------- terminal
+
+
+class Talk:
+    def __init__(self, lang):
+        self.ru = str(lang or "").lower().startswith("ru")
+        self.lang = str(lang or "").lower()
+
+    def __call__(self, ru, en):
+        return ru if self.ru else en
+
+    def line(self, text=""):
+        print(text)
+        sys.stdout.flush()
+
+    def ask(self, label, default=""):
+        suffix = f" [{default}]" if default else ""
+        while True:
+            try:
+                value = input(f"{label}{suffix}: ").strip()
+            except EOFError:
+                raise KeyboardInterrupt
+            value = value or default
+            if value:
+                return value
+            self.line(self("Нужно что-то ввести.", "Please enter a value."))
+
+    def optional(self, label, default=""):
+        suffix = f" [{default}]" if default else ""
+        try:
+            return input(f"{label}{suffix}: ").strip() or default
+        except EOFError:
+            raise KeyboardInterrupt
+
+    def secret(self, label):
+        while True:
+            try:
+                value = getpass.getpass(f"{label}: ")
+            except EOFError:
+                raise KeyboardInterrupt
+            if value:
+                return value
+            self.line(self("Пароль не может быть пустым.", "The password cannot be empty."))
+
+    def yes(self, label, default=True):
+        hint = self("Д/n", "Y/n") if default else self("д/N", "y/N")
+        value = self.optional(f"{label} [{hint}]").lower()
+        if not value:
+            return default
+        return value in ("y", "yes", "д", "да")
+
+    def number(self, label, default):
+        while True:
+            value = self.ask(label, str(default))
+            try:
+                return int(value)
+            except ValueError:
+                self.line(self("Нужно число.", "Please enter a number."))
+
+
+def valid_email(value):
+    return bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value or ""))
+
+
+def provider_of(email):
+    domain = email.rsplit("@", 1)[-1].lower()
+    microsoft = {
+        "outlook.com", "outlook.ru", "hotmail.com", "hotmail.ru", "live.com",
+        "live.ru", "msn.com", "office365.com", "outlook.office365.com",
+        "onmicrosoft.com",
+    }
+    prefixes = ("outlook.", "hotmail.", "live.", "msn.")
+    if (
+        domain in microsoft
+        or domain.endswith(".onmicrosoft.com")
+        or domain.startswith(prefixes)
+    ):
+        return "microsoft"
+    if domain in ("gmail.com", "googlemail.com"):
+        return "google"
+    return "imap"
+
+
+_LAST_CONFIG_TEXT = None
+
+PRESETS = {
+    "gmail.com": ("imap.gmail.com", 993, "ssl", "smtp.gmail.com", 465, "ssl"),
+    "googlemail.com": ("imap.gmail.com", 993, "ssl", "smtp.gmail.com", 465, "ssl"),
+    "outlook.com": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "outlook.ru": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "hotmail.com": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "hotmail.ru": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "live.com": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "live.ru": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "msn.com": ("outlook.office365.com", 993, "ssl", "smtp.office365.com", 587, "starttls"),
+    "yahoo.com": ("imap.mail.yahoo.com", 993, "ssl", "smtp.mail.yahoo.com", 465, "ssl"),
+    "icloud.com": ("imap.mail.me.com", 993, "ssl", "smtp.mail.me.com", 587, "starttls"),
+    "me.com": ("imap.mail.me.com", 993, "ssl", "smtp.mail.me.com", 587, "starttls"),
+    "mac.com": ("imap.mail.me.com", 993, "ssl", "smtp.mail.me.com", 587, "starttls"),
+    "gmx.net": ("imap.gmx.net", 993, "ssl", "smtp.gmx.net", 587, "starttls"),
+    "gmx.de": ("imap.gmx.net", 993, "ssl", "smtp.gmx.net", 587, "starttls"),
+    "gmx.com": ("imap.gmx.com", 993, "ssl", "smtp.gmx.com", 587, "starttls"),
+    "yandex.ru": ("imap.yandex.ru", 993, "ssl", "smtp.yandex.ru", 465, "ssl"),
+    "yandex.com": ("imap.yandex.com", 993, "ssl", "smtp.yandex.com", 465, "ssl"),
+    "ya.ru": ("imap.yandex.ru", 993, "ssl", "smtp.yandex.ru", 465, "ssl"),
+    "mail.ru": ("imap.mail.ru", 993, "ssl", "smtp.mail.ru", 465, "ssl"),
+    "inbox.ru": ("imap.mail.ru", 993, "ssl", "smtp.mail.ru", 465, "ssl"),
+    "list.ru": ("imap.mail.ru", 993, "ssl", "smtp.mail.ru", 465, "ssl"),
+    "bk.ru": ("imap.mail.ru", 993, "ssl", "smtp.mail.ru", 465, "ssl"),
+    "rambler.ru": ("imap.rambler.ru", 993, "ssl", "smtp.rambler.ru", 465, "ssl"),
+    "fastmail.com": ("imap.fastmail.com", 993, "ssl", "smtp.fastmail.com", 465, "ssl"),
+    "fastmail.fm": ("imap.fastmail.com", 993, "ssl", "smtp.fastmail.com", 465, "ssl"),
+    "qq.com": ("imap.qq.com", 993, "ssl", "smtp.qq.com", 465, "ssl"),
+    "163.com": ("imap.163.com", 993, "ssl", "smtp.163.com", 465, "ssl"),
+    "126.com": ("imap.126.com", 993, "ssl", "smtp.126.com", 465, "ssl"),
+}
+
+
+def preset_for(email):
+    domain = email.rsplit("@", 1)[-1].lower()
+    return PRESETS.get(
+        domain,
+        (f"imap.{domain}", 993, "ssl", f"smtp.{domain}", 465, "ssl"),
+    )
+
+
+def default_account_name(email, existing=None):
+    existing = set(existing or [])
+    domain = (email.rsplit("@", 1)[-1] if "@" in (email or "") else "").lower()
+    local = re.sub(r"[^a-z0-9_-]+", "-", (email or "").split("@")[0].lower()).strip("-") or "mail"
+    base = local
+    # Avoid collisions like info@gmail.com vs info@yahoo.com.
+    if base in existing and domain:
+        dom = re.sub(r"[^a-z0-9_-]+", "-", domain.split(".")[0]).strip("-")
+        if dom:
+            base = f"{local}-{dom}"
+    name = base
+    i = 2
+    while name in existing:
+        name = f"{base}-{i}"
+        i += 1
+    return name
+
+
+def existing_summary():
+    config = read_config()
+    accounts = config.get("accounts") or {}
+    rows = []
+    for name, account in accounts.items():
+        if isinstance(account, dict):
+            rows.append((str(name), str(account.get("email") or account.get("from") or "")))
+    return rows
+
+
+# --------------------------------------------------------------- Microsoft
+
+
+def find_ortie():
+    if ORTIE_LOCAL.exists() and os.access(ORTIE_LOCAL, os.X_OK):
+        return str(ORTIE_LOCAL)
+    return shutil.which("ortie")
+
+
+def download_ortie(talk):
+    machine = platform.machine().lower()
+    targets = {
+        "aarch64": "aarch64-linux",
+        "arm64": "aarch64-linux",
+        "x86_64": "x86_64-linux",
+        "amd64": "x86_64-linux",
+        "armv7l": "armv7l-linux",
+        "armv6l": "armv6l-linux",
+    }
+    target = targets.get(machine)
+    if not target:
+        raise RuntimeError(talk(
+            f"Архитектура {machine} не поддерживается для Ortie.",
+            f"Ortie has no build for {machine}.",
+        ))
+    url = (
+        "https://github.com/pimalaya/ortie/releases/download/"
+        f"v{ORTIE_VERSION}/ortie.{target}.tgz"
+    )
+    talk.line(talk(f"Скачиваю {url}", f"Downloading {url}"))
+    folder = Path(tempfile.mkdtemp(prefix="owl-ortie-"))
+    tgz = folder / "ortie.tgz"
+    try:
+        with urllib.request.urlopen(url, timeout=90) as response:
+            data = response.read()
+        tgz.write_bytes(data)
+        expected = ORTIE_SHA256.get(target)
+        if not expected:
+            raise RuntimeError(talk(
+                "Для этой сборки нет закреплённой контрольной суммы.",
+                "No pinned checksum is available for this build.",
+            ))
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != expected:
+            raise RuntimeError(talk(
+                "Скачанный файл не совпал по контрольной сумме.",
+                "The downloaded file failed its checksum.",
+            ))
+        with tarfile.open(tgz) as archive:
+            member = archive.getmember("ortie")
+            binary = archive.extractfile(member)
+            if binary is None:
+                raise RuntimeError("ortie is missing from the archive")
+            payload = binary.read()
+        ORTIE_LOCAL.parent.mkdir(parents=True, exist_ok=True)
+        tmp = ORTIE_LOCAL.with_name("ortie.tmp")
+        tmp.write_bytes(payload)
+        os.chmod(tmp, 0o755)
+        os.replace(tmp, ORTIE_LOCAL)
+        return str(ORTIE_LOCAL)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def ortie_config_text():
+    reader = (
+        shlex.quote(sys.executable)
+        + " "
+        + shlex.quote(str(HELPER))
+        + " vault-get msgraph"
+    )
+    writer = (
+        shlex.quote(sys.executable)
+        + " "
+        + shlex.quote(str(HELPER))
+        + " vault-put msgraph"
+    )
+    lines = [
+        "[accounts.msgraph]",
+        "default = true",
+        'client-id = "ba9b19e1-973e-4d7c-aed9-848bd2fee385"',
+        'grant = "device"',
+        'endpoints.authorization = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"',
+        'endpoints.device-authorization = "https://login.microsoftonline.com/common/oauth2/v2.0/devicecode"',
+        'endpoints.token = "https://login.microsoftonline.com/common/oauth2/v2.0/token"',
+        "scopes = [",
+        '  "offline_access",',
+        '  "https://graph.microsoft.com/Mail.ReadWrite",',
+        '  "https://graph.microsoft.com/Mail.Send",',
+        "]",
+        "storage.read.command = " + toml_str(reader),
+        "storage.write.command = " + toml_str(writer),
+        "",
+    ]
+    ensure_dirs()
+    write_private(ORTIE_CFG, "\n".join(lines).encode("utf-8"))
+
+
+def ortie_run(binary, args, timeout=120):
+    return subprocess.run(
+        [binary, "-c", str(ORTIE_CFG), "-a", "msgraph", *args],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+
+
+def microsoft_config_text(account, email, display_name, ortie, default=True):
+    lines = [
+        f"[accounts.{account}]",
+        "default = " + ("true" if default else "false"),
+        "email = " + toml_str(email),
+    ]
+    if display_name:
+        lines.append("display-name = " + toml_str(display_name))
+    lines += [
+        'msgraph.user-id = "me"',
+        "msgraph.auth.token.command = [",
+        "  " + toml_str(ortie) + ",",
+        '  "-c",',
+        "  " + toml_str(str(ORTIE_CFG)) + ",",
+        '  "-a",',
+        '  "msgraph",',
+        '  "token",',
+        '  "show",',
+        "]",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def connect_microsoft(talk, email):
+    ortie = find_ortie()
+    if not ortie:
+        talk.line()
+        talk.line(talk(
+            "Для входа через API Microsoft нужен помощник Ortie:",
+            "Microsoft API sign-in needs the Ortie helper:",
+        ))
+        talk.line(talk(
+            "  https://github.com/pimalaya/ortie  (открытый исходный код)",
+            "  https://github.com/pimalaya/ortie  (open source)",
+        ))
+        talk.line(talk(
+            "Он получает токен от Microsoft и сам его обновляет.",
+            "It gets a Microsoft token and refreshes it for you.",
+        ))
+        if not talk.yes(talk(
+            "Скачать и установить Ortie сейчас?", "Download and install Ortie now?"
+        )):
+            talk.line(talk(
+                "Без Ortie вход через API Microsoft невозможен.",
+                "Microsoft API sign-in cannot work without Ortie.",
+            ))
+            return False, "ortie is not installed"
+        try:
+            ortie = download_ortie(talk)
+        except Exception as exc:
+            talk.line(talk("Не удалось установить Ortie: ", "Could not install Ortie: ")
+                      + str(exc))
+            return False, "ortie install failed"
+        talk.line(talk("Ortie установлен.", "Ortie is installed."))
+
+    ortie_config_text()
+    try:
+        proc = ortie_run(ortie, ["auth", "get", "--json"], timeout=90)
+    except subprocess.TimeoutExpired:
+        return False, "Microsoft did not answer"
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()[:1200]
+        talk.line(talk("Microsoft не выдал код входа.", "Microsoft did not issue a sign-in code."))
+        talk.line(detail)
+        return False, detail
+
+    payload = None
+    for line in reversed((proc.stdout or "").splitlines()):
+        try:
+            payload = json.loads(line)
+            break
+        except ValueError:
+            continue
+    if not isinstance(payload, dict) or not payload.get("userCode"):
+        talk.line(talk("Не понял ответ Microsoft.", "Could not read Microsoft's answer."))
+        talk.line((proc.stdout or "")[:1200])
+        return False, "bad device code answer"
+
+    code = str(payload.get("userCode") or "")
+    uri = str(payload.get("verificationUri") or "https://microsoft.com/devicelogin")
+    complete = payload.get("verificationUriComplete") or uri
+    lifetime = int(payload.get("expiresIn") or 900)
+
+    talk.line()
+    talk.line("=" * 46)
+    talk.line(talk("ВХОД ЧЕРЕЗ API MICROSOFT (OAuth)", "MICROSOFT API SIGN-IN (OAuth)"))
+    talk.line("=" * 46)
+    talk.line(talk(
+        "1. Откройте страницу Microsoft:",
+        "1. Open the Microsoft page:",
+    ))
+    talk.line("   " + uri)
+    talk.line(talk("2. Введите код:", "2. Enter this code:"))
+    talk.line("   " + code)
+    talk.line(talk(
+        "3. Войдите как " + email + " и нажмите «Разрешить».",
+        "3. Sign in as " + email + " and allow access.",
+    ))
+    talk.line(talk(
+        "Пароль не сохраняется: останется только зашифрованный токен.",
+        "No password is stored: only an encrypted token remains.",
+    ))
+    talk.line("=" * 46)
+    try:
+        subprocess.Popen(
+            ["xdg-open", complete],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        pass
+
+    talk.line(talk("Ожидаю подтверждения… (Ctrl+C — отмена)",
+                   "Waiting for approval… (Ctrl+C to cancel)"))
+    try:
+        res = ortie_run(
+            ortie,
+            ["auth", "resume", "--json", "--", str(payload.get("deviceCode") or "")],
+            timeout=lifetime + 90,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "Microsoft sign-in timed out"
+
+    if res.returncode != 0:
+        detail = (res.stderr or res.stdout or "").strip()[:1200]
+        talk.line()
+        talk.line(talk("Вход не завершён.", "Sign-in did not complete."))
+        talk.line(detail)
+        talk.line(talk(
+            "Если Microsoft пишет «нужно разрешение администратора», "
+            "рабочий аккаунт запрещает сторонние приложения.",
+            "If Microsoft says admin approval is required, your work "
+            "account blocks third-party apps.",
+        ))
+        return False, detail
+
+    try:
+        shown = ortie_run(ortie, ["token", "show"], timeout=90)
+        token = (shown.stdout or "").strip()
+        if shown.returncode != 0 or not token:
+            raise RuntimeError((shown.stderr or "no token").strip()[:500])
+    except (subprocess.TimeoutExpired, RuntimeError) as exc:
+        return False, str(exc)
+
+    existing_names = [name for name, _mail in existing_summary()]
+    account = default_account_name(email, existing_names)
+    display_name = talk.optional(talk(
+        "Ваше имя для исходящих писем (можно пропустить)",
+        "Your name on outgoing mail (optional)",
+    ))
+    text = microsoft_config_text(account, email, display_name, ortie, default=not bool(existing_names))
+    talk.line()
+    talk.line(talk("Проверяю доступ к почте…", "Checking mail access…"))
+    ok, output = test_config(text, account)
+    if output:
+        talk.line(output)
+    if not ok:
+        if not talk.yes(talk(
+            "Проверка не прошла. Сохранить настройки всё равно?",
+            "The check failed. Keep the settings anyway?",
+        ), False):
+            return False, "account check failed"
+    global _LAST_CONFIG_TEXT
+    _LAST_CONFIG_TEXT = text
+    return True, None
+
+
+# -------------------------------------------------------------------- IMAP
+
+
+def imap_config_text(
+    account, email, display_name, user, password,
+    imap_host, imap_port, imap_mode, smtp_host, smtp_port, smtp_mode,
+    smtp_user=None, default=True,
+):
+    lines = [
+        f"[accounts.{account}]",
+        "default = " + ("true" if default else "false"),
+        "email = " + toml_str(email),
+    ]
+    if display_name:
+        lines.append("display-name = " + toml_str(display_name))
+    if imap_mode == "ssl":
+        lines.append("imap.server = " + toml_str(f"imaps://{imap_host}:{imap_port}"))
+    else:
+        lines.append("imap.server = " + toml_str(f"imap://{imap_host}:{imap_port}"))
+        lines.append("imap.starttls = true")
+    lines += [
+        "imap.sasl.plain.username = " + toml_str(user),
+        "imap.sasl.plain.password.raw = " + toml_str(password),
+    ]
+    if smtp_host:
+        if smtp_mode == "ssl":
+            lines.append("smtp.server = " + toml_str(f"smtps://{smtp_host}:{smtp_port}"))
+        else:
+            lines.append("smtp.server = " + toml_str(f"smtp://{smtp_host}:{smtp_port}"))
+            lines.append("smtp.starttls = true")
+        lines += [
+            "smtp.sasl.plain.username = " + toml_str(smtp_user or user),
+            "smtp.sasl.plain.password.raw = " + toml_str(password),
+        ]
+    lines.append("")
+    return "\n".join(lines)
+
+
+def app_password_hint(talk, email):
+    domain = email.rsplit("@", 1)[-1].lower()
+    if domain in ("gmail.com", "googlemail.com"):
+        talk.line(talk(
+            "Gmail: обычный пароль не подойдёт. Включите двухэтапную защиту\n"
+            "и создайте «пароль приложения» (16 символов):\n"
+            "  https://myaccount.google.com/apppasswords",
+            "Gmail: a normal password will not work. Turn on 2-step verification\n"
+            "and create an App Password (16 characters):\n"
+            "  https://myaccount.google.com/apppasswords",
+        ))
+    elif domain in ("yandex.ru", "yandex.com", "ya.ru"):
+        talk.line(talk(
+            "Яндекс: создайте «пароль приложения» в настройках Яндекс ID:\n"
+            "  https://id.yandex.ru/security/app-passwords",
+            "Yandex: create an app password in Yandex ID settings:\n"
+            "  https://id.yandex.ru/security/app-passwords",
+        ))
+    elif domain in ("mail.ru", "inbox.ru", "list.ru", "bk.ru"):
+        talk.line(talk(
+            "Mail.ru: включите двухэтапную защиту и создайте пароль\n"
+            "для внешнего приложения в настройках аккаунта.",
+            "Mail.ru: turn on 2-step verification and create an app\n"
+            "password in the account settings.",
+        ))
+    elif domain in ("qq.com", "163.com", "126.com"):
+        talk.line(talk(
+            "Сначала включите IMAP/SMTP в настройках почты и получите\n"
+            "«код авторизации» (app password).",
+            "First enable IMAP/SMTP in the mail settings and get an\n"
+            "authorization code (app password).",
+        ))
+    elif domain in ("icloud.com", "me.com", "mac.com"):
+        talk.line(talk(
+            "iCloud: создайте пароль приложения на appleid.apple.com.\n"
+            "Логин IMAP — часть адреса до @, логин SMTP — полный адрес.\n"
+            "Двухэтапная защита должна быть включена.",
+            "iCloud: create an app password at appleid.apple.com.\n"
+            "The IMAP login is the part before @, the SMTP login the full\n"
+            "address. Two-factor authentication must be on.",
+        ))
+    elif domain in ("yahoo.com", "ymail.com", "rocketmail.com"):
+        talk.line(talk(
+            "Yahoo: создайте пароль приложения в разделе безопасности\n"
+            "аккаунта (обычный пароль не подойдёт).",
+            "Yahoo: create an app password in the account security page\n"
+            "(the normal password will not work).",
+        ))
+    elif domain in ("fastmail.com", "fastmail.fm"):
+        talk.line(talk(
+            "Fastmail: создайте пароль приложения в настройках, затем\n"
+            "включите IMAP (Settings → Privacy & Security → App passwords).",
+            "Fastmail: create an app password in the settings, then enable\n"
+            "IMAP (Settings → Privacy & Security → App passwords).",
+        ))
+
+
+def connect_imap(talk, email, prov):
+    domain = email.rsplit("@", 1)[-1].lower()
+    if prov == "microsoft":
+        talk.line(talk(
+            "Вы выбрали обычный IMAP для Microsoft. Обычный пароль почти\n"
+            "наверняка не сработает: Microsoft требует OAuth. Если аккаунт\n"
+            "рабочий и администратор разрешил пароль приложения, он подойдёт.",
+            "You chose plain IMAP for Microsoft. A normal password will almost\n"
+            "certainly fail: Microsoft requires OAuth. A work account may still\n"
+            "allow an app password if its administrator enabled it.",
+        ))
+    app_password_hint(talk, email)
+
+    preset = preset_for(email)
+    imap_host, imap_port, imap_mode, smtp_host, smtp_port, smtp_mode = preset
+
+    apple = domain in ("icloud.com", "me.com", "mac.com")
+    login = email.split("@")[0] if apple else email
+    smtp_login = email
+
+    while True:
+        talk.line()
+        talk.line(talk("Сервер входящей почты (IMAP)", "Incoming mail server (IMAP)"))
+        imap_host = talk.ask(talk("Сервер", "Server"), imap_host)
+        imap_port = talk.number(talk("Порт", "Port"), imap_port)
+        mode = talk.ask(talk(
+            "Шифрование: 1 — SSL/TLS, 2 — STARTTLS",
+            "Encryption: 1 — SSL/TLS, 2 — STARTTLS",
+        ), "1" if imap_mode == "ssl" else "2")
+        new_mode = "starttls" if mode == "2" else "ssl"
+        if new_mode != imap_mode and imap_port in (143, 993):
+            imap_port = 993 if new_mode == "ssl" else 143
+        imap_mode = new_mode
+
+        talk.line(talk("Сервер исходящей почты (SMTP)", "Outgoing mail server (SMTP)"))
+        smtp_host = talk.ask(talk("Сервер", "Server"), smtp_host)
+        smtp_port = talk.number(talk("Порт", "Port"), smtp_port)
+        mode = talk.ask(talk(
+            "Шифрование: 1 — SSL/TLS, 2 — STARTTLS",
+            "Encryption: 1 — SSL/TLS, 2 — STARTTLS",
+        ), "1" if smtp_mode == "ssl" else "2")
+        new_mode = "starttls" if mode == "2" else "ssl"
+        if new_mode != smtp_mode and smtp_port in (465, 587):
+            smtp_port = 465 if new_mode == "ssl" else 587
+        smtp_mode = new_mode
+
+        user = talk.ask(talk("Логин", "Login"), login)
+        password = talk.secret(talk(
+            "Пароль приложения (ввод не виден)", "App password (not shown)"
+        ))
+        if domain in ("gmail.com", "googlemail.com"):
+            password = password.replace(" ", "")
+        display_name = talk.optional(talk(
+            "Ваше имя для исходящих писем (можно пропустить)",
+            "Your name on outgoing mail (optional)",
+        ))
+
+        existing_names = [name for name, _mail in existing_summary()]
+        account = default_account_name(email, existing_names)
+        text = imap_config_text(
+            account, email, display_name, user, password,
+            imap_host, imap_port, imap_mode, smtp_host, smtp_port, smtp_mode,
+            smtp_user=smtp_login, default=not bool(existing_names),
+        )
+        talk.line()
+        talk.line(talk("Проверяю подключение…", "Checking the connection…"))
+        ok, output = test_config(text, account)
+        if output:
+            talk.line(output)
+        if ok:
+            global _LAST_CONFIG_TEXT
+            _LAST_CONFIG_TEXT = text
+            return True, None
+        talk.line()
+        if not talk.yes(talk(
+            "Не получилось. Попробовать другой пароль или серверы?",
+            "That did not work. Try another password or servers?",
+        )):
+            return False, "imap check failed"
+
+
+# --------------------------------------------------------------- connect
+
+
+def connect(lang):
+    if not sys.stdin.isatty():
+        print("connect needs a terminal", file=sys.stderr)
+        return 1
+    talk = Talk(lang)
+    ensure_dirs()
+    SETUP_MARK.parent.mkdir(parents=True, exist_ok=True)
+    SETUP_MARK.write_text("1")
+
+    try:
+        talk.line()
+        talk.line("=" * 46)
+        talk.line(talk("ПОДКЛЮЧЕНИЕ ПОЧТЫ", "CONNECT MAIL"))
+        talk.line("=" * 46)
+        talk.line(talk(
+            "Данные хранятся зашифрованными (age). Ключ не покидает Linux\n"
+            "на этом телефоне, а расшифрованная копия живёт только в памяти\n"
+            "на время одной команды.",
+            "Data is stored encrypted (age). The key never leaves Linux on\n"
+            "this phone, and a decrypted copy lives only in memory while\n"
+            "one command runs.",
+        ))
+
+        rows = existing_summary()
+        current = rows[0][1] if rows else ""
+        talk.line()
+        email = talk.ask(talk("Адрес почты", "Email address"), current)
+        while not valid_email(email):
+            talk.line(talk(
+                "Нужен адрес вида name@example.com.",
+                "Please enter an address like name@example.com.",
+            ))
+            email = talk.ask(talk("Адрес почты", "Email address"), current)
+
+        replace = False
+        if rows:
+            shown = ", ".join(mail for _name, mail in rows if mail) or rows[0][0]
+            talk.line(talk(
+                f"Уже подключён аккаунт: {shown}",
+                f"An account is already connected: {shown}",
+            ))
+            replace = talk.yes(talk(
+                "Заменить его новым? (иначе добавить)", "Replace it? (otherwise add)"
+            ), False)
+
+        prov = provider_of(email)
+        if prov == "microsoft":
+            talk.line()
+            talk.line(talk("Провайдер: Microsoft (Outlook / Hotmail / Office 365)",
+                           "Provider: Microsoft (Outlook / Hotmail / Office 365)"))
+            talk.line(talk(
+                "Microsoft отключила вход почтовых программ по обычному паролю.\n"
+                "Правильный путь — API Microsoft Graph (OAuth): вы войдёте на\n"
+                "сайте Microsoft, введёте короткий код и разрешите доступ.\n"
+                "Пароль никуда не сохраняется, останется только токен — тоже\n"
+                "зашифрованный.\n"
+                "Вход идёт через открытое приложение Pimalaya (Ortie), без\n"
+                "сервера посередине: токен остаётся на телефоне. Рабочий\n"
+                "аккаунт может требовать разрешения администратора — тогда\n"
+                "выберите обычный IMAP, если он разрешён.",
+                "Microsoft no longer allows mail apps to sign in with a normal\n"
+                "password. The right way is the Microsoft Graph API (OAuth):\n"
+                "you sign in on Microsoft's site, enter a short code and allow\n"
+                "access. No password is stored, only an encrypted token.\n"
+                "The sign-in uses Pimalaya's open-source Ortie app with no\n"
+                "server in between: the token stays on the phone. A work\n"
+                "account may require an administrator's approval; choose plain\n"
+                "IMAP instead if your administrator allows it.",
+            ))
+            choice = talk.optional(talk(
+                "Enter — войти через Microsoft, «imap» — обычный IMAP",
+                "Enter — sign in through Microsoft, “imap” — plain IMAP",
+            )).lower()
+            if choice == "imap":
+                ok, error = connect_imap(talk, email, prov)
+            else:
+                ok, error = connect_microsoft(talk, email)
+        else:
+            if prov == "google":
+                talk.line()
+                talk.line(talk("Провайдер: Google / Gmail", "Provider: Google / Gmail"))
+            else:
+                talk.line()
+                talk.line(talk("Провайдер: обычная почта (IMAP/SMTP)",
+                               "Provider: regular mail (IMAP/SMTP)"))
+                choice = talk.optional(talk(
+                    "Enter — обычная почта, «ms» — Microsoft 365 (вход по коду)",
+                    "Enter — regular mail, “ms” — Microsoft 365 (sign in with a code)",
+                )).lower()
+                if choice in ("ms", "microsoft", "365"):
+                    ok, error = connect_microsoft(talk, email)
+                else:
+                    ok, error = connect_imap(talk, email, prov)
+
+        talk.line()
+        if ok:
+            global _LAST_CONFIG_TEXT
+            new_text = _LAST_CONFIG_TEXT or ""
+            if rows and not replace and new_text:
+                existing = config_text(refresh=True)
+                m = re.search(r"\[accounts\.([^\]]+)\]", new_text)
+                new_name = m.group(1) if m else None
+                merged = (existing or "").rstrip() + "\n"
+                if new_name:
+                    pat = re.compile(r"\[accounts\." + re.escape(new_name) + r"\].*?(?=\n\[|\Z)", re.S)
+                    merged = pat.sub("", merged).rstrip() + "\n"
+                # When adding an account, keep existing default; avoid multiple defaults.
+                if re.search(r"(?m)^default\s*=\s*true\s*$", merged):
+                    new_text = re.sub(r"(?m)^default\s*=\s*true\s*$", "default = false", new_text, count=1)
+                else:
+                    new_text = re.sub(r"(?m)^default\s*=\s*false\s*$", "default = true", new_text, count=1)
+                merged = merged.rstrip() + "\n" + new_text.strip() + "\n"
+                seal_text(merged)
+            else:
+                # Replace mode or first account: the new account must be default.
+                new_text = re.sub(r"(?m)^default\s*=\s*false\s*$", "default = true", new_text, count=1)
+                seal_text(new_text)
+            talk.line(talk(
+                "ГОТОВО. Почта подключена, данные зашифрованы.\n"
+                "Вернитесь в виджет и обновите его кнопкой «Проверить»\n"
+                "или «Обновить».",
+                "DONE. Mail is connected and the data is encrypted.\n"
+                "Go back to the widget and refresh it with the Check or\n"
+                "Refresh button.",
+            ))
+            talk.line(talk("Закройте это окно вручную (кнопка ×).",
+                           "Close this window manually (the × button)."))
+            return 0
+        talk.line(talk("Подключение не завершено.", "Mail was not connected."))
+        if error:
+            talk.line(str(error))
+        talk.line(talk("Закройте это окно вручную (кнопка ×).",
+                       "Close this window manually (the × button)."))
+        return 1
+    finally:
+        SETUP_MARK.unlink(missing_ok=True)
+
+
+# ------------------------------------------------------------------ main
+
+
+def option(name, default=""):
+    try:
+        index = sys.argv.index(name)
+    except ValueError:
+        return default
+    if index + 1 >= len(sys.argv):
+        return default
+    return sys.argv[index + 1]
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else "status"
+    requested = option("--account")
+
+    if command == "vault-get" and len(sys.argv) > 2:
+        sys.exit(vault_get(sys.argv[2]))
+    if command == "vault-put" and len(sys.argv) > 2:
+        sys.exit(vault_put(sys.argv[2]))
+
+    if command == "connect":
+        sys.exit(connect(option("--lang", "")))
+
+    if command == "seal":
+        sealed = seal_config(force=True)
+        print(json.dumps({"ok": True, "sealed": sealed,
+                          "path": display_path(SEALED)}, ensure_ascii=False))
+        return
+
+    try:
+        seal_config()
+    except Exception:
+        pass
+
+    if command == "status":
+        out = status(requested)
+    elif command == "list":
+        out = envelope_list(option("--filter", "inbox"), option("--limit", 30), requested, option("--folder", ""))
+    elif command == "count":
+        out = count(requested)
+    elif command == "read" and len(sys.argv) > 2:
+        out = read_message(
+            sys.argv[2],
+            requested,
+            limit=option("--cache-limit", None),
+            refresh=(option("--refresh", "0") in ("1","true","yes")),
+            bg=(option("--bg", "0") in ("1","true","yes")),
+            allow_remote_images=option("--remote-images", "0") in ("1", "true", "yes"),
+        )
+    elif command == "read":
+        out = {"ok": False, "error": "no message id", "text": ""}
+    elif command == "flag" and len(sys.argv) > 3:
+        out = set_read(sys.argv[2], sys.argv[3] == "unread", requested)
+    elif command == "reply" and len(sys.argv) > 2:
+        out = reply(sys.argv[2], option("--body"), requested)
+    elif command == "send":
+        out = send(option("--to"), option("--subject"), option("--body"), requested)
+    elif command == "delete" and len(sys.argv) > 2:
+        out = delete(sys.argv[2], requested)
+    elif command == "attachments" and len(sys.argv) > 2:
+        out = list_attachments(sys.argv[2], requested)
+    elif command == "download-attachment" and len(sys.argv) > 3:
+        out = download_attachment(sys.argv[2], sys.argv[3], requested, option("--name", ""))
+    elif command == "list-all":
+        out = envelope_list_all(option("--limit", 30), option("--folder", ""))
+    elif command == "mailboxes":
+        out = mailbox_list(requested)
+    elif command == "delete-account" and len(sys.argv) > 2:
+        out = delete_account(sys.argv[2])
+    elif command == "rename-account" and len(sys.argv) > 3:
+        out = rename_account(sys.argv[2], sys.argv[3])
+    elif command == "cache-info":
+        out = cache_info()
+    elif command == "cache-clear":
+        out = cache_clear()
+    elif command == "cache-prefetch":
+        out = cache_prefetch(option("--cache-limit", None), option("--folder", ""))
+    else:
+        out = {"ok": False, "error": "unknown command"}
+    print(json.dumps(out, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)
+    except Exception as exc:
+        command = sys.argv[1] if len(sys.argv) > 1 else "status"
+        if command in ("connect", "vault-get", "vault-put"):
+            print(f"error: {exc}", file=sys.stderr)
+        else:
+            print(json.dumps({"ok": False, "error": str(exc)[:500]},
+                             ensure_ascii=False))
+        sys.exit(1)
+
+OWLMAIL
+if [ -s "$t/mail.py" ]; then chmod 700 "$t/mail.py"; echo owl-mail-31 > "$t/tag"; echo ok; else echo fail; fi
+""") every 1h
+
+  source now = clock every 30s
+
+  state account = "" persist
+  state view = "inbox"
+  state folder = "Inbox" persist
+  state cacheLimit = 5 persist
+  state tileAccounts = [] persist
+  state query = ""
+  state openId = ""
+  state open = null
+  state loadingMsg = false
+  state replyText = ""
+  state newTo = ""
+  state newSubject = ""
+  state newBody = ""
+  state notice = ""
+  state noticeAt = 0
+  state noticeBad = false
+  state sending = false
+  state sendStartedAt = 0
+  state sendRes = ""
+  state remoteImages = false persist
+  state actionRes = ""
+  state renamingAccount = ""
+  state renameText = ""
+  state attListRes = ""
+  state attDlRes = ""
+  state attBusy = ""
+  state attLastId = ""
+  state attLastName = ""
+  state attLastPath = ""
+
+  let ready = helper == "ok"
+  let helperFailed = helper == "fail"
+
+  source st = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py status" + (account == "" ? "" : " --account " + sh(account)) : "true") every 5m json timeout 30s
+  source inbox = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py list --limit 30 --folder " + sh(folder) + (account == "" ? "" : " --account " + sh(account)) : "true") every 5m json timeout 120s
+  source allInbox = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py list-all --limit 30 --folder " + sh(folder) : "true") every 5m json timeout 120s
+  source cnt = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py count" + (account == "" ? "" : " --account " + sh(account)) : "true") every 5m json timeout 150s
+  let openAccount = open != null && (open.account ?? "") != "" ? open.account : account
+  let openEmail = (st.accounts ?? []).filter(a => a.name == openAccount).map(a => a.email ?? "")[0] ?? ""
+  source openMsg = cmd(ready && openId != "" ? "python3 $HOME/.cache/owl-mail/mail.py read " + sh(openId) + " --cache-limit ${int(cacheLimit)} --remote-images " + sh(remoteImages ? "1" : "0") + (openAccount == "" ? "" : " --account " + sh(openAccount)) : "true") every 5m json timeout 150s
+  source mboxes = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py mailboxes" + (account == "" ? "" : " --account " + sh(account)) : "true") every 5m json timeout 60s
+  source cacheInfo = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py cache-info" : "true") every 10m json timeout 15s
+  source prefetch = cmd(ready ? "python3 $HOME/.cache/owl-mail/mail.py cache-prefetch --cache-limit ${int(cacheLimit)} --folder " + sh(folder) : "true") every 15m json timeout 300s
+
+  let stOk = st != null && st.ok == true
+  let configured = stOk && st.configured == true
+  let envs = inbox != null && inbox.ok == true ? (inbox.envelopes ?? []) : []
+  let allEnvs = allInbox != null && allInbox.ok == true ? (allInbox.envelopes ?? []) : []
+  let tileEnvs = len(tileAccounts) == 0 ? allEnvs : allEnvs.filter(e => contains(tileAccounts, e.account ?? ""))
+  let recentUnread = count(tileEnvs, e => e.unread)
+  let multiTile = len((st.accounts ?? [])) > 1 || len(tileAccounts) > 0
+  let unread = !multiTile && cnt != null && cnt.ok == true && cnt.unread != null
+    ? cnt.unread
+    : ((allInbox == null && inbox == null) ? null : recentUnread)
+  let exact = !multiTile && cnt != null && cnt.exact == true
+  let errorText = allInbox != null && allInbox.ok != true ? (allInbox.error ?? (inbox != null && inbox.ok != true ? (inbox.error ?? "") : "")) : (inbox != null && inbox.ok != true ? (inbox.error ?? "") : "")
+  let net = (allInbox != null ? (allInbox.net ?? null) : (st != null ? (st.net ?? null) : null))
+  let allOffline = net != null && net.allOffline == true
+  let anyOffline = net != null && net.anyOffline == true
+  let openOffline = net != null && openAccount != "" && ((net.accounts ?? {})[openAccount] ?? null) != null && (((net.accounts ?? {})[openAccount]).offline == true)
+  let accountLabel = st == null ? "" : ((st.email ?? "") != "" ? st.email : (st.account ?? ""))
+  let filtered = query == "" ? envs : envs.filter(e => contains(lower((e.sender ?? "") + " " + (e.subject ?? "")), lower(query)))
+  let listed = view == "unread" ? filtered.filter(e => e.unread) : filtered
+  let cachedMode = (allInbox != null && allInbox.cached == true) || (inbox != null && inbox.cached == true)
+  let tileAccountRows = len((st.accounts ?? [])) > 1 ? 1 : 0
+  let tileLines = max(1, min(len(tileEnvs), floor(((tileHeight ?? 400) - 100 - tileAccountRows * 22) / 72)))
+  let iconBg = unread != null && unread > 0 ? accent : alpha(muted, 0.16)
+  let iconInk = unread != null && unread > 0 ? background : muted
+  let unreadBadge = unread == null ? "" : unread >= 100 && !exact ? "100+" : "${unread}"
+  let rtl = contains(["ar", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"], lang())
+  let backMark = rtl ? "›" : "‹"
+  let openMark = rtl ? "←" : "→"
+
+  on sendRes {
+    let r = sendRes == "" ? null : parseJson(sendRes)
+    sending = false
+    if r != null {
+      if r.ok == true {
+        notice = str.sent
+        noticeBad = false
+        noticeAt = now + 6
+        replyText = ""
+        newTo = ""
+        newSubject = ""
+        newBody = ""
+        if view == "compose" { view = "inbox" }
+        refresh()
+      } else {
+        notice = str.send_failed(r.error ?? "")
+        noticeBad = true
+        noticeAt = now + 25
+      }
+    }
+  }
+
+  on actionRes {
+    let r = actionRes == "" ? null : parseJson(actionRes)
+    if r == null {
+      notice = ""
+    } else if r.ok != true {
+      notice = r.error ?? ""
+      noticeBad = true
+      noticeAt = now + 25
+    } else {
+      let oldName = r.old ?? ""
+      let newName = r.name ?? ""
+      if oldName != "" && newName != "" {
+        if account == oldName { account = newName }
+        tileAccounts = tileAccounts.map(x => x == oldName ? newName : x)
+        if open != null && (open.account ?? "") == oldName { open = merge(open, {account: newName}) }
+      }
+      refresh()
+    }
+  }
+
+  on attDlRes {
+    let r = attDlRes == "" ? null : parseJson(attDlRes)
+    let busyId = attBusy
+    attBusy = ""
+    if r == null {
+      notice = ""
+    } else if r.ok != true {
+      notice = (r.error ?? "")
+      noticeBad = true
+      noticeAt = now + 25
+    } else {
+      attLastId = busyId
+      attLastName = r.name ?? ""
+      attLastPath = r.path ?? ""
+      notice = str.downloaded + ": " + (r.name ?? "") + " · " + str.saved_to
+      noticeBad = false
+      noticeAt = now + 12
+    }
+  }
+
+  // Reading a message marks it seen in himalaya: clear its dot and refresh the list.
+  on openMsg {
+    loadingMsg = false
+    if openMsg != null && openMsg.ok == true {
+      if open != null && open.unread == true { open = merge(open, {unread: false}) }
+      if open != null && open.attach == true && (openMsg.attachments ?? null) == null && openId != "" {
+        attListRes = run("python3 $HOME/.cache/owl-mail/mail.py attachments " + sh(openId) + (openAccount == "" ? "" : " --account " + sh(openAccount)))
+      } else {
+        attListRes = ""
+      }
+      refresh()
+    }
+  }
+
+  on attListRes {
+    let r = attListRes == "" ? null : parseJson(attListRes)
+    if r != null && r.ok != true && (r.error ?? "") != "" {
+      notice = r.error ?? ""
+      noticeBad = true
+      noticeAt = now + 15
+    }
+  }
+
+  every 5s {
+    if noticeAt != 0 && now > noticeAt { notice = ""; noticeAt = 0; noticeBad = false }
+    if sending && now - sendStartedAt > 45 { sending = false }
+    if configured && st != null && st.ok != true && contains(lower(st.error ?? ""), "401") { view = "settings" }
+  }
+
+  component MailIcon(size = 38) {
+    Box {
+      width: size
+      height: size
+      radius: size / 2
+      background: iconBg
+      Canvas {
+        width: size
+        height: size
+        let k = size / 38
+        rect(9 * k, 12 * k, 20 * k, 16 * k, radius: 3 * k, stroke: iconInk, width: 2 * k)
+        path([[10 * k, 14 * k], [19 * k, 21 * k], [28 * k, 14 * k]], stroke: iconInk, width: 2 * k)
+      }
+    }
+  }
+
+  onTap: screen()
+
+  // ---------- плитка ----------
+  Box {
+    fill: true
+    background: surface
+    padding: [11, 9]
+    Column {
+      fill: true
+      gap: 7
+      Row {
+        align: center
+        gap: 9
+        MailIcon { size: 38 }
+        Column {
+          gap: 1
+          weight: 1
+          Text { text: str.title; style: body; maxLines: 1 }
+          Text {
+            text: !ready ? (helperFailed ? str.helper_failed : str.loading)
+              : st == null ? str.loading
+              : st.ok != true ? (str.offline)
+              : !configured ? str.not_connected
+              : allOffline ? str.offline
+              : allInbox != null && allInbox.ok != true && (inbox == null || inbox.ok != true) && len(tileEnvs) == 0 ? str.offline
+              : unread == null ? str.loading
+              : unread == 0 ? str.all_read
+              : str.unread_n(unread)
+            style: small
+            color: helperFailed ? red : (st != null && st.ok != true) ? yellow : allOffline ? yellow : !configured && st != null ? accent : unread != null && unread > 0 ? accent : muted
+            maxLines: 1
+          }
+        }
+        if allOffline {
+          Text {
+            text: "offline"
+            style: label
+            color: yellow
+            background: alpha(yellow, 0.14)
+            padding: [7, 1]
+            radius: 9
+          }
+        } else if unread != null && unread > 0 {
+          Text {
+            text: unreadBadge
+            style: small
+            color: background
+            background: accent
+            padding: [7, 1]
+            radius: 9
+          }
+        }
+      }
+      Box { height: 1; background: border }
+      if !ready {
+        if helperFailed {
+          Text { text: str.helper_failed; style: small; color: red; maxLines: 2 }
+        } else {
+          Text { text: str.loading; style: small; color: muted }
+        }
+      } else if st == null {
+        Text { text: str.loading; style: small; color: muted }
+      } else if st.ok != true && !configured {
+        Column {
+          gap: 2
+          Text { text: str.offline; style: small; color: yellow }
+          Text { text: sub(st.error ?? errorText ?? "", 0, 140); style: label; color: muted; maxLines: 2 }
+        }
+      } else if !configured {
+        Text { text: str.tap_connect; style: small; color: muted; maxLines: 2 }
+      } else if inbox == null && allInbox == null {
+        Text { text: str.loading; style: small; color: muted }
+      } else if len(tileEnvs) == 0 && errorText != "" {
+        Column {
+          gap: 2
+          Text { text: str.offline; style: small; color: yellow }
+          Text { text: sub(errorText, 0, 140); style: label; color: muted; maxLines: 2 }
+        }
+      } else if len(tileEnvs) == 0 {
+        Text { text: str.no_mail; style: small; color: muted }
+      } else {
+        Column {
+          gap: 0
+          if errorText != "" {
+            Text { text: (allOffline ? (str.offline + " · ") : "") + sub(errorText, 0, 90); style: label; color: yellow; maxLines: 1 }
+          }
+          for e in take(tileEnvs, tileLines) key e.id {
+            Row {
+              align: center
+              gap: 8
+              height: 72
+              onTap: { open = e; openId = e.id; loadingMsg = true; attListRes = ""; attDlRes = ""; attBusy = ""; attLastId = ""; attLastName = ""; attLastPath = ""; view = "message"; screen() }
+              Box { width: 7; height: 7; radius: 4; background: e.unread ? accent : transparent }
+              Column {
+                gap: 0
+                weight: 1
+                Row {
+                  gap: 6
+                 Text { text: ((e.account ?? "") != "" ? ("[" + e.account + "] ") : "") + ((e.sender ?? "") != "" ? e.sender : e.email); style: small; bold: e.unread; weight: 1; maxLines: 1; font: sans }
+                  Text { text: e.ts == null ? "" : fmtAgo(e.ts, now); style: label; color: muted; maxLines: 1 }
+                }
+                Text { text: (e.subject ?? "") != "" ? e.subject : str.no_subject; style: label; color: e.unread ? foreground : muted; maxLines: 1; font: sans }
+                Text { text: (e.preview ?? "") != "" ? (e.preview ?? "") : ""; style: label; color: alpha(muted, 0.6); maxLines: 1; font: sans }
+              }
+              Text {
+                text: "✏"
+                style: label
+                color: muted
+                padding: [6, 2]
+                onTap: { open = e; openId = e.id; view = "quickreply"; screen() }
+              }
+            }
+          }
+        }
+      }
+      Spacer { weight: 1 }
+      Row {
+        align: center
+        gap: 6
+        Text { text: configured ? str.open : str.connect; style: small; color: accent; weight: 1; maxLines: 1 }
+        Text { text: openMark; style: small; color: accent }
+      }
+    }
+  }
+
+  // ---------- полный экран ----------
+  screen {
+    title: str.title
+    Column {
+      fill: true
+      padding: [14, 10]
+      gap: 10
+      Row {
+        align: center
+        gap: 9
+        MailIcon { size: 36 }
+        Column {
+          gap: 1
+          weight: 1
+          Text { text: str.title; style: body; maxLines: 1 }
+          Row {
+            gap: 6
+            Text { text: (view == "message" || view == "quickreply") && openEmail != "" ? openEmail : (accountLabel != "" ? accountLabel : (!stOk && st != null ? str.offline : (configured ? (st.account ?? "") : str.not_connected))); style: small; color: (view == "message" || view == "quickreply") && openAccount != account ? accent : muted; maxLines: 1; weight: 1 }
+            if (view == "message" || view == "quickreply") ? openOffline : (!stOk && st != null ? true : (allOffline || (account != "" && ((net.accounts ?? {})[account] ?? null) != null && (((net.accounts ?? {})[account]).offline == true)))) {
+              Text { text: str.offline; style: label; color: yellow; background: alpha(yellow, 0.14); padding: [6, 2]; radius: 8 }
+            } else if cachedMode {
+              Text { text: "cache"; style: label; color: muted; background: alpha(muted, 0.12); padding: [6, 2]; radius: 8 }
+            }
+          }
+        }
+        Text { text: "↻"; style: body; color: accent; padding: [8, 2]; onTap: refresh() }
+        Text { text: "⚙"; style: body; color: muted; padding: [8, 2]; onTap: view = view == "settings" ? "inbox" : "settings" }
+      }
+      if allOffline {
+        Text { text: str.offline + " · " + (errorText != "" ? sub(errorText, 0, 120) : ""); style: small; color: yellow; maxLines: 3 }
+      } else if anyOffline && errorText != "" {
+        Text { text: str.offline + " · " + sub(errorText, 0, 120); style: small; color: yellow; maxLines: 3 }
+      }
+      if notice != "" && now < noticeAt {
+        Text { text: notice; style: small; color: noticeBad ? red : accent; maxLines: 4 }
+      }
+      if !ready {
+        Column {
+          gap: 6
+          weight: 1
+          Text { text: helperFailed ? str.helper_failed : str.loading; style: body; color: helperFailed ? red : muted }
+          if helperFailed {
+            Text { text: str.refresh; style: small; color: accent; background: alpha(accent, 0.14); padding: [10, 6]; radius: 10; onTap: refresh() }
+          }
+        }
+      } else if st == null {
+        Text { text: str.loading; style: body; color: muted }
+      } else if st.ok != true && !configured {
+        Column {
+          gap: 10
+          weight: 1
+          Text { text: str.offline; style: title; color: yellow }
+          Text { text: st.error != null && st.error != "" ? st.error : str.offline; style: body; color: muted; maxLines: 5 }
+          Row {
+            gap: 8
+            Button { text: str.refresh; onTap: refresh() }
+            Button { text: str.settings; onTap: view = "settings" }
+          }
+          if st.config != null && st.config != "" {
+            Box { height: 1; background: border }
+            Text { text: str.config + ": " + (st.config ?? ""); style: label; color: muted; maxLines: 3 }
+          }
+          Spacer { weight: 1 }
+        }
+      } else if !configured {
+        Column {
+          gap: 10
+          weight: 1
+          Text { text: str.no_account; style: title }
+          Row {
+            gap: 8
+            Button { text: str.connect; onTap: terminal("python3 $HOME/.cache/owl-mail/mail.py connect --lang ${sh(lang())}") }
+            Button { text: str.check; onTap: refresh() }
+          }
+          if st.exists == true && st.error != null && st.error != "" {
+            Text { text: st.error; style: label; color: red; maxLines: 4 }
+          }
+          Box { height: 1; background: border }
+          Text { text: str.config + ": " + (st.config ?? ""); style: label; color: muted; maxLines: 3 }
+          Spacer { weight: 1 }
+        }
+      } else if view == "settings" {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 14
+
+          // заголовок
+          Row {
+            align: center
+            Text { text: str.settings; style: title; weight: 1 }
+            Text { text: backMark + " " + str.back; style: small; color: accent; onTap: view = "inbox" }
+          }
+          if st != null && st.ok != true && st.error != null && st.error != "" {
+            Text { text: st.error; style: small; color: yellow; maxLines: 4 }
+          }
+
+          // ── Аккаунты ──────────────────────────────────
+          Text { text: str.accounts; style: body; color: muted }
+          for a in (st.accounts ?? []) key a.name {
+            let onTile = len(tileAccounts) == 0 || contains(tileAccounts, a.name)
+            let aOffline = net != null && ((net.accounts ?? {})[a.name] ?? null) != null && (((net.accounts ?? {})[a.name]).offline == true)
+            Row {
+              align: center
+              gap: 10
+              // имя + email
+              Column {
+                gap: 1
+                weight: 1
+                Row {
+                  gap: 6
+                  Text { text: a.name; style: body; maxLines: 1; weight: 1 }
+                  if aOffline {
+                    Text { text: str.offline; style: label; color: yellow; background: alpha(yellow, 0.14); padding: [6, 1]; radius: 8 }
+                  }
+                }
+                if (a.email ?? "") != "" && (a.email ?? "") != (a.name ?? "") {
+                  Text { text: a.email ?? ""; style: label; color: muted; maxLines: 1 }
+                }
+              }
+              // показывать на плитке
+              Text {
+                text: onTile ? "👁" : "👁"
+                style: small
+                color: onTile ? accent : alpha(muted, 0.35)
+                padding: [8, 4]
+                onTap: {
+                  if len(tileAccounts) == 0 {
+                    // Сейчас "все" — переключаем в режим "только остальные" (убираем этот)
+                    tileAccounts = (st.accounts ?? []).map(x => x.name).filter(x => x != a.name)
+                  } else if contains(tileAccounts, a.name) {
+                    tileAccounts = tileAccounts.filter(x => x != a.name)
+                  } else {
+                    tileAccounts = tileAccounts + [a.name]
+                  }
+                  // Если выбраны все — сбросить в пустой (= все)
+                  if len(tileAccounts) == len(st.accounts ?? []) {
+                    tileAccounts = []
+                  }
+                }
+              }
+              // переименовать
+              Text {
+                text: renamingAccount == a.name ? "✓" : "✎"
+                style: small
+                color: renamingAccount == a.name ? green : accent
+                padding: [8, 4]
+                onTap: {
+                  if renamingAccount == a.name {
+                    let nn = trim(renameText)
+                    renamingAccount = ""
+                    renameText = ""
+                    if nn != "" && nn != a.name {
+                      actionRes = run("python3 $HOME/.cache/owl-mail/mail.py rename-account " + sh(a.name) + " " + sh(nn))
+                    } else {
+                      actionRes = ""
+                    }
+                  } else {
+                    renamingAccount = a.name
+                    renameText = a.name
+                  }
+                }
+              }
+              // активировать для чтения
+              Text {
+                text: account == a.name ? "★" : "☆"
+                style: small
+                color: account == a.name ? accent : muted
+                padding: [8, 4]
+                onTap: { account = a.name; refresh() }
+              }
+              // удалить
+              Text {
+                text: "✕"
+                style: small
+                color: red
+                padding: [8, 4]
+                onTap: {
+                  actionRes = run("python3 $HOME/.cache/owl-mail/mail.py delete-account " + sh(a.name))
+                  if account == a.name { account = "" }
+                  tileAccounts = tileAccounts.filter(x => x != a.name)
+                  if renamingAccount == a.name { renamingAccount = ""; renameText = "" }
+                  refresh()
+                }
+              }
+            }
+            if renamingAccount == a.name {
+              Row {
+                gap: 8
+                align: center
+                Input { text: renameText; placeholder: a.name; onChange: renameText = value; weight: 1 }
+                Text { text: "Отмена"; style: small; color: muted; padding: [8, 4]; onTap: { renamingAccount = ""; renameText = "" } }
+              }
+            }
+          }
+
+          // легенда иконок
+          Row {
+            gap: 12
+            wrap: true
+            Text { text: "👁 — плитка"; style: label; color: muted }
+            Text { text: "✎ — имя"; style: label; color: muted }
+            Text { text: "★ — активный"; style: label; color: muted }
+            Text { text: "✕ — удалить"; style: label; color: muted }
+          }
+
+          Box { height: 1; background: border }
+
+          // ── Добавить / переподключить ──────────────────
+          Row {
+            gap: 8
+            Button { text: str.connect; onTap: terminal("python3 $HOME/.cache/owl-mail/mail.py connect --lang ${sh(lang())}") }
+            Button { text: str.refresh; onTap: refresh() }
+          }
+
+          Box { height: 1; background: border }
+
+          // ── Кеш ───────────────────────────────────────
+          Text { text: "Кеш писем"; style: body; color: muted }
+          Row {
+            align: center
+            gap: 10
+            Text { text: "Внешние картинки"; style: small; color: foreground; weight: 1 }
+            Text {
+              text: remoteImages ? "ON" : "OFF"
+              style: small
+              color: remoteImages ? accent : muted
+              background: remoteImages ? alpha(accent, 0.14) : alpha(muted, 0.12)
+              padding: [10, 5]
+              radius: 10
+              onTap: remoteImages = !remoteImages
+            }
+          }
+          Text {
+            text: remoteImages
+              ? "Загрузка изображений может сообщить сайту отправителя об открытии письма."
+              : "Внешние изображения выключены. Включайте только для писем, которым доверяете."
+            style: label
+            color: muted
+            maxLines: 2
+          }
+          Row {
+            align: center
+            gap: 10
+            Text { text: "Писем:"; style: small; color: muted }
+            Text { text: "−"; style: body; color: cacheLimit > 1 ? accent : muted; padding: [10, 4]; onTap: { if cacheLimit > 1 { cacheLimit = cacheLimit - 1 } } }
+            Text { text: "${cacheLimit}"; style: body; align: center; width: 30 }
+            Text { text: "+"; style: body; color: cacheLimit < 50 ? accent : muted; padding: [10, 4]; onTap: { if cacheLimit < 50 { cacheLimit = cacheLimit + 1 } } }
+            Spacer { weight: 1 }
+            if cacheInfo != null && cacheInfo.ok == true {
+              Text { text: "${cacheInfo.entries ?? 0} записей · ${cacheInfo.img_kb ?? 0} КБ"; style: label; color: muted }
+            }
+          }
+          Text {
+            text: "Очистить кеш"
+            style: small
+            color: red
+            background: alpha(red, 0.12)
+            padding: [10, 6]
+            radius: 10
+            onTap: { actionRes = run("python3 $HOME/.cache/owl-mail/mail.py cache-clear"); refresh() }
+          }
+
+          Box { height: 1; background: border }
+
+          // ── Конфиг ────────────────────────────────────
+          Row {
+            gap: 6
+            if st.encrypted == true {
+              Text { text: "🔒"; style: label; color: accent }
+            }
+            Text { text: st.config ?? ""; style: label; color: muted; weight: 1; maxLines: 2 }
+          }
+        }
+      } else if view == "compose" {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 10
+          Row {
+            Text { text: backMark + " " + str.back; style: small; color: accent; onTap: view = "inbox" }
+            Spacer { weight: 1 }
+            Text { text: str.compose; style: title }
+          }
+          Input { text: newTo; placeholder: str.to_ph; onChange: newTo = value }
+          Input { text: newSubject; placeholder: str.subject_ph; onChange: newSubject = value }
+          Input { text: newBody; placeholder: str.body_ph; lines: 6; onChange: newBody = value }
+          Row {
+            gap: 8
+            Button {
+              text: sending ? str.sending : str.send
+              onTap: {
+                if !sending && newTo != "" {
+                  sending = true
+                  sendStartedAt = now
+                  notice = ""
+                  sendRes = run("python3 $HOME/.cache/owl-mail/mail.py send --to " + sh(newTo) + " --subject " + sh(newSubject) + " --body " + sh(newBody) + (account == "" ? "" : " --account " + sh(account)))
+                }
+              }
+            }
+            Text { text: str.back; style: small; color: muted; onTap: view = "inbox" }
+          }
+        }
+      } else if view == "message" {
+        Column {
+          weight: 1
+          gap: 8
+          Row {
+            Text { text: backMark + " " + str.back; style: small; color: accent; onTap: { open = null; openId = ""; view = "inbox" } }
+            Spacer { weight: 1 }
+            Text { text: open != null && open.ts != null ? fmtTime(open.ts, "d MMM HH:mm") : ""; style: label; color: muted; maxLines: 1 }
+          }
+          Text { text: open == null || (open.subject ?? "") == "" ? str.no_subject : open.subject; style: title; maxLines: 4 }
+          Row {
+            gap: 6
+            Text { text: open == null ? "" : open.sender; style: small; weight: 1; maxLines: 1 }
+            Text { text: open == null ? "" : open.email; style: label; color: muted; maxLines: 1 }
+          }
+          if openAccount != "" {
+            Text { text: openAccount; style: label; color: alpha(accent, 0.8); background: alpha(accent, 0.12); padding: [8, 3]; radius: 8; maxLines: 1 }
+          }
+          Box { height: 1; background: border }
+          Column {
+            weight: 1
+            scroll: true
+            onPull: refresh()
+            gap: 6
+            if loadingMsg {
+              Text { text: str.loading; style: body; color: muted }
+            } else if openMsg == null {
+              Text { text: str.loading; style: body; color: muted }
+            } else if openMsg.ok != true {
+              Text { text: openMsg.error ?? str.no_body; style: body; color: red }
+            } else {
+              let msgText = (openMsg.text ?? "") != "" ? openMsg.text : str.no_body
+              let msgImages = openMsg.images ?? []
+              let hasSep = contains(msgText, "||IMG:")
+              if !hasSep {
+                Text { text: msgText; style: body; align: remoteImages ? "start" : "justify" }
+              } else {
+                let parts = msgText.split("||")
+                for chunk in parts key chunk {
+                  if startsWith(chunk, "IMGR:") {
+                    if remoteImages {
+                      let ids = sub(chunk, 5).split(",")
+                      Row {
+                        gap: 8
+                        wrap: true
+                        align: center
+                        for idStr in ids key idStr {
+                          let imgIdx = int(idStr)
+                          let imgItem = msgImages.filter(i => i.index == imgIdx)[0] ?? null
+                          if imgItem != null {
+                            let imgSrc = imgItem.src ?? ""
+                            let imgW = imgItem.w ?? 0
+                            let smallImg = imgW > 0 && imgW < 260
+                            if imgSrc != "" {
+                              Image {
+                                src: imgSrc
+                                fill: smallImg ? false : "width"
+                                width: smallImg ? (imgW < 56 ? imgW : (imgW > 180 ? 180 : imgW)) : null
+                                fit: contain
+                              }
+                            } else if (imgItem.alt ?? "") != "" {
+                              Text { text: "[🖼 " + (imgItem.alt ?? "") + "]"; style: label; color: muted }
+                            } else if (imgItem.remote ?? false) || (imgItem.missing ?? false) {
+                              Text { text: "[🖼]"; style: label; color: muted }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  } else if startsWith(chunk, "IMG:") {
+                    if remoteImages {
+                      let imgIdx = int(sub(chunk, 4))
+                      let imgItem = msgImages.filter(i => i.index == imgIdx)[0] ?? null
+                      if imgItem != null {
+                        let imgSrc = imgItem.src ?? ""
+                        let imgW = imgItem.w ?? 0
+                        let smallImg = imgW > 0 && imgW < 220
+                        if imgSrc != "" {
+                          Image {
+                            src: imgSrc
+                            fill: smallImg ? false : "width"
+                            width: smallImg ? imgW : null
+                            fit: contain
+                          }
+                        } else if (imgItem.alt ?? "") != "" {
+                          Text { text: "[🖼 " + (imgItem.alt ?? "") + "]"; style: label; color: muted }
+                        } else if (imgItem.remote ?? false) || (imgItem.missing ?? false) {
+                          Text { text: "[🖼]"; style: label; color: muted }
+                        }
+                      }
+                    }
+                  } else if chunk != "" {
+                    Text { text: chunk; style: body; align: remoteImages ? "start" : "justify" }
+                  }
+                }
+              }
+            }
+          }
+          let msgAtts = openMsg != null && openMsg.attachments != null ? (openMsg.attachments ?? []) : (attListRes != "" && parseJson(attListRes) != null && (parseJson(attListRes).ok == true) ? (parseJson(attListRes).attachments ?? []) : [])
+          if (open != null && open.attach) || len(msgAtts) > 0 {
+            Column {
+              gap: 6
+              Text { text: str.attachments; style: small; color: muted }
+              if len(msgAtts) == 0 {
+                Text { text: "📎 ..."; style: label; color: muted }
+              } else {
+                for at in msgAtts key (at.id ?? at.filename ?? "") {
+                  let isBusy = attBusy == (at.id ?? "")
+                  let isDone = attLastId == (at.id ?? "") && attLastName != "" && (attLastName == (at.filename ?? "") || attLastName != "")
+                  Row {
+                    align: center
+                    gap: 8
+                    Text { text: "📎 " + ((at.filename ?? "") != "" ? at.filename : ("attachment-" + (at.id ?? ""))); style: small; weight: 1; maxLines: 1 }
+                    Text {
+                      text: isBusy ? str.downloading : (isDone ? "✓ " + str.downloaded : str.download)
+                      style: small
+                      color: isBusy ? background : (isDone ? green : accent)
+                      background: isBusy ? accent : (isDone ? alpha(green, 0.14) : alpha(accent, 0.14))
+                      padding: [10, 6]
+                      radius: 10
+                      onTap: {
+                        if openId != "" && (at.id ?? "") != "" && attBusy == "" {
+                          attBusy = at.id ?? ""
+                          notice = str.downloading + ": " + ((at.filename ?? "") != "" ? at.filename : "")
+                          noticeBad = false
+                          noticeAt = now + 30
+                          attDlRes = run("python3 $HOME/.cache/owl-mail/mail.py download-attachment " + sh(openId) + " " + sh(at.id ?? "") + (openAccount == "" ? "" : " --account " + sh(openAccount)) + " --name " + sh(at.filename ?? ""))
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              if attLastName != "" {
+                Text { text: str.saved_to + ": Downloads/" + attLastName; style: label; color: muted; maxLines: 2 }
+              }
+            }
+          }
+          Row {
+            gap: 8
+            Text {
+              text: open != null && open.unread ? str.mark_read : str.mark_unread
+              style: small
+              color: accent
+              background: alpha(accent, 0.14)
+              padding: [10, 6]
+              radius: 10
+              onTap: {
+                if open != null && openId != "" {
+                  actionRes = run("python3 $HOME/.cache/owl-mail/mail.py flag " + sh(openId) + (open.unread ? " read" : " unread") + (openAccount == "" ? "" : " --account " + sh(openAccount)))
+                  open = merge(open, {unread: !open.unread})
+                }
+              }
+            }
+            Text {
+              text: str.delete
+              style: small
+              color: red
+              background: alpha(red, 0.12)
+              padding: [10, 6]
+              radius: 10
+              onTap: {
+                if open != null && openId != "" {
+                  actionRes = run("python3 $HOME/.cache/owl-mail/mail.py delete " + sh(openId) + (openAccount == "" ? "" : " --account " + sh(openAccount)))
+                  notice = str.deleted
+                  noticeBad = false
+                  noticeAt = now + 5
+                  open = null
+                  openId = ""
+                  view = "inbox"
+                }
+              }
+            }
+            Spacer { weight: 1 }
+            if open != null && open.attach {
+              Text { text: "📎"; style: small; color: muted }
+            }
+          }
+          Row {
+            gap: 8
+            Input { weight: 1; text: replyText; placeholder: str.reply_ph; lines: 2; onChange: replyText = value }
+            Button {
+              text: sending ? str.sending : str.send
+              onTap: {
+                if !sending && replyText != "" && openId != "" {
+                  sending = true
+                  sendStartedAt = now
+                  notice = ""
+                  sendRes = run("python3 $HOME/.cache/owl-mail/mail.py reply " + sh(openId) + " --body " + sh(replyText) + (openAccount == "" ? "" : " --account " + sh(openAccount)))
+                }
+              }
+            }
+          }
+        }
+      } else if view == "quickreply" {
+        Column {
+          weight: 1
+          gap: 8
+          Row {
+            Text { text: backMark + " " + str.back; style: small; color: accent; onTap: { view = "inbox"; open = null; openId = "" } }
+            Spacer { weight: 1 }
+            Text { text: open == null ? "" : open.sender; style: small; color: muted; maxLines: 1 }
+          }
+          Text {
+            text: open == null || (open.subject ?? "") == "" ? str.no_subject : open.subject
+            style: body
+            maxLines: 2
+          }
+          if openAccount != "" {
+            Text { text: openAccount; style: label; color: alpha(accent, 0.8); background: alpha(accent, 0.12); padding: [8, 3]; radius: 8; maxLines: 1 }
+          }
+          Box { height: 1; background: border }
+          Input {
+            text: replyText
+            placeholder: str.reply_ph
+            lines: 5
+            weight: 1
+            onChange: replyText = value
+          }
+          Row {
+            gap: 8
+            Button {
+              text: sending ? str.sending : str.send
+              onTap: {
+                if !sending && replyText != "" && openId != "" {
+                  sending = true
+                  sendStartedAt = now
+                  notice = ""
+                  sendRes = run("python3 $HOME/.cache/owl-mail/mail.py reply " + sh(openId) + " --body " + sh(replyText) + (openAccount == "" ? "" : " --account " + sh(openAccount)))
+                }
+              }
+            }
+            Text { text: str.back; style: small; color: muted; onTap: { view = "inbox"; open = null; openId = "" } }
+          }
+          if notice != "" && now < noticeAt {
+            Text { text: notice; style: small; color: noticeBad ? red : accent; maxLines: 2 }
+          }
+        }
+      } else {
+        Column {
+          weight: 1
+          gap: 8
+          Row {
+            gap: 6
+            for t in [{k: "inbox", n: str.inbox}, {k: "unread", n: str.unread}] key t.k {
+              Text {
+                text: t.n
+                style: small
+                align: center
+                weight: 1
+                color: view == t.k ? background : accent
+                background: view == t.k ? accent : alpha(accent, 0.14)
+                padding: [0, 7]
+                radius: 12
+                onTap: view = t.k
+              }
+            }
+            Text {
+              text: str.compose
+              style: small
+              align: center
+              weight: 1
+              color: accent
+              background: alpha(accent, 0.14)
+              padding: [0, 7]
+              radius: 12
+              onTap: view = "compose"
+            }
+          }
+           Row {
+             gap: 6
+             scroll: true
+             for m in (mboxes != null && mboxes.ok == true ? (mboxes.mailboxes ?? []) : []) key m.name {
+               Button { text: (m.display ?? m.name); onTap: folder = m.name }
+             }
+           }
+           Input { text: query; placeholder: str.search_ph; onChange: query = value }
+          if len(listed) == 0 {
+            Text { text: view == "unread" ? str.all_read : str.no_mail; style: small; color: muted }
+          }
+          Column {
+            weight: 1
+            scroll: true
+            onPull: refresh()
+            gap: 0
+            for e in listed key e.id {
+              Box {
+                fill: width
+                padding: [0, 8]
+                onTap: { open = e; openId = e.id; loadingMsg = true; attListRes = ""; attDlRes = ""; attBusy = ""; attLastId = ""; attLastName = ""; attLastPath = ""; view = "message" }
+                Row {
+                  align: center
+                  gap: 9
+                  height: 54
+                  Box { width: 7; height: 7; radius: 4; background: e.unread ? accent : transparent }
+                  Column {
+                    gap: 1
+                    weight: 1
+                    Row {
+                      gap: 6
+                      Text { text: ((e.account ?? "") != "" ? ("[" + e.account + "] ") : "") + ((e.sender ?? "") != "" ? e.sender : e.email); style: small; bold: e.unread; weight: 1; maxLines: 1; font: sans }
+                      Text { text: e.ts == null ? "" : fmtAgo(e.ts, now); style: label; color: muted; maxLines: 1 }
+                    }
+                    Row {
+                      gap: 4
+                      Text { text: (e.subject ?? "") != "" ? e.subject : str.no_subject; style: label; color: e.unread ? foreground : muted; weight: 1; maxLines: 1; font: sans }
+                      if e.attach {
+                        Text { text: "📎"; style: label; color: muted }
+                      }
+                    }
+                  }
+                  Text {
+                    text: e.unread ? "●" : "○"
+                    style: label
+                    color: e.unread ? accent : muted
+                    padding: [8, 4]
+                    onTap: {
+                      actionRes = run("python3 $HOME/.cache/owl-mail/mail.py flag " + sh(e.id) + (e.unread ? " read" : " unread") + (account == "" ? "" : " --account " + sh(account)))
+                    }
+                  }
+                  Text {
+                    text: "🗑"
+                    style: label
+                    color: muted
+                    padding: [8, 4]
+                    onTap: {
+                      actionRes = run("python3 $HOME/.cache/owl-mail/mail.py delete " + sh(e.id) + (account == "" ? "" : " --account " + sh(account)))
+                      notice = str.deleted
+                      noticeBad = false
+                      noticeAt = now + 5
+                    }
+                  }
+                }
+              }
+              Box { height: 1; background: border }
+            }
+          }
+        }
+      }
+    }
+  }
+}

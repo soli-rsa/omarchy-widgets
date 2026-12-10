@@ -1,0 +1,264 @@
+// pixel crystal: an 8-bit launcher button for Obsidian, built around a crystal.
+// Every size has its own composition:
+//   1×1      the crystal alone, bobbing, with glints
+//   1×2      the crystal over rising motes, "NOTES" under it
+//   2×1      the crystal beside the name
+//   2×2      the crystal in a pulsing halo with glints orbiting it, the name below
+//   4×1, 4×2+ a floating crystal over a ground of smaller shards (no name)
+//   1×3+, 2×4+  the crystal low, a column of light rising from it (no name)
+//   3×3+     Obsidian's graph view: nodes and links drifting round the crystal (no name)
+// Tap opens Obsidian (or its Play page).
+widget "pixel crystal" {
+  size: 2x2
+  minSize: 1x1
+  padding: 0
+  background: transparent
+  meta { owl: 19; description: "An 8-bit crystal that opens Obsidian, composed differently at every tile size, with a NOTES plate when there's room"; version: "1.0.1"; license: "MIT"; category: "productivity" }
+
+  source modes = android.modes
+  source apps = android.apps
+
+  let pkg = "md.obsidian"
+  let app = apps.find(a => a.package == pkg) ?? apps.find(a => lower(a.name) == "obsidian")
+
+  fps: modes.saver ? 6 : 12
+
+  onTap: if app != null { open(app.key) } else { url("https://play.google.com/store/apps/details?id=${pkg}") }
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  let INK = #1a1c2c
+  let PURP = #8b5cf6
+  let LAV = #c4b0ff
+  let PAL = {o: INK, h: #e6dcff, l: #b49cff, m: #8a5cf5, n: #a688ff, d: #6638cc, s: #44238f, e: #36207a, w: #ffffff}
+
+  // the crystal, 18×21: o outline, h/l light left face, n/m right face, d/s lower faces, e bottom edge, w glint
+  let GEM = """
+.......oo.........
+......ohnoo.......
+.....ohhnnnoo.....
+....owhhnnnnno....
+...ohhhhnnnnnno...
+..ohhhhhnnnnnnno..
+.olllllllmmmmmmmo.
+ollwwllllmmmmmmmmo
+ollwlllllmmmmmmmmo
+ollllllllmmmmmmmmo
+ollllllllmmmmmmmmo
+.odddddddsssssssso
+.odddddddssssssso.
+..oddddddssssssso.
+..oddddddsssssso..
+...odddddssssso...
+....oeeeesssso....
+.....oeeesssso....
+......oeessso.....
+.......oesso......
+........ooo.......
+"""
+
+  // a shard, 10×11
+  let SHARD = """
+....oo....
+...ohno...
+..ohhnno..
+.ollmmmmo.
+olwlmmmmmo
+ollllmmmmo
+.oddsssso.
+..oddssso.
+...oedso..
+....oso...
+.....o....
+"""
+
+  // the tile's size inside the glass's padding
+  let W = (tileWidth ?? 120) - 10
+  let H = (tileHeight ?? 120) - 10
+  let S = min(W, H)
+  let mode = S < 90 && max(W, H) < S * 1.5 ? "icon"
+    : W < 90 ? (H >= 150 ? "tower" : "tall")
+    : H < 90 ? (W < 200 ? "strip" : "cluster")
+    : W > H * 1.5 ? "cluster"
+    : H > W * 1.5 ? "tower"
+    : S < 150 ? "square" : "big"
+
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+
+    Canvas {
+      fill: true
+      let t = time
+      let sz = min(width, height)
+
+      // label under the art (tall, square) or beside it (strip)
+      let lblBottom = mode == "tall" || mode == "square"
+      let lfs = mode == "tall" ? clamp(floor(width / 8), 5, 9) : clamp(floor(width * 0.8 / 8), 6, 9)
+      let artH = lblBottom ? height - lfs - 8 : height
+      let grounded = mode == "tower" || (mode == "cluster" && height >= 90)
+      let groundY = height - 3
+
+      // crystal: size, place, bobbing
+      let p = max(1, mode == "icon" ? floor(min(width / 18, height / 21) * 0.9)
+        : mode == "tall" ? floor(min(width / 18 * 0.95, artH * 0.6 / 21))
+        : mode == "strip" ? floor(min(height * 0.88 / 21, width * 0.36 / 18))
+        : mode == "cluster" ? floor(min(height * (height < 90 ? 0.88 : 0.62) / 21, width * 0.25 / 18))
+        : mode == "square" ? floor(min(artH * 0.78 / 21, width * 0.6 / 18))
+        : mode == "tower" ? floor(min(width * (width < 90 ? 0.9 : 0.5) / 18, height * 0.3 / 21))
+        : floor(sz * 0.36 / 21))
+      let cw = 18 * p
+      let ch = 21 * p
+      let q = max(2, round(p * 0.7))
+      let bob = round(sin(t * 2.4) * 1.4) * max(1, floor(p / 2))
+      let gx = mode == "strip" ? 4 : round((width - cw) / 2)
+      let gy = (grounded ? groundY - 5 * p - ch
+        : mode == "cluster" || mode == "strip" ? round((height - ch) / 2)
+        : round((artH - ch) / 2)) + bob
+      let mx = gx + cw / 2
+      let my = gy + ch / 2
+
+      // ── behind the crystal ──
+      // halo: three stepped discs that breathe
+      if mode == "square" || mode == "big" {
+        let R = round((mode == "big" ? sz * 0.3 : ch * 0.72) * (1 + 0.06 * sin(t * 1.8)))
+        let rh = max(2, p)
+        let nr = floor(R / rh)
+        for k in range(3) {
+          let rr = R * (1 - k * 0.27)
+          for j in range(-nr, nr + 1) {
+            let dy = j * rh + rh / 2
+            if abs(dy) < rr {
+              let w = sqrt(rr * rr - dy * dy)
+              rect(round(mx - w), round(my + dy - rh / 2), round(2 * w), rh, color: alpha(PURP, 0.07 + k * 0.025))
+            }
+          }
+        }
+      }
+
+      // graph view: drifting nodes, links, a pulse running along each
+      if mode == "big" {
+        let n = clamp(floor(sz / 17), 8, 18)
+        let ang = range(n).map(i => i * 6.2832 / n + hash(i) * 0.5 + sin(t * 0.25 + i * 1.7) * 0.18)
+        let rf = range(n).map(i => 0.55 + 0.4 * hash(i, 1) + sin(t * 0.4 + i * 2.3) * 0.03)
+        let nd = range(n).map(i => {x: mx + cos(ang[i]) * (width / 2 - 10) * rf[i], y: my + sin(ang[i]) * (height / 2 - 10) * rf[i]})
+        let ns = clamp(round(sz / 80), 2, 5)
+        for i in range(n) {
+          let a = nd[i]
+          let b = nd[(i + 1) % n]
+          line(a.x, a.y, b.x, b.y, stroke: alpha(LAV, 0.3), width: 1)
+          if i % 3 == 0 {
+            line(a.x, a.y, mx, my, stroke: alpha(LAV, 0.22), width: 1)
+          }
+        }
+        for i in range(n) {
+          let a = nd[i]
+          let b = nd[(i + 1) % n]
+          let u = (t * 0.3 + hash(i, 2)) % 1
+          rect(round(lerp(a.x, b.x, u)) - 1, round(lerp(a.y, b.y, u)) - 1, 3, 3, color: #e6dcff)
+        }
+        for i in range(n) {
+          let a = nd[i]
+          let s = hash(i, 3) > 0.7 ? round(ns * 1.6) : ns
+          rect(round(a.x) - s - 1, round(a.y) - s - 1, 2 * s + 2, 2 * s + 2, color: INK)
+          rect(round(a.x) - s, round(a.y) - s, 2 * s, 2 * s, color: hash(i, 4) > 0.5 ? LAV : #9a78f5)
+        }
+      }
+
+      // column of light: stepped bands that pulse upward
+      if mode == "tower" {
+        let top = gy + 5 * p
+        let bh = max(2, p * 2)
+        let nb = ceil(top / bh)
+        for i in range(nb) {
+          let y = top - (i + 1) * bh
+          let f = 1 - i / nb
+          let fl = 0.75 + 0.25 * sin(t * 3 - i * 0.6)
+          rect(mx - 6 * p, y, 12 * p, bh, color: alpha(PURP, 0.11 * f * fl))
+          rect(mx - 4 * p, y, 8 * p, bh, color: alpha(PURP, 0.14 * f * fl))
+          rect(mx - 2 * p, y, 4 * p, bh, color: alpha(LAV, 0.2 * f * fl))
+        }
+      }
+
+      // ground: shimmering dashes and the crystal's shadow
+      if grounded {
+        for i in range(floor(width / (3 * p))) {
+          rect(i * 3 * p + p / 2, groundY, 2 * p, max(1, floor(p / 2)), color: alpha(PURP, 0.2 + 0.15 * sin(t * 2 + i * 0.7)))
+        }
+        let sw = 7 * p - bob * 2
+        rect(round(mx - sw), groundY - max(1, floor(p / 2)) * 2, round(2 * sw), max(1, floor(p / 2)), color: alpha(#44238f, 0.6))
+      }
+
+      // shards either side of the crystal, smaller the further out
+      if mode == "cluster" || mode == "tower" {
+        let baseY = grounded ? groundY : round((height - ch) / 2) + ch
+        for k in range(1, 6) {
+          let pm = max(0.8, p * (0.62 - k * 0.07))
+          let dx = 9 * p + 3 * p + (k - 1) * 7.5 * p
+          let xr = mx + dx
+          let xl = mx - dx - 10 * pm
+          if xr + 10 * pm <= width - 2 {
+            sprite(SHARD, round(xr), round(baseY - 11 * pm), pm, palette: PAL)
+          }
+          if xl >= 2 {
+            sprite(SHARD, round(xl), round(baseY - 11 * pm), pm, palette: PAL)
+          }
+        }
+      }
+
+      // ── the crystal ──
+      sprite(GEM, gx, gy, p, palette: PAL)
+
+      // ── in front ──
+      // motes rising from the crystal (or the ground)
+      let mn = mode == "tall" ? 6 : mode == "tower" ? 10 : mode == "cluster" ? 8 : mode == "square" ? 5 : 0
+      let mx0 = mode == "cluster" ? width * 0.1 : gx
+      let mw = mode == "cluster" ? width * 0.8 : cw
+      let my0 = mode == "cluster" ? height - 4 : gy + ch * 0.9
+      let msp = mode == "cluster" ? height * 0.85 : my0 - 4
+      for i in range(mn) {
+        let u = (t * (0.12 + hash(i, 1) * 0.2) + hash(i, 2)) % 1
+        rect(round((mx0 + hash(i) * mw) / q) * q, round((my0 - u * msp) / q) * q, q, q, color: alpha(i % 2 == 0 ? #e6dcff : LAV, 1 - u))
+      }
+
+      // glints on the crystal, and a few orbiting it
+      let orn = mode == "big" ? 5 : mode == "square" ? 4 : 0
+      let orx = min(width / 2 - 8, cw * 0.85)
+      let ory = min(artH / 2 - 8, ch * 0.62)
+      let orb = range(orn).map(i => {x: mx + cos(t * 0.7 + i * 6.2832 / orn) * orx, y: my + sin(t * 0.7 + i * 6.2832 / orn) * ory, ph: i * 1.9})
+      let sp = flatten([[{x: gx + 15 * p, y: gy + 3 * p, ph: 0}, {x: gx + 2 * p, y: gy + 9 * p, ph: 2.1}, {x: gx + 16 * p, y: gy + 15 * p, ph: 4.2}], orb])
+      for s in sp {
+        let k = floor(max(0, sin(t * 2.6 + s.ph)) * 3.4)
+        let sx = round(s.x / q) * q
+        let sy = round(s.y / q) * q
+        if k >= 1 {
+          rect(sx, sy, q, q, color: k >= 3 ? #ffffff : #e6dcff)
+        }
+        if k >= 2 {
+          rect(sx - q, sy, q, q, color: #cdb8ff)
+          rect(sx + q, sy, q, q, color: #cdb8ff)
+          rect(sx, sy - q, q, q, color: #cdb8ff)
+          rect(sx, sy + q, q, q, color: #cdb8ff)
+        }
+        if k >= 3 {
+          rect(sx - 2 * q, sy, q, q, color: #a98bff)
+          rect(sx + 2 * q, sy, q, q, color: #a98bff)
+          rect(sx, sy - 2 * q, q, q, color: #a98bff)
+          rect(sx, sy + 2 * q, q, q, color: #a98bff)
+        }
+      }
+
+      // the name: only where there's little else (small sizes)
+      if lblBottom {
+        text("NOTES", width / 2, height - lfs / 2 - 3, size: lfs, color: foreground, font: pixelFont, align: center)
+      }
+      if mode == "strip" {
+        let tx = gx + cw + 8
+        let tfs = clamp(floor((width - tx - 4) / 8), 5, 11)
+        text("NOTES", tx, height / 2, size: tfs, color: foreground, font: pixelFont)
+      }
+    }
+  }
+}

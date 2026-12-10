@@ -1,0 +1,131 @@
+panel "day ahead" {
+  meta { description: "Swipe down for your day: the time, the next alarm, today's and tomorrow's events, and notifications grouped by app"; version: "1.0"; license: "MIT"; category: "productivity"; owl: 18 }
+  strings {
+    en { today: "today"; tomorrow: "tomorrow"; free: "nothing planned"; allDay: "all day"; alarm: "alarm"; calendar: "show your events"; notifications: "notifications"; access: "show notifications"; clear: "clear all"; quiet: "all caught up"; more: (n) => "+${n} more" }
+    de { today: "heute"; tomorrow: "morgen"; free: "nichts geplant"; allDay: "ganztägig"; alarm: "wecker"; calendar: "termine zeigen"; notifications: "benachrichtigungen"; access: "benachrichtigungen zeigen"; clear: "alle löschen"; quiet: "alles erledigt"; more: (n) => "+${n} weitere" }
+    es { today: "hoy"; tomorrow: "mañana"; free: "nada previsto"; allDay: "todo el día"; alarm: "alarma"; calendar: "mostrar tus eventos"; notifications: "notificaciones"; access: "mostrar notificaciones"; clear: "borrar todo"; quiet: "todo al día"; more: (n) => "+${n} más" }
+    fr { today: "aujourd’hui"; tomorrow: "demain"; free: "rien de prévu"; allDay: "toute la journée"; alarm: "alarme"; calendar: "afficher tes événements"; notifications: "notifications"; access: "afficher les notifications"; clear: "tout effacer"; quiet: "tout est à jour"; more: (n) => "+${n} de plus" }
+    it { today: "oggi"; tomorrow: "domani"; free: "niente in programma"; allDay: "tutto il giorno"; alarm: "sveglia"; calendar: "mostra i tuoi eventi"; notifications: "notifiche"; access: "mostra le notifiche"; clear: "cancella tutto"; quiet: "tutto in ordine"; more: (n) => "+${n} altre" }
+    pt { today: "hoje"; tomorrow: "amanhã"; free: "nada planejado"; allDay: "o dia todo"; alarm: "alarme"; calendar: "mostrar seus eventos"; notifications: "notificações"; access: "mostrar notificações"; clear: "limpar tudo"; quiet: "tudo em dia"; more: (n) => "+${n} mais" }
+    ru { today: "сегодня"; tomorrow: "завтра"; free: "ничего не запланировано"; allDay: "весь день"; alarm: "будильник"; calendar: "показать события"; notifications: "уведомления"; access: "показать уведомления"; clear: "очистить все"; quiet: "все прочитано"; more: (n) => "ещё ${n}" }
+    tr { today: "bugün"; tomorrow: "yarın"; free: "plan yok"; allDay: "tüm gün"; alarm: "alarm"; calendar: "etkinliklerini göster"; notifications: "bildirimler"; access: "bildirimleri göster"; clear: "tümünü temizle"; quiet: "her şey okundu"; more: (n) => "+${n} daha" }
+    id { today: "hari ini"; tomorrow: "besok"; free: "tidak ada rencana"; allDay: "sepanjang hari"; alarm: "alarm"; calendar: "tampilkan acaramu"; notifications: "notifikasi"; access: "tampilkan notifikasi"; clear: "hapus semua"; quiet: "semua sudah dibaca"; more: (n) => "+${n} lagi" }
+    zh { today: "今天"; tomorrow: "明天"; free: "没有安排"; allDay: "全天"; alarm: "闹钟"; calendar: "显示你的日程"; notifications: "通知"; access: "显示通知"; clear: "全部清除"; quiet: "全部看完了"; more: (n) => "还有 ${n} 条" }
+  }
+  source now = clock every 1m
+  source al = android.alarm
+  source cal = android.calendar
+  source n = android.notifications
+  // The app whose notifications are all shown, by package; the others show their newest.
+  state opened = ""
+
+  let midnight = parseTime(fmtTime(now, "yyyy-MM-dd"), "yyyy-MM-dd")
+  let days = [
+    {title: str.today, from: midnight, to: midnight + 86400},
+    {title: str.tomorrow, from: midnight + 86400, to: midnight + 172800}
+  ].map(day => merge(day, {events: cal.events.filter(e => e.start < day.to && e.end > day.from)}))
+  let apps = values(groupBy(n.items, i => i.package))
+
+  opacity: 0.97
+
+  component Event(e) {
+    Row {
+      fill: width
+      gap: 10
+      padding: [0, 6]
+      onTap: calendar("open", e)
+      Box { width: 4; height: 36; radius: 2 * corners; background: e.color ?? accent }
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: e.title == "" ? "—" : e.title; maxLines: 1 }
+        Text { text: e.location; visible: e.location != ""; fontSize: 12; color: muted; maxLines: 1 }
+      }
+      Text { text: e.allDay ? str.allDay : fmtTime(e.start, "HH:mm"); color: e.start <= now && e.end > now ? accent : muted; fontSize: 13 }
+    }
+  }
+
+  component Item(i) {
+    Row {
+      fill: width
+      gap: 8
+      align: top
+      Column {
+        weight: 1
+        gap: 1
+        onTap: notification("open", i.key)
+        Text { text: i.title; fontWeight: 600; maxLines: 1 }
+        Text { text: i.text; visible: i.text != ""; fontSize: 13; color: muted; maxLines: 2 }
+      }
+      Text { text: fmtAgo(i.time, now); fontSize: 12; color: muted }
+      Text { text: "×"; visible: i.clearable; color: muted; padding: [0, 4]; onTap: notification("dismiss", i.key) }
+    }
+  }
+
+  component App(items) {
+    Column {
+      fill: width
+      gap: 8
+      padding: 12
+      radius: 8 * corners
+      background: surface
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        onTap: opened = opened == items[0].package ? "" : items[0].package
+        Image { src: items[0].icon; size: 22 }
+        Text { text: items[0].app; weight: 1; maxLines: 1; color: muted }
+        Text { text: len(items); visible: len(items) > 1; fontSize: 12; color: background; background: accent; radius: 8 * corners; padding: [7, 2] }
+      }
+      for i in (opened == items[0].package ? items : items.take(1)) key i.key { Item { i: i } }
+      Text { text: str.more(len(items) - 1); visible: len(items) > 1 && opened != items[0].package; fontSize: 12; color: accent }
+    }
+  }
+
+  Column {
+    scroll: true
+    gap: 14
+    padding: [20, 24, 20, 20]
+    Row {
+      fill: width
+      align: bottom
+      gap: 12
+      Text { text: fmtTime(now, "HH:mm"); fontSize: 56; fontWeight: 200 }
+      Column {
+        weight: 1
+        gap: 0
+        padding: [0, 0, 0, 10]
+        Text { text: fmtTime(now, "EEEE"); color: accent }
+        Text { text: fmtTime(now, "d MMMM"); color: muted }
+      }
+      Text { text: "⏰ " + fmtTime(al.time, al.time - now < 86400 ? "HH:mm" : "EEE HH:mm"); visible: al.set; color: muted; fontSize: 13; padding: [0, 0, 0, 12] }
+    }
+    if !cal.granted {
+      Text { text: "[ " + str.calendar + " ]"; color: accent; onTap: calendar("request") }
+    } else {
+      for day in days {
+        Column {
+          fill: width
+          gap: 0
+          Text { text: day.title; color: muted; fontSize: 13 }
+          for e in day.events key e.id { Event { e: e } }
+          Text { text: str.free; visible: len(day.events) == 0; padding: [0, 6]; color: muted }
+        }
+      }
+    }
+    Row {
+      fill: width
+      align: center
+      Text { text: str.notifications; color: muted; fontSize: 13; weight: 1 }
+      Text { text: "[ " + str.clear + " ]"; visible: n.available && n.count > 0; color: accent; fontSize: 13; onTap: notification("clear") }
+    }
+    if !n.available {
+      Text { text: "[ " + str.access + " ]"; color: accent; onTap: notification("open", "") }
+    } else if n.count == 0 {
+      Text { text: str.quiet; color: muted }
+    } else {
+      for items in apps key items[0].package { App { items: items } }
+    }
+  }
+}

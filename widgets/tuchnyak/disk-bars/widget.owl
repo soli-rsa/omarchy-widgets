@@ -1,0 +1,137 @@
+widget "disk bars" {
+  size: 3x2
+  minSize: 1x1
+  padding: 0
+  background: transparent              // the background and frost are on the Box below
+
+  requires { pacman: ["util-linux"] }
+
+  meta { owl: 21; description: "Phone storage split into Android and Linux, with what is free, as pixel-art bars or rings that fit the tile's shape"; version: "1.0.1"; license: "MIT"; category: "system" }
+
+  // The phone's storage in two parts: Android (everything but Linux) and Linux.
+  // A wide tile shows horizontal bars, a tall one vertical bars,
+  // a nearly square one two nested rings. A tap opens the disk usage app, if it's installed.
+  source sys = android.system every 5m
+  // a full du reads every file of Linux, so it runs at idle priority, every 2 hours
+  source lx = cmd("nice -n19 ionice -c3 du -xsB1 / 2>/dev/null | cut -f1") every 2h timeout 120s optional
+  source drawer = android.drawer
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let andC = green
+  let lnxC = blue
+  let st = sys.storage ?? {}
+  let total = st.total ?? 0
+  let linuxB = num(lx, 0)
+  let androidB = max((st.used ?? 0) - linuxB, 0)
+  let fa = total ? androidB / total : 0
+  let fl = total ? linuxB / total : 0
+  let appKey = ((drawer.apps ?? []).find(a => a.kind == "owl" && a.name == "disk usage") ?? {}).key
+
+  onTap: if appKey != null { open(appKey) }
+
+  Box {
+    align: center
+    fill: true
+    padding: 7
+    background: alpha(background, 0.35)
+    frost: 1
+    Canvas {
+      fill: true
+      let mode = width > height * 1.35 ? "h" : height > width * 1.35 ? "v" : "ring"
+
+      if mode == "ring" {
+        // two rings on a 48×48 grid of "pixels": the outer one is Android, the inner one Linux
+        let n = 48
+        let d = min(width, height)
+        let p = d / n
+        let ox = (width - d) / 2
+        let oy = (height - d) / 2
+        for gy in range(n) {
+          for gx in range(n) {
+            let dx = gx + 0.5 - n / 2
+            let dy = gy + 0.5 - n / 2
+            let r = sqrt(dx * dx + dy * dy)
+            let a0 = deg(atan2(dx, -dy))
+            let a = a0 < 0 ? a0 + 360 : a0
+            if r >= 18.5 && r < 24 {
+              rect(ox + gx * p, oy + gy * p, p + 0.6, p + 0.6, color: a < fa * 360 ? (r < 20 ? mix(andC, black, 0.35) : andC) : (r < 20 ? background : lighter_background))
+            }
+            if r >= 11 && r < 16.5 {
+              rect(ox + gx * p, oy + gy * p, p + 0.6, p + 0.6, color: a < max(fl * 360, fl > 0 ? 6 : 0) ? (r < 12.5 ? mix(lnxC, black, 0.35) : lnxC) : (r < 12.5 ? background : lighter_background))
+            }
+          }
+        }
+        // in the middle: how much is free
+        let cx = ox + d / 2
+        let cy = oy + d / 2
+        let label = total ? fmtBytes(st.free) : "…"
+        let fs = floor(17 * p / max(4, len(label)))
+        let sh = max(1, round(fs / 8))
+        text(label, cx + sh, cy - fs * 0.45 + sh, size: fs, align: center, color: background, font: pixelFont)
+        text(label, cx, cy - fs * 0.45, size: fs, align: center, color: foreground, font: pixelFont)
+        text("FREE", cx, cy + fs * 0.75, size: max(5, floor(fs * 0.55)), align: center, color: muted, font: pixelFont)
+        // the rings' labels on their tracks, just left of 12 o'clock
+        let ls = max(5, floor(3 * p))
+        let lsh = max(1, round(ls / 8))
+        let aa = rad(-(deg(3.5 / 21.25) + 2))
+        let al = rad(-(deg(3.5 / 13.75) + 2))
+        text("AN", cx + sin(aa) * 21.25 * p + lsh, cy - cos(aa) * 21.25 * p + lsh, size: ls, align: center, color: background, font: pixelFont)
+        text("AN", cx + sin(aa) * 21.25 * p, cy - cos(aa) * 21.25 * p, size: ls, align: center, color: foreground, font: pixelFont)
+        text("LX", cx + sin(al) * 13.75 * p + lsh, cy - cos(al) * 13.75 * p + lsh, size: ls, align: center, color: background, font: pixelFont)
+        text("LX", cx + sin(al) * 13.75 * p, cy - cos(al) * 13.75 * p, size: ls, align: center, color: foreground, font: pixelFont)
+      } else if mode == "h" {
+        // two horizontal bars: a label above each, the bar 4 "pixels" high
+        let p = max(2, min(floor(height / 27), floor(width / 40)))
+        let fs = floor(p * 2.2)
+        let top = (height - 26 * p) / 2
+        for b, i in [{name: "ANDROID", f: fa, v: androidB, c: andC}, {name: "LINUX", f: fl, v: linuxB, c: lnxC}] {
+          let y0 = top + i * 12 * p
+          let fw = b.f > 0 ? max(p * 2, round(b.f * width / p) * p) : 0
+          text(b.name, 0, y0 + 2 * p, size: fs, color: foreground, font: pixelFont)
+          text(total ? fmtBytes(b.v) : "…", width, y0 + 2 * p, size: fs, align: end, color: b.c, font: pixelFont)
+          // the bar's rows: light on top, shadow at the bottom, cut corners
+          for j in range(4) {
+            let ins = j == 0 || j == 3 ? p : 0
+            let yy = y0 + 5 * p + j * p
+            rect(ins, yy, width - 2 * ins, p + 0.6, color: j == 3 ? background : lighter_background)
+            if fw > 0 {
+              rect(ins, yy, max(fw - ins, p), p + 0.6, color: j == 0 ? mix(b.c, white, 0.25) : j == 3 ? mix(b.c, black, 0.35) : b.c)
+            }
+          }
+        }
+        // the free space, as a third line
+        text("FREE", 0, top + 24 * p, size: fs, color: muted, font: pixelFont)
+        text(total ? fmtBytes(st.free) : "…", width, top + 24 * p, size: fs, align: end, color: foreground, font: pixelFont)
+      } else {
+        // two vertical bars, filling from the bottom; the size on top, the label below
+        let p = max(2, min(floor(width / 14), floor(height / 34)))
+        let fsl = floor(p * 2.2)
+        let bw = 5 * p
+        let barTop = 6 * p
+        let barH = floor((height - 17 * p) / p) * p
+        for b, i in [{name: "AN", f: fa, v: androidB, c: andC}, {name: "LX", f: fl, v: linuxB, c: lnxC}] {
+          let cx = width * (i == 0 ? 0.27 : 0.73)
+          let x0 = round((cx - bw / 2) / p) * p
+          let fh = b.f > 0 ? max(p * 2, round(b.f * barH / p) * p) : 0
+          let val = total ? fmtBytes(b.v) : "…"
+          let fsv = min(fsl, floor((width / 2 - 6) / (len(val) + 0.5)))
+          text(val, cx, 2.5 * p, size: fsv, align: center, color: b.c, font: pixelFont)
+          text(b.name, cx, height - 7.5 * p, size: fsl, align: center, color: foreground, font: pixelFont)
+          // the bar's columns: light on the left, shadow on the right, cut corners
+          for j in range(5) {
+            let ins = j == 0 || j == 4 ? p : 0
+            let xx = x0 + j * p
+            rect(xx, barTop + ins, p + 0.6, barH - 2 * ins, color: j == 4 ? background : lighter_background)
+            if fh > 0 {
+              let fy = barTop + barH - fh
+              rect(xx, max(fy, barTop + ins), p + 0.6, barTop + barH - ins - max(fy, barTop + ins), color: j == 0 ? mix(b.c, white, 0.25) : j == 4 ? mix(b.c, black, 0.35) : b.c)
+            }
+          }
+        }
+        // the free space, as a line at the bottom
+        let freeT = "FREE " + (total ? fmtBytes(st.free) : "…")
+        text(freeT, width / 2, height - 2.5 * p, size: min(fsl, floor((width - 8) / (len(freeT) + 0.5))), align: center, color: muted, font: pixelFont)
+      }
+    }
+  }
+}

@@ -1,0 +1,595 @@
+widget "sports" {
+  size: 6x3
+  minSize: 3x2
+  meta {
+    description: "Live sports scores across NBA, NFL, NHL, MLB, EPL, UCL and more. Tap a league to filter or tap any game for box scores, period linescores, leaders and match events."
+    version: "1.0.1"
+    license: "MIT"
+    category: "news"
+    owl: 24
+  }
+
+  source now = clock every 1m
+  source nba = http(league == "ALL" || league == "NBA" ? "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard" : null) every 5m json timeout 10s status
+  source nfl = http(league == "ALL" || league == "NFL" ? "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" : null) every 5m json timeout 10s status
+  source nhl = http(league == "ALL" || league == "NHL" ? "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard" : null) every 5m json timeout 10s status
+  source mlb = http(league == "ALL" || league == "MLB" ? "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard" : null) every 5m json timeout 10s status
+  source epl = http(league == "ALL" || league == "EPL" ? "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard" : null) every 5m json timeout 10s status
+  source ucl = http(league == "ALL" || league == "UCL" ? "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard" : null) every 5m json timeout 10s status
+
+  state league = "ALL" persist
+  state statusFilter = "all"
+  state selectedId = null
+  state query = ""
+
+  let extraLeagues = {
+    LAL: { sport: "soccer", slug: "esp.1", espn: "soccer", soccer: true },
+    ITA: { sport: "soccer", slug: "ita.1", espn: "soccer", soccer: true },
+    BUN: { sport: "soccer", slug: "ger.1", espn: "soccer", soccer: true },
+    FRA: { sport: "soccer", slug: "fra.1", espn: "soccer", soccer: true },
+    MLS: { sport: "soccer", slug: "usa.1", espn: "soccer", soccer: true },
+    WNBA: { sport: "basketball", slug: "wnba", espn: "wnba", soccer: false }
+  }
+  let extraSpec = get(extraLeagues, league, null)
+  source extra = http(extraSpec == null ? null : "https://site.api.espn.com/apis/site/v2/sports/${enc(extraSpec.sport)}/${enc(extraSpec.slug)}/scoreboard") every 5m json timeout 10s status
+
+  let coreTabs = ["ALL", "NBA", "NFL", "NHL", "MLB", "EPL", "UCL"]
+  // The tile keeps its six main tabs, plus the league picked on the screen when it is another one.
+  let tileTabs = len(coreTabs.filter(t => t == league)) > 0 ? coreTabs : coreTabs + [league]
+  let allTabs = ["ALL", "NBA", "NFL", "NHL", "MLB", "EPL", "UCL", "LAL", "ITA", "BUN", "FRA", "MLS", "WNBA"]
+
+  let feeds = [
+    { code: "NBA", espn: "nba", soccer: false, res: nba },
+    { code: "NFL", espn: "nfl", soccer: false, res: nfl },
+    { code: "NHL", espn: "nhl", soccer: false, res: nhl },
+    { code: "MLB", espn: "mlb", soccer: false, res: mlb },
+    { code: "EPL", espn: "soccer", soccer: true, res: epl },
+    { code: "UCL", espn: "soccer", soccer: true, res: ucl }
+  ]
+
+  let activeFeeds = extraSpec != null
+    ? [{ code: league, espn: extraSpec.espn, soccer: extraSpec.soccer, res: extra }]
+    : feeds
+
+  let anyLoaded = any(activeFeeds, f => f.res != null)
+  let anyOk = any(activeFeeds, f => f.res != null && f.res.ok)
+
+  // Normalize all events from the loaded feeds into a single uniform structure.
+  let rawGames = flatten(activeFeeds.map(f =>
+    ((f.res != null && f.res.ok ? f.res.out.events : null) ?? []).map(e => {
+      uid: "${f.code}-${e.id}",
+      id: str(e.id ?? ""),
+      league: f.code,
+      espn: f.espn,
+      soccer: f.soccer,
+      state: e.status.type.state ?? "pre",
+      ts: parseTime(e.date),
+      detail: (e.status.type.state ?? "pre") == "pre" && parseTime(e.date) != null
+        ? (fmtTime(parseTime(e.date), "yyyy-MM-dd") == fmtTime(now, "yyyy-MM-dd")
+            ? fmtTime(parseTime(e.date), "h:mm a")
+            : fmtTime(parseTime(e.date), "EEE h:mm a"))
+        : (e.status.type.shortDetail ?? e.status.type.detail ?? ""),
+      teams: (f.soccer
+        ? [find(e.competitions[0].competitors, c => c.homeAway == "home") ?? e.competitions[0].competitors[0],
+           find(e.competitions[0].competitors, c => c.homeAway == "away") ?? e.competitions[0].competitors[1]]
+        : [find(e.competitions[0].competitors, c => c.homeAway == "away") ?? e.competitions[0].competitors[1],
+           find(e.competitions[0].competitors, c => c.homeAway == "home") ?? e.competitions[0].competitors[0]]
+      ).map(t => {
+        abbr: t.team.abbreviation ?? "?",
+        name: t.team.shortDisplayName ?? t.team.displayName ?? "Team",
+        score: t.score ?? "0",
+        scoreNum: num(t.score),
+        winner: t.winner == true,
+        record: t.records[0].summary ?? "",
+        logoParts: startsWith(t.team.logo ?? "", "https://a.espncdn.com/i/teamlogos/")
+          ? split(replace(t.team.logo, "https://a.espncdn.com/i/teamlogos/", ""), "/")
+          : [],
+        lines: (t.linescores ?? []).map(ls => ls.displayValue ?? str(ls.value ?? "")),
+        leaders: (t.leaders ?? []).take(3).map(l => {
+          cat: l.shortDisplayName ?? "",
+          val: l.leaders[0].displayValue ?? "",
+          player: l.leaders[0].athlete.shortName ?? ""
+        })
+      }),
+      venue: e.competitions[0].venue.fullName ?? "",
+      broadcast: e.competitions[0].broadcasts[0].names[0] ?? "",
+      situation: e.competitions[0].situation.shortDownDistanceText ?? "",
+      events: (e.competitions[0].details ?? []).map(d => {
+        clock: d.clock.displayValue ?? "",
+        text: d.type.text ?? "",
+        player: d.athletesInvolved[0].displayName ?? ""
+      }).filter(d => d.text != "" && (contains(lower(d.text), "goal") || contains(lower(d.text), "red") || contains(lower(d.text), "yellow")))
+    })
+  ), 1)
+
+  let rankedGames = rawGames.map(g => merge(g, {
+    rank: g.state == "in" ? 0
+      : g.state == "pre" && g.ts != null && (g.ts - now) <= 6 * 3600 ? 1
+      : g.state == "post" && g.ts != null && (now - g.ts) <= 24 * 3600 ? 2
+      : g.state == "pre" ? 3 : 4
+  }))
+
+  let allGames = rankedGames.map(g => merge(g, {
+    sortVal: g.rank * 10_000_000_000 + (g.state == "post" ? 5_000_000_000 - (g.ts ?? 0) : (g.ts ?? 0)),
+    tied: g.state != "pre" && !g.teams[0].winner && !g.teams[1].winner && g.teams[0].scoreNum != null && g.teams[0].scoreNum == g.teams[1].scoreNum,
+    first: merge(g.teams[0], {
+      lead: g.state != "pre" && (g.teams[0].winner || (g.teams[0].scoreNum != null && g.teams[1].scoreNum != null && g.teams[0].scoreNum > g.teams[1].scoreNum)),
+      logo: len(g.teams[0].logoParts) == 4
+        ? "https://a.espncdn.com/i/teamlogos/${enc(g.teams[0].logoParts[0])}/${enc(g.teams[0].logoParts[1])}/${enc(g.teams[0].logoParts[2])}/${enc(g.teams[0].logoParts[3])}"
+        : len(g.teams[0].logoParts) == 3
+          ? "https://a.espncdn.com/i/teamlogos/${enc(g.teams[0].logoParts[0])}/${enc(g.teams[0].logoParts[1])}/${enc(g.teams[0].logoParts[2])}"
+          : null
+    }),
+    second: merge(g.teams[1], {
+      lead: g.state != "pre" && (g.teams[1].winner || (g.teams[0].scoreNum != null && g.teams[1].scoreNum != null && g.teams[1].scoreNum > g.teams[0].scoreNum)),
+      logo: len(g.teams[1].logoParts) == 4
+        ? "https://a.espncdn.com/i/teamlogos/${enc(g.teams[1].logoParts[0])}/${enc(g.teams[1].logoParts[1])}/${enc(g.teams[1].logoParts[2])}/${enc(g.teams[1].logoParts[3])}"
+        : len(g.teams[1].logoParts) == 3
+          ? "https://a.espncdn.com/i/teamlogos/${enc(g.teams[1].logoParts[0])}/${enc(g.teams[1].logoParts[1])}/${enc(g.teams[1].logoParts[2])}"
+          : null
+    })
+  }))
+
+  let leagueGames = league == "ALL"
+    ? allGames
+    : allGames.filter(g => g.league == league)
+
+  let sortedGames = leagueGames.sortBy(g => g.sortVal)
+  let liveCount = count(leagueGames, g => g.state == "in")
+  let totalLive = count(allGames, g => g.state == "in")
+
+  let qLower = lower(trim(query))
+  let screenGames = sortedGames
+    .filter(g => statusFilter == "all" || g.state == statusFilter)
+    .filter(g => qLower == ""
+      || contains(lower(g.first.name), qLower)
+      || contains(lower(g.first.abbr), qLower)
+      || contains(lower(g.second.name), qLower)
+      || contains(lower(g.second.abbr), qLower)
+      || contains(lower(g.league), qLower))
+
+  let compactTile = (tileHeight ?? 999) < 175
+  let narrowTile = (tileWidth ?? 999) < 250
+  let tileCols = narrowTile ? 1 : 2
+  let tileMax = narrowTile ? (compactTile ? 2 : 3) : (compactTile ? 2 : 4)
+  let tileGames = sortedGames.take(tileMax)
+
+  component TileTeamRow(team, state, boldWin, tied) {
+    Row {
+      gap: 6
+      align: center
+      if team.logo != null {
+        Image { src: team.logo; size: 16; fit: contain }
+      }
+      Text {
+        text: team.abbr
+        style: small
+        bold: boldWin && team.lead
+        color: state == "post" && !team.lead && !tied ? muted : foreground
+        weight: 1
+        maxLines: 1
+      }
+      Text {
+        text: state == "pre" ? (team.record != "" ? team.record : "–") : team.score
+        style: state == "pre" ? "muted" : "small"
+        bold: state != "pre" && team.lead
+        color: state == "pre" ? muted : (team.lead || tied ? foreground : muted)
+        maxLines: 1
+      }
+    }
+  }
+
+  component ScreenTeamRow(team, state, tied) {
+    Row {
+      gap: 8
+      align: center
+      if team.logo != null {
+        Image { src: team.logo; size: 24; fit: contain }
+      }
+      Column {
+        gap: 0
+        weight: 1
+        Text {
+          text: team.name
+          style: body
+          bold: team.lead
+          color: state == "post" && !team.lead && !tied ? muted : foreground
+          maxLines: 1
+        }
+        if team.record != "" {
+          Text { text: team.record; style: label; color: muted; maxLines: 1 }
+        }
+      }
+      Text {
+        text: state == "pre" ? "–" : team.score
+        style: title
+        bold: team.lead
+        color: state == "pre" ? muted : (team.lead || tied ? foreground : muted)
+        maxLines: 1
+      }
+    }
+  }
+
+  component PillLabel(text, active, liveDot = false) {
+    Row {
+      gap: 4
+      align: center
+      padding: [8, 3]
+      radius: 4 * corners
+      background: active ? accent : alpha(surface, 0.85)
+      border: 1
+      borderColor: active ? accent : border
+      if liveDot {
+        Box { size: 5; radius: 3; background: active ? background : green }
+      }
+      Text {
+        text: text
+        style: label
+        bold: active
+        color: active ? background : foreground
+        maxLines: 1
+      }
+    }
+  }
+
+  onTap: screen()
+
+  Column {
+    gap: 6
+    fill: true
+
+    // Header bar
+    Row {
+      gap: 6
+      align: center
+      Text { text: "sports"; style: muted; maxLines: 1 }
+      if totalLive > 0 {
+        Row {
+          gap: 4
+          align: center
+          padding: [6, 1]
+          radius: 4 * corners
+          background: alpha(green, 0.18)
+          Box { size: 5; radius: 3; background: green }
+          Text { text: "${totalLive} live"; style: label; bold: true; color: green; maxLines: 1 }
+        }
+      }
+      Spacer { weight: 1 }
+      Text {
+        text: "↻"
+        style: small
+        color: muted
+        padding: [4, 2]
+        onTap: { haptic("light"); refresh() }
+      }
+      Text {
+        text: "↗"
+        style: small
+        color: accent
+        padding: [4, 2]
+        onTap: screen()
+      }
+    }
+
+    // League selector pills
+    Row {
+      scroll: true
+      gap: 4
+      for tab in tileTabs key tab {
+        let tabLive = tab == "ALL" ? totalLive : count(allGames, g => g.league == tab && g.state == "in")
+        Box {
+          onTap: { haptic("light"); league = tab }
+          PillLabel { text: tab; active: league == tab; liveDot: tabLive > 0 }
+        }
+      }
+    }
+
+    // Scoreboard body
+    if !anyLoaded {
+      Box {
+        weight: 1
+        align: center
+        Text { text: "loading scores…"; style: small; color: muted }
+      }
+    } else if !anyOk {
+      Box {
+        weight: 1
+        align: center
+        Text { text: "scores offline"; style: small; color: muted }
+      }
+    } else if len(tileGames) == 0 {
+      Box {
+        weight: 1
+        align: center
+        Text { text: "no ${league == "ALL" ? "" : "${league} "}games today"; style: small; color: muted }
+      }
+    } else {
+      Grid {
+        columns: tileCols
+        gap: 6
+        weight: 1
+        for g in tileGames key g.uid {
+          Column {
+            gap: 3
+            padding: [8, 6]
+            radius: 6 * corners
+            background: alpha(surface, 0.7)
+            border: 1
+            borderColor: g.state == "in" ? alpha(green, 0.55) : border
+            onTap: { selectedId = g.uid; screen() }
+
+            Row {
+              gap: 4
+              align: center
+              if league == "ALL" {
+                Text { text: g.league; style: label; color: muted; maxLines: 1 }
+              }
+              if g.state == "in" {
+                Box { size: 5; radius: 3; background: green }
+              }
+              Text {
+                text: g.detail
+                style: label
+                color: g.state == "in" ? green : g.state == "pre" ? accent : muted
+                weight: 1
+                align: league == "ALL" ? "end" : "start"
+                maxLines: 1
+              }
+            }
+
+            TileTeamRow { team: g.first; state: g.state; boldWin: true; tied: g.tied }
+            TileTeamRow { team: g.second; state: g.state; boldWin: true; tied: g.tied }
+          }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: "live sports"
+
+    Column {
+      gap: 10
+      fill: true
+
+      // League tabs (core + extra leagues)
+      Row {
+        scroll: true
+        gap: 6
+        for tab in allTabs key tab {
+          let tabLive = tab == "ALL" ? totalLive : count(allGames, g => g.league == tab && g.state == "in")
+          Box {
+            onTap: { haptic("light"); league = tab; selectedId = null }
+            PillLabel { text: tab; active: league == tab; liveDot: tabLive > 0 }
+          }
+        }
+      }
+
+      // Status filter + search row
+      Row {
+        gap: 6
+        align: center
+        for f in [
+          { id: "all", label: "all" },
+          { id: "in", label: "live (${liveCount})" },
+          { id: "pre", label: "upcoming" },
+          { id: "post", label: "final" }
+        ] key f.id {
+          Box {
+            onTap: { haptic("light"); statusFilter = f.id }
+            PillLabel { text: f.label; active: statusFilter == f.id }
+          }
+        }
+        Spacer { weight: 1 }
+        Text {
+          text: "↻ refresh"
+          style: label
+          color: accent
+          padding: [6, 3]
+          onTap: { haptic("light"); refresh() }
+        }
+      }
+
+      Input {
+        text: query
+        placeholder: "filter team or league…"
+        onChange: query = value
+      }
+
+      if !anyLoaded {
+        Box {
+          weight: 1
+          align: center
+          Text { text: "loading scores…"; style: body; color: muted }
+        }
+      } else if !anyOk {
+        Column {
+          weight: 1
+          align: center
+          justify: center
+          gap: 8
+          Text { text: "couldn't reach ESPN scoreboard"; style: body; color: muted }
+          Button { text: "try again"; onTap: refresh() }
+        }
+      } else if len(screenGames) == 0 {
+        Box {
+          weight: 1
+          align: center
+          Text { text: "no matching games"; style: body; color: muted }
+        }
+      } else {
+        Column {
+          lazy: true
+          weight: 1
+          gap: 8
+          onPull: refresh()
+
+          for g in screenGames key g.uid {
+            let expanded = selectedId == g.uid
+            Column {
+              gap: 8
+              padding: 12
+              radius: 8 * corners
+              background: surface
+              border: expanded ? 1.5 : 1
+              borderColor: expanded ? accent : g.state == "in" ? alpha(green, 0.6) : border
+              onTap: {
+                haptic("light")
+                selectedId = expanded ? null : g.uid
+              }
+
+              // Card header: league, status, broadcast
+              Row {
+                gap: 6
+                align: center
+                Text {
+                  text: g.league
+                  style: label
+                  bold: true
+                  color: accent
+                  padding: [6, 2]
+                  radius: 3 * corners
+                  background: alpha(accent, 0.14)
+                }
+                if g.state == "in" {
+                  Row {
+                    gap: 4
+                    align: center
+                    Box { size: 6; radius: 3; background: green }
+                    Text { text: g.detail; style: small; bold: true; color: green; maxLines: 1 }
+                  }
+                } else {
+                  Text {
+                    text: g.detail
+                    style: small
+                    color: g.state == "pre" ? accent : muted
+                    maxLines: 1
+                  }
+                }
+                Spacer { weight: 1 }
+                if g.broadcast != "" {
+                  Text { text: g.broadcast; style: label; color: muted; maxLines: 1 }
+                }
+              }
+
+              ScreenTeamRow { team: g.first; state: g.state; tied: g.tied }
+              ScreenTeamRow { team: g.second; state: g.state; tied: g.tied }
+
+              if g.situation != "" {
+                Text { text: g.situation; style: small; color: yellow; maxLines: 1 }
+              }
+
+              // Expanded boxscore / period lines / leaders / match events
+              if expanded {
+                Column {
+                  gap: 8
+                  padding: [0, 6, 0, 0]
+
+                  // Linescores table (NBA/NFL/NHL/MLB)
+                  if len(g.first.lines) > 0 && len(g.second.lines) > 0 {
+                    Column {
+                      gap: 4
+                      padding: 8
+                      radius: 6 * corners
+                      background: alpha(background, 0.65)
+                      Row {
+                        gap: 4
+                        Text { text: "team"; style: label; color: muted; weight: 1 }
+                        for _, idx in g.first.lines {
+                          Text { text: "${idx + 1}"; style: label; color: muted; width: 22; align: center }
+                        }
+                        Text { text: "T"; style: label; bold: true; color: muted; width: 28; align: end }
+                      }
+                      Row {
+                        gap: 4
+                        Text { text: g.first.abbr; style: small; bold: g.first.lead; weight: 1; maxLines: 1 }
+                        for val in g.first.lines {
+                          Text { text: val; style: small; color: muted; width: 22; align: center }
+                        }
+                        Text { text: g.first.score; style: small; bold: true; width: 28; align: end }
+                      }
+                      Row {
+                        gap: 4
+                        Text { text: g.second.abbr; style: small; bold: g.second.lead; weight: 1; maxLines: 1 }
+                        for val in g.second.lines {
+                          Text { text: val; style: small; color: muted; width: 22; align: center }
+                        }
+                        Text { text: g.second.score; style: small; bold: true; width: 28; align: end }
+                      }
+                    }
+                  }
+
+                  // Soccer match events (goals & cards)
+                  if len(g.events) > 0 {
+                    Column {
+                      gap: 3
+                      padding: 8
+                      radius: 6 * corners
+                      background: alpha(background, 0.65)
+                      for ev in g.events {
+                        Row {
+                          gap: 8
+                          Text { text: ev.clock; style: label; bold: true; color: accent; width: 38 }
+                          Text {
+                            text: contains(lower(ev.text), "goal") ? "⚽ ${ev.player}" : "${ev.text} · ${ev.player}"
+                            style: small
+                            color: contains(lower(ev.text), "red") ? red : contains(lower(ev.text), "yellow") ? yellow : foreground
+                            weight: 1
+                            maxLines: 1
+                          }
+                        }
+                      }
+                    }
+                  }
+
+                  // Team leaders
+                  if len(g.first.leaders) > 0 || len(g.second.leaders) > 0 {
+                    Column {
+                      gap: 3
+                      padding: 8
+                      radius: 6 * corners
+                      background: alpha(background, 0.65)
+                      if len(g.first.leaders) > 0 {
+                        Text {
+                          text: "${g.first.abbr}: " + join(g.first.leaders.map(l => "${l.player} ${l.val} ${l.cat}"), " · ")
+                          style: label
+                          color: muted
+                          maxLines: 2
+                        }
+                      }
+                      if len(g.second.leaders) > 0 {
+                        Text {
+                          text: "${g.second.abbr}: " + join(g.second.leaders.map(l => "${l.player} ${l.val} ${l.cat}"), " · ")
+                          style: label
+                          color: muted
+                          maxLines: 2
+                        }
+                      }
+                    }
+                  }
+
+                  Row {
+                    gap: 8
+                    align: center
+                    if g.venue != "" {
+                      Text { text: g.venue; style: label; color: muted; weight: 1; maxLines: 1 }
+                    } else {
+                      Spacer { weight: 1 }
+                    }
+                    Button {
+                      text: "ESPN ↗"
+                      color: accent
+                      onTap: url(g.soccer
+                        ? "https://www.espn.com/soccer/match/_/gameId/${enc(g.id)}"
+                        : "https://www.espn.com/${enc(g.espn)}/game/_/gameId/${enc(g.id)}")
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,11 +2,11 @@
 
 The widget store for [Omalauncher](https://github.com/SimonSchubert/omalauncher), the Android launcher that
 runs Arch Linux and draws home-screen widgets written in OWL, a small declarative widget language.
-It also holds OWL faces, whole home pages, and OWL apps: full-screen views that open from the app drawer
-instead of sitting on a page.
+It also holds OWL faces, whole home pages, OWL apps: full-screen views that open from the app drawer
+instead of sitting on a page, and OWL panels: what a swipe up or down, or a double tap, on home opens.
 
-Everything in `widgets/`, `faces/` and `apps/` has been reviewed. When a pull request is merged, CI builds
-`index.json` (widgets), `faces.json` (faces) and `apps.json` (apps) and publishes the store to GitHub Pages, where the
+Everything in `widgets/`, `faces/`, `apps/` and `panels/` has been reviewed. When a pull request is merged, CI builds
+`index.json` (widgets), `faces.json` (faces), `apps.json` (apps) and `panels.json` (panels) and publishes the store to GitHub Pages, where the
 launcher's **store** reads them. A copy of each per language, in `<lang>/`, has the names and descriptions
 of `i18n/<lang>.json` and is otherwise the same; the launcher reads the one for the phone's language. Before installing, it shows you every command a widget or app runs
 and every package it installs, and it checks the download against the reviewed file's SHA-256.
@@ -155,14 +155,43 @@ Adding, changing or removing a page needs `face.owl`'s version to go up. A page'
 `screens/<page>/<theme>.webp`, which `scripts/store-previews.sh` draws in the same run as page 1.
 Check them all with `java -jar tools/owl.jar review . faces/<you>/<name>/*.owl`.
 
+## Submitting a panel
+
+A panel is what a gesture on home opens: the app drawer is one (swiping up), and swiping down or a
+double tap can open another. It's an OWL file that starts with `panel "name" { }`, with no tile and no
+`size`, and it goes at `panels/<your GitHub username, lowercase>/<name>/panel.owl`, following the same
+steps and rules as a widget and needing `meta { owl: 11 }`. A panel that replaces the drawer reads what's
+typed in the prompt bar as `query` and acts on Enter in `onSubmit`; the launcher's docs/panels.md has
+the rest, and its `drawer.owl` is a whole drawer to start from. Installing one from the store asks
+which gesture opens it.
+
+```owl
+panel "recent" {
+  meta { owl: 11; description: "The apps you opened last, big, for a swipe down"; version: "1.0"; license: "MIT"; category: "productivity" }
+  source r = android.recent
+  Grid {
+    columns: 3
+    for a in r.take(12) key a.key {
+      Column { align: center; onTap: open(a.key); Image { src: a.icon; size: 64 }; Text { text: a.name } }
+    }
+  }
+}
+```
+
+Check it with `java -jar tools/owl.jar review . panels/<you>/<name>/panel.owl`. Its previews are
+pictures of the panel open at a phone's size, over the theme's background, which
+`scripts/store-previews.sh` makes too, and a `screens.txt` can add more (a letter picked, a list
+opened). Like a face, a panel can share a widget's name. Launchers from before the panel store only
+read the other catalogs, so they never see one.
+
 ## Rules
 
 - One folder per widget, and only `widget.owl`, `preview.png`, `README.md`, `previews/<theme>.webp`, `screens.txt`
   and `screens/<n>/<theme>.webp` in it (`face.owl` for a face, with its `page-2.owl`, ... if it has several pages;
-  `app.owl` for an app).
-- You can only add or change widgets, faces and apps under your own username.
+  `app.owl` for an app, `panel.owl` for a panel).
+- You can only add or change widgets, faces, apps and panels under your own username.
 - `meta` needs a `description` (10-200 characters), a `version` and a `license`. Add a `category`
-  (`news`, `dev`, `productivity`, `time`, `world`, `sport`, `finance`, `media`, `games`, `pets`, `fun`, `home` or `system`) so it shows under that tab in the store; without one it goes under "other".
+  (`news`, `dev`, `productivity`, `drawer`, `time`, `world`, `sport`, `finance`, `media`, `games`, `pets`, `fun`, `home` or `system`) so it shows under that tab in the store; without one it goes under "other".
 - Every package the commands need goes in `requires`. CI checks that the packages exist in Arch
   and warns about programs whose package isn't declared.
 - `meta { owl: N }` is the language level the widget needs (none is level 1). It has to be one
@@ -183,7 +212,7 @@ Check them all with `java -jar tools/owl.jar review . faces/<you>/<name>/*.owl`.
   ```json
   { "widgets": { "<author>/<name>": { "name": "uhr", "description": "Die Uhrzeit, groß",
                                       "source": { "name": "clock", "description": "The time, large" } } },
-    "apps": { }, "faces": { } }
+    "apps": { }, "faces": { }, "panels": { } }
   ```
 
   `name` and `description` are each optional (a description up to 200 characters); `source` is the
@@ -209,10 +238,11 @@ widgets/<author>/<name>/screens/      those pictures, from 2 on, per theme (<n>/
 faces/<author>/<name>/face.owl        a face, with preview.png and previews/ like a widget's
 faces/<author>/<name>/page-2.owl      a face's second page, if it has more; its pictures in screens/2/
 apps/<author>/<name>/app.owl          an app, with preview.png and previews/ like a widget's
+panels/<author>/<name>/panel.owl      a panel, with preview.png and previews/ like a widget's
 order.txt                             the order of the store
 i18n/<lang>.json                      store names and descriptions in another language, by kind and id
 languages.txt                         the languages the store publishes (the launcher lists the same)
-tools/i18n.py                         builds <lang>/index.json, apps.json and faces.json, checks i18n/, lists and applies what to translate
+tools/i18n.py                         builds <lang>/index.json, apps.json, faces.json and panels.json, checks i18n/, lists and applies what to translate
 docs/LANGUAGE.md                      the widget language
 w/index.html                          where a shared widget's link lands: shows it, opens the launcher
 owl.txt                               the owl levels the store takes, and the launcher that runs each

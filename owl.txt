@@ -6,6 +6,7 @@
 # needing a newer launcher, and doesn't offer it as an update.
 #
 # owl  status      launcher
+30     supported   1.17.0
 29     supported   1.15.0
 28     supported   1.13.0
 27     supported   1.12.0

@@ -1,0 +1,914 @@
+widget "manga stats" {
+  size: 6x3
+  minSize: 3x2
+
+  meta {
+    description: "Manga reading stats from Mihon backups (.tachibk): chapters read, reading time, 14-day activity, streaks, recent reads, and top series"
+    version: "1.0.1"
+    license: "MIT"
+    category: "media"
+    owl: 17
+  }
+
+  requires { pacman: ["python"] }
+
+  strings {
+    en {
+      screenTitle: "manga stats"
+      loading: "reading mihon backup…"
+      noFolderTitle: "Mihon folder access needed"
+      noFolderBody: "Tap to open Settings › Permissions and add Mihon"
+      noBackupTitle: "No .tachibk backup found"
+      noBackupBody: "Enable automatic backups in Mihon › More › Data"
+      noData: "No Mihon data"
+      openSettings: "Open Settings"
+      backupAgo: ago => "backup · ${ago}"
+      chapters: "chapters"
+      pctRead: pct => "${pct}% read"
+      readTime: "read time"
+      compOf: (c, t) => "${c}/${t} done"
+      last7d: "last 7d"
+      streak: d => "${d}d streak"
+      in30d: n => "${n} in 30d"
+      lastRead: ago => "last read · ${ago}"
+      days14: "14 days"
+      tabSummary: "Summary"
+      tabRecent: "Recent"
+      tabTop: "Top time"
+      readLabel: "read"
+      ofCaps: total => " / ${total} ch"
+      readingTimeSuffix: " reading time"
+      totalCapsSuffix: " total ch (incl. history)"
+      avgRating: (rated, tracked) => " avg (${rated} rated · ${tracked} tracked)"
+      libraryHeader: "LIBRARY"
+      bookmarks: n => "${n} bookmarks"
+      total: "total"
+      reading: "reading"
+      completed: "completed"
+      unread: "unread"
+      ongoing: n => "Ongoing: ${n}"
+      finished: n => "Completed: ${n}"
+      hiatus: n => "Hiatus: ${n}"
+      activityHeader: "ACTIVITY · LAST 14 DAYS"
+      peak: n => "peak ${n} ch/day"
+      days7: "7 days"
+      days30: "30 days"
+      streakLabel: "streak"
+      chaptersUnit: "chapters"
+      daysInRow: "in a row"
+      topGenresHeader: "TOP GENRES"
+      refresh: "Refresh"
+      unnamed: "Untitled"
+      capsProgress: (r, t) => "${r}/${t} ch"
+    }
+    es {
+      screenTitle: "estadísticas de manga"
+      loading: "leyendo backup de mihon…"
+      noFolderTitle: "Falta permiso a la carpeta Mihon"
+      noFolderBody: "Toca para abrir Ajustes › Permisos y agrega Mihon"
+      noBackupTitle: "No se encontró un backup .tachibk"
+      noBackupBody: "Crea un backup automático en Mihon › Más › Datos"
+      noData: "Sin datos de Mihon"
+      openSettings: "Abrir Ajustes"
+      backupAgo: ago => "backup · ${ago}"
+      chapters: "capítulos"
+      pctRead: pct => "${pct}% leídos"
+      readTime: "tiempo leído"
+      compOf: (c, t) => "${c}/${t} comp."
+      last7d: "últimos 7d"
+      streak: d => "racha ${d}d"
+      in30d: n => "${n} en 30d"
+      lastRead: ago => "última lectura · hace ${ago}"
+      days14: "14 días"
+      tabSummary: "Resumen"
+      tabRecent: "Recientes"
+      tabTop: "Top tiempo"
+      readLabel: "leído"
+      ofCaps: total => " / ${total} caps"
+      readingTimeSuffix: " tiempo de lectura"
+      totalCapsSuffix: " caps totales (incl. historial)"
+      avgRating: (rated, tracked) => " media (${rated} notas · ${tracked} tracked)"
+      libraryHeader: "BIBLIOTECA"
+      bookmarks: n => "${n} marcadores"
+      total: "total"
+      reading: "leyendo"
+      completed: "completos"
+      unread: "sin empezar"
+      ongoing: n => "En emisión: ${n}"
+      finished: n => "Finalizados: ${n}"
+      hiatus: n => "Pausa: ${n}"
+      activityHeader: "ACTIVIDAD · ÚLTIMOS 14 DÍAS"
+      peak: n => "pico ${n} caps/día"
+      days7: "7 días"
+      days30: "30 días"
+      streakLabel: "racha"
+      chaptersUnit: "capítulos"
+      daysInRow: "seguidos"
+      topGenresHeader: "GÉNEROS PRINCIPALES"
+      refresh: "Actualizar"
+      unnamed: "Sin nombre"
+      capsProgress: (r, t) => "${r}/${t} caps"
+    }
+  }
+
+  source now = clock every 1m
+
+  source data = cmd("""
+python3 - <<'PY'
+import datetime, gzip, json, os, struct, subprocess, time
+from collections import Counter
+
+CACHE_DIR = os.path.expanduser("~/.cache/mihon-stats")
+CACHE_JSON = os.path.join(CACHE_DIR, "stats.json")
+SCHEMA_VER = 1
+
+def run_oma(*args):
+    p = subprocess.run(["omalauncher", *args], capture_output=True, text=True)
+    if p.returncode != 0:
+        return None
+    try:
+        return json.loads(p.stdout)
+    except Exception:
+        return None
+
+def find_latest_backup():
+    folders = run_oma("folders")
+    if not folders:
+        return None, "no_folder"
+
+    # Prefer folders named Mihon or autobackup first
+    names = [f.get("name", "") for f in folders if f.get("name")]
+    names.sort(key=lambda n: (0 if "mihon" in n.lower() else (1 if "backup" in n.lower() else 2), n.lower()))
+
+    candidates = []
+    for folder in names:
+        for subpath in (f"{folder}/autobackup", folder):
+            entries = run_oma("ls", subpath)
+            if not entries:
+                continue
+            for e in entries:
+                if e.get("dir"):
+                    continue
+                nm = e.get("name", "")
+                if nm.endswith(".tachibk") or nm.endswith(".proto.gz"):
+                    candidates.append((int(e.get("modified") or 0), nm, f"{subpath}/{nm}"))
+            if candidates:
+                break
+        if candidates:
+            break
+
+    if not candidates:
+        return None, "no_backup"
+
+    candidates.sort(key=lambda x: (x[0], x[1]))
+    mod, name, remote_path = candidates[-1]
+    return {"modified": mod, "name": name, "path": remote_path}, None
+
+def read_varint(buf, i):
+    shift = 0
+    val = 0
+    while True:
+        b = buf[i]
+        i += 1
+        val |= (b & 0x7F) << shift
+        if not (b & 0x80):
+            return val, i
+        shift += 7
+
+def iter_fields(buf):
+    i = 0
+    n = len(buf)
+    while i < n:
+        tag, i = read_varint(buf, i)
+        fn = tag >> 3
+        w = tag & 7
+        if w == 0:
+            val, i = read_varint(buf, i)
+        elif w == 1:
+            val = buf[i:i + 8]
+            i += 8
+        elif w == 2:
+            l, i = read_varint(buf, i)
+            val = buf[i:i + l]
+            i += l
+        elif w == 5:
+            val = buf[i:i + 4]
+            i += 4
+        else:
+            break
+        yield fn, w, val
+
+def parse_backup(filepath, meta):
+    with gzip.open(filepath, "rb") as f:
+        raw = f.read()
+
+    lib_count = 0
+    completed = 0
+    started = 0
+    reading = 0
+    unread_manga = 0
+    chapters_total = 0
+    chapters_read = 0
+    all_chapters_read = 0
+    bookmarked = 0
+    total_dur_ms = 0
+    tracked = 0
+    scores = []
+    genres = Counter()
+    hist_by_day = Counter()
+    recent = []
+    top_time = []
+    st_ongoing = 0
+    st_completed = 0
+    st_hiatus = 0
+    st_other = 0
+
+    for fn, w, mv in iter_fields(raw):
+        if fn != 1 or w != 2:
+            continue
+        title = ""
+        fav = True
+        status = 0
+        m_genres = []
+        ch_total = 0
+        ch_read = 0
+        ch_bm = 0
+        ch_names = {}
+        last_read_ms = 0
+        last_ch_url = ""
+        m_dur_ms = 0
+        m_tracked = False
+        m_scores = []
+
+        for mfn, mw, v in iter_fields(mv):
+            if mfn == 3 and mw == 2:
+                title = v.decode("utf-8", "replace").strip()
+            elif mfn == 7 and mw == 2:
+                g = v.decode("utf-8", "replace").strip()
+                if g:
+                    m_genres.append(g)
+            elif mfn == 8 and mw == 0:
+                status = v
+            elif mfn == 100 and mw == 0:
+                fav = (v != 0)
+            elif mfn == 16 and mw == 2:
+                ch_total += 1
+                curl = ""
+                cname = ""
+                cread = False
+                cbm = False
+                for cfn, cw, cv in iter_fields(v):
+                    if cfn == 1 and cw == 2:
+                        curl = cv.decode("utf-8", "replace")
+                    elif cfn == 2 and cw == 2:
+                        cname = cv.decode("utf-8", "replace").strip()
+                    elif cfn == 4 and cw == 0:
+                        cread = (cv != 0)
+                    elif cfn == 5 and cw == 0:
+                        cbm = (cv != 0)
+                if cread:
+                    ch_read += 1
+                if cbm:
+                    ch_bm += 1
+                if curl:
+                    ch_names[curl] = cname
+            elif mfn == 104 and mw == 2:
+                hurl = ""
+                lr = 0
+                dur = 0
+                for hfn, hw, hv in iter_fields(v):
+                    if hfn == 1 and hw == 2:
+                        hurl = hv.decode("utf-8", "replace")
+                    elif hfn == 2 and hw == 0:
+                        lr = hv
+                    elif hfn == 3 and hw == 0:
+                        dur = hv
+                m_dur_ms += dur
+                if lr > last_read_ms:
+                    last_read_ms = lr
+                    last_ch_url = hurl
+                if lr > 0:
+                    day = time.strftime("%Y-%m-%d", time.localtime(lr / 1000))
+                    hist_by_day[day] += 1
+            elif mfn == 18 and mw == 2:
+                m_tracked = True
+                for tfn, tw, tv in iter_fields(v):
+                    if tfn == 8 and tw == 5:
+                        sc = struct.unpack("<f", tv)[0]
+                        if sc > 10.0:
+                            sc = sc / 10.0
+                        if sc > 0:
+                            m_scores.append(sc)
+
+        total_dur_ms += m_dur_ms
+        all_chapters_read += ch_read
+
+        if fav:
+            lib_count += 1
+            chapters_total += ch_total
+            chapters_read += ch_read
+            bookmarked += ch_bm
+            if ch_total > 0 and ch_read >= ch_total:
+                completed += 1
+            elif ch_read > 0:
+                reading += 1
+            else:
+                unread_manga += 1
+            if ch_read > 0:
+                started += 1
+            if m_tracked:
+                tracked += 1
+            if m_scores:
+                scores.append(sum(m_scores) / len(m_scores))
+            for g in set(m_genres):
+                genres[g] += 1
+            if status == 1:
+                st_ongoing += 1
+            elif status in (2, 4):
+                st_completed += 1
+            elif status == 6:
+                st_hiatus += 1
+            else:
+                st_other += 1
+
+        if last_read_ms > 0 and title:
+            pct = round(ch_read * 100.0 / ch_total, 1) if ch_total > 0 else 0.0
+            recent.append({
+                "title": title,
+                "chapter": ch_names.get(last_ch_url, ""),
+                "lastRead": int(last_read_ms // 1000),
+                "read": ch_read,
+                "total": ch_total,
+                "pct": pct,
+                "duration": int(m_dur_ms // 1000),
+                "fav": fav,
+            })
+
+        if m_dur_ms >= 60000 and title:
+            top_time.append({
+                "title": title,
+                "duration": int(m_dur_ms // 1000),
+                "read": ch_read,
+                "total": ch_total,
+            })
+
+    recent.sort(key=lambda x: x["lastRead"], reverse=True)
+    top_time.sort(key=lambda x: x["duration"], reverse=True)
+
+    # Anchor 14-day activity on today (local time), or backup day if ahead
+    today = datetime.date.today()
+    daily14 = []
+    for offset in range(13, -1, -1):
+        d = (today - datetime.timedelta(days=offset)).strftime("%Y-%m-%d")
+        daily14.append(int(hist_by_day.get(d, 0)))
+
+    week_chapters = sum(daily14[-7:])
+    month_chapters = sum(
+        int(hist_by_day.get((today - datetime.timedelta(days=o)).strftime("%Y-%m-%d"), 0))
+        for o in range(30)
+    )
+
+    # Reading streak (allow today to have 0 if backup hasn't run today yet)
+    streak = 0
+    cursor = today
+    if hist_by_day.get(cursor.strftime("%Y-%m-%d"), 0) == 0:
+        cursor = today - datetime.timedelta(days=1)
+    while hist_by_day.get(cursor.strftime("%Y-%m-%d"), 0) > 0:
+        streak += 1
+        cursor -= datetime.timedelta(days=1)
+
+    top_genres = [{"name": k, "count": v} for k, v in genres.most_common(6)]
+    top_time_cut = top_time[:10]
+
+    return {
+        "ok": True,
+        "v": SCHEMA_VER,
+        "backupName": meta["name"],
+        "backupTime": meta["modified"],
+        "library": lib_count,
+        "completed": completed,
+        "started": started,
+        "reading": reading,
+        "unread": unread_manga,
+        "chaptersRead": chapters_read,
+        "chaptersTotal": chapters_total,
+        "chaptersPct": round(chapters_read * 100.0 / chapters_total, 1) if chapters_total > 0 else 0.0,
+        "allChaptersRead": all_chapters_read,
+        "bookmarked": bookmarked,
+        "readSeconds": int(total_dur_ms // 1000),
+        "tracked": tracked,
+        "ratedCount": len(scores),
+        "avgScore": round(sum(scores) / len(scores), 2) if scores else None,
+        "weekChapters": week_chapters,
+        "monthChapters": month_chapters,
+        "streakDays": streak,
+        "daily14": daily14,
+        "dailyMax": max(daily14) if daily14 else 1,
+        "recent": recent[:15],
+        "topTime": top_time_cut,
+        "topTimeMax": top_time_cut[0]["duration"] if top_time_cut else 1,
+        "topGenres": top_genres,
+        "topGenreMax": top_genres[0]["count"] if top_genres else 1,
+        "status": {
+            "ongoing": st_ongoing,
+            "completed": st_completed,
+            "hiatus": st_hiatus,
+            "other": st_other,
+        },
+    }
+
+def main():
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    meta, err = find_latest_backup()
+    if err:
+        print(json.dumps({"ok": False, "reason": err}))
+        return
+
+    if os.path.exists(CACHE_JSON):
+        try:
+            with open(CACHE_JSON, "r", encoding="utf-8") as f:
+                cached = json.load(f)
+            if (
+                cached.get("ok")
+                and cached.get("v") == SCHEMA_VER
+                and cached.get("backupName") == meta["name"]
+                and cached.get("backupTime") == meta["modified"]
+            ):
+                print(json.dumps(cached, ensure_ascii=False))
+                return
+        except Exception:
+            pass
+
+    tmp_bk = os.path.join(CACHE_DIR, "latest.tachibk")
+    try:
+        if os.path.exists(tmp_bk):
+            os.remove(tmp_bk)
+        res = run_oma("get", meta["path"], tmp_bk)
+        if not res or not os.path.exists(tmp_bk):
+            print(json.dumps({"ok": False, "reason": "copy_failed"}))
+            return
+        stats = parse_backup(tmp_bk, meta)
+        with open(CACHE_JSON, "w", encoding="utf-8") as f:
+            json.dump(stats, f, ensure_ascii=False)
+        print(json.dumps(stats, ensure_ascii=False))
+    finally:
+        if os.path.exists(tmp_bk):
+            try:
+                os.remove(tmp_bk)
+            except Exception:
+                pass
+
+main()
+PY
+  """) every 1h json timeout 120s
+
+  state tab = "resumen"
+
+  let ok = data != null && data.ok == true
+  let wide = (tileWidth ?? 340) >= 240
+  let tall = (tileHeight ?? 180) >= 145
+  let lastItem = ok ? first(data.recent) : null
+  let readHours = ok ? round(data.readSeconds / 3600, 1) : null
+  let readWholeH = ok ? int(data.readSeconds / 3600) : 0
+  let readRemM = ok ? int((data.readSeconds % 3600) / 60) : 0
+
+  component Metric(label, value, sub, tint = foreground) {
+    Column {
+      gap: 1
+      Text { text: label; style: label; color: muted; maxLines: 1 }
+      Text { text: value; style: title; color: tint; maxLines: 1 }
+      if sub != "" {
+        Text { text: sub; style: small; color: muted; maxLines: 1 }
+      }
+    }
+  }
+
+  onTap: { if ok { screen() } else { launcher("settings") } }
+
+  // ── Home-screen tile ──
+  Column {
+    gap: 6
+    fill: true
+
+    // Header
+    Row {
+      gap: 6
+      align: center
+      fill: width
+      Text { text: "manga"; style: label; color: accent; bold: true }
+      Spacer { weight: 1 }
+      if ok {
+        Text { text: str.backupAgo(fmtAgo(data.backupTime, now)); style: small; color: muted; maxLines: 1 }
+        Text {
+          text: "↗"
+          style: small
+          color: accent
+          bold: true
+          padding: [6, 1]
+          radius: 4 * corners
+          background: alpha(surface, 0.7)
+          onTap: androidApp("app.mihon")
+        }
+      }
+    }
+
+    if data == null {
+      Spacer { weight: 1 }
+      Text { text: str.loading; style: body; color: muted }
+      Spacer { weight: 1 }
+    } else if !ok {
+      Spacer { weight: 1 }
+      Column {
+        gap: 4
+        Text {
+          text: data.reason == "no_folder" ? str.noFolderTitle : str.noBackupTitle
+          style: body
+          color: yellow
+          bold: true
+        }
+        Text {
+          text: data.reason == "no_folder" ? str.noFolderBody : str.noBackupBody
+          style: small
+          color: muted
+        }
+      }
+      Spacer { weight: 1 }
+    } else {
+      // Main KPI row
+      Row {
+        gap: 10
+        fill: width
+        Metric {
+          label: str.chapters
+          value: fmtNum(data.chaptersRead)
+          sub: str.pctRead(data.chaptersPct)
+          tint: foreground
+          weight: 1
+        }
+        Metric {
+          label: str.readTime
+          value: "${readHours}h"
+          sub: str.compOf(data.completed, data.library)
+          tint: accent
+          weight: 1
+        }
+        if wide {
+          Metric {
+            label: str.last7d
+            value: "+${fmtNum(data.weekChapters)}"
+            sub: data.streakDays > 0 ? str.streak(data.streakDays) : str.in30d(fmtNum(data.monthChapters))
+            tint: green
+            weight: 1
+          }
+        }
+      }
+
+      // Library completion bar
+      Progress { value: data.chaptersPct; max: 100; color: accent; track: alpha(surface, 0.9); height: 5; fill: width; animate value: spring() }
+
+      // Bottom: last read + 14-day sparkline
+      if tall {
+        Spacer { weight: 1 }
+        Row {
+          gap: 10
+          align: bottom
+          fill: width
+          if lastItem != null {
+            Column {
+              gap: 1
+              weight: 1
+              Text { text: str.lastRead(fmtAgo(lastItem.lastRead, now)); style: label; color: muted; maxLines: 1 }
+              Text { text: lastItem.title; style: body; bold: true; color: foreground; maxLines: 1 }
+              Text {
+                text: lastItem.chapter != "" ? "${lastItem.chapter} · ${lastItem.read}/${lastItem.total}" : str.capsProgress(lastItem.read, lastItem.total)
+                style: small
+                color: muted
+                maxLines: 1
+              }
+            }
+          }
+          if wide {
+            Column {
+              gap: 2
+              width: 112
+              align: end
+              Text { text: str.days14; style: label; color: muted }
+              Sparkline { values: data.daily14; min: 0; max: max(data.dailyMax, 1); color: accent; area: alpha(accent, 0.25); thickness: 2; width: 112; height: 32 }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ── Full-screen stats view ──
+  screen {
+    title: str.screenTitle
+
+    Column {
+      gap: 12
+      fill: true
+
+      // Top tabs + open Mihon button
+      Row {
+        gap: 6
+        align: center
+        fill: width
+        Text {
+          text: str.tabSummary
+          style: small
+          bold: tab == "resumen"
+          color: tab == "resumen" ? accent : muted
+          padding: [10, 6]
+          radius: 8 * corners
+          background: tab == "resumen" ? alpha(accent, 0.2) : alpha(surface, 0.55)
+          border: 1
+          borderColor: tab == "resumen" ? accent : alpha(border, 0.5)
+          onTap: tab = "resumen"
+        }
+        Text {
+          text: str.tabRecent
+          style: small
+          bold: tab == "recientes"
+          color: tab == "recientes" ? accent : muted
+          padding: [10, 6]
+          radius: 8 * corners
+          background: tab == "recientes" ? alpha(accent, 0.2) : alpha(surface, 0.55)
+          border: 1
+          borderColor: tab == "recientes" ? accent : alpha(border, 0.5)
+          onTap: tab = "recientes"
+        }
+        Text {
+          text: str.tabTop
+          style: small
+          bold: tab == "top"
+          color: tab == "top" ? accent : muted
+          padding: [10, 6]
+          radius: 8 * corners
+          background: tab == "top" ? alpha(accent, 0.2) : alpha(surface, 0.55)
+          border: 1
+          borderColor: tab == "top" ? accent : alpha(border, 0.5)
+          onTap: tab = "top"
+        }
+        Spacer { weight: 1 }
+        Text {
+          text: "Mihon ↗"
+          style: small
+          bold: true
+          color: accent
+          padding: [10, 6]
+          radius: 8 * corners
+          background: alpha(accent, 0.16)
+          onTap: androidApp("app.mihon")
+        }
+      }
+
+      if !ok {
+        Spacer { weight: 1 }
+        Column {
+          gap: 8
+          align: center
+          fill: width
+          Text { text: str.noData; style: title; color: muted }
+          Button { text: str.openSettings; color: accent; onTap: launcher("settings") }
+        }
+        Spacer { weight: 1 }
+      } else if tab == "resumen" {
+        Column {
+          scroll: true
+          onPull: refresh()
+          gap: 14
+          weight: 1
+          fill: width
+
+          // Hero progress ring + totals card
+          Row {
+            gap: 14
+            align: center
+            fill: width
+            padding: 12
+            radius: 10 * corners
+            background: alpha(surface, 0.55)
+            border: 1
+            borderColor: alpha(border, 0.5)
+
+            Box {
+              size: 88
+              align: center
+              Ring { value: data.chaptersPct; max: 100; color: accent; track: alpha(border, 0.45); thickness: 7; size: 88; animate value: spring() }
+              Column {
+                gap: 0
+                align: center
+                Text { text: "${data.chaptersPct}%"; style: body; bold: true; color: foreground; align: center }
+                Text { text: str.readLabel; style: label; color: muted; align: center }
+              }
+            }
+
+            Column {
+              gap: 4
+              weight: 1
+              Text {
+                spans: [{text: fmtNum(data.chaptersRead), bold: true, color: foreground}, {text: str.ofCaps(fmtNum(data.chaptersTotal)), color: muted}]
+                style: body
+              }
+              Text {
+                spans: [{text: "${readWholeH}h ${readRemM}m", bold: true, color: accent}, {text: str.readingTimeSuffix, color: muted}]
+                style: small
+              }
+              Text {
+                spans: [{text: fmtNum(data.allChaptersRead), bold: true, color: foreground}, {text: str.totalCapsSuffix, color: muted}]
+                style: small
+              }
+              if data.avgScore != null {
+                Text {
+                  spans: [{text: "★ ${data.avgScore}", bold: true, color: yellow}, {text: str.avgRating(data.ratedCount, data.tracked), color: muted}]
+                  style: small
+                }
+              }
+            }
+          }
+
+          // Library breakdown card
+          Column {
+            gap: 8
+            fill: width
+            padding: 12
+            radius: 10 * corners
+            background: alpha(surface, 0.45)
+            border: 1
+            borderColor: alpha(border, 0.45)
+
+            Row {
+              fill: width
+              align: center
+              Text { text: str.libraryHeader; style: label; color: muted; bold: true; weight: 1 }
+              Text { text: str.bookmarks(data.bookmarked); style: small; color: muted }
+            }
+            Row {
+              gap: 8
+              fill: width
+              Metric { label: str.total; value: "${data.library}"; sub: ""; tint: foreground; weight: 1 }
+              Metric { label: str.reading; value: "${data.reading}"; sub: ""; tint: accent; weight: 1 }
+              Metric { label: str.completed; value: "${data.completed}"; sub: ""; tint: green; weight: 1 }
+              Metric { label: str.unread; value: "${data.unread}"; sub: ""; tint: muted; weight: 1 }
+            }
+            Row {
+              gap: 10
+              fill: width
+              Text { text: str.ongoing(data.status.ongoing); style: small; color: muted }
+              Text { text: str.finished(data.status.completed); style: small; color: muted }
+              if data.status.hiatus > 0 {
+                Text { text: str.hiatus(data.status.hiatus); style: small; color: yellow }
+              }
+            }
+          }
+
+          // 14-day activity chart
+          Column {
+            gap: 8
+            fill: width
+            padding: 12
+            radius: 10 * corners
+            background: alpha(surface, 0.45)
+            border: 1
+            borderColor: alpha(border, 0.45)
+
+            Row {
+              fill: width
+              align: center
+              Text { text: str.activityHeader; style: label; color: muted; bold: true; weight: 1 }
+              Text { text: str.peak(data.dailyMax); style: small; color: accent }
+            }
+            Sparkline { values: data.daily14; min: 0; max: max(data.dailyMax, 1); color: accent; area: alpha(accent, 0.25); thickness: 2; fill: width; height: 68 }
+            Row {
+              gap: 8
+              fill: width
+              Metric { label: str.days7; value: "${fmtNum(data.weekChapters)}"; sub: str.chaptersUnit; tint: green; weight: 1 }
+              Metric { label: str.days30; value: "${fmtNum(data.monthChapters)}"; sub: str.chaptersUnit; tint: foreground; weight: 1 }
+              Metric { label: str.streakLabel; value: "${data.streakDays}d"; sub: str.daysInRow; tint: yellow; weight: 1 }
+            }
+          }
+
+          // Top genres
+          if len(data.topGenres) > 0 {
+            Column {
+              gap: 8
+              fill: width
+              padding: 12
+              radius: 10 * corners
+              background: alpha(surface, 0.45)
+              border: 1
+              borderColor: alpha(border, 0.45)
+
+              Text { text: str.topGenresHeader; style: label; color: muted; bold: true }
+              for g in data.topGenres key g.name {
+                Column {
+                  gap: 3
+                  fill: width
+                  Row {
+                    fill: width
+                    Text { text: g.name; style: small; color: foreground; weight: 1 }
+                    Text { text: "${g.count}"; style: small; color: muted; bold: true }
+                  }
+                  Progress { value: g.count; max: max(data.topGenreMax, 1); color: accent; track: alpha(border, 0.35); height: 5; fill: width }
+                }
+              }
+            }
+          }
+
+          // Footer metadata
+          Row {
+            gap: 8
+            align: center
+            fill: width
+            Text { text: "${data.backupName} · ${fmtAgo(data.backupTime, now)}"; style: small; color: muted; weight: 1; maxLines: 1 }
+            Button { text: str.refresh; color: muted; onTap: refresh() }
+          }
+        }
+      } else if tab == "recientes" {
+        Column {
+          scroll: true
+          onPull: refresh()
+          gap: 10
+          weight: 1
+          fill: width
+
+          for item in data.recent key "${item.title}-${item.lastRead}" {
+            let h = int(item.duration / 3600)
+            let m = int((item.duration % 3600) / 60)
+            Column {
+              gap: 4
+              fill: width
+              padding: [10, 8]
+              radius: 8 * corners
+              background: alpha(surface, 0.45)
+              border: 1
+              borderColor: alpha(border, 0.4)
+
+              Row {
+                gap: 8
+                align: center
+                fill: width
+                Text { text: item.title; style: body; bold: true; color: foreground; weight: 1; maxLines: 1 }
+                Text { text: fmtAgo(item.lastRead, now); style: small; color: muted }
+              }
+              Row {
+                gap: 8
+                align: center
+                fill: width
+                Text { text: item.chapter != "" ? item.chapter : str.unnamed; style: small; color: accent; weight: 1; maxLines: 1 }
+                Text {
+                  text: h > 0 ? "${h}h ${m}m" : m > 0 ? "${m}m" : "<1m"
+                  style: small
+                  color: muted
+                }
+                Text { text: "${item.read}/${item.total}"; style: small; color: foreground }
+              }
+              if item.total > 0 {
+                Progress { value: item.read; max: item.total; color: item.read >= item.total ? green : accent; track: alpha(border, 0.35); height: 4; fill: width }
+              }
+            }
+          }
+        }
+      } else {
+        Column {
+          scroll: true
+          onPull: refresh()
+          gap: 10
+          weight: 1
+          fill: width
+
+          for item, idx in data.topTime key "${idx}-${item.title}" {
+            let h = int(item.duration / 3600)
+            let m = int((item.duration % 3600) / 60)
+            Column {
+              gap: 4
+              fill: width
+              padding: [10, 8]
+              radius: 8 * corners
+              background: alpha(surface, 0.45)
+              border: 1
+              borderColor: alpha(border, 0.4)
+
+              Row {
+                gap: 8
+                align: center
+                fill: width
+                Text { text: "#${idx + 1}"; style: small; bold: true; color: idx < 3 ? yellow : muted }
+                Text { text: item.title; style: body; bold: true; color: foreground; weight: 1; maxLines: 1 }
+                Text { text: h > 0 ? "${h}h ${m}m" : "${m}m"; style: small; bold: true; color: accent }
+              }
+              Row {
+                gap: 8
+                align: center
+                fill: width
+                Progress { value: item.duration; max: max(data.topTimeMax, 1); color: idx == 0 ? yellow : accent; track: alpha(border, 0.35); height: 5; weight: 1 }
+                Text { text: str.capsProgress(item.read, item.total); style: small; color: muted }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

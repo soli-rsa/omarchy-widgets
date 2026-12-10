@@ -1,0 +1,1150 @@
+widget "thirsty plants" {
+  meta {
+    owl: 19
+    description: "Your Plant Bud plants that need water today, and a monstera that wilts as they get thirsty. Tap a plant to log its watering."
+    version: "1.0.1"
+    license: "MIT"
+    category: "home"
+  }
+  requires { pacman: ["python"] }
+  fps: modes.saver ? 4 : 10
+  size: 6x5
+  minSize: 3x3
+
+  // Plants that need water, from your plant-bud.com account. Tap a plant to log that you watered it.
+  // The helper below does the talking: it signs in with OAuth (PKCE; the browser comes back to
+  // 127.0.0.1:8765), keeps its tokens in ~/.config/plantbud and calls Plant Bud's MCP API. It runs
+  // as `python3 -c`, so nothing gets installed. {"error": "signin"} when it isn't signed in.
+  let helper = """
+    # Plant Bud helper, run by the widget as python3 -c with one of:
+    #   login        sign in once (opens the browser; it comes back to 127.0.0.1:8765)
+    #   due          JSON list of plants that need water by tomorrow, late ones first
+    #   water <id>   log a watering for that plant, now
+    import base64, hashlib, http.server, json, os, re, secrets, subprocess, sys, time
+    import urllib.error, urllib.parse, urllib.request
+    from datetime import datetime, timedelta
+
+    BASE = "https://plant-bud.com"
+    DIR = os.path.expanduser("~/.config/plantbud")
+    CFG = os.path.join(DIR, "tokens.json")
+    MARK = os.path.join(DIR, "signed-in")  # the widget watches this to refresh after a sign-in
+    REDIRECT = "http://127.0.0.1:8765/callback"
+
+
+    def save(d):
+        os.makedirs(DIR, mode=0o700, exist_ok=True)
+        fd = os.open(CFG, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(d, f)
+
+
+    def load():
+        with open(CFG) as f:
+            return json.load(f)
+
+
+    def post(url, data, headers=None, form=False):
+        body = urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode()
+        h = {"Content-Type": "application/x-www-form-urlencoded" if form else "application/json"}
+        h.update(headers or {})
+        req = urllib.request.Request(url, body, h, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode()
+
+
+    def store_tokens(cfg, t):
+        cfg["access_token"] = t["access_token"]
+        cfg["refresh_token"] = t["refresh_token"]
+        cfg["expires_at"] = time.time() + int(t.get("expires_in", 0))
+        save(cfg)
+
+
+    def login():
+        reg = json.loads(post(BASE + "/api/oauth/register",
+                              {"client_name": "omalauncher widget", "redirect_uris": [REDIRECT],
+                               "token_endpoint_auth_method": "none",
+                               "grant_types": ["authorization_code", "refresh_token"]}))
+        client_id = reg["client_id"]
+        verifier = secrets.token_urlsafe(48)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+        state = secrets.token_urlsafe(16)
+        url = BASE + "/api/oauth/authorize?" + urllib.parse.urlencode({
+            "client_id": client_id, "redirect_uri": REDIRECT, "response_type": "code",
+            "code_challenge": challenge, "code_challenge_method": "S256", "state": state})
+        got = {}
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                if q.get("state", [None])[0] == state:
+                    got.update({k: v[0] for k, v in q.items()})
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.end_headers()
+                self.wfile.write(b"<h2>Plant Bud connected. You can close this tab.</h2>")
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 8765), H)
+        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print("Opened Plant Bud's sign-in in your browser. Waiting…", flush=True)
+        print("If it didn't open, visit:\n" + url, flush=True)
+        while "code" not in got and "error" not in got:
+            srv.handle_request()
+        if "error" in got:
+            sys.exit("Sign-in failed: " + got.get("error_description", got["error"]))
+        t = json.loads(post(BASE + "/api/oauth/token",
+                            {"grant_type": "authorization_code", "code": got["code"], "client_id": client_id,
+                             "redirect_uri": REDIRECT, "code_verifier": verifier}, form=True))
+        store_tokens({"client_id": client_id}, t)
+        with open(MARK, "w") as f:
+            f.write(str(int(time.time())))
+        print("Signed in. You can close this window.")
+
+
+    def token():
+        cfg = load()
+        if time.time() > cfg.get("expires_at", 0) - 3 * 86400:
+            t = json.loads(post(BASE + "/api/oauth/token",
+                                {"grant_type": "refresh_token", "refresh_token": cfg["refresh_token"],
+                                 "client_id": cfg["client_id"]}, form=True))
+            store_tokens(cfg, t)
+        return cfg["access_token"]
+
+
+    def call(tool, args):
+        raw = post(BASE + "/api/mcp",
+                   {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}},
+                   {"Authorization": "Bearer " + token(), "Accept": "application/json, text/event-stream"})
+        if raw.lstrip().startswith("event:") or "\ndata:" in raw or raw.startswith("data:"):
+            raw = "".join(l[5:].strip() for l in raw.splitlines() if l.startswith("data:"))
+        msg = json.loads(raw)
+        if "error" in msg:
+            raise SystemExit(msg["error"].get("message", "error"))
+        res = msg["result"]
+        text = "".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
+        if res.get("isError"):
+            raise SystemExit(text)
+        return text
+
+
+    def days_left(p):
+        # Calendar days, in this phone's time zone, until it needs water: the last watering plus the
+        # interval for the season it's in, as plant-bud.com counts them. -2 is two days late, 0 today.
+        season = p.get("activeSeason")
+        every = (p.get("winterWateringIntervalDays") if season == "winter" else None) or p.get("wateringIntervalDays")
+        last = p.get("lastWateredAt")
+        if not last or not every:
+            return 0 if p.get("wateringStatus") == "never" else None
+        due = datetime.fromisoformat(last.replace("Z", "+00:00")).astimezone() + timedelta(days=every)
+        return (due.date() - datetime.now().astimezone().date()).days
+
+
+    def nice(days):
+        if days < 0:
+            return f"{-days} day{'s' if days < -1 else ''} late"
+        return "due today" if days == 0 else "due tomorrow"
+
+
+    def due():
+        if not os.path.exists(CFG):
+            print(json.dumps({"error": "signin"}))
+            return
+        try:
+            data = json.loads(call("list_plants", {}))
+        except urllib.error.HTTPError as e:
+            # A refresh token that's no longer good, or a revoked connection: sign in again.
+            print(json.dumps({"error": "signin" if e.code in (400, 401, 403) else "offline"}))
+            return
+        except (urllib.error.URLError, OSError):
+            print(json.dumps({"error": "offline"}))
+            return
+        plants = data if isinstance(data, list) else data.get("plants", [])
+        out = []
+        for p in plants:
+            days = days_left(p)
+            if days is None or days > 1 or p.get("selfSufficient"):
+                continue
+            out.append({"id": p["id"], "name": p["name"], "days": days, "label": nice(days),
+                        "where": p.get("spaceName") or p.get("location") or ""})
+        out.sort(key=lambda p: (p["days"], p["name"].lower()))
+        print(json.dumps({"plants": out, "total": len(plants)}))
+
+
+    if __name__ == "__main__":
+        cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+        if cmd == "login":
+            login()
+        elif cmd == "due":
+            due()
+        elif cmd == "water" and len(sys.argv) > 2:
+            print(call("log_watering", {"plantId": sys.argv[2]}))
+        else:
+            sys.exit("usage: login | due | water <plant id>")
+  """
+
+  source due = cmd("python3 -c ${sh(helper)} due") every 10m json timeout 40s
+  // Sign-in writes this file, so the tile and the connect screen update as soon as it's done.
+  source signedIn = file("~/.config/plantbud/signed-in")
+  source modes = android.modes
+  state checked = {}
+  // Sample plants for the store's preview picture: owl-send thirsty-plants.owl set demo true.
+  state demo = false
+
+  on due { checked = {} }
+  on signedIn { refresh() }
+
+  let data = demo ? {
+    total: 12,
+    plants: [
+      {id: "demo-1", name: "Monstera", days: -1, label: "1 day late", where: "Living room"},
+      {id: "demo-2", name: "Snake plant", days: 0, label: "due today", where: "Bedroom"},
+      {id: "demo-3", name: "Fiddle-leaf fig", days: 0, label: "due today", where: "By the window"},
+      {id: "demo-4", name: "Golden pothos", days: 1, label: "due tomorrow", where: "Kitchen"}
+    ]
+  } : due
+  let plants = data.plants ?? []
+  let left = count(plants, p => !contains(checked, p.id))
+  // Only plants that are late make the monstera thirsty; ones due today or tomorrow don't.
+  let late = count(plants, p => p.days < 0 && !contains(checked, p.id))
+  let setup = data != null && data.error == "signin"
+
+  // ASC2 scene, drawn by a shader: a monstera in a terracotta pot lit by a drifting sun. As plants get
+  // thirsty its leaves shrink, narrow, droop, brown from the edges, crumble and fall, and the soil cracks;
+  // a watering can tips and pours while any are late. Once every plant is watered the leaves grow big,
+  // glossy and dewy and a spathe opens. One plant late is already half dry; three or more, parched.
+  // Little vegetables dance on the table around it, slow and glum while plants are thirsty.
+  let thirst = late == 0 ? 0 : clamp(0.25 + late * 0.25, 0, 1)
+  let bloom = data != null && data.error == null && left == 0 ? 1 : 0
+
+  onTap: if setup { screen() } else { url("https://plant-bud.com") }
+
+  Column {
+    gap: 8
+    fill: width
+    Row {
+      fill: width
+      gap: 6
+      Text { text: "🌱 water today"; fontSize: 16; bold: true; weight: 1 }
+      Text {
+        text: data == null ? "…" : (setup ? "not connected" : (data.error == "offline" ? "offline" : (data.error != null ? "" : (left == 0 ? "all done" : "${left} left"))))
+        style: muted
+      }
+    }
+
+    if setup {
+      NightScene { tall: 150 }
+      Column {
+        weight: 1
+        fill: width
+        gap: 4
+        Spacer { weight: 1 }
+        Text { text: "Plant Bud isn't connected"; fontSize: 16; bold: true }
+        Text { text: "Sign in and the plants that need water show up here."; style: muted }
+        Spacer { weight: 1 }
+        Row {
+          gap: 8
+          Button { text: "Connect"; onTap: screen() }
+          Button { text: "Get Plant Bud"; onTap: url("https://plant-bud.com") }
+        }
+      }
+    } else {
+      Shader {
+        fill: width
+        height: 130
+        fallback: surface
+        uniforms: { ink: foreground, bg: background, grn: green, yel: yellow, org: orange, rd: red, brn: brown, blu: blue, cyn: cyan, mag: magenta, thirst: thirst, bloom: bloom, pour: thirst > 0 ? 1 : 0 }
+        code: """
+          uniform half4 ink; uniform half4 bg; uniform half4 grn; uniform half4 yel; uniform half4 org;
+          uniform half4 rd; uniform half4 brn; uniform half4 blu; uniform half4 cyn; uniform half4 mag;
+          uniform float thirst; uniform float bloom; uniform float pour;
+
+          // 4x6 bitmap glyphs, one hex digit per row (8 = left column), top row first.
+          const float G_SP = 0.0;  const float G_DOT = 96.0; const float G_COM = 36.0;
+          const float G_COL = 393312.0; const float G_DASH = 61440.0; const float G_EQ = 986880.0;
+          const float G_PLUS = 320512.0; const float G_STAR = 9893520.0; const float G_HASH = 11513760.0;
+          const float G_AT = 6929287.0; const float G_FULL = 16777215.0; const float G_SL = 1123464.0;
+          const float G_BS = 8929809.0; const float G_BAR = 4473924.0; const float G_TIL = 368640.0;
+          const float G_O = 26976.0; const float G_US = 15.0; const float G_APOS = 4456448.0;
+
+          const float CX = -0.45;       // the pot's centre
+          const float SOIL = 0.525;
+
+          float hash(float2 c) { return fract(sin(dot(c, float2(127.1, 311.7))) * 43758.5453); }
+
+          float ramp(float l) {
+            if (l < 0.08) return G_SP;
+            if (l < 0.18) return G_DOT;
+            if (l < 0.28) return G_COL;
+            if (l < 0.38) return G_DASH;
+            if (l < 0.48) return G_EQ;
+            if (l < 0.58) return G_PLUS;
+            if (l < 0.70) return G_STAR;
+            if (l < 0.82) return G_HASH;
+            if (l < 0.93) return G_AT;
+            return G_FULL;
+          }
+
+          // A stroke along direction v (y points down).
+          float dirGlyph(float2 v) {
+            float ax = abs(v.x); float ay = abs(v.y);
+            if (ax < 0.4 * ay) return G_BAR;
+            if (ay < 0.4 * ax) return G_DASH;
+            return v.x * v.y < 0.0 ? G_SL : G_BS;
+          }
+
+          float bit(float g, float2 u) {
+            if (u.x >= 4.0 || u.y >= 6.0) return 0.0;
+            float i = (5.0 - u.y) * 4.0 + (3.0 - u.x);
+            return mod(floor(g / exp2(i)), 2.0);
+          }
+
+          float2 rot(float2 v, float cs, float sn) { return float2(cs * v.x - sn * v.y, sn * v.x + cs * v.y); }
+
+          float2 sunPos(float t) { return float2(0.98 + 0.05 * sin(t * 0.12), 0.20 + 0.02 * sin(t * 0.09)); }
+
+          const float G_EYE = 458592.0;   // a round dot
+          const float G_SMILE = 38400.0;  // a small smile
+
+          float seg(float2 p, float2 a, float2 b) {
+            float2 ba = b - a;
+            float h = clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0);
+            return length(p - a - ba * h);
+          }
+          // Half-width a stroke needs so it hits a fine cell in every row or column.
+          float thick(float2 v) { return 0.0135 + 0.006 * abs(normalize(v).x); }
+
+          // The dancers are drawn DS times their size; CW and CH are half a fine cell in their units.
+          const float DS = 1.5;
+          const float CW = 0.0125 / DS; const float CH = 0.0175 / DS;
+          float thickD(float2 v) { return thick(v) / DS; }
+
+          // Where each dancer stands on the table: tomato, radish, carrot, cactus, aubergine.
+          float dancerX(int i) { return i == 0 ? -1.3 : (i == 1 ? -0.98 : (i == 2 ? 0.62 : (i == 3 ? 0.98 : 1.33))); }
+
+          // A little vegetable dancing on the table: it hops, squashes as it lands, leans side to side,
+          // kicks a foot and waves its arms. Thirsty plants make the dancers sluggish and glum; once every
+          // plant is watered they bounce higher and sing.
+          void dancer(float2 P, float k, float t, float2 cc, float3 L, float3 dry,
+                      inout float glyph, inout float lum, inout float3 col, inout float mat) {
+            float2 q = P - float2(dancerX(int(k)), 0.885);
+            if (abs(q.x) > 0.34 || q.y < -0.64 || q.y > 0.0) return;
+            float e = mix(1.0, 0.3, thirst) + 0.3 * bloom;
+            float b = t * (1.5 + 1.7 * e) + k * 1.1;
+            float hop = 0.035 * e * abs(sin(b));
+            float lean = 0.22 * e * sin(b * 0.5 + k);
+            float cs = cos(lean); float sn = sin(lean);
+            float2 l = rot(q + float2(0.0, hop), cs, -sn) / DS;     // upright, feet at the origin, in dancer units
+            float hipY = -0.07;
+            float sq = 1.0 - 0.12 * e * (1.0 - abs(sin(b)));
+            float2 R = k < 0.5 ? float2(0.075, 0.065) : (k < 1.5 ? float2(0.062, 0.058)
+                     : (k < 2.5 ? float2(0.06, 0.09) : (k < 3.5 ? float2(0.045, 0.095) : float2(0.055, 0.09))));
+            R *= float2(1.0 / sq, sq);
+            float2 C = float2(0.0, hipY - R.y * 0.85);
+            bool cactus = k > 2.5 && k < 3.5;
+            float3 limbC = mix(ink.rgb, grn.rgb, 0.35) * 0.85;
+            float3 leafC = mix(grn.rgb, dry, 0.6 * thirst);
+
+            // Legs, one foot kicking up at a time, and arms waving.
+            for (int s = 0; s < 2; s++) {
+              float sd = s == 0 ? -1.0 : 1.0;
+              float2 hip = float2(0.022 * sd, hipY);
+              float2 foot = float2(0.04 * sd, -0.03 * e * max(0.0, sd * sin(b * 0.5 + k)));
+              float2 v = foot - hip;
+              if (seg(l, hip, foot) < thickD(v)) { glyph = dirGlyph(rot(v, cs, sn)); lum = 0.5; col = limbC; mat = 1.0; }
+              float a = -0.5 + e * 1.6 * (0.5 + 0.5 * sin(b + sd * 1.6 + k));
+              float2 sh = C + float2(sd * R.x * 0.9, 0.005);
+              float2 hand = sh + 0.075 * float2(sd * cos(a), -sin(a));
+              v = hand - sh;
+              float3 armC = cactus ? leafC : limbC;
+              if (seg(l, sh, hand) < thickD(v) * (cactus ? 1.4 : 1.0)) { glyph = dirGlyph(rot(v, cs, sn)); lum = 0.55; col = armC; mat = 1.0; }
+              if (!cactus && length((l - hand) / float2(CW, CH)) < 1.0) { glyph = G_O; lum = 0.75; col = armC; mat = 1.0; }
+            }
+
+            // The body.
+            float2 bq = l - C;
+            float2 n2 = bq / R;
+            float ny = clamp(n2.y, -1.0, 1.0);
+            bool inside = false;
+            float nx = n2.x;
+            float ed = length(n2);
+            float2 tg = float2(-n2.y * R.x, n2.x * R.y);
+            if (k < 0.5) inside = dot(n2, n2) < 1.0;
+            else if (k < 1.5) {
+              float tail = R.x * pow(max(0.0, 1.0 - bq.y / (R.y + 0.075)), 1.6);
+              inside = dot(n2, n2) < 1.0 || (bq.y > 0.0 && abs(bq.x) < tail);
+              if (bq.y > 0.0) {
+                nx = bq.x / max(max(tail, R.x * sqrt(max(0.0, 1.0 - ny * ny))), 0.001);
+                ed = abs(nx); tg = float2(-nx, 3.0);
+              }
+            } else if (k < 2.5) {
+              float hw = R.x * clamp((R.y - bq.y) / (2.0 * R.y), 0.0, 1.0);
+              inside = bq.y > -R.y && abs(bq.x) < hw;
+              nx = bq.x / max(hw, 0.001);
+              ed = max(abs(nx), n2.y < -0.85 ? 1.0 : 0.0);
+              tg = n2.y < -0.85 ? float2(1.0, 0.0) : float2(-sign(nx) * R.x, 2.0 * R.y);
+            } else if (k < 3.5) {
+              inside = n2.x * n2.x + pow(abs(n2.y), 4.0) < 1.0;
+            } else {
+              nx = bq.x / (R.x * (0.8 + 0.3 * ny));
+              inside = nx * nx + ny * ny < 1.0;
+              ed = length(float2(nx, ny));
+            }
+            if (inside) {
+              float rr = clamp(nx * nx + ny * ny * 0.6, 0.0, 1.0);
+              float3 n = normalize(float3(rot(float2(nx, ny * 0.6), cs, sn), sqrt(1.0 - rr) + 0.1));
+              float diff = max(dot(n, L), 0.0);
+              float spec = pow(max(dot(reflect(-L, n), float3(0.0, 0.0, 1.0)), 0.0), 12.0);
+              lum = 0.4 + 0.5 * diff + 0.5 * spec;
+              glyph = ramp(lum);
+              if (ed > 0.84) glyph = dirGlyph(rot(tg, cs, sn));
+              float3 bc = k < 0.5 ? rd.rgb : (k < 1.5 ? mix(rd.rgb, mag.rgb, 0.45)
+                        : (k < 2.5 ? org.rgb : (cactus ? grn.rgb * 0.85 : mix(mag.rgb, blu.rgb, 0.4) * 0.85)));
+              if (k > 0.5 && k < 1.5 && bq.y > R.y * 0.55) bc = ink.rgb;                       // the radish's white root
+              if (k > 1.5 && k < 2.5 && fract(bq.y * 26.0 + 0.3) < 0.2 && abs(nx) < 0.75) {   // the carrot's rings
+                glyph = G_DASH; lum *= 0.75;
+              }
+              if (cactus && ed < 0.84 && hash(cc + 4.0) > 0.8) { glyph = G_PLUS; bc = mix(yel.rgb, ink.rgb, 0.5); }   // spines
+              if (k > 3.5 && ny < -0.5) { bc = leafC; glyph = nx < 0.0 ? G_SL : G_BS; }      // the aubergine's cap
+              col = mix(mix(bc, dry, 0.3 * thirst), ink.rgb, min(spec, 1.0) * 0.5);
+              mat = 1.0;
+
+              // A face: eyes that blink now and then, and a smile (a wobbly one when thirsty, singing when all is watered).
+              float eyeY = k > 1.5 && k < 2.5 ? -0.5 * R.y : -0.1 * R.y;
+              if (abs(abs(bq.x) - 0.022) < CW && abs(bq.y - eyeY) < CH) {
+                glyph = fract(t * 0.21 + k * 0.37) < 0.04 ? G_DASH : G_EYE; col = ink.rgb; lum = 1.0;
+              }
+              if (abs(bq.x) < CW && abs(bq.y - eyeY - 2.0 * CH) < CH) {
+                glyph = thirst > 0.45 ? G_TIL : (bloom > 0.0 && sin(b * 2.0) > 0.3 ? G_O : G_SMILE);
+                col = ink.rgb; lum = 1.0;
+              }
+            }
+
+            // What grows on top.
+            float2 tp = bq + float2(0.0, R.y);
+            if (k < 0.5 || k > 3.5) {
+              // Tomato and aubergine: a stem, and the tomato a star of sepals.
+              if (abs(tp.x) < CW && tp.y > -0.045 && tp.y < -0.008) { glyph = G_BAR; lum = 0.5; col = leafC; mat = 1.0; }
+              if (k < 0.5 && abs(tp.y - 0.012) < CH && abs(tp.x) < 0.05) {
+                glyph = abs(tp.x) < CW ? G_STAR : (tp.x < 0.0 ? G_SL : G_BS); lum = 0.65; col = leafC; mat = 1.0;
+              }
+            } else if (k < 2.5) {
+              // Radish leaves and carrot fronds, flapping to the beat and drooping when thirsty.
+              for (int i = 0; i < 3; i++) {
+                float fi = float(i) - 1.0;
+                float a = fi * (0.55 + 0.5 * thirst) + 0.3 * e * sin(b + fi * 1.3);
+                float2 d = float2(sin(a), -cos(a)); float2 pp = float2(-d.y, d.x);
+                float s = dot(tp, d); float w = abs(dot(tp, pp));
+                float ln = (k < 1.5 ? 0.11 : 0.095) - 0.02 * abs(fi) - 0.025 * thirst;
+                if (s > -0.005 && s < ln) {
+                  float hw = thickD(rot(d, cs, sn));
+                  if (k < 1.5 && s > 0.035) hw = max(hw, 0.03 * sin(3.14159 * (s - 0.035) / (ln - 0.035)));
+                  if (w < hw) {
+                    glyph = w < CW ? dirGlyph(rot(d, cs, sn)) : ramp(0.5 + 0.25 * hash(cc + 2.0));
+                    if (k > 1.5 && s > ln - 0.03) glyph = G_STAR;
+                    lum = 0.6; col = leafC; mat = 1.0;
+                  }
+                }
+              }
+            } else if (length((tp + float2(0.0, 0.012)) / float2(CW * 1.6, CH)) < 1.0) {
+              // The cactus's pink flower.
+              glyph = G_STAR; lum = 0.9; col = mag.rgb; mat = 1.0;
+            }
+          }
+
+          // The whole scene at point P (x centred, both in tile heights). mat: 0 none, 1 leaf/flower, 2 other.
+          float3 scene(float2 P, float2 cc, float t, out float glyph, out float lum, out float mat) {
+            glyph = G_SP; lum = 0.0; mat = 0.0;
+            float3 col = ink.rgb;
+            float grow = 1.0 - thirst;
+            float3 dry = mix(yel.rgb, brn.rgb, 0.55);
+            float2 sp = sunPos(t);
+            float3 L = normalize(float3(sp.x - P.x, sp.y - P.y, 0.9));
+
+            // Sun: a bright sphere, slow rays, and a glow.
+            float2 ds = P - sp; float r = length(ds); float R = 0.085;
+            if (r < R) {
+              float2 d = ds / R; float nz = sqrt(max(0.0, 1.0 - dot(d, d)));
+              lum = 0.55 + 0.4 * nz + 0.08 * sin(t * 3.0 + hash(cc) * 20.0);
+              glyph = ramp(lum); col = mix(org.rgb, yel.rgb, nz); mat = 2.0;
+            } else if (r < R * 2.4) {
+              float a = atan(ds.y, ds.x) / 6.2832 * 12.0 + t * 0.03;
+              float m = fract(a);
+              float len = R * (1.55 + 0.55 * (0.5 + 0.5 * sin(t * 1.5 + floor(a) * 2.3)));
+              if (abs(m - 0.5) < 0.11 && r < len) {
+                glyph = dirGlyph(ds); lum = 0.95 - 0.6 * (r - R) / (len - R); col = yel.rgb; mat = 2.0;
+              } else if (hash(cc) > 0.55) {
+                float g = 1.0 - r / (R * 2.4);
+                glyph = g > 0.45 ? G_COL : G_DOT; lum = 0.15 + 0.5 * g; col = yel.rgb;
+              }
+            }
+
+            // Dust drifting in the sunbeam towards the plant.
+            float2 sb = float2(CX, 0.35) - sp;
+            float hb = clamp(dot(P - sp, sb) / dot(sb, sb), 0.0, 1.0);
+            if (r > R * 2.4 && length(P - sp - sb * hb) < 0.08 * (0.4 + hb) && hash(cc + float2(floor(t * 0.6), 3.0)) > 0.975) {
+              glyph = G_DOT; lum = 0.35; col = yel.rgb;
+            }
+
+            // Table: a lit front edge and wood grain, with soft shadows cast away from the sun.
+            if (P.y > 0.885) {
+              float light = 0.55 - 0.15 * clamp(abs(P.x - sp.x), 0.0, 1.5);
+              float sh = 1.0;
+              float2 e1 = (P - float2(CX - 0.14, 0.90)) / float2(0.30, 0.035);
+              float2 e2 = (P - float2(0.05, 0.90)) / float2(0.22, 0.03);
+              if (dot(e1, e1) < 1.0 || (pour < 0.5 && dot(e2, e2) < 1.0)) sh = 0.35;
+              for (int i = 0; i < 5; i++) {
+                float2 e3 = (P - float2(dancerX(i), 0.9)) / float2(0.11, 0.025);
+                if (dot(e3, e3) < 1.0) sh = 0.4;
+              }
+              if (P.y < 0.93) { glyph = G_EQ; lum = (light + 0.2) * sh; }
+              else {
+                float gr = fract(P.y * 38.0 + 0.6 * sin(P.x * 3.5 + P.y * 25.0));
+                glyph = gr < 0.16 ? G_DASH : (hash(cc) > 0.85 ? G_DOT : G_SP);
+                lum = light * sh;
+              }
+              col = mix(brn.rgb, org.rgb, 0.3); mat = 2.0;
+            }
+
+            // Watering can, behind the plant: tips forward and pours while plants are late.
+            float ang = -0.4 * pour;
+            float cs = cos(ang); float sn = sin(ang);
+            float2 C = float2(0.22, mix(0.745, 0.26, pour));
+            float2 l = rot(P - C, cs, -sn);
+            float3 metal = mix(blu.rgb, ink.rgb, 0.3);
+            float2 A = float2(-0.13, 0.07); float2 B = float2(-0.40, -0.17);
+            float2 ba = B - A;
+            float hs = clamp(dot(l - A, ba) / dot(ba, ba), 0.0, 1.0);
+            float dsp = length(l - A - ba * hs);
+            float2 hc = float2(0.02, -0.12); float hd = length(l - hc);
+            if (abs(l.x) < 0.15 && l.y > -0.12 && l.y < 0.14) {
+              float nx = l.x / 0.15;
+              float3 n = normalize(float3(rot(float2(nx, 0.0), cs, sn), sqrt(max(0.0, 1.0 - nx * nx))));
+              float diff = max(dot(n, L), 0.0);
+              float spec = pow(max(dot(reflect(-L, n), float3(0.0, 0.0, 1.0)), 0.0), 14.0);
+              lum = 0.25 + 0.45 * diff + 0.7 * spec;
+              glyph = ramp(lum);
+              if (abs(l.y + 0.09) < 0.012 || abs(l.y - 0.115) < 0.012) { glyph = G_EQ; lum *= 0.85; }
+              if (abs(nx) > 0.9) glyph = dirGlyph(rot(float2(0.0, 1.0), cs, sn));
+              if (l.y < -0.105) glyph = dirGlyph(rot(float2(1.0, 0.0), cs, sn));
+              col = spec > 0.5 ? ink.rgb : metal; mat = 2.0;
+            } else if (l.y < -0.12 && abs(hd - 0.10) < 0.013) {
+              float2 tg = l - hc;
+              glyph = dirGlyph(rot(float2(-tg.y, tg.x), cs, sn)); lum = 0.45; col = metal; mat = 2.0;
+            } else if (length(l - B) < 0.032) {
+              glyph = length(l - B) < 0.016 ? G_AT : G_O; lum = 0.6; col = metal; mat = 2.0;
+            } else if (dsp < mix(0.024, 0.012, hs)) {
+              glyph = dirGlyph(rot(ba, cs, sn)); lum = 0.5; col = metal; mat = 2.0;
+            }
+            float2 T = C + rot(B, cs, sn);
+
+            // Pot: terracotta, a cylinder narrowing to the base, with a thick rim.
+            if (P.y > 0.52 && P.y < 0.885) {
+              bool rim = P.y < 0.59;
+              float hw = rim ? 0.19 : mix(0.17, 0.12, (P.y - 0.59) / 0.295);
+              float nx = (P.x - CX) / hw;
+              if (abs(nx) < 1.0) {
+                float3 n = normalize(float3(nx, rim && P.y < 0.545 ? -0.7 : (rim ? 0.0 : 0.15), sqrt(max(0.0, 1.0 - nx * nx))));
+                lum = 0.3 + 0.65 * max(dot(n, L), 0.0) - 0.08 * hash(cc);
+                glyph = ramp(lum);
+                if (abs(nx) > 0.88) glyph = rim ? G_BAR : (nx < 0.0 ? G_BS : G_SL);
+                if (rim && P.y > 0.575) { glyph = G_US; lum = 0.3; }
+                col = mix(org.rgb, rd.rgb, 0.3); mat = 2.0;
+              }
+            }
+            // Soil, seen over the rim: pale and cracked when thirsty, dark and clumpy once watered.
+            float2 se = (P - float2(CX, SOIL)) / float2(0.165, 0.022);
+            if (dot(se, se) < 1.0) {
+              float h = hash(cc);
+              glyph = h > 0.6 ? G_COL : (h > 0.3 ? G_DOT : G_COM);
+              if (thirst > 0.4 && h > 1.05 - 0.35 * thirst) glyph = h > 0.93 ? G_SL : G_BS;
+              if (bloom > 0.0 && h > 0.55) glyph = G_HASH;
+              lum = 0.3 + 0.3 * thirst - 0.05 * bloom; col = mix(brn.rgb, dry, 0.6 * thirst); mat = 2.0;
+            }
+            // Monstera: big heart-shaped leaves on long stalks, split from the edge towards the midrib
+            // and pierced with holes; each half folded so it catches the sun differently. Thirst shrinks and
+            // narrows them, droops them, browns them from the edges and tip and crumbles those away;
+            // watered, they grow big and glossy, with dew that glints.
+            float sc = mix(0.65, 1.0, grow) + 0.07 * bloom;
+            for (int i = 0; i < 5; i++) {
+              float fi = float(i);
+              float a0 = -1.3 + fi * 0.65 + 0.1 * sin(fi * 2.3);
+              float up = 1.0 - abs(a0) / 1.3;
+              float sway = 0.04 * sin(t * 1.1 + fi * 1.9) * (1.0 - 0.75 * thirst) * (1.0 + 0.4 * bloom);
+              // Stalk, rising from the soil and bowing out under a thirsty leaf.
+              float2 s0 = float2(CX + 0.025 * (fi - 2.0), SOIL - 0.01);
+              float as = a0 * (0.7 + 0.35 * thirst) + sway * 0.5;
+              float2 base = s0 + (0.15 + 0.08 * up) * mix(0.72, 1.0, grow) * float2(sin(as), -cos(as));
+              float2 sb = base - s0;
+              float hp = clamp(dot(P - s0, sb) / dot(sb, sb), 0.0, 1.0);
+              if (length(P - s0 - sb * hp) < 0.007) {
+                glyph = dirGlyph(sb); lum = 0.45; col = mix(grn.rgb * 0.75, dry * 0.8, thirst); mat = 1.0;
+              }
+              // The blade.
+              float sgn = a0 >= 0.0 ? 1.0 : -1.0;
+              float a = a0 * (1.0 + 0.35 * thirst) + sway + sgn * 0.6 * thirst;
+              float2 d = float2(sin(a), -cos(a)); float2 pp = float2(-d.y, d.x);
+              float len = (0.19 + 0.04 * up) * sc;
+              float2 rel = P - base;
+              float s = dot(rel, d); float w = dot(rel, pp);
+              float lobe = 0.035 * sc;
+              if (s > -lobe && s < len) {
+                float f = max(s, 0.0) / len;
+                float bend = (0.35 + 1.6 * thirst) * sgn / sc;
+                float W = 0.115 * (0.8 + 0.2 * up) * sc * mix(0.75, 1.0, grow);
+                // Heart shape: lobes either side of the stalk, widest a third of the way, a pointed tip.
+                float hw = s < 0.0 ? W * 0.55 * (1.0 + s / lobe) + W * 0.25
+                                   : W * pow(sin(3.14159 * (0.18 + 0.82 * f)), 0.55) * (1.0 - 0.15 * f);
+                float side = (w - bend * s * s) / max(hw, 0.0001);
+                float as2 = abs(side);
+                bool hole = s < 0.008 * sc && as2 < 0.22;                  // the notch at the stalk
+                float rib = f + as2 * 0.28;                                // ribs sweep towards the tip
+                if (as2 > 0.36 && fract(rib * 5.5 + 0.3) < 0.1 + 0.14 * as2) hole = true;   // splits
+                float2 ho = float2((as2 - 0.25) / 0.08, (fract(rib * 5.5 - 0.2) - 0.5) / 0.18);
+                if (f > 0.15 && f < 0.8 && dot(ho, ho) < 1.0) hole = true;  // holes beside the midrib
+                // Dry edges and the tip crumble away.
+                float rag = hash(cc + float2(fi * 7.0, 1.0));
+                if (as2 > 1.0 - 0.4 * thirst && rag < 0.4 * thirst) hole = true;
+                if (f > 1.0 - 0.2 * thirst && rag < 0.8 * thirst) hole = true;
+                if (as2 < 1.0 && !hole) {
+                  float2 tg = d + pp * (2.0 * bend * s);
+                  float3 n = normalize(float3(pp * side * 0.6, 0.8));
+                  float diff = max(dot(n, L), 0.0);
+                  float spec = grow * pow(max(dot(reflect(-L, n), float3(0.0, 0.0, 1.0)), 0.0), 10.0);
+                  lum = mix(0.2 + 0.45 * diff, 0.3 + 0.65 * diff, grow) + 0.45 * spec;
+                  if (fract(rib * 5.5 + 0.3) < 0.26 && as2 > 0.15) lum += 0.1;   // veins between splits
+                  glyph = ramp(lum);
+                  if (as2 > 0.88) glyph = dirGlyph(tg);
+                  float3 lc = mix(grn.rgb * (0.85 + 0.15 * bloom), yel.rgb, smoothstep(0.0, 0.7, thirst) * 0.7);
+                  lc = mix(lc, dry, thirst * smoothstep(0.99 - 0.8 * thirst, 1.0, max(f, as2)));
+                  col = mix(lc * (0.8 + 0.05 * fi), ink.rgb, min(spec, 1.0) * 0.6);
+                  if (as2 < 0.1 && s > 0.0) { glyph = dirGlyph(tg); lum = 0.6; col = mix(lc, yel.rgb, 0.3); }
+                  if (bloom > 0.0 && as2 > 0.2 && hash(cc + float2(fi, floor(t * 0.4 + hash(cc) * 3.0))) > 0.985) {
+                    glyph = G_O; col = cyn.rgb; lum = 0.95;
+                  }
+                  mat = 1.0;
+                }
+              }
+            }
+
+            // Leaves a thirsty plant has dropped on the table: one when half dry, two when parched.
+            float2 q1 = (P - float2(CX + 0.3, 0.865)) / float2(0.075, 0.03);
+            float2 q2 = (P - float2(CX - 0.31, 0.865)) / float2(0.06, 0.03);
+            bool on1 = thirst > 0.45 && dot(q1, q1) < 1.0;
+            bool on2 = thirst > 0.8 && dot(q2, q2) < 1.0;
+            float2 q = on1 ? q1 : q2;
+            float qq = dot(q, q);
+            if (on1 || on2) {
+              glyph = abs(q.x) > 0.75 ? (q.x * q.y < 0.0 ? G_SL : G_BS) : (qq < 0.3 ? G_EQ : G_DASH);
+              lum = 0.48; col = dry * 0.85; mat = 1.0;
+            }
+
+            // Once every plant has been watered, a cream spathe opens around its yellow spadix.
+            if (bloom > 0.0) {
+              float2 s0 = float2(CX + 0.01, SOIL - 0.01);
+              float2 F = float2(CX + 0.1, 0.2 + 0.006 * sin(t * 1.1));
+              float2 fb = F - s0;
+              float hf = clamp(dot(P - s0, fb) / dot(fb, fb), 0.0, 1.0);
+              if (hf < 0.8 && length(P - s0 - fb * hf) < 0.006) { glyph = dirGlyph(fb); lum = 0.45; col = grn.rgb * 0.8; mat = 1.0; }
+              float2 ax = normalize(fb); float2 px = float2(-ax.y, ax.x);
+              float2 dd = P - F;
+              float2 e = float2(dot(dd, px) / (0.05 * bloom), dot(dd, ax) / (0.09 * bloom));
+              float ee = dot(e, e);
+              if (ee < 1.0) {
+                float2 sp2 = float2(dot(dd, px) / 0.013, (dot(dd, ax) + 0.005) / 0.05);
+                if (dot(sp2, sp2) < 1.0) { glyph = hash(cc) > 0.5 ? G_HASH : G_AT; lum = 0.85; col = yel.rgb; }
+                else {
+                  float3 n = normalize(float3(px * e.x * 0.8, sqrt(max(0.0, 1.0 - ee)) + 0.2));
+                  lum = 0.35 + 0.6 * max(dot(n, L), 0.0);
+                  glyph = ee > 0.75 ? dirGlyph(float2(-dd.y, dd.x)) : ramp(lum);
+                  col = mix(ink.rgb, yel.rgb, 0.15);
+                }
+                mat = 1.0;
+              }
+            }
+
+            // A tomato, a radish, a carrot, a cactus and an aubergine dancing on the table.
+            for (int i = 0; i < 5; i++) dancer(P, float(i), t, cc, L, dry, glyph, lum, col, mat);
+
+            // Water: drops falling from the rose to the soil, and a splash where they land.
+            if (pour > 0.0) {
+              float drop = SOIL - 0.01 - T.y;
+              if (P.y > T.y + 0.02 && P.y < SOIL - 0.01) {
+                float k = (P.y - T.y) / drop;
+                float xc = T.x - 0.08 * sqrt(k);
+                float spread = 0.04 + 0.09 * k;
+                float dx = abs(P.x - xc);
+                if (dx < spread) {
+                  float ph = fract(sqrt(k) * 5.0 - t * 2.5 + hash(cc) * 0.35);
+                  if (dx < 0.022 && ph < 0.8) {
+                    glyph = G_BAR; col = mix(cyn.rgb, ink.rgb, 0.2); lum = 1.0; mat = 2.0;
+                  } else if (fract(ph * 3.0 + hash(cc) * 0.7) < 0.5 - 0.25 * dx / spread) {
+                    glyph = ph < 0.2 ? G_APOS : (ph < 0.4 ? G_COL : G_DOT);
+                    col = cyn.rgb; lum = 0.9; mat = 2.0;
+                  }
+                }
+              }
+              if (abs(P.y - (SOIL - 0.015)) < 0.02 && abs(P.x - (T.x - 0.08)) < 0.07 && hash(cc + floor(t * 7.0)) > 0.72) {
+                glyph = hash(cc + 9.0) > 0.5 ? G_APOS : G_DOT; col = cyn.rgb; lum = 0.7; mat = 2.0;
+              }
+            }
+            return col;
+          }
+
+          half4 main(float2 p) {
+            float t = time;
+            // Fine cells for the foliage, coarser ones for everything else.
+            float glyph; float lum; float mat;
+            float2 cellPx = float2(5.0, 7.0) * 1.7;
+            float2 cell = floor(p / cellPx);
+            float2 c = (cell + 0.5) * cellPx;
+            float2 P = float2((c.x - size.x * 0.5) / size.y, c.y / size.y);
+            float3 col = scene(P, cell, t, glyph, lum, mat);
+            if (mat != 1.0) {
+              cellPx = float2(5.0, 7.0) * 2.2;
+              cell = floor(p / cellPx);
+              c = (cell + 0.5) * cellPx;
+              P = float2((c.x - size.x * 0.5) / size.y, c.y / size.y);
+              col = scene(P, cell + 500.0, t, glyph, lum, mat);
+              if (mat == 1.0) glyph = G_SP;
+            }
+            float2 u = floor((p - cell * cellPx) / (cellPx.x / 5.0));
+            float on = bit(glyph, u) * clamp(0.3 + lum, 0.0, 1.0);
+            return half4(half3(col) * on, on);
+          }
+        """
+      }
+
+      if data.error == "offline" {
+        Text { text: "Can't reach Plant Bud right now"; style: muted }
+      } else if data != null && len(plants) == 0 {
+        Column {
+          weight: 1
+          Spacer { weight: 1 }
+          Text { text: "Every plant is happy 💧"; color: green; fontSize: 15 }
+          Text { text: "${data.total} plants, none thirsty"; style: muted }
+          Spacer { weight: 1 }
+        }
+      } else {
+        Column {
+          scroll: true
+          weight: 1
+          fill: width
+          gap: 6
+          for p in plants key p.id {
+            let done = contains(checked, p.id)
+            Row {
+              fill: width
+              gap: 10
+              padding: 8
+              radius: 10
+              background: surface
+              onTap: if !done {
+                haptic()
+                checked = set(checked, p.id, true)
+                if !demo { run("python3 -c ${sh(helper)} water ${sh(p.id)}") }
+              }
+              Text {
+                text: done ? "✓" : "○"
+                fontSize: 18
+                color: done ? green : (p.days < 0 ? red : accent)
+                width: 22
+              }
+              Column {
+                weight: 1
+                Text { text: p.name; fontSize: 15; maxLines: 1; color: done ? muted : foreground }
+                Text {
+                  text: done ? "watered" : (p.where != "" ? "${p.label} · ${p.where}" : p.label)
+                  style: small
+                  color: done ? green : muted
+                  maxLines: 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Not connected: the same table at night. The seedling sleeps in its pot, two vegetables doze
+  // leaning on each other with z's drifting up, fireflies wander, and the pot's cable lies unplugged,
+  // its plug wobbling just short of a socket whose red light blinks while sparks jump the gap.
+  component NightScene(tall) {
+    Shader {
+      fill: width
+      height: tall
+      fallback: surface
+      uniforms: { ink: foreground, bg: background, grn: green, yel: yellow, org: orange, rd: red, brn: brown, blu: blue, cyn: cyan, mag: magenta }
+      code: """
+        uniform half4 ink; uniform half4 bg; uniform half4 grn; uniform half4 yel; uniform half4 org;
+        uniform half4 rd; uniform half4 brn; uniform half4 blu; uniform half4 cyn; uniform half4 mag;
+
+        // 4x6 bitmap glyphs, one hex digit per row (8 = left column), top row first.
+        const float G_SP = 0.0;  const float G_DOT = 96.0; const float G_COM = 36.0;
+        const float G_COL = 393312.0; const float G_DASH = 61440.0; const float G_EQ = 986880.0;
+        const float G_PLUS = 320512.0; const float G_STAR = 9893520.0; const float G_HASH = 11513760.0;
+        const float G_AT = 6929287.0; const float G_FULL = 16777215.0; const float G_SL = 1123464.0;
+        const float G_BS = 8929809.0; const float G_BAR = 4473924.0; const float G_O = 26976.0;
+        const float G_US = 15.0;
+        const float G_z = 992496.0;     // a small z
+        const float G_Z = 15803535.0;   // a big Z
+        const float G_U = 39264.0;      // u: a closed, sleeping eye
+
+        const float CX = -0.25;       // the pot's centre
+        const float SOIL = 0.525;
+        const float TOP = 0.885;      // the table top
+        const float SX0 = 0.5; const float SX1 = 0.72; const float SY0 = 0.70;   // the socket
+
+        float hash(float2 c) { return fract(sin(dot(c, float2(127.1, 311.7))) * 43758.5453); }
+
+        float ramp(float l) {
+          if (l < 0.08) return G_SP;
+          if (l < 0.18) return G_DOT;
+          if (l < 0.28) return G_COL;
+          if (l < 0.38) return G_DASH;
+          if (l < 0.48) return G_EQ;
+          if (l < 0.58) return G_PLUS;
+          if (l < 0.70) return G_STAR;
+          if (l < 0.82) return G_HASH;
+          if (l < 0.93) return G_AT;
+          return G_FULL;
+        }
+
+        // A stroke along direction v (y points down).
+        float dirGlyph(float2 v) {
+          float ax = abs(v.x); float ay = abs(v.y);
+          if (ax < 0.4 * ay) return G_BAR;
+          if (ay < 0.4 * ax) return G_DASH;
+          return v.x * v.y < 0.0 ? G_SL : G_BS;
+        }
+
+        float bit(float g, float2 u) {
+          if (u.x >= 4.0 || u.y >= 6.0) return 0.0;
+          float i = (5.0 - u.y) * 4.0 + (3.0 - u.x);
+          return mod(floor(g / exp2(i)), 2.0);
+        }
+
+        float2 rot(float2 v, float cs, float sn) { return float2(cs * v.x - sn * v.y, sn * v.x + cs * v.y); }
+
+        float seg(float2 p, float2 a, float2 b) {
+          float2 ba = b - a;
+          float h = clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0);
+          return length(p - a - ba * h);
+        }
+        float thick(float2 v) { return 0.0135 + 0.006 * abs(normalize(v).x); }
+
+        // Whether this cell is the one a floating glyph at q sits in (hc: half a cell).
+        bool hit(float2 P, float2 q, float2 hc) { return abs(P.x - q.x) < hc.x && abs(P.y - q.y) < hc.y; }
+
+        float2 moonPos(float t) { return float2(0.88 + 0.03 * sin(t * 0.07), 0.2 + 0.015 * sin(t * 0.05)); }
+        // The plug edges towards the socket and back, never quite making it.
+        float plugX(float t) { return 0.3 + 0.03 * sin(t * 0.9) + 0.015 * sin(t * 2.3); }
+        float sparkOn(float t) { float s = fract(t * 0.4); return (s < 0.06 || (s > 0.1 && s < 0.13)) ? 1.0 : 0.0; }
+        float2 sparkPos(float t) { return float2((plugX(t) + 0.075 + SX0) * 0.5, 0.8425); }
+
+        // Cool moonlight, plus the spark's flash, on a surface with normal n.
+        float shade(float3 n, float2 P, float t, float amb) {
+          float2 mp = moonPos(t);
+          float l = amb + 0.6 * max(dot(n, normalize(float3(mp.x - P.x, mp.y - P.y, 0.9))), 0.0);
+          float3 Ls = float3(sparkPos(t) - P, 0.15);
+          float ds = length(Ls);
+          return l + sparkOn(t) * 0.7 * max(dot(n, Ls / ds), 0.0) * max(0.0, 1.0 - ds / 0.45);
+        }
+
+        float cableY(float x, float xa, float xb) {
+          float y = TOP - 0.012 - 0.03 * max(0.0, sin((x - xa) * 9.0));
+          return mix(y, 0.8425, smoothstep(xb - 0.08, xb, x));
+        }
+
+        // A tomato (k 0) and an aubergine (k 1) asleep on the table, leaning on each other, breathing slowly.
+        void sleeper(float2 P, float k, float t, float2 cc, float2 hc,
+                     inout float glyph, inout float lum, inout float3 col, inout float mat) {
+          float2 q = P - float2(k < 0.5 ? -0.9 : -0.65, TOP);
+          if (abs(q.x) > 0.22 || q.y < -0.36 || q.y > 0.0) return;
+          float br = sin(t * 1.0 + k * 2.2);
+          float lean = k < 0.5 ? 0.16 : -0.2;
+          float cs = cos(lean); float sn = sin(lean);
+          float2 l = rot(q, cs, -sn);
+          float2 R = k < 0.5 ? float2(0.1, 0.088) : float2(0.075, 0.13);
+          R *= float2(1.0 + 0.025 * br, 1.0 + 0.04 * br);
+          float2 bq = l - float2(0.0, -R.y);
+          float2 n2 = bq / R;
+          float ny = clamp(n2.y, -1.0, 1.0);
+          float nx = k < 0.5 ? n2.x : bq.x / (R.x * (0.8 + 0.3 * ny));
+          float ed = length(float2(nx, ny));
+          if (ed < 1.0 && abs(n2.y) < 1.0) {
+            float rr = clamp(nx * nx + ny * ny * 0.6, 0.0, 1.0);
+            float3 n = normalize(float3(rot(float2(nx, ny * 0.6), cs, sn), sqrt(1.0 - rr) + 0.1));
+            lum = shade(n, P, t, 0.3);
+            glyph = ramp(lum);
+            if (ed > 0.84) glyph = dirGlyph(rot(float2(-ny * R.x, nx * R.y), cs, sn));
+            col = k < 0.5 ? rd.rgb : mix(mag.rgb, blu.rgb, 0.4) * 0.85;
+            if (k > 0.5 && ny < -0.55) { col = grn.rgb * 0.8; glyph = nx < 0.0 ? G_SL : G_BS; }   // the cap
+            mat = 1.0;
+            // Closed eyes, and a mouth that puffs open with each snore.
+            float eyeY = -0.1 * R.y;
+            if (abs(abs(bq.x) - 0.028) < hc.x && abs(bq.y - eyeY) < hc.y) { glyph = G_U; col = ink.rgb; lum = 1.0; }
+            if (abs(bq.x) < hc.x && abs(bq.y - eyeY - 2.4 * hc.y) < hc.y) { glyph = br > 0.4 ? G_O : G_DOT; col = ink.rgb; lum = 0.9; }
+          }
+          // Stems, and the tomato's star of sepals.
+          float2 tp = bq + float2(0.0, R.y);
+          if (abs(tp.x) < hc.x && tp.y > -0.04 && tp.y < -0.006) { glyph = G_BAR; lum = 0.5; col = grn.rgb * 0.8; mat = 1.0; }
+          if (k < 0.5 && abs(tp.y - 0.012) < hc.y && abs(tp.x) < 0.05) {
+            glyph = abs(tp.x) < hc.x ? G_STAR : (tp.x < 0.0 ? G_SL : G_BS); lum = 0.6; col = grn.rgb * 0.8; mat = 1.0;
+          }
+        }
+
+        float2 sproutTop(float t) { return float2(CX + 0.045, SOIL - 0.175 + 0.008 * sin(t * 0.9)); }
+
+        // What's drawn on fine cells, at point P (x centred, both in tile heights): mat 1 where there's something.
+        float3 fineScene(float2 P, float2 cc, float2 hc, float t, out float glyph, out float lum, out float mat) {
+          glyph = G_SP; lum = 0.0; mat = 0.0;
+          float3 col = ink.rgb;
+          // A seedling asleep: its stem nods over and its two seed leaves hang down, rising and falling
+          // as it breathes.
+          float br = sin(t * 0.9);
+          float2 s0 = float2(CX, SOIL - 0.005);
+          float2 s1 = float2(CX - 0.012, SOIL - 0.13);
+          float2 s2 = sproutTop(t);
+          float3 stemC = grn.rgb * 0.7;
+          if (seg(P, s0, s1) < thick(s1 - s0) * 0.8) { glyph = dirGlyph(s1 - s0); lum = 0.45; col = stemC; mat = 1.0; }
+          if (seg(P, s1, s2) < thick(s2 - s1) * 0.8) { glyph = dirGlyph(s2 - s1); lum = 0.45; col = stemC; mat = 1.0; }
+          for (int i = 0; i < 2; i++) {
+            float sd = i == 0 ? -1.0 : 1.0;
+            float a = 0.65 + 0.08 * br;
+            float2 d = float2(sd * cos(a), sin(a));
+            float2 pp = float2(-d.y, d.x);
+            float2 lq = P - (s2 + d * 0.07);
+            float u = dot(lq, d) / 0.07; float v = dot(lq, pp) / 0.03;
+            float e = u * u + v * v;
+            if (e < 1.0) {
+              lum = shade(normalize(float3(pp * v * 0.7, 1.0 - 0.5 * e)), P, t, 0.2);
+              glyph = e > 0.55 ? dirGlyph(d) : ramp(lum);
+              col = grn.rgb * 0.85; mat = 1.0;
+            }
+          }
+
+          for (int i = 0; i < 2; i++) sleeper(P, float(i), t, cc, hc, glyph, lum, col, mat);
+
+          return col;
+        }
+
+        // Everything else, on coarser cells.
+        float3 scene(float2 P, float2 cc, float2 hc, float t, out float glyph, out float lum, out float mat) {
+          glyph = G_SP; lum = 0.0; mat = 0.0;
+          float3 col = ink.rgb;
+          float h = hash(cc);
+          float sp = sparkOn(t);
+          float2 mp = moonPos(t);
+
+          // Stars, each twinkling at its own pace through . + *, clear of the seedling and the sleepers.
+          if (P.y < 0.6 && h > 0.965 && abs(P.x - CX) > 0.12 && (P.y < 0.45 || P.x > -0.5)) {
+            float tw = 0.5 + 0.5 * sin(t * (0.8 + 2.0 * hash(cc + 3.0)) + h * 50.0);
+            glyph = tw > 0.85 ? G_STAR : (tw > 0.5 ? G_PLUS : G_DOT);
+            lum = 0.2 + 0.5 * tw; col = mix(ink.rgb, blu.rgb, hash(cc + 7.0) * 0.6); mat = 2.0;
+          }
+
+          // A crescent moon: a sphere lit from the side, pocked with craters, its dark side faintly there.
+          float2 dm = P - mp; float r = length(dm); float MR = 0.1;
+          if (r < MR) {
+            float2 d = dm / MR;
+            float3 n = float3(d, sqrt(max(0.0, 1.0 - dot(d, d))));
+            lum = 0.15 + 0.9 * max(dot(n, normalize(float3(0.7, -0.25, 0.6))), 0.0);
+            if (hash(cc + 11.0) > 0.75) lum *= 0.7;
+            glyph = lum < 0.2 ? G_DOT : ramp(lum); lum = max(lum, 0.2);
+            col = mix(ink.rgb, yel.rgb, 0.3); mat = 2.0;
+          } else if (r < MR * 2.0 && h > 0.75) {
+            glyph = G_DOT; lum = 0.25 * (2.0 - r / MR); col = mix(ink.rgb, yel.rgb, 0.3); mat = 2.0;
+          }
+
+          // Table, lit by the moon and the spark, with shadows cast away from the moon.
+          if (P.y > TOP) {
+            float light = 0.42 - 0.12 * clamp(abs(P.x - mp.x), 0.0, 1.5) + 0.3 * sp * max(0.0, 1.0 - abs(P.x - sparkPos(t).x) / 0.4);
+            float2 e1 = (P - float2(CX - 0.14, 0.90)) / float2(0.30, 0.035);
+            float2 e2 = (P - float2(-0.94, 0.9)) / float2(0.13, 0.025);
+            float2 e3 = (P - float2(-0.69, 0.9)) / float2(0.1, 0.025);
+            float2 e4 = (P - float2(0.56, 0.9)) / float2(0.15, 0.03);
+            float sh = (dot(e1, e1) < 1.0 || dot(e2, e2) < 1.0 || dot(e3, e3) < 1.0 || dot(e4, e4) < 1.0) ? 0.4 : 1.0;
+            if (P.y < 0.93) { glyph = G_EQ; lum = (light + 0.2) * sh; }
+            else {
+              float gr = fract(P.y * 38.0 + 0.6 * sin(P.x * 3.5 + P.y * 25.0));
+              glyph = gr < 0.16 ? G_DASH : (h > 0.85 ? G_DOT : G_SP);
+              lum = light * sh;
+            }
+            col = mix(brn.rgb, org.rgb, 0.3); mat = 2.0;
+          }
+
+          // The pot's cable, looping along the table to a plug that isn't in.
+          float px = plugX(t);
+          float xa = CX + 0.08; float xb = px - 0.045;
+          if (P.x > xa && P.x < xb) {
+            float yc = cableY(P.x, xa, xb);
+            if (abs(P.y - yc) < hc.y) {
+              glyph = dirGlyph(float2(0.01, cableY(P.x + 0.01, xa, xb) - yc));
+              lum = 0.5; col = mix(ink.rgb, bg.rgb, 0.35); mat = 2.0;
+            }
+          }
+          // The plug: a white body lit like a cylinder, its two brass prongs pointing at the socket.
+          if (P.x > px - 0.045 && P.x < px + 0.02 && abs(P.y - 0.8425) < 0.0325) {
+            float ny = (P.y - 0.8425) / 0.0325;
+            lum = shade(float3(0.0, ny, sqrt(max(0.0, 1.0 - ny * ny))), P, t, 0.25);
+            glyph = abs(ny) > 0.7 ? G_DASH : ramp(lum);
+            col = mix(ink.rgb, bg.rgb, 0.15); mat = 2.0;
+          } else if (P.x >= px + 0.02 && P.x < px + 0.075 && abs(P.y - 0.8425) < hc.y) {
+            glyph = G_EQ; lum = 0.75; col = mix(yel.rgb, org.rgb, 0.3); mat = 2.0;
+          }
+          // The socket, with its two holes and a red light that blinks: nothing's connected.
+          if (P.x > SX0 && P.x < SX1 && P.y > SY0 && P.y < TOP) {
+            float nx = (P.x - (SX0 + SX1) * 0.5) / ((SX1 - SX0) * 0.5);
+            lum = shade(normalize(float3(nx * 0.5, 0.0, 1.0)), P, t, 0.2);
+            glyph = h > 0.45 ? G_COL : G_DOT;
+            if (abs(nx) > 0.86) glyph = G_BAR;
+            if (P.y < SY0 + 0.025) glyph = G_DASH;
+            col = mix(ink.rgb, bg.rgb, 0.3); mat = 2.0;
+            if (hit(P, float2(SX0 + 0.07, 0.8), hc) || hit(P, float2(SX1 - 0.07, 0.8), hc)) { glyph = G_O; lum = 0.4; col = ink.rgb; }
+            if (hit(P, float2(SX1 - 0.06, SY0 + 0.045), hc)) {
+              float on = fract(t * 0.6) < 0.5 ? 1.0 : 0.0;
+              glyph = on > 0.5 ? G_STAR : G_DOT; lum = 0.4 + 0.6 * on; col = rd.rgb;
+            }
+          }
+          // Sparks jumping the gap, now and then.
+          if (sp > 0.0 && P.x > px + 0.075 && P.x < SX0) {
+            float ft = floor(t * 25.0);
+            float yc = 0.8425 + 0.014 * sin(P.x * 90.0 + ft * 1.7);
+            if (abs(P.y - yc) < hc.y) {
+              glyph = hash(cc + ft) > 0.5 ? G_SL : G_BS; lum = 1.0; col = mix(yel.rgb, cyn.rgb, 0.4); mat = 2.0;
+            }
+          }
+
+          // Pot: terracotta, a cylinder narrowing to the base, with a thick rim.
+          if (P.y > 0.52 && P.y < TOP) {
+            bool rim = P.y < 0.59;
+            float hw = rim ? 0.19 : mix(0.17, 0.12, (P.y - 0.59) / 0.295);
+            float nx = (P.x - CX) / hw;
+            if (abs(nx) < 1.0) {
+              float3 n = normalize(float3(nx, rim && P.y < 0.545 ? -0.7 : (rim ? 0.0 : 0.15), sqrt(max(0.0, 1.0 - nx * nx))));
+              lum = shade(n, P, t, 0.15) - 0.06 * h;
+              glyph = ramp(lum);
+              if (abs(nx) > 0.88) glyph = rim ? G_BAR : (nx < 0.0 ? G_BS : G_SL);
+              if (rim && P.y > 0.575) { glyph = G_US; lum = 0.3; }
+              col = mix(org.rgb, rd.rgb, 0.3); mat = 2.0;
+            }
+          }
+          // Soil over the rim.
+          float2 se = (P - float2(CX, SOIL)) / float2(0.165, 0.022);
+          if (dot(se, se) < 1.0) {
+            glyph = h > 0.6 ? G_COL : (h > 0.3 ? G_DOT : G_COM);
+            lum = 0.3; col = brn.rgb; mat = 2.0;
+          }
+
+          // z Z drifting up from the seedling and from the sleepers.
+          for (int i = 0; i < 6; i++) {
+            float fi = float(i);
+            float ph = fract(t * 0.22 + fi / 3.0 + step(2.5, fi) * 0.17);
+            float2 zp = mix(sproutTop(t) + float2(0.03, -0.04), float2(-0.78, 0.58), step(2.5, fi))
+                      + float2(0.09 * ph + 0.015 * sin(t * 1.7 + fi * 2.0), -0.22 * ph);
+            if (hit(P, zp, hc)) { glyph = ph < 0.4 ? G_z : G_Z; lum = 1.0 - 0.75 * ph; col = mix(ink.rgb, cyn.rgb, 0.35); mat = 2.0; }
+          }
+
+          // Fireflies wandering over the pot, blinking, with a faint glow.
+          for (int i = 0; i < 3; i++) {
+            float fi = float(i);
+            float2 fp = float2(CX + 0.25 + 0.45 * sin(t * 0.21 + fi * 2.1), 0.42 + 0.14 * sin(t * 0.33 + fi * 1.7));
+            float bl = 0.5 + 0.5 * sin(t * 2.0 + fi * 2.5);
+            if (hit(P, fp, hc)) { glyph = bl > 0.6 ? G_STAR : G_PLUS; lum = 0.3 + 0.7 * bl; col = mix(yel.rgb, grn.rgb, 0.4); mat = 2.0; }
+            else if (bl > 0.5 && length(P - fp) < 0.05 && hash(cc + fi) > 0.6) { glyph = G_DOT; lum = 0.4 * bl; col = yel.rgb; mat = 2.0; }
+          }
+          return col;
+        }
+
+        half4 main(float2 p) {
+          float t = time;
+          // Fine cells for the seedling and the sleepers, coarser ones for everything else. Each part is
+          // its own function called once: run twice, the scene was too big for the phone's shader compiler.
+          float glyph; float lum; float mat;
+          float2 cellPx = float2(5.0, 7.0) * 1.7;
+          float2 cell = floor(p / cellPx);
+          float2 c = (cell + 0.5) * cellPx;
+          float2 P = float2((c.x - size.x * 0.5) / size.y, c.y / size.y);
+          float3 col = fineScene(P, cell, cellPx * 0.5 / size.y, t, glyph, lum, mat);
+          if (mat != 1.0) {
+            cellPx = float2(5.0, 7.0) * 2.2;
+            cell = floor(p / cellPx);
+            c = (cell + 0.5) * cellPx;
+            P = float2((c.x - size.x * 0.5) / size.y, c.y / size.y);
+            col = scene(P, cell + 500.0, cellPx * 0.5 / size.y, t, glyph, lum, mat);
+          }
+          float2 u = floor((p - cell * cellPx) / (cellPx.x / 5.0));
+          float on = bit(glyph, u) * clamp(0.3 + lum, 0.0, 1.0);
+          return half4(half3(col) * on, on);
+        }
+      """
+    }
+  }
+
+  component Step(n, words) {
+    Row {
+      fill: width
+      gap: 12
+      align: top
+      Box {
+        width: 26
+        height: 26
+        radius: 13
+        background: accent
+        align: center
+        Text { text: n; color: background; bold: true; fontSize: 14; align: center }
+      }
+      Text { text: words; weight: 1; fontSize: 15 }
+    }
+  }
+
+  screen {
+    title: "thirsty plants"
+    Column {
+      scroll: true
+      fill: width
+      gap: 16
+      padding: 4
+      NightScene { tall: 220 }
+      if data != null && data.error == null {
+        Text { text: "You're connected 🌱"; fontSize: 22; bold: true; color: green }
+        Text {
+          text: left == 0 ? "No plant needs water right now." : (left == 1 ? "1 plant needs water today." : "${left} plants need water today.")
+          style: muted
+        }
+        Button { text: "Done"; onTap: close() }
+      } else {
+        Text { text: "Connect Plant Bud"; fontSize: 22; bold: true }
+        Text {
+          text: "This widget shows the plants in your Plant Bud account that need water today, and logs a watering when you tap one."
+          style: muted
+        }
+        Column {
+          fill: width
+          gap: 12
+          Step { n: "1"; words: "Tap Connect. A terminal opens and your browser shows Plant Bud's sign-in." }
+          Step { n: "2"; words: "Sign in and allow access for this widget." }
+          Step { n: "3"; words: "Come back here: your thirsty plants appear on the tile." }
+        }
+        if data.error == "offline" {
+          Text { text: "Can't reach plant-bud.com right now. Check your connection and try again."; color: red }
+        }
+        Button { text: "Connect Plant Bud"; onTap: terminal("python3 -c ${sh(helper)} login", "Plant Bud") }
+        Row {
+          gap: 8
+          align: center
+          Text { text: "No account yet?"; style: muted }
+          Button { text: "Get Plant Bud"; onTap: url("https://plant-bud.com") }
+        }
+        Text {
+          text: "Your sign-in stays on this phone, in ~/.config/plantbud. Delete that folder to sign out."
+          style: small
+          color: muted
+        }
+      }
+    }
+  }
+}

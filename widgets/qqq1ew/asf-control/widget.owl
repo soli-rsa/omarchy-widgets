@@ -1,0 +1,4555 @@
+widget "ASF Control" {
+  meta { owl: 24; description: "Unofficial ArchiSteamFarm controller: bots, farming, Steam Guard codes, games, items and the web interface"; version: "0.2.1"; license: "MIT"; category: "productivity" }
+  size: 4x3
+  minSize: 3x2
+  padding: 0
+  requires { pacman: ["python"] }
+
+  strings {
+    en {
+      idle_only: "Not farming"
+      remove: "remove"
+      priv_public: "Show all"
+      priv_private: "Hide all"
+      privacy_t: "Profile privacy"
+      group_t: "Group actions"
+      g_stop: "Stop"
+      g_start: "Start"
+      g_resume: "Resume"
+      g_pause: "Pause"
+      offline_only: "Offline"
+      online_only: "Online"
+      all_bots_t: "All accounts"
+      saved: "Saved"
+      save: "Save"
+      farm_text_t: "Shown to friends while farming ({1} = game)"
+      st_invis: "Invisible"
+      st_offline: "Offline"
+      st_away: "Away"
+      st_busy: "Busy"
+      st_online: "Online"
+      bot_status: "Status on Steam"
+      h6: "6 h"
+      h1: "1 h"
+      h15: "15 min"
+      pause_for: "Pause for"
+      black_rows_t: "Farming blacklist"
+      queue_rows_t: "Farming queue"
+      conf_done: a0 => "Handled: ${a0}"
+      confirm_btn: "Confirm"
+      ctype_apikey: "API key"
+      webkey: "Steam Web API key"
+      webkey_set: "Key saved"
+      webkey_none: "No key."
+      ph_webkey: "32 characters"
+      webkey_del: "Remove"
+      web_show: "Show in bot cards"
+      wf_bans: "Bans"
+      wf_games: "Games and hours"
+      wf_level: "Level and XP"
+      wf_badges: "Badges"
+      wf_friends: "Friends"
+      wf_created: "Account age"
+      wf_top: "Top games"
+      ban_none: "No bans"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "game bans: ${a0}"
+      ban_trade: "trade ban"
+      ban_comm: "community ban"
+      games_h: (a0, a1) => "${a0} games · ${a1} h"
+      level_xp: (a0, a1) => "level ${a0} · ${a1} XP to next"
+      badges_n: a0 => "badges: ${a0}"
+      friends_n: a0 => "friends: ${a0}"
+      created_y: a0 => "account since ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard: confirm"
+      ctype_trade: "trade"
+      ctype_market: "market listing"
+      ctype_other: "action"
+      accept: "Accept"
+      decline: "Decline"
+      lic_nogrant: "Steam didn't grant it"
+      all_bots: "All"
+      lic_ok: "Added"
+      lic_have: "Already owned"
+      lic_no: "Not owned"
+      lic_fail: "Failed"
+      account: "Account"
+      key_good: "Good"
+      key_fail: "Fail"
+      clear_queue: "Clear queue"
+      queue_cleared: "Queue cleared"
+      queue_title: "Queue many keys"
+      queue_hint: "One key per line, a game name before it is optional. ASF activates them in the background and waits for the Steam limit."
+      queue_btn2: "Add to queue"
+      history: "History"
+      hist_empty: "No keys used yet"
+      used: "used"
+      unused: "not used"
+      key_copied: "Key copied"
+      queued_n: a0 => "${a0} queued"
+      in_queue_n: a0 => "${a0} in queue"
+      starting: "ASF is starting…"
+      starting_hint: "Please wait: the bots are signing in to Steam. Buttons come back when it is ready."
+      bots: "Bots"
+      farm: "Farm"
+      games: "Keys"
+      more: "More"
+      title: "ASF Control"
+      show: "Show"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} more"
+      online: "online"
+      offline: "offline"
+      farming: "farming"
+      paused: "paused"
+      stopped: "stopped"
+      connecting: "connecting"
+      needs_code: "needs code"
+      n_needs_code: a0 => "${a0} needs code"
+      n_online: (a0, a1) => "${a0}/${a1} online"
+      games_left: a0 => "${a0} games left"
+      nothing_farm: "nothing to farm"
+      idle: "idle"
+      eta_left: a0 => "~${a0} left"
+      games_n: a0 => "${a0} games"
+      no_games: "no games"
+      loading: "loading…"
+      no_conn: "no connection"
+      not_installed: "ASF is not installed"
+      asf_stopped: "ASF is stopped"
+      pw_needed: "password needed"
+      no_bots: "no bots yet"
+      tap_setup: "Tap to set up"
+      tap_start: "Tap to start ASF"
+      tap_add: "Tap to add a bot"
+      not_inst_title: "ArchiSteamFarm is not installed"
+      not_inst_hint: "The widget downloads the official release from GitHub and checks it before use."
+      install: "Install ASF"
+      installing: "installing…"
+      installed_v: a0 => "installed ${a0}"
+      not_running: "ASF is not running"
+      runs_while: "It runs while your Linux session is alive."
+      start_asf: "Start ASF"
+      asks_pw: "ASF asks for its password"
+      pw_hint: "Open the web interface and sign in, or set the password again below."
+      needs_input: "ASF needs more input"
+      code_hint: "code"
+      send: "Send"
+      email_code: "Enter the code Steam sent to your e-mail"
+      app_code: "Enter the code from the Steam mobile app"
+      login_needed: "Steam login needed"
+      pass_needed: "Steam password needed"
+      position: (a0, a1) => "Position ${a0} of ${a1}"
+      no_auth_import: "No authenticator. Import its .maFile, as in ASF."
+      choose_ma: "Choose .maFile"
+      import: "Import"
+      add_bot: "+ Add bot"
+      new_bot: "New bot"
+      ph_name: "name for this bot, e.g. main"
+      ph_login: "Steam login"
+      ph_pass: "Steam password"
+      add: "Add"
+      cancel: "Cancel"
+      now_farming: "Now farming"
+      pause: "Pause"
+      resume: "Resume"
+      restart_farm: "Restart farming"
+      queue_bl: "Queue and blacklist"
+      queue_is: a0 => "queue: ${a0}"
+      black_is: a0 => "blacklist: ${a0}"
+      empty: "empty"
+      ph_appid: "app id, e.g. 570"
+      queue_btn: "Queue"
+      blacklist_btn: "Blacklist"
+      play: "Play"
+      redeem_key: "Redeem a key"
+      redeem: "Redeem"
+      free_game: "Add free game"
+      ph_free: "app/292030 or sub/47807"
+      owns: "Do I own it?"
+      inventory: "Inventory"
+      conf_title: "2FA confirmations"
+      pending: a0 => "${a0} pending"
+      accept_all: "Accept all"
+      decline_all: "Decline all"
+      running_mem: a0 => "running · ${a0} MB"
+      really_stop: "Really stop?"
+      no: "No"
+      stop_asf: "Stop ASF"
+      restart: "Restart"
+      update: "Update"
+      auto_title: "Start ASF with the widget"
+      auto_hint: "Checked every 5 minutes while the widget is loaded"
+      guard_tile: "Guard codes on the tile"
+      guard_tile_hint: "How many bots show a Steam Guard code on the home tile (0 hides it)."
+      open_web: "Open web interface"
+      asf_pw: "ASF password"
+      pw_set: "A password is set. The same one opens the web interface."
+      pw_none: "No password. Anyone on this phone can reach ASF."
+      ph_newpw: "new password"
+      set: "Set"
+      no_pw: "No password"
+      log: "Log"
+      remove_link: "remove a bot"
+      which_remove: "Which bot should be removed?"
+      cancel_low: "cancel"
+      remove_q: (a0, a1) => "Remove ${a0} (${a1}) for good?"
+      yes_remove: "Yes, remove"
+      done: "done"
+      saved_restart: "saved, restart ASF to apply"
+      nothing_picked: "nothing picked"
+      no_code: "no code"
+      failed: "failed"
+      ma_chosen: a0 => "${a0}"
+      stop: "Stop"
+      start: "Start"
+      stop_short: "Stop ASF"
+      restart_short: "Restart"
+      update_short: "Update"
+      copied: "Code copied"
+      transfer_t: "Transfer items"
+      transfer_hint: "Sends Steam inventory items from one bot to another (ASF transfer). Bot-to-bot trades are accepted by ASF automatically. By default ASF transfers only cards, backgrounds and emoticons (TransferableTypes)."
+      from_bot: "From"
+      to_bot: "To"
+      transfer_app: "AppID filter (optional, blank = all)"
+      transfer_btn: "Transfer"
+      transfer_ok: "Transfer sent"
+    }
+    ru {
+      idle_only: "Не фармят"
+      remove: "убрать"
+      priv_public: "Открыть всё"
+      priv_private: "Скрыть всё"
+      privacy_t: "Приватность профиля"
+      group_t: "Групповые действия"
+      g_stop: "Остановить"
+      g_start: "Запустить"
+      g_resume: "Продолжить"
+      g_pause: "Пауза"
+      offline_only: "Не в сети"
+      online_only: "В сети"
+      all_bots_t: "Все аккаунты"
+      saved: "Сохранено"
+      save: "Сохранить"
+      farm_text_t: "Что видят друзья при фарме ({1} = игра)"
+      st_invis: "Невидимка"
+      st_offline: "Не в сети"
+      st_away: "Отошёл"
+      st_busy: "Не беспокоить"
+      st_online: "В сети"
+      bot_status: "Статус в Steam"
+      h6: "6 часов"
+      h1: "1 час"
+      h15: "15 мин"
+      pause_for: "Пауза на"
+      black_rows_t: "Чёрный список фарма"
+      queue_rows_t: "Очередь фарма"
+      conf_done: a0 => "Принято: ${a0}"
+      confirm_btn: "Подтвердить"
+      ctype_apikey: "ключ API"
+      webkey: "Ключ Steam Web API"
+      webkey_set: "Ключ сохранён"
+      webkey_none: "Ключа нет."
+      ph_webkey: "32 символа"
+      webkey_del: "Убрать"
+      web_show: "Показывать в карточках ботов"
+      wf_bans: "Баны"
+      wf_games: "Игры и часы"
+      wf_level: "Уровень и опыт"
+      wf_badges: "Значки"
+      wf_friends: "Друзья"
+      wf_created: "Возраст аккаунта"
+      wf_top: "Топ игр"
+      ban_none: "Банов нет"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "игровых банов: ${a0}"
+      ban_trade: "бан обмена"
+      ban_comm: "бан сообщества"
+      games_h: (a0, a1) => "игр: ${a0} · ${a1} ч"
+      level_xp: (a0, a1) => "уровень ${a0} · до следующего ${a1} XP"
+      badges_n: a0 => "значков: ${a0}"
+      friends_n: a0 => "друзей: ${a0}"
+      created_y: a0 => "аккаунт с ${a0}"
+      hours_n: a0 => "${a0} ч"
+      conf_for: "Steam Guard: подтвердите"
+      ctype_trade: "обмен"
+      ctype_market: "лот на рынке"
+      ctype_other: "действие"
+      accept: "Принять"
+      decline: "Отклонить"
+      lic_nogrant: "Steam не выдал"
+      all_bots: "Все"
+      lic_ok: "Добавлена"
+      lic_have: "Уже есть"
+      lic_no: "Нет"
+      lic_fail: "Ошибка"
+      account: "Аккаунт"
+      key_good: "Успех"
+      key_fail: "Ошибка"
+      clear_queue: "Очистить очередь"
+      queue_cleared: "Очередь очищена"
+      queue_title: "Очередь ключей"
+      queue_hint: "По одному ключу в строке, название игры перед ним не обязательно. ASF активирует их в фоне и сам ждёт лимит Steam."
+      queue_btn2: "В очередь"
+      history: "История"
+      hist_empty: "Использованных ключей пока нет"
+      used: "использован"
+      unused: "не использован"
+      key_copied: "Ключ скопирован"
+      queued_n: a0 => "в очереди: ${a0}"
+      in_queue_n: a0 => "в очереди: ${a0}"
+      starting: "ASF запускается…"
+      starting_hint: "Подождите: боты входят в Steam. Кнопки появятся, когда всё будет готово."
+      bots: "Боты"
+      farm: "Фарм"
+      games: "Ключи"
+      more: "Ещё"
+      title: "ASF Control"
+      show: "Показать"
+      guard: "Steam Guard"
+      more_n: a0 => "ещё ${a0}"
+      online: "в сети"
+      offline: "не в сети"
+      farming: "фарм"
+      paused: "пауза"
+      stopped: "остановлен"
+      connecting: "подключение"
+      needs_code: "нужен код"
+      n_needs_code: a0 => "${a0}: нужен код"
+      n_online: (a0, a1) => "${a0}/${a1} в сети"
+      games_left: a0 => "игр осталось: ${a0}"
+      nothing_farm: "нечего фармить"
+      idle: "простой"
+      eta_left: a0 => "~${a0} осталось"
+      games_n: a0 => "игр: ${a0}"
+      no_games: "нет игр"
+      loading: "загрузка…"
+      no_conn: "нет связи"
+      not_installed: "ASF не установлен"
+      asf_stopped: "ASF остановлен"
+      pw_needed: "нужен пароль"
+      no_bots: "ботов пока нет"
+      tap_setup: "Нажмите, чтобы настроить"
+      tap_start: "Нажмите, чтобы запустить ASF"
+      tap_add: "Нажмите, чтобы добавить бота"
+      not_inst_title: "ArchiSteamFarm не установлен"
+      not_inst_hint: "Виджет скачает официальный выпуск с GitHub и проверит его перед использованием."
+      install: "Установить ASF"
+      installing: "установка…"
+      installed_v: a0 => "установлено ${a0}"
+      not_running: "ASF не запущен"
+      runs_while: "Работает, пока жив ваш сеанс Linux."
+      start_asf: "Запустить ASF"
+      asks_pw: "ASF запрашивает пароль"
+      pw_hint: "Откройте веб-интерфейс и войдите или задайте пароль заново ниже."
+      needs_input: "ASF нужен дополнительный ввод"
+      code_hint: "код"
+      send: "Отправить"
+      email_code: "Введите код, который Steam прислал на почту"
+      app_code: "Введите код из мобильного приложения Steam"
+      login_needed: "Нужен логин Steam"
+      pass_needed: "Нужен пароль Steam"
+      position: (a0, a1) => "Позиция ${a0} из ${a1}"
+      no_auth_import: "Нет аутентификатора. Импортируйте его .maFile, как в ASF."
+      choose_ma: "Выбрать .maFile"
+      import: "Импорт"
+      add_bot: "+ Добавить бота"
+      new_bot: "Новый бот"
+      ph_name: "имя бота, например main"
+      ph_login: "Логин Steam"
+      ph_pass: "Пароль Steam"
+      add: "Добавить"
+      cancel: "Отмена"
+      now_farming: "Сейчас фармится"
+      pause: "Пауза"
+      resume: "Продолжить"
+      restart_farm: "Перезапустить фарм"
+      queue_bl: "Очередь и чёрный список"
+      queue_is: a0 => "очередь: ${a0}"
+      black_is: a0 => "чёрный список: ${a0}"
+      empty: "пусто"
+      ph_appid: "ID игры, например 570"
+      queue_btn: "В очередь"
+      blacklist_btn: "В чёрный список"
+      play: "Играть"
+      redeem_key: "Активировать ключ"
+      redeem: "Активировать"
+      free_game: "Добавить бесплатную игру"
+      ph_free: "app/292030 или sub/47807"
+      owns: "Есть ли у меня?"
+      inventory: "Инвентарь"
+      conf_title: "Подтверждения 2FA"
+      pending: a0 => "в ожидании: ${a0}"
+      accept_all: "Принять все"
+      decline_all: "Отклонить все"
+      running_mem: a0 => "работает · ${a0} МБ"
+      really_stop: "Точно остановить?"
+      no: "Нет"
+      stop_asf: "Остановить ASF"
+      restart: "Перезапуск"
+      update: "Обновление"
+      auto_title: "Запускать ASF вместе с виджетом"
+      auto_hint: "Проверяется каждые 5 минут, пока виджет загружен"
+      guard_tile: "Коды Guard на плитке"
+      guard_tile_hint: "Сколько ботов показывают код Steam Guard на плитке (0 скрывает)."
+      open_web: "Открыть веб-интерфейс"
+      asf_pw: "Пароль ASF"
+      pw_set: "Пароль задан. Им же открывается веб-интерфейс."
+      pw_none: "Пароля нет. К ASF может обратиться любой на этом телефоне."
+      ph_newpw: "новый пароль"
+      set: "Задать"
+      no_pw: "Без пароля"
+      log: "Журнал"
+      remove_link: "удалить бота"
+      which_remove: "Какого бота удалить?"
+      cancel_low: "отмена"
+      remove_q: (a0, a1) => "Удалить ${a0} (${a1}) навсегда?"
+      yes_remove: "Да, удалить"
+      done: "готово"
+      saved_restart: "сохранено, перезапустите ASF для применения"
+      nothing_picked: "ничего не выбрано"
+      no_code: "нет кода"
+      failed: "не удалось"
+      ma_chosen: a0 => "${a0}"
+      stop: "Стоп"
+      start: "Старт"
+      stop_short: "Стоп ASF"
+      restart_short: "Рестарт"
+      update_short: "Обновить"
+      copied: "Код скопирован"
+      transfer_t: "Передача предметов"
+      transfer_hint: "Отправляет предметы инвентаря Steam от одного бота другому (команда transfer). Обмены между своими ботами ASF принимает сам. По умолчанию ASF передаёт только карточки, фоны и смайлики (TransferableTypes)."
+      from_bot: "Откуда"
+      to_bot: "Куда"
+      transfer_app: "Фильтр по AppID (необязательно, пусто = всё)"
+      transfer_btn: "Передать"
+      transfer_ok: "Передача отправлена"
+    }
+    uk {
+      idle_only: "Не фармлять"
+      remove: "прибрати"
+      priv_public: "Відкрити все"
+      priv_private: "Сховати все"
+      privacy_t: "Приватність профілю"
+      group_t: "Групові дії"
+      g_stop: "Зупинити"
+      g_start: "Запустити"
+      g_resume: "Продовжити"
+      g_pause: "Пауза"
+      offline_only: "Не в мережі"
+      online_only: "В мережі"
+      all_bots_t: "Усі акаунти"
+      saved: "Збережено"
+      save: "Зберегти"
+      farm_text_t: "Що бачать друзі під час фарму ({1} = гра)"
+      st_invis: "Невидимка"
+      st_offline: "Не в мережі"
+      st_away: "Відійшов"
+      st_busy: "Не турбувати"
+      st_online: "В мережі"
+      bot_status: "Статус у Steam"
+      h6: "6 год"
+      h1: "1 год"
+      h15: "15 хв"
+      pause_for: "Пауза на"
+      black_rows_t: "Чорний список фарму"
+      queue_rows_t: "Черга фарму"
+      conf_done: a0 => "Прийнято: ${a0}"
+      confirm_btn: "Підтвердити"
+      ctype_apikey: "ключ API"
+      webkey: "Ключ Steam Web API"
+      webkey_set: "Ключ збережено"
+      webkey_none: "Ключа немає."
+      ph_webkey: "32 символи"
+      webkey_del: "Прибрати"
+      web_show: "Показувати в картках ботів"
+      wf_bans: "Бани"
+      wf_games: "Ігри та години"
+      wf_level: "Рівень і досвід"
+      wf_badges: "Значки"
+      wf_friends: "Друзі"
+      wf_created: "Вік акаунта"
+      wf_top: "Топ ігор"
+      ban_none: "Банів немає"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "ігрових банів: ${a0}"
+      ban_trade: "бан обміну"
+      ban_comm: "бан спільноти"
+      games_h: (a0, a1) => "ігор: ${a0} · ${a1} год"
+      level_xp: (a0, a1) => "рівень ${a0} · до наступного ${a1} XP"
+      badges_n: a0 => "значків: ${a0}"
+      friends_n: a0 => "друзів: ${a0}"
+      created_y: a0 => "акаунт з ${a0}"
+      hours_n: a0 => "${a0} год"
+      conf_for: "Steam Guard: підтвердіть"
+      ctype_trade: "обмін"
+      ctype_market: "лот на ринку"
+      ctype_other: "дія"
+      accept: "Прийняти"
+      decline: "Відхилити"
+      lic_nogrant: "Steam не видав"
+      all_bots: "Усі"
+      lic_ok: "Додано"
+      lic_have: "Вже є"
+      lic_no: "Немає"
+      lic_fail: "Помилка"
+      account: "Акаунт"
+      key_good: "Успіх"
+      key_fail: "Помилка"
+      clear_queue: "Очистити чергу"
+      queue_cleared: "Чергу очищено"
+      queue_title: "Черга ключів"
+      queue_hint: "По одному ключу в рядку, назва гри перед ним не обов'язкова. ASF активує їх у фоні та сам чекає ліміт Steam."
+      queue_btn2: "У чергу"
+      history: "Історія"
+      hist_empty: "Використаних ключів поки немає"
+      used: "використано"
+      unused: "не використано"
+      key_copied: "Ключ скопійовано"
+      queued_n: a0 => "у черзі: ${a0}"
+      in_queue_n: a0 => "у черзі: ${a0}"
+      starting: "ASF запускається…"
+      starting_hint: "Зачекайте: боти входять у Steam. Кнопки з'являться, коли все буде готово."
+      bots: "Боти"
+      farm: "Фарм"
+      games: "Ключі"
+      more: "Ще"
+      title: "ASF Control"
+      show: "Показати"
+      guard: "Steam Guard"
+      more_n: a0 => "ще ${a0}"
+      online: "онлайн"
+      offline: "офлайн"
+      farming: "вибивання"
+      paused: "пауза"
+      stopped: "зупинено"
+      connecting: "підключення"
+      needs_code: "потрібен код"
+      n_needs_code: a0 => "${a0}: потрібен код"
+      n_online: (a0, a1) => "${a0}/${a1} онлайн"
+      games_left: a0 => "ігор залишилося: ${a0}"
+      nothing_farm: "нічого вибивати"
+      idle: "простій"
+      eta_left: a0 => "~${a0} залишилося"
+      games_n: a0 => "ігор: ${a0}"
+      no_games: "немає ігор"
+      loading: "завантаження…"
+      no_conn: "немає зв'язку"
+      not_installed: "ASF не встановлено"
+      asf_stopped: "ASF зупинено"
+      pw_needed: "потрібен пароль"
+      no_bots: "ботів поки немає"
+      tap_setup: "Натисніть, щоб налаштувати"
+      tap_start: "Натисніть, щоб запустити ASF"
+      tap_add: "Натисніть, щоб додати бота"
+      not_inst_title: "ArchiSteamFarm не встановлено"
+      not_inst_hint: "Віджет завантажить офіційний випуск із GitHub і перевірить його перед використанням."
+      install: "Встановити ASF"
+      installing: "встановлення…"
+      installed_v: a0 => "встановлено ${a0}"
+      not_running: "ASF не запущено"
+      runs_while: "Працює, доки живий ваш сеанс Linux."
+      start_asf: "Запустити ASF"
+      asks_pw: "ASF запитує пароль"
+      pw_hint: "Відкрийте вебінтерфейс і увійдіть або задайте пароль знову нижче."
+      needs_input: "ASF потрібне додаткове введення"
+      code_hint: "код"
+      send: "Надіслати"
+      email_code: "Введіть код, який Steam надіслав на пошту"
+      app_code: "Введіть код із мобільного застосунку Steam"
+      login_needed: "Потрібен логін Steam"
+      pass_needed: "Потрібен пароль Steam"
+      position: (a0, a1) => "Позиція ${a0} з ${a1}"
+      no_auth_import: "Немає автентифікатора. Імпортуйте його .maFile, як в ASF."
+      choose_ma: "Вибрати .maFile"
+      import: "Імпорт"
+      add_bot: "+ Додати бота"
+      new_bot: "Новий бот"
+      ph_name: "ім'я бота, наприклад main"
+      ph_login: "Логін Steam"
+      ph_pass: "Пароль Steam"
+      add: "Додати"
+      cancel: "Відмінити"
+      now_farming: "Зараз вибивається"
+      pause: "Пауза"
+      resume: "Відновити"
+      restart_farm: "Перезапустити вибивання"
+      queue_bl: "Черга й чорний список"
+      queue_is: a0 => "черга: ${a0}"
+      black_is: a0 => "чорний список: ${a0}"
+      empty: "порожньо"
+      ph_appid: "ID гри, наприклад 570"
+      queue_btn: "У чергу"
+      blacklist_btn: "У чорний список"
+      play: "Грати"
+      redeem_key: "Активувати ключ"
+      redeem: "Активувати"
+      free_game: "Додати безкоштовну гру"
+      ph_free: "app/292030 або sub/47807"
+      owns: "Чи є в мене?"
+      inventory: "Інвентар"
+      conf_title: "Підтвердження 2FA"
+      pending: a0 => "очікують: ${a0}"
+      accept_all: "Прийняти всі"
+      decline_all: "Відхилити всі"
+      running_mem: a0 => "працює · ${a0} МБ"
+      really_stop: "Точно зупинити?"
+      no: "Ні"
+      stop_asf: "Зупинити ASF"
+      restart: "Перезапуск"
+      update: "Оновити"
+      auto_title: "Запускати ASF разом із віджетом"
+      auto_hint: "Перевіряється кожні 5 хвилин, поки віджет завантажений"
+      guard_tile: "Коди Guard на плитці"
+      guard_tile_hint: "Скільки ботів показують код Steam Guard на плитці (0 приховує)."
+      open_web: "Відкрити вебінтерфейс"
+      asf_pw: "Пароль ASF"
+      pw_set: "Пароль задано. Ним же відкривається вебінтерфейс."
+      pw_none: "Пароля немає. До ASF може звернутися будь-хто на цьому телефоні."
+      ph_newpw: "новий пароль"
+      set: "Задати"
+      no_pw: "Без пароля"
+      log: "Журнал"
+      remove_link: "видалити бота"
+      which_remove: "Якого бота видалити?"
+      cancel_low: "скасувати"
+      remove_q: (a0, a1) => "Видалити ${a0} (${a1}) назавжди?"
+      yes_remove: "Так, видалити"
+      done: "готово"
+      saved_restart: "збережено, перезапустіть ASF, щоб застосувати"
+      nothing_picked: "нічого не вибрано"
+      no_code: "немає коду"
+      failed: "не вдалося"
+      ma_chosen: a0 => "${a0}"
+      stop: "Стоп"
+      start: "Старт"
+      stop_short: "Стоп ASF"
+      restart_short: "Рестарт"
+      update_short: "Оновити"
+      copied: "Код скопійовано"
+      transfer_t: "Передача предметів"
+      transfer_hint: "Надсилає предмети інвентаря Steam від одного бота іншому (команда transfer). Обміни між своїми ботами ASF приймає сам. Типово ASF передає лише картки, фони та смайлики (TransferableTypes)."
+      from_bot: "Звідки"
+      to_bot: "Куди"
+      transfer_app: "Фільтр за AppID (необов'язково, порожньо = все)"
+      transfer_btn: "Передати"
+      transfer_ok: "Передачу надіслано"
+    }
+    de {
+      idle_only: "Farmen nicht"
+      remove: "entfernen"
+      priv_public: "Alles zeigen"
+      priv_private: "Alles verbergen"
+      privacy_t: "Profil-Privatsphäre"
+      group_t: "Gruppenaktionen"
+      g_stop: "Stoppen"
+      g_start: "Starten"
+      g_resume: "Fortsetzen"
+      g_pause: "Pause"
+      offline_only: "Offline"
+      online_only: "Online"
+      all_bots_t: "Alle Konten"
+      saved: "Gespeichert"
+      save: "Speichern"
+      farm_text_t: "Anzeige bei Freunden beim Farmen ({1} = Spiel)"
+      st_invis: "Unsichtbar"
+      st_offline: "Offline"
+      st_away: "Abwesend"
+      st_busy: "Beschäftigt"
+      st_online: "Online"
+      bot_status: "Steam-Status"
+      h6: "6 Std."
+      h1: "1 Std."
+      h15: "15 Min."
+      pause_for: "Pause für"
+      black_rows_t: "Farm-Sperrliste"
+      queue_rows_t: "Farm-Warteschlange"
+      conf_done: a0 => "Erledigt: ${a0}"
+      confirm_btn: "Bestätigen"
+      ctype_apikey: "API-Schlüssel"
+      webkey: "Steam-Web-API-Schlüssel"
+      webkey_set: "Schlüssel gespeichert"
+      webkey_none: "Kein Schlüssel."
+      ph_webkey: "32 Zeichen"
+      webkey_del: "Entfernen"
+      web_show: "In Bot-Karten zeigen"
+      wf_bans: "Sperren"
+      wf_games: "Spiele und Stunden"
+      wf_level: "Level und XP"
+      wf_badges: "Abzeichen"
+      wf_friends: "Freunde"
+      wf_created: "Kontoalter"
+      wf_top: "Top-Spiele"
+      ban_none: "Keine Sperren"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "Spielsperren: ${a0}"
+      ban_trade: "Handelssperre"
+      ban_comm: "Community-Sperre"
+      games_h: (a0, a1) => "${a0} Spiele · ${a1} h"
+      level_xp: (a0, a1) => "Level ${a0} · noch ${a1} XP"
+      badges_n: a0 => "Abzeichen: ${a0}"
+      friends_n: a0 => "Freunde: ${a0}"
+      created_y: a0 => "Konto seit ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard: bestätigen"
+      ctype_trade: "Tausch"
+      ctype_market: "Marktangebot"
+      ctype_other: "Aktion"
+      accept: "Annehmen"
+      decline: "Ablehnen"
+      lic_nogrant: "Steam hat sie nicht vergeben"
+      all_bots: "Alle"
+      lic_ok: "Hinzugefügt"
+      lic_have: "Bereits vorhanden"
+      lic_no: "Nicht vorhanden"
+      lic_fail: "Fehler"
+      account: "Konto"
+      key_good: "Gut"
+      key_fail: "Fehler"
+      clear_queue: "Warteschlange leeren"
+      queue_cleared: "Warteschlange geleert"
+      queue_title: "Viele Keys einreihen"
+      queue_hint: "Ein Key pro Zeile, ein Spielname davor ist optional. ASF löst sie im Hintergrund ein und wartet selbst auf das Steam-Limit."
+      queue_btn2: "In die Warteschlange"
+      history: "Verlauf"
+      hist_empty: "Noch keine Keys verwendet"
+      used: "verwendet"
+      unused: "nicht verwendet"
+      key_copied: "Key kopiert"
+      queued_n: a0 => "${a0} eingereiht"
+      in_queue_n: a0 => "${a0} in der Warteschlange"
+      starting: "ASF startet…"
+      starting_hint: "Bitte warten: Die Bots melden sich bei Steam an. Die Schaltflächen erscheinen, sobald alles bereit ist."
+      bots: "Bots"
+      farm: "Sammeln"
+      games: "Keys"
+      more: "Mehr"
+      title: "ASF Control"
+      show: "Zeigen"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} weitere"
+      online: "online"
+      offline: "offline"
+      farming: "sammelt"
+      paused: "pausiert"
+      stopped: "gestoppt"
+      connecting: "verbindet"
+      needs_code: "Code nötig"
+      n_needs_code: a0 => "${a0}: Code nötig"
+      n_online: (a0, a1) => "${a0}/${a1} online"
+      games_left: a0 => "${a0} Spiele übrig"
+      nothing_farm: "nichts zu sammeln"
+      idle: "Leerlauf"
+      eta_left: a0 => "~${a0} übrig"
+      games_n: a0 => "${a0} Spiele"
+      no_games: "keine Spiele"
+      loading: "lädt…"
+      no_conn: "keine Verbindung"
+      not_installed: "ASF ist nicht installiert"
+      asf_stopped: "ASF ist gestoppt"
+      pw_needed: "Passwort nötig"
+      no_bots: "noch keine Bots"
+      tap_setup: "Zum Einrichten tippen"
+      tap_start: "Zum Starten von ASF tippen"
+      tap_add: "Zum Hinzufügen eines Bots tippen"
+      not_inst_title: "ArchiSteamFarm ist nicht installiert"
+      not_inst_hint: "Das Widget lädt die offizielle Version von GitHub herunter und prüft sie vor der Nutzung."
+      install: "ASF installieren"
+      installing: "wird installiert…"
+      installed_v: a0 => "${a0} installiert"
+      not_running: "ASF läuft nicht"
+      runs_while: "Läuft, solange Ihre Linux-Sitzung aktiv ist."
+      start_asf: "ASF starten"
+      asks_pw: "ASF fragt nach dem Passwort"
+      pw_hint: "Öffnen Sie die Weboberfläche und melden Sie sich an, oder setzen Sie unten das Passwort neu."
+      needs_input: "ASF benötigt eine weitere Eingabe"
+      code_hint: "Code"
+      send: "Senden"
+      email_code: "Geben Sie den Code ein, den Steam per E-Mail geschickt hat"
+      app_code: "Geben Sie den Code aus der Steam-App ein"
+      login_needed: "Steam-Anmeldename nötig"
+      pass_needed: "Steam-Passwort nötig"
+      position: (a0, a1) => "Position ${a0} von ${a1}"
+      no_auth_import: "Kein Authentifikator. Importieren Sie die .maFile wie in ASF."
+      choose_ma: ".maFile wählen"
+      import: "Importieren"
+      add_bot: "+ Bot hinzufügen"
+      new_bot: "Neuer Bot"
+      ph_name: "Name des Bots, z. B. main"
+      ph_login: "Steam-Anmeldename"
+      ph_pass: "Steam-Passwort"
+      add: "Hinzufügen"
+      cancel: "Abbrechen"
+      now_farming: "Wird gerade gesammelt"
+      pause: "Pausieren"
+      resume: "Fortsetzen"
+      restart_farm: "Sammeln neu starten"
+      queue_bl: "Warteschlange und Sperrliste"
+      queue_is: a0 => "Warteschlange: ${a0}"
+      black_is: a0 => "Sperrliste: ${a0}"
+      empty: "leer"
+      ph_appid: "App-ID, z. B. 570"
+      queue_btn: "Einreihen"
+      blacklist_btn: "Sperren"
+      play: "Spielen"
+      redeem_key: "Key einlösen"
+      redeem: "Einlösen"
+      free_game: "Gratis-Spiel hinzufügen"
+      ph_free: "app/292030 oder sub/47807"
+      owns: "Besitze ich das?"
+      inventory: "Inventar"
+      conf_title: "2FA-Bestätigungen"
+      pending: a0 => "${a0} offen"
+      accept_all: "Alle akzeptieren"
+      decline_all: "Alle ablehnen"
+      running_mem: a0 => "läuft · ${a0} MB"
+      really_stop: "Wirklich stoppen?"
+      no: "Nein"
+      stop_asf: "ASF stoppen"
+      restart: "Neustarten"
+      update: "Aktualisieren"
+      auto_title: "ASF mit dem Widget starten"
+      auto_hint: "Wird alle 5 Minuten geprüft, solange das Widget geladen ist"
+      guard_tile: "Guard-Codes auf der Kachel"
+      guard_tile_hint: "Wie viele Bots einen Steam-Guard-Code auf der Kachel zeigen (0 blendet aus)."
+      open_web: "Weboberfläche öffnen"
+      asf_pw: "ASF-Passwort"
+      pw_set: "Ein Passwort ist gesetzt. Dasselbe öffnet die Weboberfläche."
+      pw_none: "Kein Passwort. Jeder auf diesem Telefon kann auf ASF zugreifen."
+      ph_newpw: "neues Passwort"
+      set: "Setzen"
+      no_pw: "Kein Passwort"
+      log: "Protokoll"
+      remove_link: "Bot entfernen"
+      which_remove: "Welcher Bot soll entfernt werden?"
+      cancel_low: "abbrechen"
+      remove_q: (a0, a1) => "${a0} (${a1}) endgültig entfernen?"
+      yes_remove: "Ja, entfernen"
+      done: "fertig"
+      saved_restart: "gespeichert, ASF neu starten zum Anwenden"
+      nothing_picked: "nichts gewählt"
+      no_code: "kein Code"
+      failed: "fehlgeschlagen"
+      ma_chosen: a0 => "${a0}"
+      stop: "Stopp"
+      start: "Start"
+      stop_short: "ASF stoppen"
+      restart_short: "Neustart"
+      update_short: "Update"
+      copied: "Code kopiert"
+      transfer_t: "Gegenstände übertragen"
+      transfer_hint: "Sendet Steam-Inventargegenstände von einem Bot zum anderen (ASF transfer). Bot-zu-Bot-Trades akzeptiert ASF automatisch. Standardmäßig überträgt ASF nur Karten, Hintergründe und Emoticons (TransferableTypes)."
+      from_bot: "Von"
+      to_bot: "An"
+      transfer_app: "AppID-Filter (optional, leer = alle)"
+      transfer_btn: "Übertragen"
+      transfer_ok: "Übertragung gesendet"
+    }
+    es {
+      idle_only: "Sin farmear"
+      remove: "quitar"
+      priv_public: "Mostrar todo"
+      priv_private: "Ocultar todo"
+      privacy_t: "Privacidad del perfil"
+      group_t: "Acciones de grupo"
+      g_stop: "Detener"
+      g_start: "Iniciar"
+      g_resume: "Reanudar"
+      g_pause: "Pausa"
+      offline_only: "Desconectados"
+      online_only: "En línea"
+      all_bots_t: "Todas las cuentas"
+      saved: "Guardado"
+      save: "Guardar"
+      farm_text_t: "Lo que ven los amigos al farmear ({1} = juego)"
+      st_invis: "Invisible"
+      st_offline: "Desconectado"
+      st_away: "Ausente"
+      st_busy: "Ocupado"
+      st_online: "En línea"
+      bot_status: "Estado en Steam"
+      h6: "6 h"
+      h1: "1 h"
+      h15: "15 min"
+      pause_for: "Pausa por"
+      black_rows_t: "Lista negra de farmeo"
+      queue_rows_t: "Cola de farmeo"
+      conf_done: a0 => "Procesadas: ${a0}"
+      confirm_btn: "Confirmar"
+      ctype_apikey: "clave API"
+      webkey: "Clave de Steam Web API"
+      webkey_set: "Clave guardada"
+      webkey_none: "Sin clave."
+      ph_webkey: "32 caracteres"
+      webkey_del: "Quitar"
+      web_show: "Mostrar en las tarjetas"
+      wf_bans: "Baneos"
+      wf_games: "Juegos y horas"
+      wf_level: "Nivel y XP"
+      wf_badges: "Insignias"
+      wf_friends: "Amigos"
+      wf_created: "Antigüedad"
+      wf_top: "Juegos top"
+      ban_none: "Sin baneos"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "baneos de juego: ${a0}"
+      ban_trade: "baneo de intercambio"
+      ban_comm: "baneo de comunidad"
+      games_h: (a0, a1) => "${a0} juegos · ${a1} h"
+      level_xp: (a0, a1) => "nivel ${a0} · faltan ${a1} XP"
+      badges_n: a0 => "insignias: ${a0}"
+      friends_n: a0 => "amigos: ${a0}"
+      created_y: a0 => "cuenta desde ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard: confirmar"
+      ctype_trade: "intercambio"
+      ctype_market: "venta en el mercado"
+      ctype_other: "acción"
+      accept: "Aceptar"
+      decline: "Rechazar"
+      lic_nogrant: "Steam no la concedió"
+      all_bots: "Todas"
+      lic_ok: "Añadido"
+      lic_have: "Ya lo tiene"
+      lic_no: "No lo tiene"
+      lic_fail: "Error"
+      account: "Cuenta"
+      key_good: "Bien"
+      key_fail: "Error"
+      clear_queue: "Vaciar la cola"
+      queue_cleared: "Cola vaciada"
+      queue_title: "Cola de claves"
+      queue_hint: "Una clave por línea, el nombre del juego delante es opcional. ASF las canjea en segundo plano y espera solo el límite de Steam."
+      queue_btn2: "A la cola"
+      history: "Historial"
+      hist_empty: "Aún no hay claves usadas"
+      used: "usada"
+      unused: "sin usar"
+      key_copied: "Clave copiada"
+      queued_n: a0 => "${a0} en cola"
+      in_queue_n: a0 => "${a0} en cola"
+      starting: "ASF se está iniciando…"
+      starting_hint: "Espera: los bots están iniciando sesión en Steam. Los botones vuelven cuando esté listo."
+      bots: "Bots"
+      farm: "Recolectar"
+      games: "Claves"
+      more: "Más"
+      title: "ASF Control"
+      show: "Mostrar"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} más"
+      online: "en línea"
+      offline: "desconectado"
+      farming: "recolectando"
+      paused: "en pausa"
+      stopped: "detenido"
+      connecting: "conectando"
+      needs_code: "requiere código"
+      n_needs_code: a0 => "${a0}: requiere código"
+      n_online: (a0, a1) => "${a0}/${a1} en línea"
+      games_left: a0 => "${a0} juegos restantes"
+      nothing_farm: "nada que recolectar"
+      idle: "inactivo"
+      eta_left: a0 => "~${a0} restantes"
+      games_n: a0 => "${a0} juegos"
+      no_games: "sin juegos"
+      loading: "cargando…"
+      no_conn: "sin conexión"
+      not_installed: "ASF no está instalado"
+      asf_stopped: "ASF está detenido"
+      pw_needed: "falta la contraseña"
+      no_bots: "aún no hay bots"
+      tap_setup: "Toca para configurar"
+      tap_start: "Toca para iniciar ASF"
+      tap_add: "Toca para añadir un bot"
+      not_inst_title: "ArchiSteamFarm no está instalado"
+      not_inst_hint: "El widget descarga la versión oficial de GitHub y la comprueba antes de usarla."
+      install: "Instalar ASF"
+      installing: "instalando…"
+      installed_v: a0 => "${a0} instalado"
+      not_running: "ASF no se está ejecutando"
+      runs_while: "Funciona mientras tu sesión de Linux esté activa."
+      start_asf: "Iniciar ASF"
+      asks_pw: "ASF pide su contraseña"
+      pw_hint: "Abre la interfaz web e inicia sesión, o vuelve a definir la contraseña abajo."
+      needs_input: "ASF necesita más datos"
+      code_hint: "código"
+      send: "Enviar"
+      email_code: "Introduce el código que Steam envió a tu correo"
+      app_code: "Introduce el código de la app móvil de Steam"
+      login_needed: "Falta el usuario de Steam"
+      pass_needed: "Falta la contraseña de Steam"
+      position: (a0, a1) => "Posición ${a0} de ${a1}"
+      no_auth_import: "Sin autenticador. Importa su .maFile, como en ASF."
+      choose_ma: "Elegir .maFile"
+      import: "Importar"
+      add_bot: "+ Añadir bot"
+      new_bot: "Nuevo bot"
+      ph_name: "nombre del bot, p. ej. main"
+      ph_login: "Usuario de Steam"
+      ph_pass: "Contraseña de Steam"
+      add: "Añadir"
+      cancel: "Cancelar"
+      now_farming: "Recolectando ahora"
+      pause: "Pausar"
+      resume: "Reanudar"
+      restart_farm: "Reiniciar recolección"
+      queue_bl: "Cola y lista negra"
+      queue_is: a0 => "cola: ${a0}"
+      black_is: a0 => "lista negra: ${a0}"
+      empty: "vacío"
+      ph_appid: "ID de la app, p. ej. 570"
+      queue_btn: "A la cola"
+      blacklist_btn: "Lista negra"
+      play: "Jugar"
+      redeem_key: "Canjear una clave"
+      redeem: "Canjear"
+      free_game: "Añadir juego gratis"
+      ph_free: "app/292030 o sub/47807"
+      owns: "¿Lo tengo?"
+      inventory: "Inventario"
+      conf_title: "Confirmaciones 2FA"
+      pending: a0 => "${a0} pendientes"
+      accept_all: "Aceptar todas"
+      decline_all: "Rechazar todas"
+      running_mem: a0 => "en ejecución · ${a0} MB"
+      really_stop: "¿Detener de verdad?"
+      no: "No"
+      stop_asf: "Detener ASF"
+      restart: "Reiniciar"
+      update: "Actualizar"
+      auto_title: "Iniciar ASF con el widget"
+      auto_hint: "Se comprueba cada 5 minutos mientras el widget esté cargado"
+      guard_tile: "Códigos Guard en el widget"
+      guard_tile_hint: "Cuántos bots muestran un código de Steam Guard en el widget (0 lo oculta)."
+      open_web: "Abrir la interfaz web"
+      asf_pw: "Contraseña de ASF"
+      pw_set: "Hay una contraseña. La misma abre la interfaz web."
+      pw_none: "Sin contraseña. Cualquiera en este teléfono puede acceder a ASF."
+      ph_newpw: "nueva contraseña"
+      set: "Definir"
+      no_pw: "Sin contraseña"
+      log: "Registro"
+      remove_link: "quitar un bot"
+      which_remove: "¿Qué bot quieres quitar?"
+      cancel_low: "cancelar"
+      remove_q: (a0, a1) => "¿Quitar ${a0} (${a1}) para siempre?"
+      yes_remove: "Sí, quitar"
+      done: "hecho"
+      saved_restart: "guardado, reinicia ASF para aplicar"
+      nothing_picked: "nada elegido"
+      no_code: "sin código"
+      failed: "falló"
+      ma_chosen: a0 => "${a0}"
+      stop: "Parar"
+      start: "Iniciar"
+      stop_short: "Parar ASF"
+      restart_short: "Reiniciar"
+      update_short: "Actualizar"
+      copied: "Código copiado"
+      transfer_t: "Transferir objetos"
+      transfer_hint: "Envía objetos del inventario de Steam de un bot a otro (comando transfer). ASF acepta automáticamente los intercambios entre bots. Por defecto ASF transfiere solo cromos, fondos y emoticonos (TransferableTypes)."
+      from_bot: "Desde"
+      to_bot: "A"
+      transfer_app: "Filtro por AppID (opcional, vacío = todo)"
+      transfer_btn: "Transferir"
+      transfer_ok: "Transferencia enviada"
+    }
+    fr {
+      idle_only: "Sans farm"
+      remove: "retirer"
+      priv_public: "Tout afficher"
+      priv_private: "Tout masquer"
+      privacy_t: "Confidentialité du profil"
+      group_t: "Actions de groupe"
+      g_stop: "Arrêter"
+      g_start: "Démarrer"
+      g_resume: "Reprendre"
+      g_pause: "Pause"
+      offline_only: "Hors ligne"
+      online_only: "En ligne"
+      all_bots_t: "Tous les comptes"
+      saved: "Enregistré"
+      save: "Enregistrer"
+      farm_text_t: "Ce que voient les amis pendant le farm ({1} = jeu)"
+      st_invis: "Invisible"
+      st_offline: "Hors ligne"
+      st_away: "Absent"
+      st_busy: "Occupé"
+      st_online: "En ligne"
+      bot_status: "Statut sur Steam"
+      h6: "6 h"
+      h1: "1 h"
+      h15: "15 min"
+      pause_for: "Pause de"
+      black_rows_t: "Liste noire de farm"
+      queue_rows_t: "File de farm"
+      conf_done: a0 => "Traitées : ${a0}"
+      confirm_btn: "Confirmer"
+      ctype_apikey: "clé API"
+      webkey: "Clé Steam Web API"
+      webkey_set: "Clé enregistrée"
+      webkey_none: "Pas de clé."
+      ph_webkey: "32 caractères"
+      webkey_del: "Retirer"
+      web_show: "Afficher dans les cartes"
+      wf_bans: "Bannissements"
+      wf_games: "Jeux et heures"
+      wf_level: "Niveau et XP"
+      wf_badges: "Badges"
+      wf_friends: "Amis"
+      wf_created: "Âge du compte"
+      wf_top: "Jeux favoris"
+      ban_none: "Aucun bannissement"
+      ban_vac: a0 => "VAC : ${a0}"
+      ban_game: a0 => "bans de jeu : ${a0}"
+      ban_trade: "ban d'échange"
+      ban_comm: "ban communauté"
+      games_h: (a0, a1) => "${a0} jeux · ${a1} h"
+      level_xp: (a0, a1) => "niveau ${a0} · encore ${a1} XP"
+      badges_n: a0 => "badges : ${a0}"
+      friends_n: a0 => "amis : ${a0}"
+      created_y: a0 => "compte depuis ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard : confirmer"
+      ctype_trade: "échange"
+      ctype_market: "vente sur le marché"
+      ctype_other: "action"
+      accept: "Accepter"
+      decline: "Refuser"
+      lic_nogrant: "Steam ne l'a pas accordé"
+      all_bots: "Tous"
+      lic_ok: "Ajouté"
+      lic_have: "Déjà possédé"
+      lic_no: "Non possédé"
+      lic_fail: "Échec"
+      account: "Compte"
+      key_good: "Bon"
+      key_fail: "Échec"
+      clear_queue: "Vider la file"
+      queue_cleared: "File vidée"
+      queue_title: "File de clés"
+      queue_hint: "Une clé par ligne, le nom du jeu devant est facultatif. ASF les active en arrière-plan et attend seul la limite de Steam."
+      queue_btn2: "Dans la file"
+      history: "Historique"
+      hist_empty: "Aucune clé utilisée pour l'instant"
+      used: "utilisée"
+      unused: "non utilisée"
+      key_copied: "Clé copiée"
+      queued_n: a0 => "${a0} en file"
+      in_queue_n: a0 => "${a0} en file"
+      starting: "ASF démarre…"
+      starting_hint: "Patientez : les bots se connectent à Steam. Les boutons reviennent quand tout est prêt."
+      bots: "Bots"
+      farm: "Farm"
+      games: "Clés"
+      more: "Plus"
+      title: "ASF Control"
+      show: "Afficher"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} de plus"
+      online: "en ligne"
+      offline: "hors ligne"
+      farming: "farm en cours"
+      paused: "en pause"
+      stopped: "arrêté"
+      connecting: "connexion"
+      needs_code: "code requis"
+      n_needs_code: a0 => "${a0}: code requis"
+      n_online: (a0, a1) => "${a0}/${a1} en ligne"
+      games_left: a0 => "${a0} jeux restants"
+      nothing_farm: "rien à farmer"
+      idle: "inactif"
+      eta_left: a0 => "~${a0} restant"
+      games_n: a0 => "${a0} jeux"
+      no_games: "aucun jeu"
+      loading: "chargement…"
+      no_conn: "pas de connexion"
+      not_installed: "ASF n'est pas installé"
+      asf_stopped: "ASF est arrêté"
+      pw_needed: "mot de passe requis"
+      no_bots: "pas encore de bots"
+      tap_setup: "Touchez pour configurer"
+      tap_start: "Touchez pour démarrer ASF"
+      tap_add: "Touchez pour ajouter un bot"
+      not_inst_title: "ArchiSteamFarm n'est pas installé"
+      not_inst_hint: "Le widget télécharge la version officielle depuis GitHub et la vérifie avant l'emploi."
+      install: "Installer ASF"
+      installing: "installation…"
+      installed_v: a0 => "${a0} installé"
+      not_running: "ASF n'est pas lancé"
+      runs_while: "Fonctionne tant que votre session Linux est active."
+      start_asf: "Démarrer ASF"
+      asks_pw: "ASF demande son mot de passe"
+      pw_hint: "Ouvrez l'interface web et connectez-vous, ou redéfinissez le mot de passe ci-dessous."
+      needs_input: "ASF a besoin d'une saisie"
+      code_hint: "code"
+      send: "Envoyer"
+      email_code: "Saisissez le code envoyé par Steam par e-mail"
+      app_code: "Saisissez le code de l'application mobile Steam"
+      login_needed: "Identifiant Steam requis"
+      pass_needed: "Mot de passe Steam requis"
+      position: (a0, a1) => "Position ${a0} sur ${a1}"
+      no_auth_import: "Pas d'authentificateur. Importez son .maFile, comme dans ASF."
+      choose_ma: "Choisir un .maFile"
+      import: "Importer"
+      add_bot: "+ Ajouter un bot"
+      new_bot: "Nouveau bot"
+      ph_name: "nom du bot, p. ex. main"
+      ph_login: "Identifiant Steam"
+      ph_pass: "Mot de passe Steam"
+      add: "Ajouter"
+      cancel: "Annuler"
+      now_farming: "En cours de farm"
+      pause: "Pause"
+      resume: "Reprendre"
+      restart_farm: "Relancer le farm"
+      queue_bl: "File d'attente et liste noire"
+      queue_is: a0 => "file : ${a0}"
+      black_is: a0 => "liste noire : ${a0}"
+      empty: "vide"
+      ph_appid: "ID de l'appli, p. ex. 570"
+      queue_btn: "File d'attente"
+      blacklist_btn: "Liste noire"
+      play: "Jouer"
+      redeem_key: "Activer une clé"
+      redeem: "Activer"
+      free_game: "Ajouter un jeu gratuit"
+      ph_free: "app/292030 ou sub/47807"
+      owns: "Est-ce que je l'ai ?"
+      inventory: "Inventaire"
+      conf_title: "Confirmations 2FA"
+      pending: a0 => "${a0} en attente"
+      accept_all: "Tout accepter"
+      decline_all: "Tout refuser"
+      running_mem: a0 => "en cours · ${a0} Mo"
+      really_stop: "Vraiment arrêter ?"
+      no: "Non"
+      stop_asf: "Arrêter ASF"
+      restart: "Redémarrer"
+      update: "Mettre à jour"
+      auto_title: "Démarrer ASF avec le widget"
+      auto_hint: "Vérifié toutes les 5 minutes tant que le widget est chargé"
+      guard_tile: "Codes Guard sur la tuile"
+      guard_tile_hint: "Combien de bots affichent un code Steam Guard sur la tuile (0 le masque)."
+      open_web: "Ouvrir l'interface web"
+      asf_pw: "Mot de passe ASF"
+      pw_set: "Un mot de passe est défini. Le même ouvre l'interface web."
+      pw_none: "Pas de mot de passe. Toute personne sur ce téléphone peut accéder à ASF."
+      ph_newpw: "nouveau mot de passe"
+      set: "Définir"
+      no_pw: "Sans mot de passe"
+      log: "Journal"
+      remove_link: "supprimer un bot"
+      which_remove: "Quel bot supprimer ?"
+      cancel_low: "annuler"
+      remove_q: (a0, a1) => "Supprimer ${a0} (${a1}) définitivement ?"
+      yes_remove: "Oui, supprimer"
+      done: "terminé"
+      saved_restart: "enregistré, redémarrez ASF pour appliquer"
+      nothing_picked: "rien choisi"
+      no_code: "pas de code"
+      failed: "échec"
+      ma_chosen: a0 => "${a0}"
+      stop: "Arrêter"
+      start: "Démarrer"
+      stop_short: "Arrêter"
+      restart_short: "Redémarrer"
+      update_short: "Mettre à jour"
+      copied: "Code copié"
+      transfer_t: "Transférer des objets"
+      transfer_hint: "Envoie des objets d'inventaire Steam d'un bot à un autre (commande transfer). ASF accepte automatiquement les échanges entre bots. Par défaut ASF ne transfère que les cartes, fonds et émoticônes (TransferableTypes)."
+      from_bot: "De"
+      to_bot: "Vers"
+      transfer_app: "Filtre AppID (optionnel, vide = tout)"
+      transfer_btn: "Transférer"
+      transfer_ok: "Transfert envoyé"
+    }
+    pt {
+      idle_only: "Sem farmar"
+      remove: "remover"
+      priv_public: "Mostrar tudo"
+      priv_private: "Ocultar tudo"
+      privacy_t: "Privacidade do perfil"
+      group_t: "Ações em grupo"
+      g_stop: "Parar"
+      g_start: "Iniciar"
+      g_resume: "Retomar"
+      g_pause: "Pausar"
+      offline_only: "Offline"
+      online_only: "Online"
+      all_bots_t: "Todas as contas"
+      saved: "Salvo"
+      save: "Salvar"
+      farm_text_t: "O que os amigos veem ao farmar ({1} = jogo)"
+      st_invis: "Invisível"
+      st_offline: "Offline"
+      st_away: "Ausente"
+      st_busy: "Ocupado"
+      st_online: "Online"
+      bot_status: "Status no Steam"
+      h6: "6 h"
+      h1: "1 h"
+      h15: "15 min"
+      pause_for: "Pausa por"
+      black_rows_t: "Lista negra de farm"
+      queue_rows_t: "Fila de farm"
+      conf_done: a0 => "Processadas: ${a0}"
+      confirm_btn: "Confirmar"
+      ctype_apikey: "chave API"
+      webkey: "Chave da Steam Web API"
+      webkey_set: "Chave salva"
+      webkey_none: "Sem chave."
+      ph_webkey: "32 caracteres"
+      webkey_del: "Remover"
+      web_show: "Mostrar nos cartões"
+      wf_bans: "Banimentos"
+      wf_games: "Jogos e horas"
+      wf_level: "Nível e XP"
+      wf_badges: "Insígnias"
+      wf_friends: "Amigos"
+      wf_created: "Idade da conta"
+      wf_top: "Jogos top"
+      ban_none: "Sem banimentos"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "banimentos de jogo: ${a0}"
+      ban_trade: "banimento de troca"
+      ban_comm: "banimento da comunidade"
+      games_h: (a0, a1) => "${a0} jogos · ${a1} h"
+      level_xp: (a0, a1) => "nível ${a0} · faltam ${a1} XP"
+      badges_n: a0 => "insígnias: ${a0}"
+      friends_n: a0 => "amigos: ${a0}"
+      created_y: a0 => "conta desde ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard: confirmar"
+      ctype_trade: "troca"
+      ctype_market: "venda no mercado"
+      ctype_other: "ação"
+      accept: "Aceitar"
+      decline: "Recusar"
+      lic_nogrant: "O Steam não concedeu"
+      all_bots: "Todas"
+      lic_ok: "Adicionado"
+      lic_have: "Já possui"
+      lic_no: "Não possui"
+      lic_fail: "Falha"
+      account: "Conta"
+      key_good: "Bom"
+      key_fail: "Falha"
+      clear_queue: "Limpar a fila"
+      queue_cleared: "Fila limpa"
+      queue_title: "Fila de chaves"
+      queue_hint: "Uma chave por linha, o nome do jogo antes é opcional. O ASF resgata em segundo plano e espera sozinho o limite do Steam."
+      queue_btn2: "Na fila"
+      history: "Histórico"
+      hist_empty: "Nenhuma chave usada ainda"
+      used: "usada"
+      unused: "não usada"
+      key_copied: "Chave copiada"
+      queued_n: a0 => "${a0} na fila"
+      in_queue_n: a0 => "${a0} na fila"
+      starting: "O ASF está iniciando…"
+      starting_hint: "Aguarde: os bots estão entrando no Steam. Os botões voltam quando estiver pronto."
+      bots: "Bots"
+      farm: "Farm"
+      games: "Chaves"
+      more: "Mais"
+      title: "ASF Control"
+      show: "Mostrar"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} mais"
+      online: "online"
+      offline: "offline"
+      farming: "farmando"
+      paused: "pausado"
+      stopped: "parado"
+      connecting: "conectando"
+      needs_code: "requer código"
+      n_needs_code: a0 => "${a0}: requer código"
+      n_online: (a0, a1) => "${a0}/${a1} online"
+      games_left: a0 => "${a0} jogos restantes"
+      nothing_farm: "nada para farmar"
+      idle: "ocioso"
+      eta_left: a0 => "~${a0} restantes"
+      games_n: a0 => "${a0} jogos"
+      no_games: "sem jogos"
+      loading: "carregando…"
+      no_conn: "sem conexão"
+      not_installed: "ASF não está instalado"
+      asf_stopped: "ASF está parado"
+      pw_needed: "senha necessária"
+      no_bots: "ainda sem bots"
+      tap_setup: "Toque para configurar"
+      tap_start: "Toque para iniciar o ASF"
+      tap_add: "Toque para adicionar um bot"
+      not_inst_title: "O ArchiSteamFarm não está instalado"
+      not_inst_hint: "O widget baixa a versão oficial do GitHub e a verifica antes de usar."
+      install: "Instalar o ASF"
+      installing: "instalando…"
+      installed_v: a0 => "${a0} instalado"
+      not_running: "O ASF não está em execução"
+      runs_while: "Funciona enquanto sua sessão Linux estiver ativa."
+      start_asf: "Iniciar o ASF"
+      asks_pw: "O ASF pede a senha"
+      pw_hint: "Abra a interface web e entre, ou defina a senha novamente abaixo."
+      needs_input: "O ASF precisa de mais dados"
+      code_hint: "código"
+      send: "Enviar"
+      email_code: "Digite o código que o Steam enviou por e-mail"
+      app_code: "Digite o código do app móvel do Steam"
+      login_needed: "Login do Steam necessário"
+      pass_needed: "Senha do Steam necessária"
+      position: (a0, a1) => "Posição ${a0} de ${a1}"
+      no_auth_import: "Sem autenticador. Importe o .maFile, como no ASF."
+      choose_ma: "Escolher .maFile"
+      import: "Importar"
+      add_bot: "+ Adicionar bot"
+      new_bot: "Novo bot"
+      ph_name: "nome do bot, ex.: main"
+      ph_login: "Login do Steam"
+      ph_pass: "Senha do Steam"
+      add: "Adicionar"
+      cancel: "Cancelar"
+      now_farming: "Farmando agora"
+      pause: "Pausar"
+      resume: "Retomar"
+      restart_farm: "Reiniciar farm"
+      queue_bl: "Fila e lista negra"
+      queue_is: a0 => "fila: ${a0}"
+      black_is: a0 => "lista negra: ${a0}"
+      empty: "vazio"
+      ph_appid: "ID do app, ex.: 570"
+      queue_btn: "Na fila"
+      blacklist_btn: "Lista negra"
+      play: "Jogar"
+      redeem_key: "Resgatar uma chave"
+      redeem: "Resgatar"
+      free_game: "Adicionar jogo grátis"
+      ph_free: "app/292030 ou sub/47807"
+      owns: "Eu tenho?"
+      inventory: "Inventário"
+      conf_title: "Confirmações 2FA"
+      pending: a0 => "${a0} pendentes"
+      accept_all: "Aceitar todas"
+      decline_all: "Recusar todas"
+      running_mem: a0 => "em execução · ${a0} MB"
+      really_stop: "Parar mesmo?"
+      no: "Não"
+      stop_asf: "Parar o ASF"
+      restart: "Reiniciar"
+      update: "Atualizar"
+      auto_title: "Iniciar o ASF com o widget"
+      auto_hint: "Verificado a cada 5 minutos enquanto o widget estiver carregado"
+      guard_tile: "Códigos Guard no widget"
+      guard_tile_hint: "Quantos bots mostram um código do Steam Guard no widget (0 oculta)."
+      open_web: "Abrir a interface web"
+      asf_pw: "Senha do ASF"
+      pw_set: "Uma senha está definida. A mesma abre a interface web."
+      pw_none: "Sem senha. Qualquer pessoa neste telefone pode acessar o ASF."
+      ph_newpw: "nova senha"
+      set: "Definir"
+      no_pw: "Sem senha"
+      log: "Registro"
+      remove_link: "remover um bot"
+      which_remove: "Qual bot deve ser removido?"
+      cancel_low: "cancelar"
+      remove_q: (a0, a1) => "Remover ${a0} (${a1}) para sempre?"
+      yes_remove: "Sim, remover"
+      done: "pronto"
+      saved_restart: "salvo, reinicie o ASF para aplicar"
+      nothing_picked: "nada escolhido"
+      no_code: "sem código"
+      failed: "falhou"
+      ma_chosen: a0 => "${a0}"
+      stop: "Parar"
+      start: "Iniciar"
+      stop_short: "Parar ASF"
+      restart_short: "Reiniciar"
+      update_short: "Atualizar"
+      copied: "Código copiado"
+      transfer_t: "Transferir itens"
+      transfer_hint: "Envia itens do inventário Steam de um bot para outro (comando transfer). O ASF aceita automaticamente trocas entre bots. Por padrão o ASF transfere apenas cartas, planos de fundo e emoticons (TransferableTypes)."
+      from_bot: "De"
+      to_bot: "Para"
+      transfer_app: "Filtro por AppID (opcional, vazio = tudo)"
+      transfer_btn: "Transferir"
+      transfer_ok: "Transferência enviada"
+    }
+    it {
+      idle_only: "Non in farm"
+      remove: "rimuovi"
+      priv_public: "Mostra tutto"
+      priv_private: "Nascondi tutto"
+      privacy_t: "Privacy del profilo"
+      group_t: "Azioni di gruppo"
+      g_stop: "Ferma"
+      g_start: "Avvia"
+      g_resume: "Riprendi"
+      g_pause: "Pausa"
+      offline_only: "Offline"
+      online_only: "Online"
+      all_bots_t: "Tutti gli account"
+      saved: "Salvato"
+      save: "Salva"
+      farm_text_t: "Cosa vedono gli amici durante il farm ({1} = gioco)"
+      st_invis: "Invisibile"
+      st_offline: "Offline"
+      st_away: "Assente"
+      st_busy: "Occupato"
+      st_online: "Online"
+      bot_status: "Stato su Steam"
+      h6: "6 h"
+      h1: "1 h"
+      h15: "15 min"
+      pause_for: "Pausa per"
+      black_rows_t: "Lista nera farm"
+      queue_rows_t: "Coda di farm"
+      conf_done: a0 => "Gestite: ${a0}"
+      confirm_btn: "Conferma"
+      ctype_apikey: "chiave API"
+      webkey: "Chiave Steam Web API"
+      webkey_set: "Chiave salvata"
+      webkey_none: "Nessuna chiave."
+      ph_webkey: "32 caratteri"
+      webkey_del: "Rimuovi"
+      web_show: "Mostra nelle schede"
+      wf_bans: "Ban"
+      wf_games: "Giochi e ore"
+      wf_level: "Livello e XP"
+      wf_badges: "Medaglie"
+      wf_friends: "Amici"
+      wf_created: "Età account"
+      wf_top: "Giochi top"
+      ban_none: "Nessun ban"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "ban di gioco: ${a0}"
+      ban_trade: "ban scambi"
+      ban_comm: "ban comunità"
+      games_h: (a0, a1) => "${a0} giochi · ${a1} h"
+      level_xp: (a0, a1) => "livello ${a0} · mancano ${a1} XP"
+      badges_n: a0 => "medaglie: ${a0}"
+      friends_n: a0 => "amici: ${a0}"
+      created_y: a0 => "account dal ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard: conferma"
+      ctype_trade: "scambio"
+      ctype_market: "vendita sul mercato"
+      ctype_other: "azione"
+      accept: "Accetta"
+      decline: "Rifiuta"
+      lic_nogrant: "Steam non l'ha concesso"
+      all_bots: "Tutti"
+      lic_ok: "Aggiunto"
+      lic_have: "Già posseduto"
+      lic_no: "Non posseduto"
+      lic_fail: "Errore"
+      account: "Account"
+      key_good: "Ok"
+      key_fail: "Errore"
+      clear_queue: "Svuota la coda"
+      queue_cleared: "Coda svuotata"
+      queue_title: "Coda di chiavi"
+      queue_hint: "Una chiave per riga, il nome del gioco davanti è facoltativo. ASF le riscatta in background e attende da solo il limite di Steam."
+      queue_btn2: "In coda"
+      history: "Cronologia"
+      hist_empty: "Nessuna chiave usata finora"
+      used: "usata"
+      unused: "non usata"
+      key_copied: "Chiave copiata"
+      queued_n: a0 => "${a0} in coda"
+      in_queue_n: a0 => "${a0} in coda"
+      starting: "ASF si sta avviando…"
+      starting_hint: "Attendi: i bot stanno accedendo a Steam. I pulsanti tornano quando è pronto."
+      bots: "Bot"
+      farm: "Farming"
+      games: "Chiavi"
+      more: "Altro"
+      title: "ASF Control"
+      show: "Mostra"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} altri"
+      online: "online"
+      offline: "offline"
+      farming: "farming"
+      paused: "in pausa"
+      stopped: "fermato"
+      connecting: "connessione"
+      needs_code: "serve il codice"
+      n_needs_code: a0 => "${a0}: serve il codice"
+      n_online: (a0, a1) => "${a0}/${a1} online"
+      games_left: a0 => "${a0} giochi rimanenti"
+      nothing_farm: "niente da fare"
+      idle: "inattivo"
+      eta_left: a0 => "~${a0} rimanenti"
+      games_n: a0 => "${a0} giochi"
+      no_games: "nessun gioco"
+      loading: "caricamento…"
+      no_conn: "nessuna connessione"
+      not_installed: "ASF non è installato"
+      asf_stopped: "ASF è fermo"
+      pw_needed: "serve la password"
+      no_bots: "ancora nessun bot"
+      tap_setup: "Tocca per configurare"
+      tap_start: "Tocca per avviare ASF"
+      tap_add: "Tocca per aggiungere un bot"
+      not_inst_title: "ArchiSteamFarm non è installato"
+      not_inst_hint: "Il widget scarica la versione ufficiale da GitHub e la verifica prima dell'uso."
+      install: "Installa ASF"
+      installing: "installazione…"
+      installed_v: a0 => "${a0} installato"
+      not_running: "ASF non è in esecuzione"
+      runs_while: "Funziona finché la sessione Linux è attiva."
+      start_asf: "Avvia ASF"
+      asks_pw: "ASF richiede la password"
+      pw_hint: "Apri l'interfaccia web e accedi, oppure reimposta la password qui sotto."
+      needs_input: "ASF richiede altri dati"
+      code_hint: "codice"
+      send: "Invia"
+      email_code: "Inserisci il codice inviato da Steam via e-mail"
+      app_code: "Inserisci il codice dell'app mobile Steam"
+      login_needed: "Serve il login di Steam"
+      pass_needed: "Serve la password di Steam"
+      position: (a0, a1) => "Posizione ${a0} di ${a1}"
+      no_auth_import: "Nessun autenticatore. Importa il suo .maFile, come in ASF."
+      choose_ma: "Scegli .maFile"
+      import: "Importa"
+      add_bot: "+ Aggiungi bot"
+      new_bot: "Nuovo bot"
+      ph_name: "nome del bot, ad es. main"
+      ph_login: "Login di Steam"
+      ph_pass: "Password di Steam"
+      add: "Aggiungi"
+      cancel: "Annulla"
+      now_farming: "In farming ora"
+      pause: "Sospendi"
+      resume: "Riprendi"
+      restart_farm: "Riavvia farming"
+      queue_bl: "Coda e lista nera"
+      queue_is: a0 => "coda: ${a0}"
+      black_is: a0 => "lista nera: ${a0}"
+      empty: "vuoto"
+      ph_appid: "ID app, ad es. 570"
+      queue_btn: "In coda"
+      blacklist_btn: "Lista nera"
+      play: "Gioca"
+      redeem_key: "Riscatta una chiave"
+      redeem: "Riscatta"
+      free_game: "Aggiungi gioco gratuito"
+      ph_free: "app/292030 o sub/47807"
+      owns: "Ce l'ho?"
+      inventory: "Inventario"
+      conf_title: "Conferme 2FA"
+      pending: a0 => "${a0} in attesa"
+      accept_all: "Accetta tutte"
+      decline_all: "Rifiuta tutte"
+      running_mem: a0 => "in esecuzione · ${a0} MB"
+      really_stop: "Fermare davvero?"
+      no: "No"
+      stop_asf: "Ferma ASF"
+      restart: "Riavvio"
+      update: "Aggiornamento"
+      auto_title: "Avvia ASF con il widget"
+      auto_hint: "Controllato ogni 5 minuti finché il widget è caricato"
+      guard_tile: "Codici Guard sul riquadro"
+      guard_tile_hint: "Quanti bot mostrano un codice Steam Guard sul riquadro (0 lo nasconde)."
+      open_web: "Apri l'interfaccia web"
+      asf_pw: "Password di ASF"
+      pw_set: "Una password è impostata. La stessa apre l'interfaccia web."
+      pw_none: "Nessuna password. Chiunque su questo telefono può accedere ad ASF."
+      ph_newpw: "nuova password"
+      set: "Imposta"
+      no_pw: "Nessuna password"
+      log: "Log"
+      remove_link: "rimuovi un bot"
+      which_remove: "Quale bot vuoi rimuovere?"
+      cancel_low: "annulla"
+      remove_q: (a0, a1) => "Rimuovere ${a0} (${a1}) per sempre?"
+      yes_remove: "Sì, rimuovi"
+      done: "fatto"
+      saved_restart: "salvato, riavvia ASF per applicare"
+      nothing_picked: "niente scelto"
+      no_code: "nessun codice"
+      failed: "non riuscito"
+      ma_chosen: a0 => "${a0}"
+      stop: "Ferma"
+      start: "Avvia"
+      stop_short: "Ferma ASF"
+      restart_short: "Riavvia"
+      update_short: "Aggiorna"
+      copied: "Codice copiato"
+      transfer_t: "Trasferisci oggetti"
+      transfer_hint: "Invia oggetti dell'inventario Steam da un bot all'altro (comando transfer). ASF accetta automaticamente gli scambi tra bot. Per impostazione predefinita ASF trasferisce solo carte, sfondi ed emoticon (TransferableTypes)."
+      from_bot: "Da"
+      to_bot: "A"
+      transfer_app: "Filtro AppID (opzionale, vuoto = tutti)"
+      transfer_btn: "Trasferisci"
+      transfer_ok: "Trasferimento inviato"
+    }
+    pl {
+      idle_only: "Nie farmią"
+      remove: "usuń"
+      priv_public: "Pokaż wszystko"
+      priv_private: "Ukryj wszystko"
+      privacy_t: "Prywatność profilu"
+      group_t: "Akcje grupowe"
+      g_stop: "Zatrzymaj"
+      g_start: "Uruchom"
+      g_resume: "Wznów"
+      g_pause: "Pauza"
+      offline_only: "Offline"
+      online_only: "Online"
+      all_bots_t: "Wszystkie konta"
+      saved: "Zapisano"
+      save: "Zapisz"
+      farm_text_t: "Co widzą znajomi podczas farmienia ({1} = gra)"
+      st_invis: "Niewidoczny"
+      st_offline: "Offline"
+      st_away: "Zaraz wracam"
+      st_busy: "Zajęty"
+      st_online: "Online"
+      bot_status: "Status w Steam"
+      h6: "6 godz."
+      h1: "1 godz."
+      h15: "15 min"
+      pause_for: "Pauza na"
+      black_rows_t: "Czarna lista farmienia"
+      queue_rows_t: "Kolejka farmienia"
+      conf_done: a0 => "Obsłużono: ${a0}"
+      confirm_btn: "Potwierdź"
+      ctype_apikey: "klucz API"
+      webkey: "Klucz Steam Web API"
+      webkey_set: "Klucz zapisany"
+      webkey_none: "Brak klucza."
+      ph_webkey: "32 znaki"
+      webkey_del: "Usuń"
+      web_show: "Pokazuj w kartach botów"
+      wf_bans: "Bany"
+      wf_games: "Gry i godziny"
+      wf_level: "Poziom i XP"
+      wf_badges: "Odznaki"
+      wf_friends: "Znajomi"
+      wf_created: "Wiek konta"
+      wf_top: "Top gier"
+      ban_none: "Brak banów"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "bany w grach: ${a0}"
+      ban_trade: "ban wymian"
+      ban_comm: "ban społeczności"
+      games_h: (a0, a1) => "gier: ${a0} · ${a1} h"
+      level_xp: (a0, a1) => "poziom ${a0} · brakuje ${a1} XP"
+      badges_n: a0 => "odznak: ${a0}"
+      friends_n: a0 => "znajomych: ${a0}"
+      created_y: a0 => "konto od ${a0}"
+      hours_n: a0 => "${a0} h"
+      conf_for: "Steam Guard: potwierdź"
+      ctype_trade: "wymiana"
+      ctype_market: "oferta na rynku"
+      ctype_other: "akcja"
+      accept: "Akceptuj"
+      decline: "Odrzuć"
+      lic_nogrant: "Steam nie przyznał"
+      all_bots: "Wszystkie"
+      lic_ok: "Dodano"
+      lic_have: "Już jest"
+      lic_no: "Brak"
+      lic_fail: "Błąd"
+      account: "Konto"
+      key_good: "Dobrze"
+      key_fail: "Błąd"
+      clear_queue: "Wyczyść kolejkę"
+      queue_cleared: "Kolejka wyczyszczona"
+      queue_title: "Kolejka kluczy"
+      queue_hint: "Jeden klucz w wierszu, nazwa gry przed nim jest opcjonalna. ASF aktywuje je w tle i sam czeka na limit Steam."
+      queue_btn2: "Do kolejki"
+      history: "Historia"
+      hist_empty: "Brak użytych kluczy"
+      used: "użyty"
+      unused: "nieużyty"
+      key_copied: "Klucz skopiowany"
+      queued_n: a0 => "${a0} w kolejce"
+      in_queue_n: a0 => "${a0} w kolejce"
+      starting: "ASF się uruchamia…"
+      starting_hint: "Poczekaj: boty logują się do Steam. Przyciski wrócą, gdy wszystko będzie gotowe."
+      bots: "Boty"
+      farm: "Farm"
+      games: "Klucze"
+      more: "Więcej"
+      title: "ASF Control"
+      show: "Pokaż"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} więcej"
+      online: "online"
+      offline: "offline"
+      farming: "farmienie"
+      paused: "wstrzymano"
+      stopped: "zatrzymano"
+      connecting: "łączenie"
+      needs_code: "wymaga kodu"
+      n_needs_code: a0 => "${a0}: wymaga kodu"
+      n_online: (a0, a1) => "${a0}/${a1} online"
+      games_left: a0 => "pozostało gier: ${a0}"
+      nothing_farm: "nic do farmienia"
+      idle: "bezczynny"
+      eta_left: a0 => "~${a0} pozostało"
+      games_n: a0 => "gier: ${a0}"
+      no_games: "brak gier"
+      loading: "ładowanie…"
+      no_conn: "brak połączenia"
+      not_installed: "ASF nie jest zainstalowany"
+      asf_stopped: "ASF jest zatrzymany"
+      pw_needed: "wymagane hasło"
+      no_bots: "jeszcze brak botów"
+      tap_setup: "Dotknij, aby skonfigurować"
+      tap_start: "Dotknij, aby uruchomić ASF"
+      tap_add: "Dotknij, aby dodać bota"
+      not_inst_title: "ArchiSteamFarm nie jest zainstalowany"
+      not_inst_hint: "Widżet pobiera oficjalne wydanie z GitHuba i sprawdza je przed użyciem."
+      install: "Zainstaluj ASF"
+      installing: "instalowanie…"
+      installed_v: a0 => "zainstalowano ${a0}"
+      not_running: "ASF nie działa"
+      runs_while: "Działa, dopóki trwa sesja Linuksa."
+      start_asf: "Uruchom ASF"
+      asks_pw: "ASF prosi o hasło"
+      pw_hint: "Otwórz interfejs WWW i zaloguj się albo ustaw hasło ponownie poniżej."
+      needs_input: "ASF wymaga dodatkowych danych"
+      code_hint: "kod"
+      send: "Wyślij"
+      email_code: "Wpisz kod wysłany przez Steam e-mailem"
+      app_code: "Wpisz kod z aplikacji mobilnej Steam"
+      login_needed: "Wymagany login Steam"
+      pass_needed: "Wymagane hasło Steam"
+      position: (a0, a1) => "Pozycja ${a0} z ${a1}"
+      no_auth_import: "Brak uwierzytelniacza. Zaimportuj jego plik .maFile jak w ASF."
+      choose_ma: "Wybierz .maFile"
+      import: "Importuj"
+      add_bot: "+ Dodaj bota"
+      new_bot: "Nowy bot"
+      ph_name: "nazwa bota, np. main"
+      ph_login: "Login Steam"
+      ph_pass: "Hasło Steam"
+      add: "Dodaj"
+      cancel: "Anuluj"
+      now_farming: "Teraz farmione"
+      pause: "Wstrzymaj"
+      resume: "Wznów"
+      restart_farm: "Uruchom farmienie ponownie"
+      queue_bl: "Kolejka i czarna lista"
+      queue_is: a0 => "kolejka: ${a0}"
+      black_is: a0 => "czarna lista: ${a0}"
+      empty: "pusto"
+      ph_appid: "ID aplikacji, np. 570"
+      queue_btn: "Do kolejki"
+      blacklist_btn: "Czarna lista"
+      play: "Graj"
+      redeem_key: "Aktywuj klucz"
+      redeem: "Zrealizuj"
+      free_game: "Dodaj darmową grę"
+      ph_free: "app/292030 lub sub/47807"
+      owns: "Czy to mam?"
+      inventory: "Ekwipunek"
+      conf_title: "Potwierdzenia 2FA"
+      pending: a0 => "oczekuje: ${a0}"
+      accept_all: "Zaakceptuj wszystkie"
+      decline_all: "Odrzuć wszystkie"
+      running_mem: a0 => "działa · ${a0} MB"
+      really_stop: "Na pewno zatrzymać?"
+      no: "Nie"
+      stop_asf: "Zatrzymaj ASF"
+      restart: "Uruchom ponownie"
+      update: "Aktualizuj"
+      auto_title: "Uruchamiaj ASF z widżetem"
+      auto_hint: "Sprawdzane co 5 minut, gdy widżet jest załadowany"
+      guard_tile: "Kody Guard na kafelku"
+      guard_tile_hint: "Ile botów pokazuje kod Steam Guard na kafelku (0 ukrywa)."
+      open_web: "Otwórz interfejs WWW"
+      asf_pw: "Hasło ASF"
+      pw_set: "Hasło jest ustawione. To samo otwiera interfejs WWW."
+      pw_none: "Brak hasła. Każdy na tym telefonie ma dostęp do ASF."
+      ph_newpw: "nowe hasło"
+      set: "Ustaw"
+      no_pw: "Bez hasła"
+      log: "Dziennik"
+      remove_link: "usuń bota"
+      which_remove: "Którego bota usunąć?"
+      cancel_low: "anuluj"
+      remove_q: (a0, a1) => "Usunąć ${a0} (${a1}) na stałe?"
+      yes_remove: "Tak, usuń"
+      done: "gotowe"
+      saved_restart: "zapisano, uruchom ASF ponownie, aby zastosować"
+      nothing_picked: "nic nie wybrano"
+      no_code: "brak kodu"
+      failed: "nie udało się"
+      ma_chosen: a0 => "${a0}"
+      stop: "Stop"
+      start: "Start"
+      stop_short: "Stop ASF"
+      restart_short: "Restart"
+      update_short: "Aktualizuj"
+      copied: "Kod skopiowany"
+      transfer_t: "Przenieś przedmioty"
+      transfer_hint: "Wysyła przedmioty z ekwipunku Steam z jednego bota do drugiego (komenda transfer). ASF automatycznie przyjmuje wymiany między botami. Domyślnie ASF przenosi tylko karty, tła i emotikony (TransferableTypes)."
+      from_bot: "Z"
+      to_bot: "Do"
+      transfer_app: "Filtr AppID (opcjonalnie, puste = wszystko)"
+      transfer_btn: "Przenieś"
+      transfer_ok: "Transfer wysłany"
+    }
+    tr {
+      idle_only: "Farm yapmayan"
+      remove: "kaldır"
+      priv_public: "Hepsini göster"
+      priv_private: "Hepsini gizle"
+      privacy_t: "Profil gizliliği"
+      group_t: "Grup işlemleri"
+      g_stop: "Durdur"
+      g_start: "Başlat"
+      g_resume: "Devam"
+      g_pause: "Duraklat"
+      offline_only: "Çevrimdışı"
+      online_only: "Çevrimiçi"
+      all_bots_t: "Tüm hesaplar"
+      saved: "Kaydedildi"
+      save: "Kaydet"
+      farm_text_t: "Farm sırasında arkadaşlara görünen ({1} = oyun)"
+      st_invis: "Görünmez"
+      st_offline: "Çevrimdışı"
+      st_away: "Uzakta"
+      st_busy: "Meşgul"
+      st_online: "Çevrimiçi"
+      bot_status: "Steam durumu"
+      h6: "6 sa"
+      h1: "1 sa"
+      h15: "15 dk"
+      pause_for: "Duraklat:"
+      black_rows_t: "Farm kara listesi"
+      queue_rows_t: "Farm sırası"
+      conf_done: a0 => "İşlendi: ${a0}"
+      confirm_btn: "Onayla"
+      ctype_apikey: "API anahtarı"
+      webkey: "Steam Web API anahtarı"
+      webkey_set: "Anahtar kaydedildi"
+      webkey_none: "Anahtar yok."
+      ph_webkey: "32 karakter"
+      webkey_del: "Kaldır"
+      web_show: "Bot kartlarında göster"
+      wf_bans: "Yasaklar"
+      wf_games: "Oyunlar ve saat"
+      wf_level: "Seviye ve XP"
+      wf_badges: "Rozetler"
+      wf_friends: "Arkadaşlar"
+      wf_created: "Hesap yaşı"
+      wf_top: "En çok oynanan"
+      ban_none: "Yasak yok"
+      ban_vac: a0 => "VAC: ${a0}"
+      ban_game: a0 => "oyun yasağı: ${a0}"
+      ban_trade: "takas yasağı"
+      ban_comm: "topluluk yasağı"
+      games_h: (a0, a1) => "${a0} oyun · ${a1} sa"
+      level_xp: (a0, a1) => "seviye ${a0} · kalan ${a1} XP"
+      badges_n: a0 => "rozet: ${a0}"
+      friends_n: a0 => "arkadaş: ${a0}"
+      created_y: a0 => "hesap ${a0} yılından"
+      hours_n: a0 => "${a0} sa"
+      conf_for: "Steam Guard: onayla"
+      ctype_trade: "takas"
+      ctype_market: "pazar ilanı"
+      ctype_other: "işlem"
+      accept: "Kabul et"
+      decline: "Reddet"
+      lic_nogrant: "Steam vermedi"
+      all_bots: "Tümü"
+      lic_ok: "Eklendi"
+      lic_have: "Zaten var"
+      lic_no: "Yok"
+      lic_fail: "Hata"
+      account: "Hesap"
+      key_good: "İyi"
+      key_fail: "Hata"
+      clear_queue: "Kuyruğu temizle"
+      queue_cleared: "Kuyruk temizlendi"
+      queue_title: "Anahtar kuyruğu"
+      queue_hint: "Satır başına bir anahtar, önündeki oyun adı isteğe bağlı. ASF bunları arka planda etkinleştirir ve Steam sınırını kendisi bekler."
+      queue_btn2: "Kuyruğa ekle"
+      history: "Geçmiş"
+      hist_empty: "Henüz kullanılan anahtar yok"
+      used: "kullanıldı"
+      unused: "kullanılmadı"
+      key_copied: "Anahtar kopyalandı"
+      queued_n: a0 => "${a0} kuyrukta"
+      in_queue_n: a0 => "${a0} kuyrukta"
+      starting: "ASF başlatılıyor…"
+      starting_hint: "Lütfen bekleyin: botlar Steam'e giriş yapıyor. Düğmeler hazır olunca geri gelir."
+      bots: "Botlar"
+      farm: "Çalıştır"
+      games: "Anahtarlar"
+      more: "Daha fazla"
+      title: "ASF Control"
+      show: "Göster"
+      guard: "Steam Guard"
+      more_n: a0 => "+${a0} daha"
+      online: "çevrimiçi"
+      offline: "çevrimdışı"
+      farming: "çalışıyor"
+      paused: "duraklatıldı"
+      stopped: "durduruldu"
+      connecting: "bağlanıyor"
+      needs_code: "kod gerekli"
+      n_needs_code: a0 => "${a0}: kod gerekli"
+      n_online: (a0, a1) => "${a0}/${a1} çevrimiçi"
+      games_left: a0 => "${a0} oyun kaldı"
+      nothing_farm: "çalıştırılacak bir şey yok"
+      idle: "boşta"
+      eta_left: a0 => "~${a0} kaldı"
+      games_n: a0 => "${a0} oyun"
+      no_games: "oyun yok"
+      loading: "yükleniyor…"
+      no_conn: "bağlantı yok"
+      not_installed: "ASF yüklü değil"
+      asf_stopped: "ASF durdu"
+      pw_needed: "parola gerekli"
+      no_bots: "henüz bot yok"
+      tap_setup: "Kurmak için dokunun"
+      tap_start: "ASF'yi başlatmak için dokunun"
+      tap_add: "Bot eklemek için dokunun"
+      not_inst_title: "ArchiSteamFarm yüklü değil"
+      not_inst_hint: "Widget resmi sürümü GitHub'dan indirir ve kullanmadan önce doğrular."
+      install: "ASF'yi yükle"
+      installing: "yükleniyor…"
+      installed_v: a0 => "${a0} yüklendi"
+      not_running: "ASF çalışmıyor"
+      runs_while: "Linux oturumunuz açık olduğu sürece çalışır."
+      start_asf: "ASF'yi başlat"
+      asks_pw: "ASF parolasını istiyor"
+      pw_hint: "Web arayüzünü açıp giriş yapın ya da parolayı aşağıdan yeniden ayarlayın."
+      needs_input: "ASF'nin ek girişe ihtiyacı var"
+      code_hint: "kod"
+      send: "Gönder"
+      email_code: "Steam'in e-postanıza gönderdiği kodu girin"
+      app_code: "Steam mobil uygulamasındaki kodu girin"
+      login_needed: "Steam giriş adı gerekli"
+      pass_needed: "Steam parolası gerekli"
+      position: (a0, a1) => "Sıra ${a0} / ${a1}"
+      no_auth_import: "Kimlik doğrulayıcı yok. ASF'deki gibi .maFile dosyasını içe aktarın."
+      choose_ma: ".maFile seç"
+      import: "İçe aktar"
+      add_bot: "+ Bot ekle"
+      new_bot: "Yeni bot"
+      ph_name: "bot adı, örn. main"
+      ph_login: "Steam giriş adı"
+      ph_pass: "Steam parolası"
+      add: "Ekle"
+      cancel: "İptal"
+      now_farming: "Şu an çalışan"
+      pause: "Duraklat"
+      resume: "Sürdür"
+      restart_farm: "Çalıştırmayı yeniden başlat"
+      queue_bl: "Kuyruk ve kara liste"
+      queue_is: a0 => "kuyruk: ${a0}"
+      black_is: a0 => "kara liste: ${a0}"
+      empty: "boş"
+      ph_appid: "uygulama kimliği, örn. 570"
+      queue_btn: "Kuyruğa"
+      blacklist_btn: "Kara liste"
+      play: "Oyna"
+      redeem_key: "Anahtar etkinleştir"
+      redeem: "Kullan"
+      free_game: "Ücretsiz oyun ekle"
+      ph_free: "app/292030 veya sub/47807"
+      owns: "Bende var mı?"
+      inventory: "Envanter"
+      conf_title: "2FA onayları"
+      pending: a0 => "${a0} bekliyor"
+      accept_all: "Tümünü kabul et"
+      decline_all: "Tümünü reddet"
+      running_mem: a0 => "çalışıyor · ${a0} MB"
+      really_stop: "Gerçekten durdurulsun mu?"
+      no: "Hayır"
+      stop_asf: "ASF'yi durdur"
+      restart: "Yeniden başlat"
+      update: "Güncelle"
+      auto_title: "ASF'yi widget ile başlat"
+      auto_hint: "Widget yüklüyken her 5 dakikada bir denetlenir"
+      guard_tile: "Karoda Guard kodları"
+      guard_tile_hint: "Karoda kaç botun Steam Guard kodu gösterilir (0 gizler)."
+      open_web: "Web arayüzünü aç"
+      asf_pw: "ASF parolası"
+      pw_set: "Parola ayarlı. Web arayüzü de aynı parolayla açılır."
+      pw_none: "Parola yok. Bu telefondaki herkes ASF'ye erişebilir."
+      ph_newpw: "yeni parola"
+      set: "Ayarla"
+      no_pw: "Parolasız"
+      log: "Kayıt"
+      remove_link: "bot sil"
+      which_remove: "Hangi bot silinsin?"
+      cancel_low: "iptal"
+      remove_q: (a0, a1) => "${a0} (${a1}) kalıcı olarak silinsin mi?"
+      yes_remove: "Evet, sil"
+      done: "tamam"
+      saved_restart: "kaydedildi, uygulamak için ASF'yi yeniden başlatın"
+      nothing_picked: "bir şey seçilmedi"
+      no_code: "kod yok"
+      failed: "başarısız"
+      ma_chosen: a0 => "${a0}"
+      stop: "Durdur"
+      start: "Başlat"
+      stop_short: "ASF'yi durdur"
+      restart_short: "Yeniden"
+      update_short: "Güncelle"
+      copied: "Kod kopyalandı"
+      transfer_t: "Öğe aktar"
+      transfer_hint: "Steam envanter öğelerini bir bottan diğerine gönderir (ASF transfer). Botlar arası takasları ASF otomatik kabul eder. Varsayılan olarak ASF yalnızca kart, arka plan ve ifadeleri aktarır (TransferableTypes)."
+      from_bot: "Kimden"
+      to_bot: "Kime"
+      transfer_app: "AppID filtresi (isteğe bağlı, boş = tümü)"
+      transfer_btn: "Aktar"
+      transfer_ok: "Aktarım gönderildi"
+    }
+    zh {
+      idle_only: "未挂卡"
+      remove: "移除"
+      priv_public: "全部公开"
+      priv_private: "全部隐藏"
+      privacy_t: "资料隐私"
+      group_t: "批量操作"
+      g_stop: "停止"
+      g_start: "启动"
+      g_resume: "继续"
+      g_pause: "暂停"
+      offline_only: "离线"
+      online_only: "在线"
+      all_bots_t: "所有账号"
+      saved: "已保存"
+      save: "保存"
+      farm_text_t: "挂卡时好友看到的内容（{1} = 游戏）"
+      st_invis: "隐身"
+      st_offline: "离线"
+      st_away: "离开"
+      st_busy: "忙碌"
+      st_online: "在线"
+      bot_status: "Steam 状态"
+      h6: "6 小时"
+      h1: "1 小时"
+      h15: "15 分钟"
+      pause_for: "暂停"
+      black_rows_t: "挂卡黑名单"
+      queue_rows_t: "挂卡队列"
+      conf_done: a0 => "已处理：${a0}"
+      confirm_btn: "确认"
+      ctype_apikey: "API 密钥"
+      webkey: "Steam Web API 密钥"
+      webkey_set: "密钥已保存"
+      webkey_none: "没有密钥。"
+      ph_webkey: "32 个字符"
+      webkey_del: "移除"
+      web_show: "在机器人卡片中显示"
+      wf_bans: "封禁"
+      wf_games: "游戏和时长"
+      wf_level: "等级和经验"
+      wf_badges: "徽章"
+      wf_friends: "好友"
+      wf_created: "账号年龄"
+      wf_top: "常玩游戏"
+      ban_none: "无封禁"
+      ban_vac: a0 => "VAC：${a0}"
+      ban_game: a0 => "游戏封禁：${a0}"
+      ban_trade: "交易封禁"
+      ban_comm: "社区封禁"
+      games_h: (a0, a1) => "${a0} 款游戏 · ${a1} 小时"
+      level_xp: (a0, a1) => "等级 ${a0} · 升级还需 ${a1} 经验"
+      badges_n: a0 => "徽章：${a0}"
+      friends_n: a0 => "好友：${a0}"
+      created_y: a0 => "注册于 ${a0}"
+      hours_n: a0 => "${a0} 小时"
+      conf_for: "Steam Guard：确认"
+      ctype_trade: "交易"
+      ctype_market: "市场上架"
+      ctype_other: "操作"
+      accept: "接受"
+      decline: "拒绝"
+      lic_nogrant: "Steam 未发放"
+      all_bots: "全部"
+      lic_ok: "已添加"
+      lic_have: "已拥有"
+      lic_no: "未拥有"
+      lic_fail: "失败"
+      account: "账号"
+      key_good: "成功"
+      key_fail: "失败"
+      clear_queue: "清空队列"
+      queue_cleared: "队列已清空"
+      queue_title: "密钥队列"
+      queue_hint: "每行一个密钥，前面的游戏名可选。ASF 在后台激活，并自行等待 Steam 限制。"
+      queue_btn2: "加入队列"
+      history: "历史"
+      hist_empty: "还没有用过的密钥"
+      used: "已使用"
+      unused: "未使用"
+      key_copied: "密钥已复制"
+      queued_n: a0 => "${a0} 个在队列中"
+      in_queue_n: a0 => "${a0} 个在队列中"
+      starting: "ASF 正在启动…"
+      starting_hint: "请稍候：机器人正在登录 Steam。准备好后按钮会恢复。"
+      bots: "机器人"
+      farm: "挂卡"
+      games: "密钥"
+      more: "更多"
+      title: "ASF Control"
+      show: "显示"
+      guard: "Steam 令牌"
+      more_n: a0 => "还有 ${a0} 个"
+      online: "在线"
+      offline: "离线"
+      farming: "挂卡中"
+      paused: "已暂停"
+      stopped: "已停止"
+      connecting: "连接中"
+      needs_code: "需要验证码"
+      n_needs_code: a0 => "${a0} 个需要验证码"
+      n_online: (a0, a1) => "${a0}/${a1} 在线"
+      games_left: a0 => "剩余 ${a0} 个游戏"
+      nothing_farm: "没有可挂的游戏"
+      idle: "空闲"
+      eta_left: a0 => "约剩 ${a0}"
+      games_n: a0 => "${a0} 个游戏"
+      no_games: "没有游戏"
+      loading: "加载中…"
+      no_conn: "无连接"
+      not_installed: "未安装 ASF"
+      asf_stopped: "ASF 已停止"
+      pw_needed: "需要密码"
+      no_bots: "还没有机器人"
+      tap_setup: "点按以设置"
+      tap_start: "点按以启动 ASF"
+      tap_add: "点按以添加机器人"
+      not_inst_title: "未安装 ArchiSteamFarm"
+      not_inst_hint: "小组件会从 GitHub 下载官方版本并在使用前校验。"
+      install: "安装 ASF"
+      installing: "安装中…"
+      installed_v: a0 => "已安装 ${a0}"
+      not_running: "ASF 未运行"
+      runs_while: "仅在 Linux 会话存活期间运行。"
+      start_asf: "启动 ASF"
+      asks_pw: "ASF 需要密码"
+      pw_hint: "请打开网页界面登录，或在下方重新设置密码。"
+      needs_input: "ASF 需要更多输入"
+      code_hint: "验证码"
+      send: "发送"
+      email_code: "请输入 Steam 发到邮箱的验证码"
+      app_code: "请输入 Steam 手机应用中的验证码"
+      login_needed: "需要 Steam 登录名"
+      pass_needed: "需要 Steam 密码"
+      position: (a0, a1) => "第 ${a0} 个，共 ${a1} 个"
+      no_auth_import: "没有令牌。请像在 ASF 中一样导入 .maFile。"
+      choose_ma: "选择 .maFile"
+      import: "导入"
+      add_bot: "+ 添加机器人"
+      new_bot: "新机器人"
+      ph_name: "机器人名称，例如 main"
+      ph_login: "Steam 登录名"
+      ph_pass: "Steam 密码"
+      add: "添加"
+      cancel: "取消"
+      now_farming: "正在挂卡"
+      pause: "暂停"
+      resume: "继续"
+      restart_farm: "重新挂卡"
+      queue_bl: "队列与黑名单"
+      queue_is: a0 => "队列：${a0}"
+      black_is: a0 => "黑名单：${a0}"
+      empty: "空"
+      ph_appid: "应用 ID，例如 570"
+      queue_btn: "加入队列"
+      blacklist_btn: "加入黑名单"
+      play: "游玩"
+      redeem_key: "激活密钥"
+      redeem: "激活"
+      free_game: "添加免费游戏"
+      ph_free: "app/292030 或 sub/47807"
+      owns: "我拥有吗？"
+      inventory: "库存"
+      conf_title: "2FA 确认"
+      pending: a0 => "${a0} 个待处理"
+      accept_all: "全部接受"
+      decline_all: "全部拒绝"
+      running_mem: a0 => "运行中 · ${a0} MB"
+      really_stop: "确定停止？"
+      no: "否"
+      stop_asf: "停止 ASF"
+      restart: "重启"
+      update: "更新"
+      auto_title: "随小组件启动 ASF"
+      auto_hint: "小组件加载期间每 5 分钟检查一次"
+      guard_tile: "磁贴上的验证码数量"
+      guard_tile_hint: "磁贴上显示几个机器人的 Steam 令牌验证码（0 为隐藏）。"
+      open_web: "打开网页界面"
+      asf_pw: "ASF 密码"
+      pw_set: "已设置密码，网页界面使用同一密码。"
+      pw_none: "未设置密码，此手机上的任何人都能访问 ASF。"
+      ph_newpw: "新密码"
+      set: "设置"
+      no_pw: "无密码"
+      log: "日志"
+      remove_link: "删除机器人"
+      which_remove: "要删除哪个机器人？"
+      cancel_low: "取消"
+      remove_q: (a0, a1) => "永久删除 ${a0}（${a1}）？"
+      yes_remove: "是，删除"
+      done: "完成"
+      saved_restart: "已保存，重启 ASF 后生效"
+      nothing_picked: "未选择"
+      no_code: "无验证码"
+      failed: "失败"
+      ma_chosen: a0 => "${a0}"
+      stop: "停止"
+      start: "启动"
+      stop_short: "停止"
+      restart_short: "重启"
+      update_short: "更新"
+      copied: "验证码已复制"
+      transfer_t: "转移物品"
+      transfer_hint: "将 Steam 库存物品从一个机器人发送到另一个（ASF transfer 命令）。机器人之间的交易 ASF 会自动接受。默认 ASF 只转移卡牌、背景和表情（TransferableTypes）。"
+      from_bot: "从"
+      to_bot: "到"
+      transfer_app: "AppID 过滤（可选，留空 = 全部）"
+      transfer_btn: "转移"
+      transfer_ok: "已发送转移"
+    }
+  }
+
+  state tab = "bots"
+  state selected = ""
+  state openBot = ""
+  state revealAt = -100
+  state code = ""
+  state reply = ""
+  state replyAt = -100
+  state redeemRes = []
+  state keyBot = ""
+  state freeBots = []
+  state licRes = []
+  state licAt = -100
+  state gameText = ""
+  state pwText = ""
+  state addName = ""
+  state addLogin = ""
+  state addPass = ""
+  state adding = false
+  state inputText = ""
+  state confirmDelete = ""
+  state removing = false
+  state confirmStop = false
+  state doneConf = []
+  state doneAt = -100
+  state res = ""
+  state guardRes = ""
+  state guardFor = ""
+  state guardCount = 1 persist
+  state showPw = false
+  state showWeb = false
+  state webText = ""
+  state webFields = ["bans", "games", "level"] persist
+  state showLog = false
+  state farmTxt = ""
+  state groupSel = "@all"
+  state showGroup = false
+  state transferFrom = ""
+  state transferTo = ""
+  state transferApp = ""
+  state showTransfer = false
+  state farmTxtFor = ""
+  state showHist = false
+  state keyRows = [""]
+  state keysRes = ""
+  state keysFor = ""
+
+  // The helper (the Python program this widget runs) is plain text below and
+  // is copied to ~/.cache/asf-control/asfmini on the first run, and again when
+  // this widget's copy changes (the tag file). Every command is one short
+  // process that prints JSON; ASF itself keeps running on its own.
+  source helper = cmd("""
+if [ "$(cat ~/.cache/asf-control/tag 2>/dev/null)" = "fcfde4d5ae73b666" ] && [ -x ~/.cache/asf-control/asfmini ]; then echo '{"ok": true}'; exit 0; fi
+mkdir -p ~/.cache/asf-control
+rm -f ~/.cache/asf-control/asfmini.part
+cat > ~/.cache/asf-control/asfmini.new <<'ASFMINI_PART'
+#!/usr/bin/env python3
+'''asfmini - helper of the ASF Control widget for omalauncher.
+
+Every call is a short-lived process: talk to ArchiSteamFarm over its local IPC,
+print one JSON object on stdout, exit. ASF itself is installed and started by
+this helper and keeps running while the Linux session lives.
+
+Commands (all print one JSON object):
+  status                         ASF state and every bot, in one call
+  install                        download ASF (sha256 checked) into the data dir
+  start | stop | restart         run, stop or restart ASF
+  update                         ask ASF to update itself
+  ensure                         start ASF if it is installed, not running and auto-start is on
+  order <bot> up|down            move a bot up or down in the list
+  pickimport <bot>               pick a .maFile on the phone and import it; every copy is deleted
+  import2fa <bot> <file>         import a .maFile as the bot's mobile authenticator
+  pick                           let the user pick a file on the phone
+  autostart on|off               start ASF whenever the widget loads (default off)
+  password set <value>           change the IPC password
+  cmd <command...>               one ASF command, for example: pause main
+  detail <bot>                   level, farming queue, blacklist and inventory
+  transfer <from> <to> [appids]  send Steam inventory items to another bot
+  guard <bot>                    the current Steam Guard code
+  confirmations <bot>            pending 2FA confirmations
+  bot add <name> <login> <pass>  add a bot (the password is encrypted)
+  bot remove <name>
+  input <bot> <value>            answer ASF when it asks for a code, then start the bot
+  log [lines]                    the tail of ASF's own log
+'''
+
+import base64
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+HOME = Path.home()
+CONF = HOME / ".config" / "asf-control"
+DATA = HOME / ".local" / "share" / "asf-control"
+APP = DATA / "app"
+STATE = CONF / "state.json"
+LOG = DATA / "asf-control.log"
+HOST = "127.0.0.1"
+PORT = 1242
+BASE = f"http://{HOST}:{PORT}"
+RELEASES = "https://api.github.com/repos/JustArchiNET/ArchiSteamFarm/releases/latest"
+UA = "asf-control-widget"
+LEGACY = HOME / ".local" / "share" / "asf"
+
+
+def out(obj, code=0):
+    print(json.dumps(obj, ensure_ascii=False))
+    sys.exit(code)
+
+
+def fail(message, **extra):
+    out({"ok": False, "error": message, **extra}, 1)
+
+
+def read_state():
+    try:
+        return json.loads(STATE.read_text("utf-8"))
+    except Exception:
+        return {}
+
+
+def write_state(data):
+    CONF.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(STATE, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        json.dump(data, stream, ensure_ascii=False)
+
+
+def app_dir():
+    for path in (APP, LEGACY):
+        if (path / "ArchiSteamFarm").exists():
+            return path
+    return None
+
+
+def config_dir():
+    root = app_dir()
+    return root / "config" if root else APP / "config"
+
+
+def read_asf_json():
+    try:
+        return json.loads((config_dir() / "ASF.json").read_text("utf-8"))
+    except Exception:
+        return {}
+
+
+def write_asf_json(data):
+    path = config_dir() / "ASF.json"
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        json.dump(data, stream, indent="\t")
+
+
+def ipc_password():
+    return read_state().get("ipc_password", "")
+
+
+def request(method, path, body=None, timeout=15, password=None):
+    headers = {"Content-Type": "application/json", "User-Agent": UA}
+    pw = ipc_password() if password is None else password
+    if pw:
+        headers["Authentication"] = pw
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(BASE + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return response.status, json.loads(response.read() or b"{}")
+    except urllib.error.HTTPError as error:
+        return error.code, {}
+    except Exception:
+        return 0, {}
+
+
+def running():
+    code, _ = request("GET", "/Api/ASF", timeout=3)
+    return code in (200, 401)
+
+
+def clean_asf_text(text):
+    lines = []
+    for line in (text or "").splitlines():
+        line = re.sub(r"^<[^>]+>\s*", "", line).strip()
+        line = line.replace("Failed due to error:", "Error:").replace("Failed!", "Failed")
+        if line:
+            lines.append(line)
+    return "\n".join(lines).strip() or (text or "").strip()
+
+
+def command(text, timeout=30):
+    for attempt in range(3):
+        code, data = request("POST", "/Api/Command", {"Command": text}, timeout=timeout)
+        if code != 0:
+            break
+        time.sleep(2)
+    if code == 401:
+        fail("password", reason="ASF asks for the IPC password")
+    if code == 0:
+        fail("offline")
+    return str(data.get("Result") or "").strip()
+
+
+def machine():
+    arch = os.uname().machine
+    return {"aarch64": "linux-arm64", "arm64": "linux-arm64", "x86_64": "linux-x64",
+            "armv7l": "linux-arm"}.get(arch, "linux-x64")
+
+
+def http_get(url, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read()
+
+
+def install():
+    if (APP / "ArchiSteamFarm").exists():
+        out({"ok": True, "installed": True, "version": version_on_disk()})
+    variant = machine()
+    release = json.loads(http_get(RELEASES))
+    asset = next((a for a in release["assets"] if a["name"] == f"ASF-{variant}.zip"), None)
+    if not asset:
+        fail("no build for " + variant)
+    digest = (asset.get("digest") or "").removeprefix("sha256:") if (asset.get("digest") or "").startswith("sha256:") else ""
+    if not digest:
+        fail("the release has no checksum to check the download against")
+    blob = http_get(asset["browser_download_url"], timeout=300)
+    if hashlib.sha256(blob).hexdigest() != digest:
+        fail("checksum mismatch")
+    DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(dir=DATA))
+    try:
+        archive = tmp / "asf.zip"
+        archive.write_bytes(blob)
+        target = tmp / "app"
+        with zipfile.ZipFile(archive) as bundle:
+            bundle.extractall(target)
+        binary = target / "ArchiSteamFarm"
+        binary.chmod(0o755)
+        for name in ("config", "plugins"):
+            (target / name).mkdir(exist_ok=True)
+        (target / "config").chmod(0o700)
+        if APP.exists():
+            shutil.rmtree(APP)
+        shutil.move(str(target), str(APP))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    ipc_password = secrets.token_urlsafe(32)
+    config = {"IPC": True, "AutoRestart": False, "UpdateChannel": 1,
+              "IPCPassword": hash_ipc_password(ipc_password), "IPCPasswordFormat": 2}
+    write_asf_json(config)
+    state = read_state()
+    state["ipc_password"] = ipc_password
+    write_state(state)
+    ipc = config_dir() / "IPC.config"
+    ipc.write_text(json.dumps({"Kestrel": {"Endpoints": {"HttpEndpoint": {"Url": f"http://{HOST}:{PORT}"}}}}, indent="\t"))
+    os.chmod(ipc, 0o600)
+    out({"ok": True, "installed": True, "version": release.get("tag_name")})
+
+
+def version_on_disk():
+    root = app_dir()
+    if not root:
+        return None
+    try:
+        text = (root / "ArchiSteamFarm.deps.json").read_text("utf-8")
+        match = re.search(r'"ArchiSteamFarm/([0-9.]+)"', text)
+        return match.group(1) if match else None
+    except Exception:
+        return None
+
+
+def start():
+    root = app_dir()
+    if not root:
+        fail("not installed")
+    if running():
+        out({"ok": True, "running": True, "started": False})
+    DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(LOG, "ab") as log:
+        subprocess.Popen([str(root / "ArchiSteamFarm"), "--no-restart", "--process-required"],
+                         cwd=root, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+    for _ in range(40):
+        time.sleep(0.5)
+        if running():
+            out({"ok": True, "running": True, "started": True})
+    fail("did not start in time")
+
+
+def ensure():
+    state = read_state()
+    if not app_dir():
+        out({"ok": True, "action": "not installed"})
+    if state.get("autostart", False) is not True:
+        out({"ok": True, "action": "auto-start is off"})
+    if running():
+        out({"ok": True, "action": "already running"})
+    start()
+
+
+def autostart(value):
+    state = read_state()
+    state["autostart"] = value == "on"
+    write_state(state)
+    out({"ok": True, "autostart": state["autostart"]})
+
+
+def stop():
+    if running():
+        request("POST", "/Api/ASF/Exit", timeout=10)
+    for _ in range(20):
+        time.sleep(0.5)
+        if not running():
+            out({"ok": True, "running": False})
+    fail("did not stop")
+
+
+# Steam's ECurrencyCode -> (code, symbol, symbol goes first); letters where the tile font has no sign
+CURRENCIES = {1: ("USD", "$", 1), 2: ("GBP", "£", 1), 3: ("EUR", "€", 0), 4: ("CHF", "CHF", 0), 5: ("RUB", "руб.", 0),
+              6: ("PLN", "zł", 0), 7: ("BRL", "R$", 1), 8: ("JPY", "¥", 1), 9: ("NOK", "kr", 0), 10: ("IDR", "Rp", 1),
+              11: ("MYR", "RM", 1), 12: ("PHP", "P", 1), 13: ("SGD", "S$", 1), 14: ("THB", "฿", 1), 15: ("VND", "₫", 0),
+              16: ("KRW", "₩", 1), 17: ("TRY", "TL", 0), 18: ("UAH", "грн", 0), 19: ("MXN", "Mex$", 1), 20: ("CAD", "CDN$", 1),
+              21: ("AUD", "A$", 1), 22: ("NZD", "NZ$", 1), 23: ("CNY", "¥", 1), 24: ("INR", "₹", 1), 25: ("CLP", "CLP$", 1),
+              26: ("PEN", "S/.", 1), 27: ("COP", "COL$", 1), 28: ("ZAR", "R", 1), 29: ("HKD", "HK$", 1), 30: ("TWD", "NT$", 1),
+              31: ("SAR", "SR", 0), 32: ("AED", "AED", 0), 33: ("SEK", "kr", 0), 34: ("ARS", "ARS$", 1), 35: ("ILS", "₪", 1),
+              36: ("BYN", "Br", 0), 37: ("KZT", "тг", 0), 38: ("KWD", "KD", 0), 39: ("QAR", "QR", 0), 40: ("CRC", "CRC", 0),
+              41: ("UYU", "$U", 1), 42: ("BGN", "лв", 0), 43: ("HRK", "kn", 0), 44: ("CZK", "Kč", 0), 45: ("DKK", "kr.", 0),
+              46: ("HUF", "Ft", 0), 47: ("RON", "lei", 0)}
+
+
+def money(cents, currency):
+    amount = "%.2f" % ((cents or 0) / 100)
+    code, sign, first = CURRENCIES.get(currency or 0, ("", "", 0))
+    if not sign:
+        return amount
+    return sign + amount if first else amount + " " + sign
+
+
+def born(name):
+    try:
+        return (config_dir() / f"{name}.json").stat().st_mtime
+    except OSError:
+        return 0
+
+
+# letters the tile font has no glyph for (they would show as boxes) -> the plain letter
+NICK_FIX = {"\u1e8e": "Y", "\u1e8f": "y", "\u20b3": "A", "\u20b4": "G", "\u20b5": "C", "\u20b1": "P",
+            "\u20ae": "T", "\u20a6": "N", "\u20b9": "R", "\u20a9": "W", "\u20ac": "E", "\u00a3": "L"}
+
+
+def clean_nick(text):
+    return "".join(NICK_FIX.get(ch, ch) for ch in text)
+
+
+def bot_summary(name, info):
+    cfg = info.get("BotConfig") or {}
+    farmer = info.get("CardsFarmer") or {}
+    return {
+        "name": name,
+        "nick": clean_nick(info.get("Nickname") or name),
+        "avatar": info.get("AvatarHash") or "",
+        "enabled": cfg.get("Enabled", True),
+        "status": cfg.get("OnlineStatus", 1),
+        "farm_text": cfg.get("CustomGamePlayedWhileFarming") or "",
+        "online": bool(info.get("IsConnectedAndLoggedOn")),
+        "playable": bool(info.get("IsPlayingPossible")),
+        "guard": bool(info.get("HasMobileAuthenticator")),
+        "input": 0 if info.get("IsConnectedAndLoggedOn") or (info.get("HasMobileAuthenticator") and info.get("RequiredInput", 0) == 5) else info.get("RequiredInput", 0),
+        "balance": info.get("WalletBalance", 0),
+        "currency": info.get("WalletCurrency", 0),
+        "money": money(info.get("WalletBalance", 0), info.get("WalletCurrency", 0)),
+        "currency_code": CURRENCIES.get(info.get("WalletCurrency", 0), ("",))[0],
+        "farming": bool(farmer.get("NowFarming")),
+        "paused": bool(farmer.get("Paused")),
+        "games": len(farmer.get("GamesToFarm") or []),
+        "now": [g.get("GameName") for g in (farmer.get("CurrentGamesFarming") or [])][:3],
+        "remaining": farmer.get("TimeRemaining") or "",
+    }
+
+
+
+def process_alive():
+    root = app_dir()
+    if not root:
+        return False
+    needle = str(root / "ArchiSteamFarm")
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            argv = (entry / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if argv and argv[0].decode("utf-8", "replace") == needle:
+            return True
+    return False
+
+
+def status():
+    if not app_dir():
+        out({"ok": True, "installed": False, "running": False, "bots": []})
+    state = read_state()
+    base = {"installed": True, "password_set": bool(state.get("ipc_password")), "webkey_set": bool(state.get("web_api_key")),
+            "password_asked": "ipc_password" in state, "version": version_on_disk(),
+            "autostart": state.get("autostart", False)}
+    code, asf = request("GET", "/Api/ASF", timeout=5)
+    if code == 0:
+        out({"ok": True, "running": False, "starting": process_alive(), **base, "bots": []})
+    if code == 401:
+        out({"ok": True, "running": True, "locked": True, **base, "bots": []})
+    result = asf.get("Result") or {}
+    code, bots = request("GET", "/Api/Bot/ASF", timeout=10)
+    found = {n: bot_summary(n, v) for n, v in (bots.get("Result") or {}).items()}
+    saved = [n for n in state.get("order", []) if n in found]
+    fresh = sorted((n for n in found if n not in saved), key=lambda n: (born(n), n))
+    names = saved + fresh
+    if fresh or saved != state.get("order", []):
+        state["order"] = names
+        write_state(state)
+    items = [found[n] for n in names]
+    connecting = [n for n in names if found[n]["enabled"] and not found[n]["online"] and not found[n]["input"]]
+    out({"ok": True, "running": True, "locked": False, "connecting": len(connecting), **base,
+         "version": result.get("Version") or base["version"],
+         "memory": result.get("MemoryUsage"), "bots": items})
+
+
+def move_bot(name, direction):
+    code, bots = request("GET", "/Api/Bot/ASF", timeout=10)
+    found = dict((bots.get("Result") or {}) if code == 200 else {})
+    state = read_state()
+    saved = [n for n in state.get("order", []) if n in found]
+    names = saved + sorted(n for n in found if n not in saved)
+    if name not in names:
+        fail("no such bot")
+    i = names.index(name)
+    j = i - 1 if direction == "up" else i + 1
+    if 0 <= j < len(names):
+        names[i], names[j] = names[j], names[i]
+    state["order"] = names
+    write_state(state)
+    out({"ok": True, "order": names})
+
+
+def first_int(text):
+    match = re.search(r"(\d+)\s*\.?\s*$", text.splitlines()[0] if text else "")
+    return int(match.group(1)) if match else None
+
+
+def ids_of(text):
+    line = text.splitlines()[0] if text else ""
+    return [int(x) for x in re.findall(r"\b\d{2,}\b", line.split(":", 1)[-1])] if "empty" not in line else []
+
+
+APP_NAMES = DATA / "app-names.json"
+
+
+def app_names(ids):
+    try:
+        known = json.loads(APP_NAMES.read_text("utf-8"))
+    except (OSError, ValueError):
+        known = {}
+    changed = False
+    for appid in ids:
+        key = str(appid)
+        if key in known:
+            continue
+        try:
+            req = urllib.request.Request(f"https://store.steampowered.com/api/appdetails?appids={key}&filters=basic",
+                                         headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=6) as response:
+                row = (json.loads(response.read()) or {}).get(key) or {}
+            known[key] = ((row.get("data") or {}).get("name")) or ""
+        except Exception:
+            continue
+        changed = True
+    if changed:
+        try:
+            DATA.mkdir(parents=True, exist_ok=True)
+            APP_NAMES.write_text(json.dumps(known), "utf-8")
+        except OSError:
+            pass
+    return known
+
+
+def detail(bot):
+    level = first_int(command(f"level {bot}"))
+    queue = ids_of(command(f"fq {bot}"))
+    black = ids_of(command(f"fb {bot}"))
+    names = app_names((queue + black)[:12])
+    pack = lambda ids: [{"app": i, "name": names.get(str(i)) or ""} for i in ids]
+    out({"ok": True, "level": level, "queue": queue, "blacklist": black,
+         "queue_rows": pack(queue), "black_rows": pack(black)})
+
+
+def bot_setting(name, key, value):
+    if key == "OnlineStatus":
+        try:
+            value = int(value)
+        except ValueError:
+            fail("bad value")
+        if value < 0 or value > 7:
+            fail("bad value")
+    elif key == "CustomGamePlayedWhileFarming":
+        value = None if value in ("", "none") else str(value)[:128]
+    else:
+        fail("unknown setting")
+    info = bot_info(name)
+    if not info or not info.get("BotConfig"):
+        fail("bot not found")
+    config = dict(info["BotConfig"])
+    config[key] = value
+    code, data = request("POST", f"/Api/Bot/{name}", {"BotConfig": config}, timeout=20)
+    if code != 200 or not data.get("Success"):
+        fail("ASF did not accept the setting")
+    out({"ok": True})
+
+
+def set_password(value):
+    plain = value.strip()
+    if not plain:
+        fail("password cannot be empty")
+    if not running():
+        fail("start ASF first")
+    request("POST", "/Api/ASF/Exit", timeout=10)
+    for _ in range(20):
+        time.sleep(0.5)
+        if not running():
+            break
+    else:
+        fail("ASF did not stop to change the IPC password")
+    cfg = read_asf_json()
+    cfg["IPCPassword"] = hash_ipc_password(plain)
+    cfg["IPCPasswordFormat"] = 2
+    write_asf_json(cfg)
+    state = read_state()
+    state["ipc_password"] = plain
+    write_state(state)
+    start()
+
+
+def hash_ipc_password(password):
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), b"ArchiSteamFarm", 10_000, dklen=32
+    )
+    return base64.b64encode(digest).decode("ascii")
+
+
+def set_webkey(value):
+    state = read_state()
+    value = value.strip()
+    if value == "none":
+        state.pop("web_api_key", None)
+    else:
+        if not re.fullmatch(r"[A-Fa-f0-9]{32}", value):
+            fail("bad key")
+        code, data = web_api_get("ISteamUser/GetPlayerBans/v1", {"steamids": "76561197960287930"}, value)
+        if code != 200:
+            fail("Steam rejected the key")
+        state["web_api_key"] = value.upper()
+    write_state(state)
+    try:
+        WEB_CACHE.unlink()
+    except OSError:
+        pass
+    out({"ok": True, "webkey_set": value != "none"})
+
+
+WEB_CACHE = DATA / "webapi-cache.json"
+
+
+def web_api_get(method, params, key):
+    query = urllib.parse.urlencode({"key": key, "format": "json", **params})
+    req = urllib.request.Request(f"https://api.steampowered.com/{method}/?{query}", headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            return response.status, json.loads(response.read() or b"{}")
+    except urllib.error.HTTPError as error:
+        return error.code, {}
+    except Exception:
+        return 0, {}
+
+
+def webapi_info():
+    key = read_state().get("web_api_key")
+    if not key:
+        out({"ok": True, "set": False, "bots": {}})
+    try:
+        cache = json.loads(WEB_CACHE.read_text("utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+    if time.time() - cache.get("t", 0) < 900 and cache.get("bots"):
+        out({"ok": True, "set": True, "bots": cache["bots"], "age": int(time.time() - cache["t"])})
+    code, data = request("GET", "/Api/Bot/ASF", timeout=10)
+    if code == 0:
+        fail("offline")
+    ids = {}
+    for name, info in (data.get("Result") or {}).items():
+        sid = (info or {}).get("SteamID") or 0
+        if sid:
+            ids[str(sid)] = name
+    if not ids:
+        out({"ok": True, "set": True, "bots": {}})
+    result = {name: {} for name in ids.values()}
+    joined = ",".join(ids)
+    code, bans = web_api_get("ISteamUser/GetPlayerBans/v1", {"steamids": joined}, key)
+    if code == 403:
+        fail("Steam rejected the key")
+    for p in bans.get("players") or []:
+        name = ids.get(str(p.get("SteamId")))
+        if name:
+            result[name].update({"vac": int(p.get("NumberOfVACBans") or 0), "game_bans": int(p.get("NumberOfGameBans") or 0),
+                                 "community_ban": bool(p.get("CommunityBanned")), "trade_ban": (p.get("EconomyBan") or "none") != "none",
+                                 "days_since_ban": int(p.get("DaysSinceLastBan") or 0)})
+    code, summ = web_api_get("ISteamUser/GetPlayerSummaries/v2", {"steamids": joined}, key)
+    for p in (summ.get("response") or {}).get("players") or []:
+        name = ids.get(str(p.get("steamid")))
+        if name:
+            created = int(p.get("timecreated") or 0)
+            result[name].update({"created": created, "country": p.get("loccountrycode") or "",
+                                 "public": int(p.get("communityvisibilitystate") or 0) == 3})
+    for sid, name in ids.items():
+        code, games = web_api_get("IPlayerService/GetOwnedGames/v1", {"steamid": sid, "include_appinfo": 1, "include_played_free_games": 1}, key)
+        rows = (games.get("response") or {}).get("games") or []
+        if code == 200:
+            rows.sort(key=lambda g: -int(g.get("playtime_forever") or 0))
+            result[name].update({"games": len(rows), "hours": round(sum(int(g.get("playtime_forever") or 0) for g in rows) / 60),
+                                 "top": [{"name": g.get("name", str(g.get("appid"))), "hours": round(int(g.get("playtime_forever") or 0) / 60)}
+                                         for g in rows[:3] if g.get("playtime_forever")]})
+        code, badges = web_api_get("IPlayerService/GetBadges/v1", {"steamid": sid}, key)
+        b = badges.get("response") or {}
+        if code == 200 and b:
+            result[name].update({"level": int(b.get("player_level") or 0), "xp": int(b.get("player_xp") or 0),
+                                 "xp_next": int(b.get("player_xp_needed_to_level_up") or 0), "badges": len(b.get("badges") or [])})
+        code, friends = web_api_get("ISteamUser/GetFriendList/v1", {"steamid": sid, "relationship": "friend"}, key)
+        if code == 200:
+            result[name]["friends"] = len((friends.get("friendslist") or {}).get("friends") or [])
+    try:
+        DATA.mkdir(parents=True, exist_ok=True)
+        WEB_CACHE.write_text(json.dumps({"t": time.time(), "bots": result}), "utf-8")
+        os.chmod(WEB_CACHE, 0o600)
+    except OSError:
+        pass
+    out({"ok": True, "set": True, "bots": result, "age": 0})
+
+
+def guard(bot):
+    text = command(f"2fa {bot}")
+    match = re.search(r"2FA Token:\s*(\S+)", text)
+    out({"ok": bool(match), "code": match.group(1) if match else "", "message": text})
+
+
+def wipe(path):
+    try:
+        if path.is_file():
+            path.write_bytes(b"\0" * path.stat().st_size)
+            path.unlink()
+    except OSError:
+        pass
+
+
+def import_2fa(bot, path):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", bot):
+        fail("bad bot name")
+    src = Path(path).expanduser()
+    if not src.is_file() or src.stat().st_size > 200000:
+        fail("pick a .maFile first")
+    if not running():
+        wipe(src)
+        fail("start ASF first")
+    target = config_dir() / f"{bot}.maFile"
+    fd = os.open(target, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(src.read_bytes())
+    wipe(src)
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "import2fa-finish", bot],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+    out({"ok": True, "message": "importing the authenticator..."})
+
+
+def import_2fa_finish(bot):
+    target = config_dir() / f"{bot}.maFile"
+    command(f"stop {bot}")
+    time.sleep(1)
+    command(f"start {bot}")
+    for _ in range(20):
+        time.sleep(1.5)
+        info = bot_info(bot) or {}
+        if info.get("HasMobileAuthenticator"):
+            break
+    time.sleep(1)
+    wipe(target)
+
+
+def picked_names(text):
+    text = text.strip()
+    try:
+        data = json.loads(text)
+        if isinstance(data, str):
+            return [data]
+        if isinstance(data, list):
+            return [str(item) for item in data if isinstance(item, (str, int))]
+    except ValueError:
+        pass
+    return [line.strip().strip('"') for line in text.splitlines() if line.strip()]
+
+
+def pick_file():
+    result = subprocess.run(["omalauncher", "pick"], capture_output=True, text=True, timeout=110)
+    files = picked_names(result.stdout)
+    if not files:
+        fail("nothing picked")
+    first = Path(files[0])
+    if not first.is_absolute():
+        first = Path.home() / "Downloads" / first.name
+    out({"ok": True, "path": str(first), "name": first.name})
+
+
+def pick_import(bot):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", bot):
+        fail("bad bot name")
+    DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "pickimport-worker", bot],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+    out({"ok": True, "message": "choose the .maFile in the window that opened"})
+
+
+def pick_import_worker(bot):
+    note = DATA / "import.log"
+
+    def say(text):
+        with open(note, "a") as stream:
+            stream.write(time.strftime("%H:%M:%S ") + text + "\n")
+
+    say(f"worker for {bot}: waiting for a file")
+    try:
+        result = subprocess.run(["omalauncher", "pick"], capture_output=True, text=True, timeout=900,
+                                stdin=subprocess.DEVNULL)
+    except Exception as exc:
+        say(f"pick failed: {type(exc).__name__}")
+        return
+    names = picked_names(result.stdout)
+    say(f"pick returned {result.returncode}, {len(names)} file(s)")
+    for line in names:
+        path = Path(line).expanduser()
+        if not path.is_absolute():
+            for base in (Path.home() / "Downloads", Path.home()):
+                if (base / path).is_file():
+                    path = base / path
+                    break
+            else:
+                path = Path.home() / "Downloads" / path.name
+        if not path.is_file():
+            say("picked path is not a file: " + ascii(line)[:120] + " -> " + ascii(str(path))[:120])
+            continue
+        if path.stat().st_size > 200000 or not running():
+            say("file too big or ASF not running")
+            wipe(path)
+            continue
+        target = config_dir() / f"{bot}.maFile"
+        fd = os.open(target, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(path.read_bytes())
+        wipe(path)
+        say("copied to ASF, restarting the bot")
+        import_2fa_finish(bot)
+        say("done")
+
+
+KEY_RE = re.compile(r"[A-Za-z0-9]{5}(?:-[A-Za-z0-9]{5}){2,4}")
+
+
+def keys_queue(bot, text):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", bot):
+        fail("bad bot name")
+    found = []
+    for line in text.replace(",", "\n").replace(";", "\n").splitlines():
+        match = KEY_RE.search(line)
+        if match:
+            name = line[:match.start()].strip(" \t:-") or match.group(0)
+            found.append((name[:80], match.group(0).upper()))
+    if not found:
+        fail("no keys found")
+    body = {"GamesToRedeemInBackground": {key: name for name, key in found}}
+    code, _ = request("POST", f"/Api/Bot/{bot}/GamesToRedeemInBackground", body, timeout=20)
+    if code == 401:
+        fail("password", reason="ASF asks for the IPC password")
+    if code == 0:
+        fail("offline")
+    if code != 200:
+        fail("ASF refused the list")
+    out({"ok": True, "queued": len(found)})
+
+
+KEYS_LOG = DATA / "keys.jsonl"
+
+
+def keys_log_add(bot, results):
+    try:
+        DATA.mkdir(parents=True, exist_ok=True)
+        with open(KEYS_LOG, "a", encoding="utf-8") as fh:
+            for item in results:
+                fh.write(json.dumps({"t": int(time.time()), "bot": bot, **item}) + "\n")
+        os.chmod(KEYS_LOG, 0o600)
+    except OSError:
+        pass
+
+
+def key_row(bot, key, status, good, game, t):
+    return {"bot": bot, "key": key, "mask": key[:5] + "-•••••-" + key[-5:], "status": status,
+            "good": good, "game": game if game and game != key else "", "t": t}
+
+
+def keys_history(bot):
+    if bot and not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", bot):
+        fail("bad bot name")
+    rows = []
+    try:
+        for line in KEYS_LOG.read_text("utf-8", "replace").splitlines()[-200:]:
+            try:
+                e = json.loads(line)
+                rows.append(key_row(e["bot"], e["key"], e.get("status", ""), bool(e.get("good")), "", int(e.get("t", 0))))
+            except (ValueError, KeyError, TypeError):
+                continue
+    except OSError:
+        pass
+    for path in config_dir().glob("*.keys.used"):
+        name = path.name[:-len(".keys.used")]
+        try:
+            t = int(path.stat().st_mtime)
+            lines = path.read_text("utf-8", "replace").splitlines()[-100:]
+        except OSError:
+            continue
+        for line in lines:
+            parts = [p.strip() for p in line.split("\t")]
+            key = next((p for p in reversed(parts) if KEY_RE.fullmatch(p)), "")
+            if not key:
+                continue
+            status = next((p.strip("[]") for p in parts[1:-1] if p.startswith("[") and p.endswith("]")), "")
+            rows.append(key_row(name, key, status, status in ("OK", "NoDetail"), parts[0][:60], t))
+    rows.sort(key=lambda x: x["t"], reverse=True)
+    queue = 0
+    if bot:
+        code, data = request("GET", f"/Api/Bot/{bot}", timeout=8)
+        if code == 200:
+            info = (data.get("Result") or {}).get(bot) or {}
+            queue = int(info.get("GamesToRedeemInBackgroundCount") or 0)
+    out({"ok": True, "rows": rows[:30], "queue": queue})
+
+
+CONF_TYPES = {1: "generic", 2: "trade", 3: "market", 5: "phone", 6: "recovery", 9: "apikey"}
+
+
+def bot_confirmations(bot):
+    code, data = request("GET", f"/Api/Bot/{bot}/TwoFactorAuthentication/Confirmations", timeout=40)
+    result = ((data or {}).get("Result") or {}).get(bot) or {}
+    if code != 200 or not result.get("Success"):
+        return None
+    rows = []
+    for c in result.get("Result") or []:
+        kind = c.get("type", c.get("ConfirmationType"))
+        creator_id = c.get("creator_id", c.get("CreatorID"))
+        try:
+            kind = int(kind)
+            creator_id = int(creator_id)
+        except (TypeError, ValueError):
+            continue
+        if kind not in CONF_TYPES or creator_id <= 0:
+            continue
+        rows.append({"creator_id": str(creator_id), "type_id": kind, "type": CONF_TYPES[kind]})
+    return rows
+
+
+CONF_CACHE = DATA / "conf-cache.json"
+
+
+def conf_scan():
+    code, data = request("GET", "/Api/Bot/ASF", timeout=10)
+    if code == 401:
+        fail("password", reason="ASF asks for the IPC password")
+    if code == 0:
+        fail("offline")
+    bots = data.get("Result") or {}
+    guard = [n for n, i in bots.items() if (i or {}).get("HasMobileAuthenticator") and (i or {}).get("IsConnectedAndLoggedOn")]
+    try:
+        cache = json.loads(CONF_CACHE.read_text("utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+    if not isinstance(cache, dict):
+        cache = {}
+    cache = {
+        n: row for n, row in cache.items() if n in guard
+        and isinstance(row, dict)
+        and isinstance(row.get("items"), list)
+        and all(isinstance(item, dict) and "creator_id" in item and "type_id" in item
+                for item in row["items"])
+    }
+    now = time.time()
+    order = sorted(guard, key=lambda n: cache.get(n, {}).get("t", 0))
+    started = time.time()
+    for name in order:
+        if time.time() - started > 20:
+            break
+        rows = bot_confirmations(name)
+        if rows is None:
+            continue
+        cache[name] = {"t": time.time(), "items": rows}
+    try:
+        DATA.mkdir(parents=True, exist_ok=True)
+        CONF_CACHE.write_text(json.dumps(cache), "utf-8")
+        os.chmod(CONF_CACHE, 0o600)
+    except OSError:
+        pass
+    confs = [{"bot": n, "items": v["items"], "count": len(v["items"])} for n, v in cache.items() if v.get("items")]
+    oldest = min([time.time() - cache.get(n, {}).get("t", 0) for n in guard] or [0])
+    out({"ok": True, "conf": confs, "checked": len(guard), "age": int(max([time.time() - cache.get(n, {}).get("t", 0) for n in guard] or [0]))})
+
+
+def conf_answer(bot, creator_id, confirmation_type, accept):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", bot):
+        fail("bad bot name")
+    try:
+        creator_id = int(creator_id)
+        confirmation_type = int(confirmation_type)
+    except ValueError:
+        fail("bad confirmation")
+    if creator_id <= 0 or confirmation_type not in CONF_TYPES:
+        fail("bad confirmation")
+    code, data = request("POST", f"/Api/Bot/{bot}/TwoFactorAuthentication/Confirmations",
+                         {"Accept": bool(accept), "AcceptedCreatorIDs": [creator_id],
+                          "AcceptedType": confirmation_type}, timeout=40)
+    msg = ((data or {}).get("Result") or {}).get(bot) or {}
+    if code != 200 or not msg.get("Success"):
+        fail("ASF rejected confirmation action", detail=msg.get("Message", ""))
+    try:
+        cache = json.loads(CONF_CACHE.read_text("utf-8"))
+        cache.pop(bot, None)
+        CONF_CACHE.write_text(json.dumps(cache), "utf-8")
+    except (OSError, ValueError):
+        pass
+    return msg
+
+
+def confirmations(bot):
+    code, data = request("GET", f"/Api/Bot/{bot}/TwoFactorAuthentication/Confirmations")
+    result = ((data.get("Result") or {}).get(bot) or {})
+    items = result.get("Result") or []
+    out({"ok": bool(result.get("Success")), "items": items, "message": result.get("Message", "")})
+
+
+def bot_add(name, login, password):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", name):
+        fail("bad name")
+    if not running():
+        fail("start ASF first")
+    code, data = request("POST", "/Api/ASF/Encrypt", {"CryptoMethod": 1, "StringToEncrypt": password})
+    token = data.get("Result") if code == 200 else None
+    if not token:
+        fail("could not encrypt the password")
+    cfg = {"Enabled": True, "PasswordFormat": 1, "SteamLogin": login, "SteamPassword": token}
+    path = config_dir() / f"{name}.json"
+    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        json.dump(cfg, stream, indent="\t")
+    for _ in range(12):
+        time.sleep(1.5)
+        info = bot_info(name)
+        if info and info.get("IsConnectedAndLoggedOn"):
+            out({"ok": True, "name": name, "message": "added and signed in"})
+        need = (info or {}).get("RequiredInput", 0)
+        if need:
+            out({"ok": True, "name": name, "need_code": need, "message": input_hint(need)})
+    out({"ok": True, "name": name, "message": "added; if it does not sign in, check the log"})
+
+
+def bot_info(name):
+    code, data = request("GET", f"/Api/Bot/{name}", timeout=8)
+    return ((data.get("Result") or {}).get(name)) if code == 200 else None
+
+
+INPUT_NAMES = {1: "Login", 2: "Password", 3: "SteamGuard", 4: "SteamParentalCode", 5: "TwoFactorAuthentication"}
+
+
+def input_hint(need):
+    return {1: "Steam login needed", 2: "Steam password needed", 3: "Steam sent a code to your e-mail",
+            4: "parental PIN needed", 5: "enter the code from the Steam mobile app"}.get(need, "ASF needs more input")
+
+
+def bot_remove(name):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", name):
+        fail("bad name")
+    code, _ = request("DELETE", f"/Api/Bot/{name}", timeout=15)
+    state = read_state()
+    state["order"] = [n for n in state.get("order", []) if n != name]
+    write_state(state)
+    out({"ok": code == 200})
+
+
+def log_tail(lines):
+    try:
+        text = LOG.read_text("utf-8", "replace") if LOG.exists() else ""
+        root = app_dir()
+        if root and (root / "log.txt").exists():
+            text = (root / "log.txt").read_text("utf-8", "replace")
+    except Exception:
+        text = ""
+    rows = []
+    for row in text.splitlines()[-lines:]:
+        parts = row.split("|", 4)
+        rows.append({"time": parts[0][11:19], "level": parts[2], "text": parts[-1][:160]} if len(parts) >= 5 else {"time": "", "level": "", "text": row[:160]})
+    out({"ok": True, "lines": rows})
+
+
+def main(argv):
+    if not argv:
+        print(__doc__)
+        return
+    cmd, args = argv[0], argv[1:]
+    if cmd == "status":
+        status()
+    elif cmd == "install":
+        install()
+    elif cmd == "start":
+        start()
+    elif cmd == "stop":
+        stop()
+    elif cmd == "ensure":
+        ensure()
+    elif cmd == "autostart" and args:
+        autostart(args[0])
+    elif cmd == "restart":
+        command("restart")
+        out({"ok": True})
+    elif cmd == "update":
+        out({"ok": True, "message": command("update")})
+    elif cmd == "password" and len(args) >= 2 and args[0] == "set":
+        set_password(" ".join(args[1:]))
+    elif cmd == "keysqueue" and len(args) >= 2:
+        keys_queue(args[0], " ".join(args[1:]))
+    elif cmd == "keyshistory":
+        keys_history(args[0] if args else "")
+    elif cmd == "cmd" and args:
+        text = command(" ".join(args))
+        results = []
+        if args[0] == "redeem":
+            for key, raw in re.findall(r"Key:\s*(\S+)\s*\|\s*Status:\s*(\S+)", text):
+                word = raw.split("/")[-1]
+                results.append({"key": key, "good": raw.startswith("OK") or word == "NoDetail", "status": word})
+        if args[0] in ("addlicense", "owns"):
+            for bot, rest in re.findall(r"<([^>]+)>\s*([^\n]+)", text):
+                if bot == "ASF":
+                    continue
+                low = rest.lower()
+                if "owned already" in low or "alreadypurchased" in low:
+                    kind = "have"
+                elif "not owned yet" in low:
+                    kind = "no"
+                elif re.search(r"status:\s*ok", low):
+                    kind = "ok"
+                else:
+                    kind = "fail"
+                m = re.search(r"Status:\s*(\S+)", rest)
+                results.append({"bot": bot, "kind": kind, "status": m.group(1).split("/")[-1] if m else ""})
+            if results and args[0] == "addlicense" and len(args) > 2 and any(r["kind"] == "ok" for r in results):
+                time.sleep(4)
+                okbots = ",".join(r["bot"] for r in results if r["kind"] == "ok")
+                check = command(f"owns {okbots} {args[2]}")
+                missing = {b for b, rest in re.findall(r"<([^>]+)>\s*([^\n]+)", check) if "not owned yet" in rest.lower()}
+                for r in results:
+                    if r["kind"] == "ok" and r["bot"] in missing:
+                        r["kind"] = "nogrant"
+            if results:
+                out({"ok": True, "lic": results})
+        if results:
+            if len(args) > 1:
+                keys_log_add(args[1], results)
+            out({"ok": True, "redeem": results})
+        else:
+            out({"ok": True, "message": clean_asf_text(text)})
+    elif cmd == "webkey" and args:
+        set_webkey(args[0])
+    elif cmd == "transfer" and len(args) >= 2:
+        src, dst = args[0], args[1]
+        app = args[2] if len(args) >= 3 else ""
+        for n in (src, dst):
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", n):
+                fail("bad bot name")
+        if src == dst:
+            fail("choose different bots")
+        if app and not re.fullmatch(r"[0-9, ]{1,64}", app):
+            fail("bad app id")
+        text = command(f"transfer@ {src} {app} {dst}" if app else f"transfer {src} {dst}", timeout=60)
+        msg = clean_asf_text(text)
+        low = msg.lower()
+        ok = ("success" in low or "sent" in low) and "error" not in low and "fail" not in low
+        out({"ok": ok, "message": msg})
+    elif cmd == "webapi":
+        webapi_info()
+    elif cmd == "confanswer" and len(args) == 4 and args[3] in ("ok", "no"):
+        msg = conf_answer(args[0], args[1], args[2], args[3] == "ok")
+        text = str(msg.get("Message") or "")
+        found = re.search(r"handled (\d+)", text)
+        out({"ok": bool(msg.get("Success")), "handled": int(found.group(1)) if found else 0,
+             "message": text, "error": "" if msg.get("Success") else (text or "failed")})
+    elif cmd == "confs":
+        conf_scan()
+    elif cmd == "botcfg" and len(args) >= 3:
+        bot_setting(args[0], args[1], " ".join(args[2:]))
+    elif cmd == "detail" and args:
+        detail(args[0])
+    elif cmd == "import2fa" and len(args) >= 2:
+        import_2fa(args[0], " ".join(args[1:]))
+    elif cmd == "pickimport" and args:
+        pick_import(args[0])
+    elif cmd == "pickimport-worker" and args:
+        pick_import_worker(args[0])
+    elif cmd == "import2fa-finish" and args:
+        import_2fa_finish(args[0])
+    elif cmd == "pick":
+        pick_file()
+    elif cmd == "guard" and args:
+        guard(args[0])
+    elif cmd == "confirmations" and args:
+        confirmations(args[0])
+    elif cmd == "bot" and len(args) >= 4 and args[0] == "add":
+        bot_add(args[1], args[2], " ".join(args[3:]))
+    elif cmd == "order" and len(args) >= 2 and args[1] in ("up", "down"):
+        move_bot(args[0], args[1])
+    elif cmd == "bot" and len(args) >= 2 and args[0] == "remove":
+        bot_remove(args[1])
+    elif cmd == "input" and len(args) >= 2:
+        bot = args[0]
+        info = bot_info(bot) or {}
+        kind = INPUT_NAMES.get(info.get("RequiredInput", 0), "TwoFactorAuthentication")
+        value = " ".join(args[1:])
+        text = command(f"input {bot} {kind} {value}")
+        command(f"start {bot}")
+        time.sleep(4)
+        info = bot_info(bot) or {}
+        if info.get("IsConnectedAndLoggedOn"):
+            out({"ok": True, "message": "signed in"})
+        need = info.get("RequiredInput", 0)
+        out({"ok": True, "need_code": need or None, "message": input_hint(need) if need else text})
+    elif cmd == "log":
+        log_tail(int(args[0]) if args else 20)
+    else:
+        fail("unknown command")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
+ASFMINI_PART
+chmod +x ~/.cache/asf-control/asfmini.new
+mv ~/.cache/asf-control/asfmini.new ~/.cache/asf-control/asfmini
+printf '%s' 'fcfde4d5ae73b666' > ~/.cache/asf-control/tag
+echo '{"ok": true}'
+  """) every 1h json timeout 60s
+  let helperReady = helper != null && helper.ok == true
+
+  source clk = clock every 1s
+  source keepUp = cmd(helperReady ? "~/.cache/asf-control/asfmini ensure" : "true") every 5m json timeout 60s
+  source info = cmd(helperReady ? "~/.cache/asf-control/asfmini status" : "true") every 30s json timeout 30s
+  let fastBoot = (infoFast != null && infoFast.ok == true && infoFast.starting == true) || (info != null && info.ok == true && info.starting == true)
+  // every 5s, and only while ASF is starting; it stops as soon as the widget sees it up
+  source infoFast = cmd(helperReady && fastBoot ? "~/.cache/asf-control/asfmini status" : "true") every 5s json timeout 30s
+
+  let live = fastBoot && infoFast != null && infoFast.ok == true ? infoFast : info
+  let ok = live != null && live.ok == true
+  let installed = ok && live.installed == true
+  let up = ok && live.running == true
+  let locked = ok && live.locked == true
+  let starting = ok && live.starting == true
+  let booting = starting
+  let bots = ok ? (live.bots ?? []) : []
+  let cur = bots[0]
+  let kb = bots.find(b => b.name == keyBot) ?? cur
+  let fb = kb
+  let tfb = bots.find(b => b.name == transferFrom) ?? null
+  let ttb = bots.find(b => b.name == transferTo) ?? null
+  let freeTarget = len(freeBots) == 0 ? "ASF" : join(freeBots, ",")
+  let shown = clk - revealAt < 10
+  let left = 30 - (clk % 30)
+  let headH = 64
+  let cardH = 66
+  let rowH = 32
+  let sepGap = 8
+  let guardFit = max(0, floor(((tileHeight ?? 133) - headH) / cardH))
+  let narrow = (tileWidth ?? 400) < 330
+  let guardBots = take(bots.filter(b => b.guard), min(guardCount, guardFit))
+  let guardNames = guardBots.map(b => b.name)
+  let head = guardCount > 0 && len(guardBots) > 0 ? guardBots[0] : bots[0]
+  let others = bots.filter(b => indexOf(guardNames, b.name) < 0)
+  let stateKey = head == null ? "" : !head.online ? (head.enabled ? "connecting" : "stopped") : head.farming ? "farming" : head.paused ? "paused" : "online"
+  let stateColor = stateKey == "farming" ? green : stateKey == "online" ? accent : stateKey == "paused" ? yellow : muted
+  let onlineCount = count(bots, b => b.online)
+  let needCode = count(bots, b => b.input > 0)
+  let gamesLeft = sum(bots, b => b.games)
+  let farmingNow = bots.filter(b => b.farming && len(b.now ?? []) > 0)[0]
+  let etaList = bots.filter(b => b.farming).map(b => num(split(b.remaining ?? "", ":")[0], 0) * 3600 + num(split(b.remaining ?? "", ":")[1], 0) * 60 + num(split(b.remaining ?? "", ":")[2], 0))
+  let etaSecs = len(etaList) > 0 ? last(sort(etaList)) : 0
+  let etaText = etaSecs > 0 ? str.eta_left(fmtDuration(etaSecs)) : ""
+  let tileUsed = headH + len(guardBots) * cardH + (len(guardBots) > 0 ? sepGap : 0) - 4
+  let tileFree = max(0, floor(((tileHeight ?? 0) - tileUsed) / rowH))
+  let tileRoom = min(len(others), tileFree)
+  let autoOn = info != null && info.autostart == true
+  let money = head == null ? "" : head.money ?? fixed(head.balance / 100, 2)
+
+  source det = cmd(helperReady && fb != null && tab == "farm" ? "~/.cache/asf-control/asfmini detail ${sh(fb.name)}" : "true") every 30s json timeout 60s
+  source hist = cmd(helperReady && tab == "games" && kb != null ? "~/.cache/asf-control/asfmini keyshistory ${sh(kb.name)}" : "true") every 20s json timeout 15s
+  source logs = cmd(helperReady && tab == "more" && showLog ? "~/.cache/asf-control/asfmini log 8" : "true") every 15s json timeout 15s
+  source web = cmd(helperReady && installed && up && !locked && info != null && info.webkey_set == true && len(webFields) > 0 ? "~/.cache/asf-control/asfmini webapi" : "true") every 15m json timeout 90s
+  source conf = cmd(helperReady && installed && up && !locked ? "~/.cache/asf-control/asfmini confs" : "true") every 5m json timeout 60s
+
+  component Logo(size = 38) {
+    Box {
+      width: size
+      height: size
+      radius: size / 2
+      background: accent
+      Canvas {
+        width: size
+        height: size
+        let k = size / 38
+        path([[19 * k, 7 * k], [30 * k, 11 * k], [30 * k, 20 * k], [19 * k, 32 * k], [8 * k, 20 * k], [8 * k, 11 * k]], closed: true, fill: background)
+        circle(19 * k, 19 * k, 5.6 * k, fill: accent)
+        circle(19 * k, 19 * k, 2.4 * k, fill: background)
+        for i in range(6) {
+          rotate(i * 60, 19 * k, 19 * k) { rect(18 * k, 11.6 * k, 2 * k, 3 * k, fill: accent) }
+        }
+      }
+    }
+  }
+
+  component Avatar(hash = "", size = 38) {
+    if hash != "" {
+      Box {
+        width: size
+        height: size
+        radius: size / 2
+        clip: true
+        background: surface
+        Image { src: "https://avatars.steamstatic.com/${hash}_medium.jpg"; width: size; height: size }
+      }
+    } else {
+      Logo { size: size }
+    }
+  }
+
+  component Chip(label, tint = muted, on = false) {
+    Text {
+      text: label
+      style: small
+      color: on ? background : tint
+      background: on ? tint : alpha(tint, 0.14)
+      padding: [8, 3]
+      radius: 10
+    }
+  }
+
+  component Stat(label, value, tint = foreground) {
+    Column {
+      gap: 0
+      weight: 1
+      Text { text: value; style: body; color: tint; maxLines: 1 }
+      Text { text: label; style: small; color: muted; maxLines: 1 }
+    }
+  }
+
+  on res {
+    let r = value == "" ? null : parseJson(value)
+    if r == null { reply = "" }
+    else if r.ok == false { reply = r.error ?? str.failed; replyAt = clk; doneAt = -100 }
+    else if r.handled != null { reply = str.conf_done(r.handled); replyAt = clk; doneAt = clk }
+    else if r.lic != null { licRes = r.lic; licAt = clk; reply = "" }
+    else if r.redeem != null { redeemRes = r.redeem; replyAt = clk; reply = "" }
+    else if r.message != null { reply = r.message; replyAt = clk }
+    else if r.version != null { reply = str.installed_v(r.version); replyAt = clk }
+    else if r.restart_needed == true { reply = str.saved_restart; replyAt = clk }
+    else { reply = str.done; replyAt = clk }
+    refresh()
+  }
+
+  on guardRes {
+    let r = value == "" ? null : parseJson(value)
+    if r != null && r.ok == true { code = r.code; revealAt = clk; copy(r.code); reply = str.copied; replyAt = clk }
+    else if r != null { reply = r.error ?? str.no_code; replyAt = clk }
+  }
+
+  onTap: { openBot = ""; selected = ""; screen() }
+
+  Column {
+    gap: 0
+    padding: [14, 0]
+    Row {
+      align: center
+      gap: 10
+      height: headH
+      Logo { size: 42 }
+      Column {
+        gap: 1
+        weight: 1
+        Text { text: up ? "ASF ${live.version ?? ""}" : str.title; style: small; color: foreground; maxLines: 1 }
+        Text {
+          text: info == null ? str.loading : !ok ? str.no_conn : !installed ? str.not_installed : starting ? str.starting : !up ? str.asf_stopped : locked ? str.pw_needed : cur == null ? str.no_bots : farmingNow != null ? join(farmingNow.now, ", ") : str.idle
+          style: small
+          color: booting ? yellow : up && farmingNow != null ? green : muted
+          maxLines: 1
+        }
+        if up && etaText != "" {
+          Text { text: etaText; style: small; color: muted; maxLines: 1 }
+        }
+      }
+      if up && len(bots) > 0 {
+        Column {
+          gap: 3
+          align: end
+          Chip { label: needCode > 0 ? str.n_needs_code(needCode) : str.n_online(onlineCount, len(bots)); tint: needCode > 0 ? yellow : onlineCount == len(bots) ? accent : muted; on: needCode > 0 }
+          Text { text: gamesLeft > 0 ? str.games_left(gamesLeft) : str.nothing_farm; style: small; color: muted; maxLines: 1 }
+        }
+      } else {
+        Chip { label: up ? "ASF" : "off"; tint: up ? accent : muted }
+      }
+    }
+    if cur != null && up {
+      for g in guardBots key g.name {
+        Column {
+          height: cardH
+          justify: center
+          gap: 0
+          onTap: { selected = g.name; openBot = g.name; tab = "bots"; screen() }
+          Box { height: 1; background: border }
+          Row {
+            align: center
+            gap: 10
+            weight: 1
+            Avatar { hash: g.avatar ?? ""; size: 38 }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: g.nick; style: small; color: muted; maxLines: 1 }
+              Text { text: shown && code != "" && guardFor == g.name ? code : "•••••"; fontSize: 24; bold: true; color: shown && guardFor == g.name ? accent : muted; letterSpacing: 1; maxLines: 1 }
+            }
+            if !narrow {
+             Column {
+              gap: 0
+              align: end
+              Text { text: g.money ?? fixed(g.balance / 100, 2); style: body; maxLines: 1 }
+              Text { text: g.games > 0 ? str.games_n(g.games) : str.no_games; style: small; color: g.farming ? green : muted; maxLines: 1 }
+             }
+            }
+            Column {
+              gap: 3
+              align: end
+              if shown && code != "" && guardFor == g.name {
+                Text { text: "${left}s"; style: body; color: muted }
+                Progress { value: left; max: 30; width: 76; color: left < 6 ? red : accent }
+              } else if booting {
+                Text { text: "…"; style: body; color: muted; background: alpha(muted, 0.14); padding: [12, 7]; radius: 14 }
+              } else {
+                Text {
+                  text: str.show
+                  style: body
+                  color: accent
+                  background: alpha(accent, 0.14)
+                  padding: [12, 7]
+                  radius: 14
+                  onTap: { code = ""; guardFor = g.name; guardRes = run("~/.cache/asf-control/asfmini guard ${sh(g.name)}") }
+                }
+              }
+            }
+          }
+        }
+      }
+      if tileRoom > 0 && len(others) > 0 {
+        if len(guardBots) > 0 && sepGap > 0 {
+          Spacer { height: sepGap }
+        }
+        Box { height: 1; background: border }
+        Column {
+          gap: 0
+          padding: [0, 1]
+          for b in take(others, tileRoom) key b.name {
+            Row {
+              align: center
+              gap: 8
+              height: rowH
+              onTap: { selected = b.name; openBot = b.name; tab = "bots"; screen() }
+              Avatar { hash: b.avatar ?? ""; size: 24 }
+              Text { text: b.nick; style: body; maxLines: 1; weight: 1 }
+              if len(others) > tileRoom && b.name == others[tileRoom - 1].name {
+                Text { text: str.more_n(len(others) - tileRoom); style: small; color: muted; background: alpha(muted, 0.15); padding: [8, 2]; radius: 8 }
+              }
+              Text { text: b.input > 0 ? str.needs_code : !b.online ? str.offline : b.farming ? str.farming : b.paused ? str.paused : str.online; style: small; color: b.input > 0 ? yellow : b.farming ? green : b.online ? accent : muted }
+            }
+          }
+        }
+      }
+    } else {
+      Text { text: !installed ? str.tap_setup : starting ? str.starting : !up ? str.tap_start : str.tap_add; style: small; color: muted }
+    }
+  }
+
+  screen {
+    title: str.title
+    Column {
+      padding: [14, 10]
+      gap: 10
+      Row {
+        gap: 6
+        for t in [{ k: "bots", n: str.bots }, { k: "farm", n: str.farm }, { k: "games", n: str.games }, { k: "more", n: str.more }] key t.k {
+          Text {
+            text: t.n
+            style: small
+            align: center
+            weight: 1
+            color: tab == t.k ? background : accent
+            background: tab == t.k ? accent : alpha(accent, 0.14)
+            padding: [0, 7]
+            radius: 12
+            onTap: tab = t.k
+          }
+        }
+      }
+      if reply != "" && clk - replyAt < 5 {
+        let replyText = replace(replace(replace(replace(reply, "<ASF> ", ""), "<ASF>", "ASF"), "  ", " "), "  ", " ")
+        let replyText2 = replace(replyText, "<${bots[0] != null ? bots[0].name : ""}> ", "")
+        let msg = replyText
+        let low = lower(msg)
+        let replyOk = indexOf(low, "success") >= 0 || indexOf(low, "accepted") >= 0 || indexOf(low, "sent") >= 0 || indexOf(low, "already") >= 0
+        let replyBad = indexOf(low, "fail") >= 0 || indexOf(low, "error") >= 0 || indexOf(low, "empty") >= 0 || indexOf(low, "couldn't") >= 0 || indexOf(low, "unknown") >= 0 || indexOf(low, "offline") >= 0
+        Text { text: msg; style: small; color: replyBad ? red : (replyOk ? green : muted); maxLines: 4 }
+      }
+      if len(redeemRes) > 0 && clk - replyAt < 5 {
+        Column {
+          gap: 2
+          for q in redeemRes key q.key {
+            Row {
+              gap: 8
+              Text { text: q.good ? str.key_good : str.key_fail; style: body; bold: true; color: q.good ? green : red }
+              Text { text: q.good ? q.key : "${q.key} · ${q.status}"; style: small; color: muted; maxLines: 1; weight: 1 }
+            }
+          }
+        }
+      }
+      let confList = conf != null && conf.ok == true ? (conf.conf ?? []) : []
+      if len(confList) > 0 {
+        for c in confList key c.bot {
+          let pending = c.items.filter(x => clk - doneAt > 40 || indexOf(doneConf, "${c.bot}:${x.creator_id}:${x.type_id}") < 0)
+          if len(pending) > 0 {
+            Column {
+              background: alpha(yellow, 0.14)
+              radius: 10
+              padding: [12, 10]
+              gap: 8
+              Row {
+                align: center
+                gap: 8
+                Avatar { hash: (bots.find(b => b.name == c.bot) ?? {avatar: ""}).avatar ?? ""; size: 28 }
+                Text { text: (bots.find(b => b.name == c.bot) ?? {nick: c.bot}).nick; style: body; weight: 1; maxLines: 1 }
+                Chip { label: "${len(pending)}"; tint: yellow }
+              }
+              for item in pending key "${item.creator_id}:${item.type_id}" {
+                Row {
+                  align: center
+                  gap: 6
+                  Text { text: item.type == "trade" ? str.ctype_trade : item.type == "market" ? str.ctype_market : item.type == "apikey" ? str.ctype_apikey : str.ctype_other; style: small; color: muted; weight: 1; maxLines: 1 }
+                  Button {
+                    text: str.accept
+                    color: green
+                    onTap: {
+                      res = run("~/.cache/asf-control/asfmini confanswer ${sh(c.bot)} ${sh(item.creator_id)} ${int(item.type_id)} ok")
+                      if res != null && res.ok == true {
+                        doneConf = doneConf + ["${c.bot}:${item.creator_id}:${item.type_id}"]
+                        doneAt = clk
+                        refresh()
+                      }
+                    }
+                  }
+                  Button {
+                    text: str.decline
+                    color: red
+                    onTap: {
+                      res = run("~/.cache/asf-control/asfmini confanswer ${sh(c.bot)} ${sh(item.creator_id)} ${int(item.type_id)} no")
+                      if res != null && res.ok == true {
+                        doneConf = doneConf + ["${c.bot}:${item.creator_id}:${item.type_id}"]
+                        doneAt = clk
+                        refresh()
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      Column {
+        scroll: true
+        weight: 1
+        gap: 10
+        if !installed {
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Text { text: str.not_inst_title; style: body }
+            Text { text: str.not_inst_hint; style: small; color: muted }
+            Button { text: str.install; onTap: { reply = str.installing; replyAt = clk + 600; res = run("~/.cache/asf-control/asfmini install"); refresh() } }
+          }
+        } else if starting {
+          Column {
+            background: alpha(yellow, 0.12)
+            radius: 10
+            padding: [12, 10]
+            gap: 4
+            Text { text: str.starting; style: body; color: yellow }
+            Text { text: str.starting_hint; style: small; color: muted }
+          }
+        } else if !up {
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Text { text: str.not_running; style: body }
+            Text { text: str.runs_while; style: small; color: muted }
+            Button { text: str.start_asf; onTap: { res = run("~/.cache/asf-control/asfmini start"); refresh() } }
+          }
+        } else if locked {
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Text { text: str.asks_pw; style: body }
+            Text { text: str.pw_hint; style: small; color: muted }
+          }
+        }
+        if installed && up && !locked && tab == "bots" {
+          for b in bots key b.name {
+            Column {
+              background: b.name == openBot ? alpha(accent, 0.12) : surface
+              radius: 10
+              padding: [12, 10]
+              gap: 8
+              onTap: { selected = b.name; openBot = openBot == b.name ? "" : b.name }
+              Row {
+                align: center
+                gap: 10
+                Avatar { hash: b.avatar ?? ""; size: 34 }
+                Column {
+                  gap: 0
+                  weight: 1
+                  Text { text: b.nick; style: body; maxLines: 1 }
+                  Text { text: "${b.name} · ${b.money ?? fixed(b.balance / 100, 2)}"; style: small; color: muted; maxLines: 1 }
+                }
+                Chip { label: b.input > 0 ? str.needs_code : !b.online ? str.offline : b.farming ? str.farming : b.paused ? str.paused : str.online; tint: b.input > 0 ? yellow : b.farming ? green : b.online ? accent : muted }
+              }
+              if b.input > 0 {
+                Column {
+                  gap: 6
+                  Text { text: b.input == 5 ? str.app_code : b.input == 3 ? str.email_code : b.input == 1 ? str.login_needed : b.input == 2 ? str.pass_needed : str.needs_input; style: small; color: yellow }
+                  Row {
+                    gap: 8
+                    Input { text: inputText; placeholder: str.code_hint; weight: 1; onChange: inputText = value }
+                    Button { text: str.send; onTap: { if inputText != "" { res = run("~/.cache/asf-control/asfmini input ${sh(b.name)} ${sh(inputText)}"); inputText = "" } } }
+                  }
+                  if b.input == 5 || b.input == 3 {
+                    Row {
+                      gap: 8
+                      Button { text: str.choose_ma; weight: 1; onTap: res = run("~/.cache/asf-control/asfmini pickimport ${sh(b.name)}") }
+                    }
+                  }
+                }
+              }
+              if b.name == openBot && web != null && web.ok == true && web.set == true && web.bots[b.name] != null {
+                Column {
+                  gap: 2
+                  if indexOf(webFields, "bans") >= 0 && web.bots[b.name].vac != null {
+                    if web.bots[b.name].vac == 0 && web.bots[b.name].game_bans == 0 && !web.bots[b.name].trade_ban && !web.bots[b.name].community_ban {
+                      Text { text: str.ban_none; style: small; color: green }
+                    } else {
+                      Text { text: join([web.bots[b.name].vac > 0 ? str.ban_vac(web.bots[b.name].vac) : "", web.bots[b.name].game_bans > 0 ? str.ban_game(web.bots[b.name].game_bans) : "", web.bots[b.name].trade_ban ? str.ban_trade : "", web.bots[b.name].community_ban ? str.ban_comm : ""].filter(x => x != ""), " · "); style: small; color: red; maxLines: 2 }
+                    }
+                  }
+                  if indexOf(webFields, "games") >= 0 && web.bots[b.name].games != null {
+                    Text { text: str.games_h(web.bots[b.name].games, web.bots[b.name].hours); style: small; color: muted }
+                  }
+                  if indexOf(webFields, "top") >= 0 && len(web.bots[b.name].top ?? []) > 0 {
+                    for t in web.bots[b.name].top key t.name {
+                      Row { Text { text: t.name; style: small; color: muted; maxLines: 1; weight: 1 }  Text { text: str.hours_n(t.hours); style: small; color: muted } }
+                    }
+                  }
+                  if indexOf(webFields, "level") >= 0 && web.bots[b.name].level != null {
+                    Text { text: str.level_xp(web.bots[b.name].level, web.bots[b.name].xp_next); style: small; color: muted }
+                  }
+                  if indexOf(webFields, "badges") >= 0 && web.bots[b.name].badges != null {
+                    Text { text: str.badges_n(web.bots[b.name].badges); style: small; color: muted }
+                  }
+                  if indexOf(webFields, "friends") >= 0 && web.bots[b.name].friends != null {
+                    Text { text: str.friends_n(web.bots[b.name].friends); style: small; color: muted }
+                  }
+                  if indexOf(webFields, "created") >= 0 && (web.bots[b.name].created ?? 0) > 0 {
+                    Text { text: str.created_y(fmtTime(web.bots[b.name].created, "MM.yyyy")); style: small; color: muted }
+                  }
+                }
+              }
+              if b.name == openBot {
+                Row {
+                  align: center
+                  gap: 8
+                  Text { text: str.position(indexOf(map(bots, x => x.name), b.name) + 1, len(bots)); style: small; color: muted; weight: 1 }
+                  Text {
+                    text: "▲"
+                    color: accent
+                    background: alpha(accent, 0.14)
+                    padding: [14, 6]
+                    radius: 10
+                    onTap: { res = run("~/.cache/asf-control/asfmini order ${sh(b.name)} up"); refresh() }
+                  }
+                  Text {
+                    text: "▼"
+                    color: accent
+                    background: alpha(accent, 0.14)
+                    padding: [14, 6]
+                    radius: 10
+                    onTap: { res = run("~/.cache/asf-control/asfmini order ${sh(b.name)} down"); refresh() }
+                  }
+                }
+                if b.guard {
+                  Row {
+                    align: center
+                    gap: 8
+                    Button { text: "2FA"; onTap: { code = ""; guardFor = b.name; guardRes = run("~/.cache/asf-control/asfmini guard ${sh(b.name)}") } }
+                    if shown && code != "" && guardFor == b.name {
+                      Text { text: code; style: title; color: accent; letterSpacing: 2; weight: 1; maxLines: 1; align: center }
+                      Box { width: 30; Text { text: "${left}s"; style: small; color: muted; maxLines: 1 } }
+                    } else {
+                      Text { text: "•••••"; style: title; color: muted; letterSpacing: 4; weight: 1; maxLines: 1; align: center }
+                      Box { width: 30 }
+                    }
+                  }
+                } else if b.input != 5 && b.input != 3 {
+                  Column {
+                    gap: 6
+                    Text { text: str.no_auth_import; style: small; color: muted }
+                    Row {
+                      gap: 8
+                      Button { text: str.choose_ma; weight: 1; onTap: res = run("~/.cache/asf-control/asfmini pickimport ${sh(b.name)}") }
+                    }
+                  }
+                }
+                Column {
+                  gap: 6
+                  Text { text: str.bot_status; style: small; color: muted }
+                  Row {
+                    gap: 6
+                    scroll: true
+                    for st in [{ k: 1, n: str.st_online }, { k: 2, n: str.st_busy }, { k: 3, n: str.st_away }, { k: 0, n: str.st_offline }, { k: 7, n: str.st_invis }] key st.k {
+                      Text {
+                        text: st.n
+                        style: small
+                        padding: [10, 6]
+                        radius: 12
+                        color: (b.status ?? 1) == st.k ? background : foreground
+                        background: (b.status ?? 1) == st.k ? accent : alpha(accent, 0.12)
+                        onTap: { res = run("~/.cache/asf-control/asfmini botcfg ${sh(b.name)} OnlineStatus ${sh(st.k)}"); refresh() }
+                      }
+                    }
+                  }
+                  Text { text: str.farm_text_t; style: small; color: muted }
+                  Row {
+                    gap: 8
+                    Input { text: farmTxtFor == b.name ? farmTxt : (b.farm_text ?? ""); placeholder: "Farming {1}"; weight: 1; onChange: { farmTxt = value; farmTxtFor = b.name } }
+                    Button { text: str.save; onTap: { res = run("~/.cache/asf-control/asfmini botcfg ${sh(b.name)} CustomGamePlayedWhileFarming ${sh(farmTxtFor == b.name ? (farmTxt == "" ? "none" : farmTxt) : (b.farm_text ?? "") == "" ? "none" : b.farm_text)}"); reply = str.saved; replyAt = clk; farmTxtFor = ""; refresh() } }
+                  }
+                }
+                Row {
+                  gap: 8
+                  Button { text: b.enabled && b.online ? str.stop : str.start; weight: 1; color: b.online ? red : green; onTap: { res = run("~/.cache/asf-control/asfmini cmd ${sh(b.online ? "stop" : "start")} ${sh(b.name)}"); refresh() } }
+                  Button { text: b.paused ? str.resume : str.pause; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd ${sh(b.paused ? "resume" : "pause")} ${sh(b.name)}"); refresh() } }
+                }
+              }
+            }
+          }
+          if !adding {
+            Button { text: str.add_bot; onTap: adding = true }
+          } else {
+            Column {
+              background: surface
+              radius: 10
+              padding: [12, 10]
+              gap: 8
+              Text { text: str.new_bot; style: small; color: muted }
+              Input { text: addName; placeholder: str.ph_name; onChange: addName = value }
+              Input { text: addLogin; placeholder: str.ph_login; onChange: addLogin = value }
+              Input { text: addPass; placeholder: str.ph_pass; password: true; onChange: addPass = value }
+              Row {
+                gap: 8
+                Button {
+                  text: str.add
+                  weight: 1
+                  color: green
+                  onTap: {
+                    if addName != "" && addLogin != "" && addPass != "" {
+                      res = run("~/.cache/asf-control/asfmini bot add ${sh(addName)} ${sh(addLogin)} ${sh(addPass)}")
+                      selected = addName
+                      openBot = addName
+                      addPass = ""
+                      addName = ""
+                      addLogin = ""
+                      adding = false
+                      refresh()
+                    }
+                  }
+                }
+                Button { text: str.cancel; weight: 1; onTap: { adding = false; addName = ""; addLogin = ""; addPass = "" } }
+              }
+            }
+          }
+        }
+        if installed && up && !locked && cur != null && tab == "farm" {
+          Row {
+            gap: 6
+            scroll: true
+            for b in bots key b.name {
+              Row {
+                align: center
+                gap: 6
+                padding: [8, 5]
+                radius: 14
+                background: fb.name == b.name ? accent : alpha(accent, 0.12)
+                onTap: keyBot = b.name
+                Avatar { hash: b.avatar ?? ""; size: 20 }
+                Text { text: b.nick; style: small; maxLines: 1; color: fb.name == b.name ? background : foreground }
+              }
+            }
+          }
+          Column {
+            background: surface
+            radius: 10
+            padding: [12, 10]
+            gap: 8
+            Row {
+              Text { text: str.now_farming; style: small; color: muted; weight: 1 }
+              Chip { label: str.games_left(fb.games); tint: fb.farming ? green : muted }
+            }
+            Text { text: fb.farming ? join(fb.now, ", ") : fb.paused ? str.paused : str.nothing_farm; style: body }
+            Row {
+              gap: 8
+              Button { text: fb.paused ? str.resume : str.pause; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd ${sh(fb.paused ? "resume" : "pause")} ${sh(fb.name)}"); refresh() } }
+              Button { text: str.restart_farm; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd reset ${sh(fb.name)}"); refresh() } }
+            }
+            Row {
+              align: center
+              gap: 6
+              Text { text: str.pause_for; style: small; color: muted }
+              Text { text: str.h15; style: small; padding: [10, 6]; radius: 12; background: alpha(accent, 0.14); onTap: { res = run("~/.cache/asf-control/asfmini cmd ${sh("pause& " + fb.name + " 900")}"); refresh() } }
+              Text { text: str.h1; style: small; padding: [10, 6]; radius: 12; background: alpha(accent, 0.14); onTap: { res = run("~/.cache/asf-control/asfmini cmd ${sh("pause& " + fb.name + " 3600")}"); refresh() } }
+              Text { text: str.h6; style: small; padding: [10, 6]; radius: 12; background: alpha(accent, 0.14); onTap: { res = run("~/.cache/asf-control/asfmini cmd ${sh("pause& " + fb.name + " 21600")}"); refresh() } }
+            }
+          }
+          Column {
+            background: surface
+            radius: 10
+            padding: [12, 10]
+            gap: 8
+            Text { text: str.queue_rows_t; style: small; color: muted }
+            if det == null || det.ok != true {
+              Text { text: str.loading; style: small; color: muted }
+            } else {
+              if len(det.queue_rows ?? []) == 0 { Text { text: str.empty; style: small } }
+              for q in det.queue_rows ?? [] key q.app {
+                Row {
+                  align: center
+                  gap: 8
+                  Text { text: q.name != "" ? q.name : "${q.app}"; style: small; maxLines: 1; weight: 1 }
+                  Text { text: "${str.remove} ×"; style: small; color: red; padding: [8, 4]; onTap: { res = run("~/.cache/asf-control/asfmini cmd fqrm ${sh(fb.name)} ${sh(q.app)}"); refresh() } }
+                }
+              }
+            }
+            Text { text: str.black_rows_t; style: small; color: muted }
+            if det != null && det.ok == true {
+              if len(det.black_rows ?? []) == 0 { Text { text: str.empty; style: small } }
+              for q in det.black_rows ?? [] key q.app {
+                Row {
+                  align: center
+                  gap: 8
+                  Text { text: q.name != "" ? q.name : "${q.app}"; style: small; maxLines: 1; weight: 1 }
+                  Text { text: "${str.remove} ×"; style: small; color: red; padding: [8, 4]; onTap: { res = run("~/.cache/asf-control/asfmini cmd fbrm ${sh(fb.name)} ${sh(q.app)}"); refresh() } }
+                }
+              }
+            }
+            Input { text: gameText; placeholder: str.ph_appid; onChange: gameText = value }
+            Row {
+              gap: 8
+              Button { text: str.queue_btn; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd fqadd ${sh(fb.name)} ${sh(gameText)}"); gameText = ""; refresh() } }
+              Button { text: str.blacklist_btn; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd fbadd ${sh(fb.name)} ${sh(gameText)}"); gameText = ""; refresh() } }
+              Button { text: str.play; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd play ${sh(fb.name)} ${sh(gameText)}"); refresh() } }
+            }
+          }
+        }
+        if installed && up && !locked && cur != null && tab == "games" {
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Text { text: str.redeem_key; style: small; color: muted }
+            Row {
+              gap: 6
+              scroll: true
+              for b in bots key b.name {
+                Row {
+                  align: center
+                  gap: 6
+                  padding: [8, 5]
+                  radius: 14
+                  background: kb.name == b.name ? accent : alpha(accent, 0.12)
+                  onTap: keyBot = b.name
+                  Avatar { hash: b.avatar ?? ""; size: 20 }
+                  Text { text: b.nick; style: small; maxLines: 1; color: kb.name == b.name ? background : foreground }
+                }
+              }
+            }
+            for k, i in keyRows key i {
+              Row {
+                align: center
+                gap: 8
+                Input { text: k; placeholder: "XXXXX-XXXXX-XXXXX"; weight: 1; onChange: keyRows = set(keyRows, i, value) }
+                if i == len(keyRows) - 1 {
+                  Text { text: "+"; style: title; color: len(keyRows) < 20 ? accent : muted; padding: [10, 2]; onTap: { if len(keyRows) < 20 { keyRows = keyRows + [""] } } }
+                } else {
+                  Text { text: "×"; style: title; color: muted; padding: [10, 2]; onTap: keyRows = remove(keyRows, i) }
+                }
+              }
+            }
+            Button { text: len(keyRows.filter(x => x != "")) > 1 ? str.queue_btn2 : str.redeem; onTap: { let ks = keyRows.filter(x => x != ""); if len(ks) == 1 { res = run("~/.cache/asf-control/asfmini cmd redeem ${sh(kb.name)} ${sh(ks[0])}"); keyRows = [""] } else if len(ks) > 1 { res = run("~/.cache/asf-control/asfmini keysqueue ${sh(kb.name)} ${sh(join(ks, ","))}"); keyRows = [""] } } }
+          }
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Row {
+              align: center
+              gap: 8
+              onTap: showHist = !showHist
+              Text { text: str.history; style: body; weight: 1 }
+              if hist != null && hist.ok == true && (hist.queue ?? 0) > 0 {
+                Text { text: str.in_queue_n(hist.queue); style: small; color: yellow }
+              }
+              Text { text: showHist ? "▲" : "▼"; style: small; color: muted }
+            }
+            if hist != null && hist.ok == true && (hist.queue ?? 0) > 0 {
+              Button { text: "${str.clear_queue} (${hist.queue})"; color: red; onTap: { res = run("~/.cache/asf-control/asfmini cmd bgrclear ${sh(kb.name)}"); reply = str.queue_cleared; replyAt = clk } }
+            }
+            if showHist && hist != null && hist.ok == true {
+              if len(hist.rows) == 0 {
+                Text { text: str.hist_empty; style: small; color: muted }
+              }
+              for h, hi in hist.rows key hi {
+                Row {
+                  align: center
+                  gap: 8
+                  onTap: { copy(h.key); reply = str.key_copied; replyAt = clk }
+                  Column {
+                    gap: 0
+                    weight: 1
+                    Text { text: h.game != "" ? h.game : h.mask; style: body; maxLines: 1 }
+                    Text { text: "${(bots.find(b => b.name == h.bot) ?? {nick: h.bot}).nick}${h.game != "" ? " · " + h.mask : ""}"; style: small; color: muted; maxLines: 1 }
+                  }
+                  Column {
+                    gap: 0
+                    align: end
+                    Text { text: h.good ? str.key_good : str.key_fail; style: body; bold: true; color: h.good ? green : red; maxLines: 1 }
+                    if !h.good && h.status != "" {
+                      Text { text: h.status; style: small; color: muted; maxLines: 1 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Text { text: str.free_game; style: small; color: muted }
+            Row {
+              gap: 6
+              scroll: true
+              Text { text: str.all_bots; style: small; padding: [12, 8]; radius: 14; color: len(freeBots) == 0 ? background : foreground; background: len(freeBots) == 0 ? accent : alpha(accent, 0.12); onTap: freeBots = [] }
+              for b in bots key b.name {
+                Row {
+                  align: center
+                  gap: 6
+                  padding: [8, 5]
+                  radius: 14
+                  background: indexOf(freeBots, b.name) >= 0 ? accent : alpha(accent, 0.12)
+                  onTap: { let at = indexOf(freeBots, b.name); freeBots = at >= 0 ? remove(freeBots, at) : freeBots + [b.name] }
+                  Avatar { hash: b.avatar ?? ""; size: 20 }
+                  Text { text: b.nick; style: small; maxLines: 1; color: indexOf(freeBots, b.name) >= 0 ? background : foreground }
+                }
+              }
+            }
+            Input { text: gameText; placeholder: str.ph_free; onChange: gameText = value }
+            Row {
+              gap: 8
+              Button { text: str.add; weight: 1; onTap: { if gameText != "" { licRes = []; res = run("~/.cache/asf-control/asfmini cmd addlicense ${sh(freeTarget)} ${sh(gameText)}") } } }
+              Button { text: str.owns; weight: 1; onTap: { if gameText != "" { licRes = []; res = run("~/.cache/asf-control/asfmini cmd owns ${sh(freeTarget)} ${sh(gameText)}") } } }
+            }
+            if len(licRes) > 0 && clk - licAt < 10 {
+              for q in licRes key q.bot {
+                Row {
+                  align: center
+                  gap: 8
+                  Text { text: (bots.find(b => b.name == q.bot) ?? {nick: q.bot}).nick; style: small; color: muted; maxLines: 1; weight: 1 }
+                  Text { text: q.kind == "ok" ? str.lic_ok : q.kind == "have" ? str.lic_have : q.kind == "no" ? str.lic_no : q.kind == "nogrant" ? str.lic_nogrant : q.status != "" ? q.status : str.lic_fail; style: small; bold: true; color: q.kind == "ok" ? green : q.kind == "have" ? accent : q.kind == "no" ? muted : q.kind == "nogrant" ? yellow : red; maxLines: 1 }
+                }
+              }
+            }
+          }
+        }
+        if installed && tab == "more" {
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Row {
+              align: center
+              Column {
+                gap: 0
+                weight: 1
+                Text { text: "ASF ${ok ? (live.version ?? "") : ""}"; style: body }
+                Text { text: up ? str.running_mem(int((live.memory ?? 0) / 1024)) : str.stopped; style: small; color: up ? green : muted }
+              }
+            }
+            Row {
+              gap: 8
+              if up {
+                if confirmStop {
+                  Button { text: str.really_stop; weight: 1; color: red; onTap: { res = run("~/.cache/asf-control/asfmini stop"); confirmStop = false; refresh() } }
+                  Button { text: str.no; weight: 1; onTap: confirmStop = false }
+                } else {
+                  Button { text: str.stop_short; weight: 1; color: red; onTap: confirmStop = true }
+                }
+                if !confirmStop {
+                  Button { text: str.restart_short; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini restart"); refresh() } }
+                  Button { text: str.update_short; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini update"); refresh() } }
+                }
+              } else {
+                Button { text: str.start_asf; weight: 1; color: green; onTap: { res = run("~/.cache/asf-control/asfmini start"); refresh() } }
+              }
+            }
+          }
+          Row {
+            align: center
+            gap: 10
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: str.auto_title; style: body }
+              Text { text: str.auto_hint; style: small; color: muted }
+            }
+            Box {
+              width: 46
+              height: 26
+              radius: 13
+              background: autoOn ? accent : alpha(muted, 0.3)
+              onTap: res = run("~/.cache/asf-control/asfmini autostart ${sh(autoOn ? "off" : "on")}")
+              Box {
+                width: 20
+                height: 20
+                radius: 10
+                background: autoOn ? background : muted
+                offset: [autoOn ? 23 : 3, 3]
+              }
+            }
+          }
+          Row {
+            align: center
+            gap: 10
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: str.guard_tile; style: body }
+              Text { text: str.guard_tile_hint; style: small; color: muted }
+            }
+            Text { text: "−"; style: title; color: guardCount > 0 ? accent : muted; padding: [10, 2]; onTap: { if guardCount > 0 { guardCount = guardCount - 1 } } }
+            Text { text: "${guardCount}"; style: title }
+            Text { text: "+"; style: title; color: guardCount < 4 ? accent : muted; padding: [10, 2]; onTap: { if guardCount < 4 { guardCount = guardCount + 1 } } }
+          }
+          if up && !locked {
+            Column {
+              background: surface
+              radius: 10
+              padding: [12, 10]
+              gap: 8
+              Row {
+                align: center
+                onTap: showGroup = !showGroup
+                Text { text: str.group_t; style: body; weight: 1 }
+                Text { text: showGroup ? "▲" : "▼"; style: small; color: muted }
+              }
+              if showGroup {
+                Row {
+                  gap: 6
+                  scroll: true
+                  for g in [{ k: "@all", n: str.all_bots_t }, { k: "@online", n: str.online_only }, { k: "@idle", n: str.idle_only }, { k: "@offline", n: str.offline_only }] key g.k {
+                    Text {
+                      text: g.n
+                      style: small
+                      padding: [10, 6]
+                      radius: 12
+                      color: groupSel == g.k ? background : foreground
+                      background: groupSel == g.k ? accent : alpha(accent, 0.12)
+                      onTap: groupSel = g.k
+                    }
+                  }
+                }
+                Row {
+                  gap: 8
+                  Button { text: str.g_pause; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd pause ${sh(groupSel)}"); refresh() } }
+                  Button { text: str.g_resume; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd resume ${sh(groupSel)}"); refresh() } }
+                }
+                Row {
+                  gap: 8
+                  Button { text: str.g_start; weight: 1; color: green; onTap: { res = run("~/.cache/asf-control/asfmini cmd start ${sh(groupSel)}"); refresh() } }
+                  Button { text: str.g_stop; weight: 1; color: red; onTap: { res = run("~/.cache/asf-control/asfmini cmd stop ${sh(groupSel)}"); refresh() } }
+                }
+                Text { text: str.privacy_t; style: small; color: muted }
+                Row {
+                  gap: 8
+                  Button { text: str.priv_private; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd privacy ${sh(groupSel)} 1,1,1,1,1,1,1"); refresh() } }
+                  Button { text: str.priv_public; weight: 1; onTap: { res = run("~/.cache/asf-control/asfmini cmd privacy ${sh(groupSel)} 3,3,3,3,3,3,3"); refresh() } }
+                }
+              }
+            }
+          }
+          if len(bots) > 1 {
+            Column {
+              background: surface
+              radius: 10
+              padding: [12, 10]
+              gap: 8
+              Row {
+                align: center
+                onTap: showTransfer = !showTransfer
+                Text { text: str.transfer_t; style: body; weight: 1 }
+                Text { text: showTransfer ? "▲" : "▼"; style: small; color: muted }
+              }
+              if showTransfer {
+                Text { text: str.transfer_hint; style: small; color: muted }
+                Text { text: str.from_bot; style: small; color: muted }
+                Row {
+                  gap: 6
+                  scroll: true
+                  for b in bots key b.name {
+                    Text {
+                      text: b.nick
+                      style: small
+                      padding: [10, 6]
+                      radius: 12
+                      color: tfb != null && tfb.name == b.name ? background : foreground
+                      background: tfb != null && tfb.name == b.name ? accent : alpha(accent, 0.12)
+                      onTap: transferFrom = b.name
+                    }
+                  }
+                }
+                Text { text: str.to_bot; style: small; color: muted }
+                Row {
+                  gap: 6
+                  scroll: true
+                  for b in bots key b.name {
+                    Text {
+                      text: b.nick
+                      style: small
+                      padding: [10, 6]
+                      radius: 12
+                      color: ttb != null && ttb.name == b.name ? background : foreground
+                      background: ttb != null && ttb.name == b.name ? accent : alpha(accent, 0.12)
+                      onTap: transferTo = b.name
+                    }
+                  }
+                }
+                Input { text: transferApp; placeholder: str.transfer_app; onChange: transferApp = value }
+                Button { text: str.transfer_btn; onTap: { if tfb != null && ttb != null { res = run("~/.cache/asf-control/asfmini transfer ${sh(tfb.name)} ${sh(ttb.name)} ${sh(transferApp)}") } } }
+                if res != null && res.message != null && res.message != "" {
+                  Text { text: res.message; style: small; color: res.ok == true ? green : red; maxLines: 4 }
+                }
+              }
+            }
+          }
+          Button { text: str.open_web; onTap: url("http://127.0.0.1:1242/") }
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Row {
+              align: center
+              gap: 8
+              onTap: showWeb = !showWeb
+              Text { text: str.webkey; style: body; weight: 1 }
+              if info != null && info.webkey_set == true { Text { text: "✓"; style: small; color: green } }
+              Text { text: showWeb ? "▲" : "▼"; style: small; color: muted }
+            }
+            if showWeb {
+              Text { text: info != null && info.webkey_set == true ? str.webkey_set : str.webkey_none; style: small; color: muted }
+              Text { text: "steamcommunity.com/dev/apikey"; style: small; color: accent; onTap: url("https://steamcommunity.com/dev/apikey") }
+              Row {
+                gap: 8
+                Input { text: webText; placeholder: str.ph_webkey; password: true; weight: 1; onChange: webText = value }
+                Button { text: str.set; onTap: { if webText != "" { res = run("~/.cache/asf-control/asfmini webkey ${sh(webText)}"); webText = "" } } }
+              }
+              if info != null && info.webkey_set == true {
+                Button { text: str.webkey_del; color: red; onTap: res = run("~/.cache/asf-control/asfmini webkey none") }
+              }
+              Text { text: str.web_show; style: small; color: muted }
+              Row {
+                gap: 6
+                wrap: true
+                for f in [{ k: "bans", n: str.wf_bans }, { k: "games", n: str.wf_games }, { k: "top", n: str.wf_top }, { k: "level", n: str.wf_level }, { k: "badges", n: str.wf_badges }, { k: "friends", n: str.wf_friends }, { k: "created", n: str.wf_created }] key f.k {
+                  Text {
+                    text: f.n
+                    style: small
+                    padding: [10, 6]
+                    radius: 14
+                    color: indexOf(webFields, f.k) >= 0 ? background : foreground
+                    background: indexOf(webFields, f.k) >= 0 ? accent : alpha(accent, 0.12)
+                    onTap: { let at = indexOf(webFields, f.k); webFields = at >= 0 ? remove(webFields, at) : webFields + [f.k] }
+                  }
+                }
+              }
+            }
+          }
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Row {
+              align: center
+              gap: 8
+              onTap: showPw = !showPw
+              Text { text: str.asf_pw; style: body; weight: 1 }
+              Text { text: showPw ? "▲" : "▼"; style: small; color: muted }
+            }
+            if showPw {
+              Text { text: info != null && info.password_set == true ? str.pw_set : str.pw_none; style: small }
+              Input { text: pwText; placeholder: str.ph_newpw; password: true; onChange: pwText = value }
+              Row {
+                gap: 8
+                Button { text: str.set; weight: 1; onTap: { if pwText != "" { res = run("~/.cache/asf-control/asfmini password set ${sh(pwText)}"); pwText = "" } } }
+              }
+            }
+          }
+          Column {
+ background: surface
+ radius: 10
+ padding: [12, 10]
+ gap: 8
+            Row {
+              align: center
+              gap: 8
+              onTap: showLog = !showLog
+              Text { text: str.log; style: body; weight: 1 }
+              Text { text: showLog ? "▲" : "▼"; style: small; color: muted }
+            }
+            if showLog && logs != null && logs.ok == true {
+              for l in logs.lines key l.time + l.text {
+                Text { text: "${l.time}  ${l.text}"; style: small; maxLines: 2 }
+              }
+            }
+          }
+          if len(bots) > 0 && up && !locked {
+            Column {
+              gap: 6
+              if !removing {
+                Row {
+                  Box { weight: 1 }
+                  Text { text: str.remove_link; style: small; color: alpha(red, 0.6); padding: [10, 6]; onTap: removing = true }
+                }
+              } else if confirmDelete == "" {
+                Text { text: str.which_remove; style: small; color: muted }
+                for b in bots key b.name {
+                  Row {
+                    align: center
+                    gap: 8
+                    background: surface
+                    radius: 10
+                    padding: [12, 8]
+                    onTap: confirmDelete = b.name
+                    Text { text: b.nick; style: body; maxLines: 1; weight: 1 }
+                    Text { text: b.name; style: small; color: muted }
+                  }
+                }
+                Row {
+                  Box { weight: 1 }
+                  Text { text: str.cancel_low; style: small; color: muted; padding: [10, 6]; onTap: removing = false }
+                }
+              } else {
+                Text { text: str.remove_q((bots.filter(x => x.name == confirmDelete)[0] ?? { nick: confirmDelete }).nick, confirmDelete); style: small; color: red }
+                Row {
+                  gap: 8
+                  Button { text: str.yes_remove; weight: 1; color: red; onTap: { res = run("~/.cache/asf-control/asfmini bot remove ${sh(confirmDelete)}"); confirmDelete = ""; removing = false; refresh() } }
+                  Button { text: str.no; weight: 1; onTap: { confirmDelete = ""; removing = false } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 widget "omarcharium" {
-  meta { owl: 5; description: "Omarcharium's terminal reef on your home screen: eight ASCII tropical species, kelp, coral and bubbles. Tap to immerse"; version: "1.0"; license: "MIT"; category: "fun" }
+  meta { owl: 5; description: "Omarcharium's terminal reef on your home screen: eight detailed ASCII tropical species, seven palettes, kelp, coral, shells and bubbles. Tap to immerse"; version: "1.1"; license: "MIT"; category: "fun" }
   size: 6x3
   minSize: 2x2
   padding: 0
@@ -19,7 +19,7 @@ widget "omarcharium" {
   state bx = 0
   state by = 0
 
-  let palettes = ["theme", "lagoon", "midnight", "coral", "phosphor"]
+  let palettes = ["theme", "lagoon", "midnight", "coral", "phosphor", "abyss", "sunset", "sepia"]
   let palName = pal != "" ? pal : palettes.indexOf(cfg.art.palette ?? "") > 0 ? cfg.art.palette : "theme"
 
   // Environment colors, as in aquarium.py's PALETTES; "theme" follows Omarchy.
@@ -28,7 +28,10 @@ widget "omarcharium" {
     lagoon: {bg: #02121c, water: #1d788f, caustic: #5de6e2, sand: #b48d56, rock: #2d524e, kelp: #2aa775, coral: #ff677e, dim: #1f4f5c, text: #a1f1eb},
     midnight: {bg: #010612, water: #18366f, caustic: #5f6de8, sand: #5b5174, rock: #272f52, kelp: #1d7777, coral: #b550cd, dim: #1f335e, text: #93baff},
     coral: {bg: #150814, water: #8a315d, caustic: #ff956f, sand: #dc975c, rock: #5b3144, kelp: #67ab71, coral: #ff525f, dim: #5f2d4c, text: #ffd8af},
-    phosphor: {bg: #000b08, water: #146942, caustic: #63ffa9, sand: #51955a, rock: #1e432f, kelp: #31c05b, coral: #99ff7b, dim: #164d30, text: #9bffbd}
+    phosphor: {bg: #000b08, water: #146942, caustic: #63ffa9, sand: #51955a, rock: #1e432f, kelp: #31c05b, coral: #99ff7b, dim: #164d30, text: #9bffbd},
+    abyss: {bg: #000308, water: #081e30, caustic: #40ffe2, sand: #2c3042, rock: #141b28, kelp: #24d6b0, coral: #ff48d2, dim: #0c1e2e, text: #7ef0ff},
+    sunset: {bg: #1a0b06, water: #9c5226, caustic: #ffcc60, sand: #ecb25c, rock: #683a28, kelp: #b89c3e, coral: #ff6c48, dim: #703a24, text: #ffe4a4},
+    sepia: {bg: #140f09, water: #725c3e, caustic: #e4c696, sand: #bc9e70, rock: #544432, kelp: #8e8254, coral: #c67e5a, dim: #50402c, text: #eedcb8}
   }
   let env = get(envs, palName, envs.theme)
 
@@ -36,14 +39,14 @@ widget "omarcharium" {
   let keys = ["neon_tetra", "clownfish", "angelfish", "discus", "butterflyfish", "royal_tang", "betta", "puffer"]
   let speeds = [8.0, 4.8, 2.4, 2.9, 4.0, 5.6, 2.0, 2.2]
   let defaults = {neon_tetra: 10, clownfish: 4, angelfish: 3, discus: 3, butterflyfish: 2, royal_tang: 3, betta: 1, puffer: 2}
-  let fishColors = palName == "theme" ? [
+  let baseColors = palName == "theme" ? [
     [cyan, red, bright_cyan],
     [orange, foreground, mix(orange, background, 0.5)],
     [mix(yellow, foreground, 0.6), cyan, mix(yellow, background, 0.5)],
     [magenta, cyan, mix(magenta, background, 0.5)],
     [yellow, foreground, mix(foreground, background, 0.55)],
     [blue, yellow, mix(blue, background, 0.5)],
-    [bright_magenta, bright_cyan, mix(magenta, background, 0.4)],
+    [bright_blue, red, mix(blue, background, 0.4)],
     [green, yellow, mix(green, background, 0.5)]
   ] : [
     [#34dbff, #f54c7e, #9df5ff],
@@ -51,29 +54,50 @@ widget "omarcharium" {
     [#f2e5af, #61d0dc, #93765e],
     [#ff5cae, #50e0d3, #7e3482],
     [#ffe146, #fffaca, #2c434f],
-    [#4189ff, #ffe33e, #14378a],
-    [#bb5dff, #40e0ef, #6a2b94],
-    [#a4e865, #ffde5a, #3e683f]
+    [#2662f0, #ffd400, #163496],
+    [#6054ff, #e83068, #3a2896],
+    [#b0d660, #ffd240, #465c34]
   ]
+  // Dark markings and pale bellies, as aquarium.py's FISH_MARKING and FISH_BELLY.
+  let marking = palName == "theme" ? mix(foreground, background, 0.72) : #3e4468
+  let belly = palName == "theme" ? foreground : #ecf0e6
+  // Color roles by index: body, accent, shadow, shade, eye, marking, belly.
+  let fishColors = baseColors.map(c => [c[0], c[1], c[2], mix(c[0], c[2], 0.5), mix(c[0], #ffffff, 0.7), marking, belly])
 
   // Right-facing frames, straight from aquarium.py. Spaces are transparent.
   let raw = [
-    [["  __/=>", "<==_o_>"], ["  __/=>", "<~=_o_>"]],
-    [["   .---.  ", "<==|o|==)>", "   '---'  "], ["  .----.  ", "<~=|o|==)>", "  '----'  "]],
-    [["    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "], ["    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "]],
-    [["  .-===-. ", "<=| o  |)>", "  '-===-' "], ["  .-===-. ", "<~| o  |)>", "  '-===-' "]],
-    [["    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "], ["   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "]],
-    [["   __---. ", "<==  @  )>", "   '--__' "], ["   __---. ", "<~=  @  )>", "   '--__' "]],
-    [["     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "], ["    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "]],
-    [["  ^-^-^  ", "<= (o ) >", "  v-v-v  "], ["  ^-^-^  ", "<~ (o ) >", "  v-v-v  "]]
+    [["   _.------._ ", "><(======:: o>", "   `------'   "], [" \\ _.------._ ", " <(======:: o>", " / `------'   "]],
+    [["   ,-.--.--.  ", "><(  #  #  o)>", "   `-'--'--'  "], [" \\ ,-.--.--.  ", " <(  #  #  o)>", " / `-'--'--'  "]],
+    [["      /|      ", "    ,'/|`.    ", "><=(  ||  o>  ", "    `.\\|.'    ", "      \\|      "], ["      /|      ", " \\  ,'/|`.    ", " <=(  ||  o>  ", " /  `.\\|.'    ", "      \\|      "]],
+    [["    _.---._    ", "  .'=:=:=: `.  ", "><(=:=:=:=  o)>", "  `._=:=:=_.'  "], ["    _.---._    ", " \\.'=:=:=: `.  ", " <(=:=:=:=  o)>", " /`._=:=:=_.'  "]],
+    [["     _/\\_     ", "   ,'####`.   ", "><(#####|o => ", "   `.####,'   "], ["     _/\\_     ", " \\ ,'####`.   ", " <(#####|o => ", " / `.####,'   "]],
+    [["   __.----._   ", "><(  ~~~~   o)>", "   `--.____.'  "], [" \\ __.----._   ", " <(  ~~~~   o)>", " / `--.____.'  "]],
+    [["   ~~.  _.._   ", "<~~~~(:::::  o>", "   ~~'  \\\\ `'  ", "  ~~~~   \\\\    "], ["  ~~~.  _.._   ", "<~~~~(:::::  o>", "  ~~~'  \\\\ `'  ", "   ~~~~  \\\\    "]],
+    [["    .^.^.^.    ", "  .'  : :  o`. ", "><(  : : :   )>", "  `-v-v-v-v-'  "], ["    .^.^.^.    ", " \\.'  : :  o`. ", " <(  : : :   )>", " /`-v-v-v-v-'  "]]
   ]
+  // Per-cell color roles for species whose markings glyph classes can't
+  // express (aquarium.py's FISH_MASKS): b body, a accent, s shadow, h shade,
+  // e eye, k dark marking, w pale belly. [] means glyph classes decide.
+  let masks = [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [["   kbbbbbbbk   ", "aab  kkkk   ebb", "   bbbbbbbbbb  "], [" a kbbbbbbbk   ", " ab  kkkk   ebb", " a bbbbbbbbbb  "]],
+    [["   aab  bbbb   ", "aaaaabhhhhh  eb", "   aab  aa bb  ", "  aaaa   aa    "], ["  aaab  bbbb   ", "aaaaabhhhhh  eb", "  aaab  aa bb  ", "   aaaa  aa    "]],
+    [["    bbbbbbb    ", "  bb  s s  ebb ", "aab  s s s   bb", "  wwwwwwwwwww  "], ["    bbbbbbb    ", " abb  s s  ebb ", " ab  s s s   bb", " awwwwwwwwwww  "]]
+  ]
+  let roleIndex = {b: 0, a: 1, s: 2, h: 3, e: 4, k: 5, w: 6}
   let spriteW = raw.map(fr => max(fr[0].map(l => len(l))))
   let spriteH = raw.map(fr => len(fr[0]))
-  // Each frame as cells [column, row, glyph, color index]: accent for
-  // eyes and bands, shadow for outlines, body for the rest.
-  let right = raw.map(fr => fr.map(lines => flatten(lines.map((l, r) => range(len(l)).map(c => [c, r, sub(l, c, c + 1)])))
+  // Each frame as cells [column, row, glyph, color index], colored like
+  // aquarium.py's _draw_fish: a mask when the species has one, otherwise
+  // accent for "#=|", eye for "o@", shade for ":;", shadow for outlines.
+  let right = raw.map((fr, s) => fr.map((lines, fi) => flatten(lines.map((l, r) => range(len(l)).map(c => [c, r, sub(l, c, c + 1)])))
     .filter(v => v[2] != " ")
-    .map(v => [v[0], v[1], v[2], contains("oO@#=|", v[2]) ? 1 : contains("_.'~-", v[2]) ? 2 : 0])))
+    .map(v => [v[0], v[1], v[2], len(masks[s]) > 0 ? get(roleIndex, sub(masks[s][fi][v[1]], v[0], v[0] + 1), 0)
+      : contains("#=|", v[2]) ? 1 : contains("o@", v[2]) ? 4 : contains(":;", v[2]) ? 3 : contains("_.,'`~-", v[2]) ? 2 : 0])))
   // Left-facing: flipped columns, and glyphs swapped for their mirror image.
   let mirror = [["<", ">"], [">", "<"], ["/", "\\"], ["\\", "/"], ["(", ")"], [")", "("], ["{", "}"], ["}", "{"], ["[", "]"], ["]", "["]]
   let left = right.map((fr, s) => fr.map(cs => cs.map(v => [spriteW[s] - 1 - v[0], v[1], (find(mirror, m => m[0] == v[2]) ?? [v[2], v[2]])[1], v[3]])))
@@ -139,19 +163,45 @@ widget "omarcharium" {
             }
             text("Y", (ax + 0.5) * cw, (floorY + 1.5) * ch, size: fs, align: center, color: env.kelp)
           }
-          // Branching coral in the middle, a smaller one to the left, rocks
+          // Branching coral in the middle and a smaller one to the left
           let reefs = [
             [floor(W / 2 + sin(W) * W * 0.04) - 5, floorY - 2, ["  \\ \\|/ /  ", "---\\ | /---", "    \\|/    ", "     Y     "], env.coral],
-            [max(8, floor(W / 4)) - 2, floorY - 1, [" \\|/ ", "  Y  "], env.coral],
-            [2, floorY, ["[__]"], env.rock],
-            [floor(W / 3), floorY, ["(_/\\_)"], env.rock],
-            [W - 9, floorY, ["[___]"], env.rock]
+            [max(8, floor(W / 4)) - 2, floorY - 1, [" \\|/ ", "  Y  "], env.coral]
           ]
           for rf in reefs {
             for l, r in rf[2] {
               for c in range(len(l)) {
                 if sub(l, c, c + 1) != " " {
                   text(sub(l, c, c + 1), (rf[0] + c + 0.5) * cw, (rf[1] + r + 0.5) * ch, size: fs, align: center, color: rf[3])
+                }
+              }
+            }
+          }
+
+          // Scattered rocks, shells, starfish, coral clusters and seaweed, after
+          // aquarium.py's seafloor layout: one per slot of nine columns, kept
+          // clear of the central coral. "s" cells sway as ( or ).
+          let shell = mix(env.sand, env.text, 0.55)
+          let star = mix(env.coral, env.caustic, 0.3)
+          let decor = [
+            [["[__]"], env.rock], [["[___]"], env.rock], [["(__)"], env.rock], [["(_/\\_)"], env.rock], [[".oO."], env.rock],
+            [[" _ ", "[_]_"], env.rock], [["  __ ", "_(__)_"], env.rock],
+            [["@"], shell], [["_@"], shell], [["(@)"], shell], [[",@,"], shell],
+            [["*"], star], [["-*-"], star], [[" . ", "-*-"], star],
+            [[" ,;, ", "(%&%)"], env.coral], [["o.o", "%Y%"], env.coral], [[" & ", "%%&"], env.coral],
+            [["s ", "ss", "ss"], env.kelp], [[" s ", "sss"], env.kelp], [["s s", "sss", "sss"], env.kelp]
+          ]
+          let coralX = floor(W / 2 + sin(W) * W * 0.04)
+          for d in range(max(1, floor((W - 2) / 9))) {
+            let dx = d * 9 + 1 + floor(abs(sin(d * 12.9898 + 3.1) * 43758.5453) % 1 * 3)
+            let pick = decor[floor(abs(sin(d * 78.233 + 1.7) * 24634.6345) % 1 * len(decor))]
+            if abs(dx + 2 - coralX) > 8 && dx + 6 < W {
+              for l, r in pick[0] {
+                for c in range(len(l)) {
+                  let g = sub(l, c, c + 1)
+                  if g != " " {
+                    text(g == "s" ? (sin(time * 0.9 + (dx + c) * 0.7 + r * 0.6) >= 0 ? "(" : ")") : g, (dx + c + 0.5) * cw, (floorY - len(pick[0]) + 1 + r + 0.5) * ch, size: fs, align: center, color: pick[1])
+                  }
                 }
               }
             }

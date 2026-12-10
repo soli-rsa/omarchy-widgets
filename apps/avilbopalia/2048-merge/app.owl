@@ -1,0 +1,223 @@
+app "2048 merge" {
+  meta { owl: 22; description: "2048: swipe to slide the tiles, merge equal ones, and keep going as long as the board has room"; version: "1.0.1"; license: "MIT"; category: "games" }
+
+  // A header of its own, drawn to the top edge, around the cutout.
+  title: ""
+  statusBar: false
+  edge: true
+
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1A1B26"/>
+    <rect x="40" y="40" width="76" height="76" rx="14" fill="#3B3F58"/>
+    <rect x="140" y="40" width="76" height="76" rx="14" fill="#F0C46C"/>
+    <rect x="40" y="140" width="76" height="76" rx="14" fill="#7AA2F7"/>
+    <rect x="140" y="140" width="76" height="76" rx="14" fill="#2E3450"/>
+  </svg>"""
+
+  // The restart arrow, as the header's square button draws it; currentColor takes the accent.
+  asset refresh = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTcuNjUgNi4zNUMxNi4yIDQuOSAxNC4yMSA0IDEyIDRjLTQuNDIgMC03Ljk5IDMuNTgtNy45OSA4czMuNTcgOCA3Ljk5IDhjMy43MyAwIDYuODQtMi41NSA3LjczLTZoLTIuMDhjLS44MiAyLjMzLTMuMDQgNC01LjY1IDQtMy4zMSAwLTYtMi42OS02LTZzMi42OS02IDYtNmMxLjY2IDAgMy4xNC42OSA0LjIyIDEuNzhMMTMgMTFoN1Y0bC0yLjM1IDIuMzV6Ii8+PC9zdmc+"
+
+  // The board is 16 numbers, 0 for an empty cell, row by row.
+  state board = first([shuffle(range(16))].map(s => set(set(range(16).map(i => 0), s[0], 2), s[1], 4)))
+  state score = 0
+  state best = 0 persist
+  // counting up to a new deal, so a new game starts on a fresh board
+  state newGame = 0
+  state won = false
+  state over = false
+  // a 2048 tile is a win once; this lets play go on after it
+  state keepGoing = false
+  // where a swipe began and where the finger last was
+  state swipeFrom = null
+  state swipeTo = null
+  // the tiles of the last move, each sliding from where it was to where it went
+  state slides = []
+  // the move's clock: 0 to 1 slides the tiles, 1 to 2 pops in the new one, 2 is still
+  state anim = 2
+  // the cell the new tile appeared in, so it can pop in, -1 for none
+  state spawnAt = -1
+
+  let zeros = range(16).map(i => 0)
+  // the board is as wide as the screen less this column's side padding
+  let boardSize = (screenWidth ?? 360) - 32
+  // Each direction as the four lines its tiles slide along: the first entry is the
+  // cell at the edge they pile up against, so one slide works for all four.
+  let LEFT = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15]]
+  let RIGHT = [[3, 2, 1, 0], [7, 6, 5, 4], [11, 10, 9, 8], [15, 14, 13, 12]]
+  let UP = [[0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15]]
+  let DOWN = [[12, 8, 4, 0], [13, 9, 5, 1], [14, 10, 6, 2], [15, 11, 7, 3]]
+  // 60 while a move plays, none while the board is still
+  fps: anim < 2 ? 60 : 0
+
+  on newGame {
+    if newGame > 0 {
+      board = first([shuffle(range(16))].map(s => set(set(zeros, s[0], 2), s[1], 4)))
+      score = 0
+      won = false
+      over = false
+      keepGoing = false
+      slides = []
+      anim = 2
+      spawnAt = -1
+    }
+  }
+
+  // Move the slide on by time, not by frames, so it keeps its speed at any frame rate.
+  every frame {
+    if anim < 2 { anim = min(2, anim + dt / 0.12) }
+  }
+
+  Column {
+    gap: 10
+    padding: [16, (screenTop ?? 0) + 10, 16, 12]
+
+    Row {
+      gap: 8
+      align: center
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: "2048"; style: huge; color: accent }
+        Text { text: "swipe to merge"; style: small; color: muted }
+      }
+      Column {
+        gap: 0
+        align: center
+        padding: [12, 6]
+        background: alpha(foreground, 0.06)
+        radius: 8 * corners
+        Text { text: "score"; style: label; color: muted }
+        Text { text: fmtNum(score); style: title }
+      }
+      Column {
+        gap: 0
+        align: center
+        padding: [12, 6]
+        background: alpha(foreground, 0.06)
+        radius: 8 * corners
+        Text { text: "best"; style: label; color: muted }
+        Text { text: fmtNum(best); style: title; color: accent }
+      }
+      Box {
+        size: 44
+        radius: 8 * corners
+        background: alpha(foreground, 0.06)
+        align: center
+        onTap: newGame = newGame + 1
+        Image { src: refresh; size: 22; tint: accent; label: "new game" }
+      }
+    }
+
+    Column {
+      weight: 1
+      justify: center
+
+      Box {
+        fill: width
+        height: boardSize
+
+        Canvas {
+          fill: true
+          let side = min(width, height)
+          let pad = max(6, side * 0.02)
+          let cell = (side - pad * 5) / 4
+          let ox = (width - (cell * 4 + pad * 3)) / 2
+          let oy = (height - (cell * 4 + pad * 3)) / 2
+
+          // The empty slots.
+          for i in range(16) {
+            rect(ox + (i % 4) * (cell + pad), oy + floor(i / 4) * (cell + pad), cell, cell, radius: 10 * corners, fill: alpha(foreground, 0.05))
+          }
+
+          // A move slides every tile to its new cell, then the new tile pops in.
+          let slideT = clamp(anim, 0, 1)
+          let eased = 1 - pow(1 - slideT, 3)
+          let popT = clamp(anim - 1, 0, 1)
+          let shown = anim < 1
+            ? slides.map(t => {x: lerp(t.from % 4, t.to % 4, eased), y: lerp(floor(t.from / 4), floor(t.to / 4), eased), v: t.value, s: 1})
+            : range(16).map(i => {x: i % 4, y: floor(i / 4), v: board[i] ?? 0, s: i == spawnAt ? 0.2 + 0.8 * (1 - pow(1 - popT, 3)) : 1}).filter(t => t.v > 0)
+
+          // The tiles: warmer and brighter the higher they get.
+          for t in shown {
+            let v = t.v
+            let sz = cell * t.s
+            let tx = ox + t.x * (cell + pad) + (cell - sz) / 2
+            let ty = oy + t.y * (cell + pad) + (cell - sz) / 2
+            let tint = v == 2 ? alpha(foreground, 0.10) : (v == 4 ? alpha(foreground, 0.17) : (v == 8 ? alpha(foreground, 0.26) : (v == 16 ? alpha(foreground, 0.37) : (v == 32 ? alpha(foreground, 0.48) : (v == 64 ? alpha(foreground, 0.6) : (v == 128 ? alpha(foreground, 0.72) : (v == 256 ? alpha(foreground, 0.84) : (v == 512 ? alpha(foreground, 0.92) : (v == 1024 ? foreground : accent)))))))))
+            let ink = v < 128 ? foreground : background
+            rect(tx, ty, sz, sz, radius: 10 * corners, fill: tint)
+            // a 2048 tile wears a ring, so it stands out even where the theme's accent is gray
+            if v >= 2048 { rect(tx, ty, sz, sz, radius: 10 * corners, stroke: foreground, width: 3) }
+            text("${v}", tx + sz / 2, ty + sz / 2 + sz * 0.02, size: sz * (v < 100 ? 0.4 : (v < 1000 ? 0.32 : (v < 10000 ? 0.26 : 0.2))), color: ink, align: center, bold: true)
+          }
+
+          // A swipe: where the finger went down, and the direction it ended in.
+          onTouch: {
+            if len(touches) > 0 {
+              let t = first(touches)
+              if swipeFrom == null { swipeFrom = [t.startX, t.startY] }
+              swipeTo = [t.x, t.y]
+            } else {
+              let a = swipeFrom
+              let b = swipeTo
+              if a != null && b != null {
+                let dxSwipe = b[0] - a[0]
+                let dySwipe = b[1] - a[1]
+                if max(abs(dxSwipe), abs(dySwipe)) > 20 {
+                  let d = abs(dxSwipe) > abs(dySwipe) ? (dxSwipe > 0 ? "right" : "left") : (dySwipe > 0 ? "down" : "up")
+                  let g = d == "left" ? LEFT : (d == "right" ? RIGHT : (d == "up" ? UP : DOWN))
+                  // Slide each line towards its edge, merging equal neighbours once, and
+                  // remember where every tile came from so it can slide there.
+                  let parts = g.map(line => {line: line, r: reduce(line.map(j => {i: j, v: board[j]}).filter(t => t.v != 0), (acc, t) => (len(acc.vals) > 0 && acc.vals[len(acc.vals) - 1] == t.v && !acc.merged[len(acc.merged) - 1]) ? {vals: set(acc.vals, len(acc.vals) - 1, t.v * 2), merged: set(acc.merged, len(acc.merged) - 1, true), gained: acc.gained + t.v * 2, moves: acc.moves + [{from: t.i, to: line[len(acc.vals) - 1], value: t.v}]} : {vals: acc.vals + [t.v], merged: acc.merged + [false], gained: acc.gained, moves: acc.moves + [{from: t.i, to: line[len(acc.vals)], value: t.v}]}, {vals: [], merged: [], gained: 0, moves: []})})
+                  let cells = flatten(parts.map(p => range(4).map(k => {i: p.line[k], v: (p.r.vals + zeros)[k]})))
+                  let nb = range(16).map(j => (first(cells.filter(c => c.i == j)) ?? {v: 0}).v)
+                  if any(range(16), j => nb[j] != board[j]) {
+                    // start the slide before the board changes under it
+                    slides = flatten(parts.map(p => p.r.moves))
+                    anim = 0
+                    spawnAt = -1
+                    board = nb
+                    score = score + sum(parts, p => p.r.gained)
+                    best = max(best, score)
+                    let free = range(16).filter(j => board[j] == 0)
+                    if len(free) > 0 {
+                      let spot = free[random(len(free))]
+                      spawnAt = spot
+                      board = set(board, spot, random(10) < 9 ? 2 : 4)
+                    }
+                    if !keepGoing && any(range(16), j => board[j] >= 2048) { won = true }
+                    if !any(range(16), j => board[j] == 0 || (j % 4 < 3 && board[j] == board[j + 1]) || (j < 12 && board[j] == board[j + 4])) { over = true }
+                  }
+                }
+              }
+              swipeFrom = null
+              swipeTo = null
+            }
+          }
+        }
+
+        if anim >= 1 && (over || (won && !keepGoing)) {
+          Column {
+            width: boardSize
+            height: boardSize
+            align: center
+            justify: center
+            gap: 12
+            padding: 20
+            background: alpha(background, 0.94)
+            radius: 12 * corners
+            Text { text: over ? "no moves left" : "2048!"; style: huge; color: over ? red : accent; align: center }
+            Text { text: "score ${fmtNum(score)} · best ${fmtNum(best)}"; style: small; color: muted; align: center }
+            Row {
+              gap: 10
+              if !over {
+                Button { text: "keep going"; onTap: keepGoing = true }
+              }
+              Button { text: over ? "try again" : "new game"; onTap: newGame = newGame + 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,281 @@
+widget "music remote" {
+  size: 2x2
+  minSize: 2x2
+  padding: 0
+
+  meta { description: "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."; version: "1.0.1"; license: "MIT"; category: "media"; owl: 23 }
+
+  strings {
+    en { app: "Music"; open: "open"; access: "allow access"; missing: "not installed" }
+    ru { app: "Музыка"; open: "открыть"; access: "дать доступ"; missing: "не установлена" }
+  }
+
+  source m = android.media
+  source apps = android.apps
+
+  state sc = null
+  state lastTitle = "" persist
+  state lastArtist = "" persist
+
+  let ymusic = "ru.yandex.music"
+  let ymApp = find(apps ?? [], a => a.package == ymusic)
+  let ymKey = ymApp != null ? ymApp.key : null
+  // Only once the app list has loaded, so the tile doesn't flash "not installed"
+  let ymMissing = apps != null && ymApp == null
+
+  // Notification access isn't granted yet: media() opens that setting
+  let noAccess = m != null && m.available == false
+
+  // The app's "continue listening" shortcut, found by its Russian or English name
+  let sContinue = find(sc ?? [], s => contains(lower(s.name), "продолж") || contains(lower(s.name), "continue") || contains(lower(s.name), "resume"))
+
+  let isYm = m != null && m.package == ymusic
+  let ymPlaying = isYm && m.playing == true
+  let ymTrack = isYm && m.title != null ? m.title : null
+
+  let hasArt = isYm && m.art != null
+  let lineCol = alpha(foreground, 0.14)
+  // Yandex Music's own like button from its notification (like / undo like)
+  let likeAct = isYm ? find(m.actions ?? [], a => a.id == "actionLike" || a.id == "actionUndoLike") : null
+  let canLike = likeAct != null
+  let liked = canLike && likeAct.id == "actionUndoLike"
+  let wide = tileWidth != null && tileHeight != null && tileWidth > tileHeight * 1.3
+
+  when ymKey != null && sc == null {
+    sc = shortcuts(ymKey)
+  }
+
+  on ymTrack first {
+    if value != null && value != "" {
+      lastTitle = value
+      lastArtist = m.artist ?? ""
+    }
+  }
+
+  component Glyph(kind, active = true, on = false, px = null) {
+    Canvas {
+      size: px ?? (kind == "toggle" ? 30 : 24)
+      let cx = width / 2
+      let cy = height / 2
+      let d = min(width, height)
+      let col = kind == "toggle" ? (active ? accent : alpha(accent, 0.45)) : (active ? foreground : alpha(foreground, 0.45))
+      if kind == "heart" {
+        // parametric heart: x = 16 sin^3 t, y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t
+        // (not centred by its box: sits ~2.5 units low, so the wide top reads as centred)
+        let s = d * 0.026
+        let pts = map(range(48), i => [cx + s * 16 * sin(i * pi / 24) * sin(i * pi / 24) * sin(i * pi / 24), cy - s * (13 * cos(i * pi / 24) - 5 * cos(i * pi / 12) - 2 * cos(i * pi / 8) - cos(i * pi / 6))])
+        if on {
+          path(pts, closed: true, fill: col)
+        } else {
+          path(pts, closed: true, stroke: col, width: 2)
+        }
+      } else if kind == "toggle" {
+        if ymPlaying {
+          rect(cx - d * 0.28, cy - d * 0.34, d * 0.2, d * 0.68, radius: d * 0.06, fill: col)
+          rect(cx + d * 0.08, cy - d * 0.34, d * 0.2, d * 0.68, radius: d * 0.06, fill: col)
+        } else {
+          path([[cx - d * 0.24, cy - d * 0.36], [cx + d * 0.36, cy], [cx - d * 0.24, cy + d * 0.36]], closed: true, fill: col)
+        }
+      } else {
+        let dir = kind == "next" ? 1 : -1
+        path([[cx - d * 0.32 * dir, cy - d * 0.32], [cx + d * 0.16 * dir, cy], [cx - d * 0.32 * dir, cy + d * 0.32]], closed: true, fill: col)
+        rect(dir > 0 ? cx + d * 0.17 : cx - d * 0.31, cy - d * 0.32, d * 0.14, d * 0.64, radius: d * 0.04, fill: col)
+      }
+    }
+  }
+
+  // Tap zones, shared by the 2x2 and the wide layouts
+  component PlayZone() {
+    // Play / pause, or start the app's "continue" shortcut
+    Box {
+      fill: true
+      align: center
+      onTap: {
+        if noAccess {
+          haptic("light")
+          media("open")
+        } else if !ymMissing {
+          haptic("light")
+          if ymPlaying {
+            media("pause")
+          } else if isYm {
+            media("play")
+          } else if sContinue != null {
+            open(sContinue.key)
+          } else {
+            if ymKey != null { sc = shortcuts(ymKey) }
+            androidApp(ymKey ?? ymusic)
+          }
+        }
+      }
+      Glyph { kind: "toggle"; active: !ymMissing }
+    }
+  }
+
+  component SkipZone(kind) {
+    // Previous / next: in the background, never opens the app
+    Box {
+      fill: true
+      align: center
+      onTap: {
+        if isYm {
+          haptic("light")
+          media(kind)
+        }
+      }
+      Glyph { kind: kind; active: isYm }
+    }
+  }
+
+  component TitleZone(lines = 3) {
+    // Track and artist: opens Yandex Music (or the notification access setting)
+    Column {
+      fill: true
+      justify: center
+      padding: [8, 6]
+      gap: 2
+      onTap: {
+        if noAccess || isYm {
+          haptic("light")
+          media("open")
+        } else if !ymMissing {
+          haptic("light")
+          androidApp(ymKey ?? ymusic)
+        }
+      }
+      Text {
+        text: isYm && m.title != null ? m.title : (lastTitle != "" ? lastTitle : str.app)
+        style: small
+        bold: true
+        color: foreground
+        maxLines: lines
+      }
+      Text {
+        text: noAccess ? str.access : (ymMissing ? str.missing : (isYm && m.title != null ? (m.artist ?? "") : (lastArtist != "" ? lastArtist : str.open)))
+        fontSize: 10
+        bold: noAccess
+        color: noAccess ? accent : (hasArt ? alpha(foreground, 0.78) : muted)
+        maxLines: 1
+      }
+    }
+  }
+
+  component LikeButton(big = false) {
+    // Presses the like button of Yandex Music's notification
+    Box {
+      size: big ? 52 : 44
+      radius: 99
+      align: center
+      background: transparent
+      border: big ? 0 : 1
+      borderColor: lineCol
+      onTap: {
+        if likeAct != null {
+          haptic(liked ? "light" : "medium")
+          media("action", likeAct.id)
+        }
+      }
+      Glyph { kind: "heart"; active: canLike; on: liked; px: big ? 30 : 24 }
+    }
+  }
+
+  Box {
+    fill: true
+    clip: true
+
+    // Background: the playing track's cover, lightly dimmed, or a soft accent glow
+    if hasArt {
+      Image {
+        src: m.art
+        fit: cover
+        fill: true
+      }
+      Box {
+        fill: true
+        background: alpha(background, 0.45)
+      }
+    } else {
+      Box {
+        fill: true
+        background: radial(0.25, 0.25, 0.95, [alpha(accent, 0.16), alpha(background, 0.96)])
+      }
+    }
+
+    if wide {
+      // 3+ columns wide: title over two thirds and like on the right; controls below
+      Column {
+        fill: true
+        gap: 0
+
+        Row {
+          fill: width
+          weight: 1
+          gap: 0
+          TitleZone { lines: 2; weight: 2; fill: height }
+          Spacer { width: 1; fill: height; background: lineCol }
+          Box {
+            weight: 1
+            fill: height
+            align: center
+            LikeButton { big: true }
+          }
+        }
+
+        Spacer { fill: width; height: 1; background: lineCol }
+
+        Row {
+          fill: width
+          weight: 1
+          gap: 0
+          SkipZone { kind: "previous"; weight: 1; fill: height }
+          Spacer { width: 1; fill: height; background: lineCol }
+          PlayZone { weight: 1; fill: height }
+          Spacer { width: 1; fill: height; background: lineCol }
+          SkipZone { kind: "next"; weight: 1; fill: height }
+        }
+      }
+    } else {
+      // 2x2: four equal zones, the like button where they meet.
+      // The cross is drawn here with a gap for the like circle (44 dp), so no lines run through it.
+      Canvas {
+        fill: true
+        let cx = width / 2
+        let cy = height / 2
+        let r = 22
+        line(cx, 0, cx, cy - r, stroke: lineCol)
+        line(cx, cy + r, cx, height, stroke: lineCol)
+        line(0, cy, cx - r, cy, stroke: lineCol)
+        line(cx + r, cy, width, cy, stroke: lineCol)
+      }
+      Column {
+        fill: true
+        gap: 0
+
+        Row {
+          fill: width
+          weight: 1
+          gap: 0
+          PlayZone { weight: 1; fill: height }
+          Spacer { width: 1; fill: height }
+          TitleZone { weight: 1; fill: height }
+        }
+
+        Spacer { fill: width; height: 1 }
+
+        Row {
+          fill: width
+          weight: 1
+          gap: 0
+          SkipZone { kind: "previous"; weight: 1; fill: height }
+          Spacer { width: 1; fill: height }
+          SkipZone { kind: "next"; weight: 1; fill: height }
+        }
+      }
+      Box {
+        fill: true
+        align: center
+        LikeButton { }
+      }
+    }
+  }
+}

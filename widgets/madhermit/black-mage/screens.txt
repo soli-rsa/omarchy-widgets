@@ -1,5 +1,13 @@
-# The tile, then the screen's omen, status and shop tabs.
-wait = 0
-screen = true; tab = "omen"
-tab = "status"
-tab = "shop"
+# The tile at its 6x4, a lived-in save, then the world map out the door (half walked, three dungeons
+# beaten and their shadows lifted, a battlefield on a road); a scene for each class: the mage's Fire at a goblin, the Archer
+# and a boss in the Wind Caves, the Druid with his beasts, the Knight's sword; then the cellar's
+# potions corner, the town crier calling out a letter, and the screen's Quest tab. D pins each scene,
+# its time (T) included, as the preview keys in the file describe (scripts/store-previews.sh).
+xp = 1400; gil = 1240; mp = 60; ethers = 3; phoenix = 1; herbs = 5; trophies = ["ruins","caves","keep","shrine","gold"]; owned = ["black","default","staff","archer","elven","quiver","aim","volley","falcon","druid","howl","knight","kn-iron","kn-mythril","kn-shield1","kn-bash","kn-whirl"]; D = {"T":100,"mode":"free","roll":0.1,"hour":13,"cat":"yarn","foe":{"at":97,"kind":"goblin","side":1,"u":0.7,"v":1.0,"hp":2,"until":130,"deadAt":-100,"hitAt":-100,"reward":10},"shot":{"at":99.6,"u":0.72,"v":0.95,"crit":false}}
+world = {"seed":4242,"seen":["home","village","lake","ruins","caves","meadow","keep","watchtower"],"at":"home","healed":["ruins","caves","keep"],"carried":["mage","archer","druid","knight"]}; mapOn = true; mapAt = -100; D = {"T":100}
+mapOn = false; cls = "archer"; job = "archer"; arrows = 60; D = {"T":100,"lv":13,"advU":0.865,"advV":0.45,"mode":"adventure","shot":{"at":99.62,"u":7.5,"v":0.3,"crit":false},"adv":{"on":true,"leaveAt":20,"fx":0,"fy":0,"wd":1,"at":22,"endAt":999999999,"hp":4,"maxHp":5,"gil":64,"kills":4,"opened":-100,"loot":0,"found":false,"fainted":false,"hurtAt":-100,"next":999,"trip":3,"dg":"caves","key":true,"bHp":9,"bMax":17,"bAt":90,"bNext":99.4,"bDeadAt":-100,"bHitAt":-100,"bReward":0,"mat":-100,"sAt":-100,"sRes":true}}
+cls = "druid"; job = "druid"; nirvana = 2; dtro = ["tower","rift"]; pack = [{"id":"wolf","el":"dark","slot":0,"hitAt":-100,"left":false,"at":90,"x0":1566,"y0":185,"x1":1566,"y1":185},{"id":"golem","el":"rock","slot":1,"hitAt":-100,"left":false,"at":90,"x0":1512,"y0":218,"x1":1512,"y1":218}]; D = {"T":100,"lv":17,"advU":0.865,"advV":0.45,"mode":"adventure","adv":{"on":true,"leaveAt":20,"fx":0,"fy":0,"wd":1,"at":22,"endAt":999999999,"hp":5,"maxHp":5,"gil":82,"kills":5,"opened":-100,"loot":0,"found":false,"fainted":false,"hurtAt":-100,"next":999,"trip":3,"dg":"shrine","key":true,"bHp":14,"bMax":24,"bAt":90,"bNext":999,"bDeadAt":-100,"bHitAt":-100,"bReward":0,"mat":-100,"sAt":-100,"sRes":true}}
+cls = "knight"; job = "knight"; pack = []; swing = {"at":99.85,"left":false,"ux":1,"uy":0}; D = {"T":100,"lv":17,"advU":0.9,"advV":0.35,"mode":"adventure","adv":{"on":true,"leaveAt":20,"fx":0,"fy":0,"wd":1,"at":22,"endAt":999999999,"hp":4.5,"maxHp":6,"gil":96,"kills":6,"opened":-100,"loot":0,"found":false,"fainted":false,"hurtAt":-100,"next":999,"trip":3,"dg":"keep","key":true,"bHp":11,"bMax":20,"bAt":90,"bNext":999,"bDeadAt":-100,"bHitAt":-100,"bReward":0,"mat":-100,"sAt":-100,"sRes":true}}
+cls = "mage"; job = "black"; swing = {"at":-100,"left":false,"ux":1,"uy":0}; D = {"T":100,"room":"cellar","grown":1}
+D = {"T":100,"mode":"free","roll":0.25,"hour":13,"cat":"rug","mail":true,"cry":"Lunch on Friday?"}
+screen = true; D = {}; tab = "quest"

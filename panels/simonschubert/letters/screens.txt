@@ -1,0 +1,3 @@
+# The letters, then the apps under C (scripts/store-previews.sh).
+wait = 0
+letter = "C"

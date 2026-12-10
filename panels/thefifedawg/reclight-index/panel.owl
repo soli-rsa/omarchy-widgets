@@ -1,0 +1,233 @@
+panel "reclight index" {
+  // Swipe up for an index card: every app is a numbered track under a black letter block, with a rail of letters on
+  // the right that jumps the list (tap a letter). Wide screens split the card into side A and side B. Type in the bar to
+  // search, as in the stock drawer; long-press a track for its actions.
+  // Only theme color names are used, so it follows whichever theme is active; it's drawn for reclight.
+  meta { description: "An app drawer as a tape index card: numbered tracks, letter blocks, a letter rail, search"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 22 }
+  keyboard: false
+  opacity: 1
+
+  source d = android.drawer
+  source ag = android.agents
+  state menu = ""
+  state cur = ""
+  state qs = ""
+  state jumpA = -1
+  state jumpB = -1
+  state pick = null
+
+  let wide = (screenWidth ?? 400) > 560
+  let raw = query != "" ? query : qs
+  let typed = trim(raw)
+  let abc = "#ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  let rf = clamp(((screenHeight ?? 600) - 170) / 27 * 0.62, 7, 11)
+  let searching = typed != ""
+  let apps = d.apps.filter(a => a.kind != "shortcut" && a.profile != "work").sortBy(a => lower(a.name))
+  let tagged = apps.map((a, i) => {a: a, no: i + 1, L: contains("ABCDEFGHIJKLMNOPQRSTUVWXYZ", upper(sub(a.name, 0, 1))) ? upper(sub(a.name, 0, 1)) : "#"})
+  let letters = sort(unique(tagged.map(t => t.L)))
+  let half = ceil(len(apps) / 2)
+  let groups = letters.map(L => tagged.filter(t => t.L == L)).map(g => {L: g[0].L, items: g, side: g[0].no > half ? 1 : 0})
+  let rows = flatten(groups.map(g => flatten([[{key: "h:" + g.L, head: g.L, n: len(g.items), side: g.side}], g.items.map(t => {key: t.a.key, a: t.a, no: t.no, side: g.side})])))
+  let rowsA = wide ? rows.filter(r => r.side == 0) : rows
+  let rowsB = rows.filter(r => r.side == 1)
+  let keysA = rowsA.map(r => r.key)
+  let keysB = rowsB.map(r => r.key)
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "down" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  on typed { pick = null }
+  enter: searching ? (chosen >= 0 ? "▸ open" : "⏎ ask") : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if !linux {
+        launcher("linux")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  component Rule(h) {
+    Box { fill: width; height: h; background: foreground }
+  }
+  component Tag(t, go) {
+    Row {
+      padding: [10, 5]
+      background: foreground
+      onTap: launcher(go)
+      Text { text: t; fontSize: 11; bold: true; color: background }
+    }
+  }
+  component Head(L, n) {
+    Column {
+      fill: width
+      gap: 0
+      padding: [0, 10, 0, 0]
+      Row {
+        fill: width
+        align: end
+        Box { size: 30; background: cur == L ? accent : foreground; align: center; Text { text: L; fontSize: 17; bold: true; color: background; align: center } }
+        Text { text: "${n}"; fontSize: 10; color: muted; align: end; weight: 1 }
+      }
+      Box { fill: width; height: 4; background: foreground }
+    }
+  }
+  component Track(a, no, picked) {
+    Row {
+      fill: width
+      height: 46
+      align: center
+      gap: 8
+      padding: [4, 0]
+      background: picked ? selection : transparent
+      border: picked ? 2 : 0
+      borderColor: accent
+      opacity: a.paused ? 0.4 : 1
+      onTap: { qs = ""; open(a.key) }
+      onLongPress: { haptic(); menu = a.key }
+      Text { text: pad(no, 2, "0"); fontSize: 11; bold: true; color: muted; width: 22 }
+      Box {
+        size: 28
+        align: center
+        if a.hasIcon {
+          Image { src: a.icon; size: 28; tint: d.monochrome ? foreground : null; label: a.label }
+        } else {
+          Text { text: a.initials; fontSize: 13; bold: true; color: accent }
+        }
+      }
+      Row {
+        weight: 1
+        align: center
+        gap: 6
+        Text { text: a.name; fontSize: 16; maxLines: 1 }
+        Box { weight: 1; height: 1; background: border }
+      }
+      Text { text: a.kind == "linux" ? "LNX" : a.kind == "owl" ? "OWL" : "APP"; fontSize: 10; bold: true; color: muted; width: 30; align: end }
+      Popup {
+        visible: menu == a.key
+        onDismiss: menu = ""
+        width: 200
+        gap: 0
+        for w in a.actions {
+          Text { text: w; fontSize: 15; fill: width; padding: [12, 12]; onTap: { menu = ""; appAction(w, a.key) } }
+        }
+      }
+    }
+  }
+  component Side(list, jump, which) {
+    Column {
+      lazy: true
+      weight: 1
+      gap: 0
+      scroll: jump
+      onTouch: { if which == 0 { jumpA = -1 } else { jumpB = -1 } }
+      for r in list key r.key {
+        if r.head != null {
+          Head { L: r.head; n: r.n }
+        } else {
+          Track { a: r.a; no: r.no; picked: false }
+        }
+      }
+    }
+  }
+
+  Column {
+    gap: 8
+    padding: [16, 12, 16, 8]
+    Row {
+      fill: width
+      align: center
+      gap: 8
+      Text { text: "INDEX"; fontSize: 34; bold: true; weight: 1 }
+      Tag { t: "STORE"; go: "store:apps" }
+      Tag { t: "SET"; go: "settings" }
+    }
+    Row {
+      fill: width
+      align: center
+      gap: 8
+      border: 2
+      borderColor: foreground
+      background: surface
+      Text { text: "FIND"; fontSize: 12; bold: true; color: background; background: foreground; padding: [10, 13]; align: center }
+      Input { text: raw; placeholder: "search_"; underline: false; fontSize: 16; clear: true; weight: 1; onChange: qs = value; onSubmit: { if chosen >= 0 { open(hits[chosen].key) } else if !linux { launcher("linux") } else if searching { ask(value) } } }
+      Text { text: "${len(apps)}"; fontSize: 11; color: muted; padding: [0, 0, 10, 0] }
+    }
+    Rule { h: 6 }
+    if searching {
+      Row {
+        fill: width
+        gap: 4
+        padding: [12, 10]
+        border: chosen == -1 ? 2 : 0
+        borderColor: accent
+        onTap: {
+          if !linux {
+            launcher("linux")
+          } else if agent == null {
+            launcher("agents")
+          } else {
+            ask(typed)
+          }
+        }
+        Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+        Text { text: !linux ? "ask an agent · install linux" : agent == null ? "ask an agent · install one" : "ask ${agent.bin}: ${typed}"; color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+      }
+      Column {
+        lazy: true
+        weight: 1
+        gap: 0
+        for a, i in hits key a.key { Track { a: a; no: i + 1; picked: i == chosen } }
+      }
+    } else {
+      Row {
+        weight: 1
+        fill: width
+        gap: 10
+        if wide {
+          Column {
+            weight: 1
+            gap: 4
+            Text { text: "SIDE A"; fontSize: 11; bold: true }
+            Side { list: rowsA; jump: jumpA; which: 0 }
+          }
+          Box { width: 4; fill: height; background: foreground }
+          Column {
+            weight: 1
+            gap: 4
+            Text { text: "SIDE B"; fontSize: 11; bold: true }
+            Side { list: rowsB; jump: jumpB; which: 1 }
+          }
+        } else {
+          Side { list: rowsA; jump: jumpA; which: 0 }
+        }
+        Box { width: 2; fill: height; background: foreground }
+        Column {
+          width: 24
+          fill: height
+          gap: 0
+          for i in range(27) {
+            let L = sub(abc, i, i + 1)
+            Box {
+              weight: 1
+              fill: width
+              align: center
+              background: cur == L ? accent : transparent
+              onTap: { cur = L; jumpA = indexOf(keysA, "h:" + L); jumpB = indexOf(keysB, "h:" + L) }
+              Text { text: L; fontSize: rf; bold: true; color: cur == L ? background : contains(letters, L) ? foreground : muted; align: center }
+            }
+          }
+        }
+      }
+    }
+  }
+}

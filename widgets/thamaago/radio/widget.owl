@@ -1,0 +1,2448 @@
+widget "radio" {
+  size: 6x2
+  minSize: 3x2
+  padding: 12
+  meta {
+    owl: 24
+    description: "Standalone world radio studio with 40,000+ stations by country & genre, FM tuner dial, live ICY tracks, custom presets, and fade-in Radio Alarm"
+    version: "1.3"
+    license: "MIT"
+    category: "media"
+  }
+  requires { pacman: ["mpv", "python"] }
+  fps: isLivePlaying ? (modes.saver ? 10 : 20) : 1
+
+  strings {
+    en {
+      title: "World Radio"
+      live: "ON AIR"
+      paused: "PAUSED"
+      idle: "STANDBY"
+      rec: "REC"
+      tapToOpen: "Stations & alarm"
+      noTrack: "Live radio broadcast"
+      snooze: "Snooze +10m"
+      dismiss: "Dismiss"
+      alarmOff: "Alarm"
+      alarmOn: "ALARM ON"
+      alarmOffLabel: "ALARM OFF"
+      alarmRingTitle: "Radio Alarm"
+      tabExplore: "Explore"
+      tabCountries: "Countries"
+      tabSaved: "Saved"
+      tabAlarm: "Alarm"
+      searchPlaceholder: "Search 40,000+ stations…"
+      countryFilterPlaceholder: "Filter 230+ countries…"
+      stationFilterPlaceholder: "Filter stations in this country…"
+      searchBtn: "Search"
+      clearBtn: "Clear"
+      loading: "Loading stations…"
+      loadingCountries: "Loading world directory…"
+      loadErr: "Could not reach station directory"
+      retryMirror: "Retry / Switch mirror"
+      noResults: "No matching stations found"
+      searchResults: "SEARCH RESULTS"
+      presetsTitle: "FAVORITES & RECENTS"
+      addCustom: "+ Custom URL"
+      cancel: "Cancel"
+      stationNamePlaceholder: "Station name"
+      streamUrlPlaceholder: "Stream URL (https://…)"
+      savePlay: "Save & Play"
+      allCountries: "← All"
+      countriesSummary: (c, s) => "${c} countries · ${s} stations"
+      stationsCount: n => "${n} stations"
+      genreTrending: "Trending"
+      genreTop: "Top Voted"
+      hourLabel: "Hour"
+      minLabel: "Min"
+      repeatTitle: "SCHEDULE"
+      repeatDaily: "Every day"
+      repeatOnce: "Once"
+      fadeTitle: "SMOOTH FADE-IN CURVE"
+      fadeInstant: "0s"
+      fadeInstantLbl: "Instant start"
+      fadeRampLbl: s => "${s}s smooth ramp"
+      wakeVolTitle: "WAKE-UP VOLUME"
+      radioVolLabel: "Radio"
+      phoneVolLabel: "Phone"
+      wakeStationTitle: "WAKE-UP STATION"
+      useNowPlaying: "Use now playing"
+      testFade: "Test fade-in"
+      ringingBanner: "Radio Alarm ringing"
+      ringsIn: s => "Rings in ${s}"
+    }
+    id {
+      title: "Radio Dunia"
+      live: "LIVE"
+      paused: "JEDA"
+      idle: "SIAGA"
+      rec: "REKAM"
+      tapToOpen: "Stasiun & alarm"
+      noTrack: "Siaran radio langsung"
+      snooze: "Tunda +10m"
+      dismiss: "Matikan"
+      alarmOff: "Alarm"
+      alarmOn: "ALARM AKTIF"
+      alarmOffLabel: "ALARM MATI"
+      alarmRingTitle: "Alarm Radio"
+      tabExplore: "Jelajah"
+      tabCountries: "Negara"
+      tabSaved: "Tersimpan"
+      tabAlarm: "Alarm"
+      searchPlaceholder: "Cari 40.000+ stasiun dunia…"
+      countryFilterPlaceholder: "Cari 230+ negara…"
+      stationFilterPlaceholder: "Filter stasiun di negara ini…"
+      searchBtn: "Cari"
+      clearBtn: "Hapus"
+      loading: "Memuat stasiun…"
+      loadingCountries: "Memuat direktori negara…"
+      loadErr: "Gagal terhubung ke direktori stasiun"
+      retryMirror: "Coba lagi / Ganti server"
+      noResults: "Tidak ada stasiun yang cocok"
+      searchResults: "HASIL PENCARIAN"
+      presetsTitle: "FAVORIT & RIWAYAT"
+      addCustom: "+ URL Kustom"
+      cancel: "Batal"
+      stationNamePlaceholder: "Nama stasiun"
+      streamUrlPlaceholder: "URL stream (https://…)"
+      savePlay: "Simpan & Putar"
+      allCountries: "← Semua"
+      countriesSummary: (c, s) => "${c} negara · ${s} stasiun"
+      stationsCount: n => "${n} stasiun"
+      genreTrending: "Populer"
+      genreTop: "Terfavorit"
+      hourLabel: "Jam"
+      minLabel: "Menit"
+      repeatTitle: "JADWAL"
+      repeatDaily: "Setiap hari"
+      repeatOnce: "Sekali"
+      fadeTitle: "KURVA FADE-IN HALUS"
+      fadeInstant: "0s"
+      fadeInstantLbl: "Mulai langsung"
+      fadeRampLbl: s => "Naik halus ${s}d"
+      wakeVolTitle: "VOLUME BANGUN"
+      radioVolLabel: "Radio"
+      phoneVolLabel: "Ponsel"
+      wakeStationTitle: "STASIUN BANGUN"
+      useNowPlaying: "Pakai yg diputar"
+      testFade: "Uji fade-in"
+      ringingBanner: "Alarm Radio berbunyi"
+      ringsIn: s => "Berbunyi dalam ${s}"
+    }
+  }
+
+  state optPlayingUrl = ""
+  state optPlayingName = ""
+  state optPaused = false
+  state optStartedAt = 0
+  state alarmFireOut = ""
+  state screenTab = "explore"
+  state genre = "trending"
+  state apiMirror = 0
+  state searchDraft = ""
+  state searchQuery = ""
+  state countryFilter = ""
+  state selectedCountryCode = ""
+  state selectedCountryName = ""
+  state stationFilter = ""
+  state showAddForm = false
+  state customName = ""
+  state customUrl = ""
+  state optVol = -1
+  state reqSeq = 0
+  state playReq = null
+  state stopReq = 0
+  state pauseReq = 0
+  state volReq = null
+  state sharedReq = null
+  state testAlarmReq = 0
+
+  source now = clock every 1s
+  source modes = android.modes
+  source shared = file("~/.cache/omalauncher-radio/shared.json") json
+
+  let countryAliases = {
+    jepang: "JP", japan: "JP",
+    indonesia: "ID", indo: "ID",
+    amerika: "US", usa: "US", "united states": "US",
+    inggris: "GB", uk: "GB", britain: "GB",
+    jerman: "DE", germany: "DE",
+    prancis: "FR", perancis: "FR", france: "FR",
+    belanda: "NL", netherlands: "NL",
+    spanyol: "ES", spain: "ES",
+    italia: "IT", italy: "IT",
+    korea: "KR", "korea selatan": "KR", "south korea": "KR",
+    cina: "CN", tiongkok: "CN", china: "CN",
+    singapura: "SG", singapore: "SG",
+    malaysia: "MY", thailand: "TH", vietnam: "VN",
+    filipina: "PH", philippines: "PH",
+    australia: "AU", kanada: "CA", canada: "CA",
+    brasil: "BR", brazil: "BR", meksiko: "MX", mexico: "MX",
+    rusia: "RU", russia: "RU", turki: "TR", turkey: "TR",
+    arab: "SA", "arab saudi": "SA", mesir: "EG", egypt: "EG",
+    india: "IN", swiss: "CH", switzerland: "CH",
+    swedia: "SE", sweden: "SE", norwegia: "NO", norway: "NO",
+    polandia: "PL", poland: "PL", yunani: "GR", greece: "GR",
+    "selandia baru": "NZ", "new zealand": "NZ"
+  }
+  let sq = trim(searchQuery)
+  let sqCountry = get(countryAliases, lower(sq), "")
+  let apiHeaders = {"User-Agent": "OmalauncherRadioWidget/1.3", Accept: "application/json"}
+
+  source exploreRes = http(
+    screenTab != "countries" && screenTab != "saved" && screenTab != "alarm" && sq == "" ? (
+      genre == "trending" ? (
+        apiMirror == 1 ? "https://de2.api.radio-browser.info/json/stations/topclick/60?hidebroken=true" : "https://de1.api.radio-browser.info/json/stations/topclick/60?hidebroken=true"
+      ) : genre == "topvote" ? (
+        apiMirror == 1 ? "https://de2.api.radio-browser.info/json/stations/topvote/60?hidebroken=true" : "https://de1.api.radio-browser.info/json/stations/topvote/60?hidebroken=true"
+      ) : (
+        apiMirror == 1 ? "https://de2.api.radio-browser.info/json/stations/bytag/${enc(genre)}?hidebroken=true&order=clickcount&reverse=true&limit=60" : "https://de1.api.radio-browser.info/json/stations/bytag/${enc(genre)}?hidebroken=true&order=clickcount&reverse=true&limit=60"
+      )
+    ) : null,
+    apiHeaders
+  ) every 30m timeout 15s json status
+
+  source countriesRes = http(
+    screenTab == "countries" ? (
+      apiMirror == 1 ? "https://de2.api.radio-browser.info/json/countries?order=stationcount&reverse=true&hidebroken=true" : "https://de1.api.radio-browser.info/json/countries?order=stationcount&reverse=true&hidebroken=true"
+    ) : null,
+    apiHeaders
+  ) every 1h timeout 15s json status
+
+  source countryStationsRes = http(
+    screenTab == "countries" && selectedCountryCode != "" ? (
+      apiMirror == 1 ? "https://de2.api.radio-browser.info/json/stations/bycountrycodeexact/${enc(selectedCountryCode)}?hidebroken=true&order=clickcount&reverse=true&limit=100" : "https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/${enc(selectedCountryCode)}?hidebroken=true&order=clickcount&reverse=true&limit=100"
+    ) : null,
+    apiHeaders
+  ) every 30m timeout 15s json status
+
+  source searchRes = http(
+    sq != "" ? (
+      sqCountry != "" ? (
+        apiMirror == 1 ? "https://de2.api.radio-browser.info/json/stations/bycountrycodeexact/${enc(sqCountry)}?hidebroken=true&order=clickcount&reverse=true&limit=100" : "https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/${enc(sqCountry)}?hidebroken=true&order=clickcount&reverse=true&limit=100"
+      ) : (
+        apiMirror == 1 ? "https://de2.api.radio-browser.info/json/stations/search?name=${enc(sq)}&limit=60&hidebroken=true&order=clickcount&reverse=true" : "https://de1.api.radio-browser.info/json/stations/search?name=${enc(sq)}&limit=60&hidebroken=true&order=clickcount&reverse=true"
+      )
+    ) : null,
+    apiHeaders
+  ) timeout 15s json status
+
+  // Fast mpv IPC telemetry (exits in <2ms when idle without spawning Python)
+  source player = cmd("""
+if [ ! -S /tmp/omalauncher-radio.sock ]; then
+  printf '{"alive":false}\n'
+  exit 0
+fi
+python3 - <<'PY'
+import json, os, socket, time
+SOCK = '/tmp/omalauncher-radio.sock'
+META = '/tmp/omalauncher-radio.meta.json'
+out = {'alive': False}
+try:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(0.8)
+    s.connect(SOCK)
+    f = s.makefile('rwb', buffering=0)
+    def get(prop, rid):
+        f.write((json.dumps({'command': ['get_property', prop], 'request_id': rid}) + '\n').encode())
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 0.45:
+            line = f.readline()
+            if not line:
+                return None
+            try:
+                msg = json.loads(line.decode('utf-8', 'ignore'))
+            except Exception:
+                continue
+            if msg.get('request_id') == rid:
+                return msg.get('data') if msg.get('error') == 'success' else None
+        return None
+    paused = bool(get('pause', 1))
+    title = get('media-title', 2) or ''
+    meta = get('metadata', 3) or {}
+    br = get('audio-bitrate', 4) or 0
+    codec = get('audio-codec-name', 5) or ''
+    rec = get('stream-record', 6) or ''
+    vol = get('volume', 7)
+    s.close()
+    saved = {}
+    if os.path.exists(META):
+        try:
+            saved = json.load(open(META, 'r', encoding='utf-8'))
+        except Exception:
+            saved = {}
+    icy_title = (meta.get('icy-title') or '').strip() if isinstance(meta, dict) else ''
+    icy_name = (meta.get('icy-name') or '').strip() if isinstance(meta, dict) else ''
+    track = icy_title or (title if title and not str(title).startswith('http') else '')
+    out = {
+        'alive': True,
+        'paused': paused,
+        'track': track,
+        'bitrate': int(round(br / 1000)) if br else int(saved.get('bitrate') or 0),
+        'codec': str(codec or saved.get('codec') or '').upper(),
+        'recording': bool(rec),
+        'volume': int(round(vol)) if vol is not None else None,
+        'url': saved.get('url', ''),
+        'name': saved.get('name', '') or icy_name,
+        'country': saved.get('country', ''),
+        'code': saved.get('code', '')
+    }
+except Exception:
+    try:
+        os.unlink(SOCK)
+    except Exception:
+        pass
+print(json.dumps(out))
+PY
+""") every 10s json status
+
+  // Derived state
+  let p = player != null && player.ok ? player.out : null
+  let pAlive = p != null && p.alive == true
+  let hasActive = pAlive || (optPlayingUrl != "" && now - optStartedAt < 5)
+  let isPaused = pAlive ? (p.paused == true) : optPaused
+  let isLivePlaying = hasActive && !isPaused
+  let isRecording = pAlive && p.recording == true
+  let activeUrl = pAlive && (p.url ?? "") != "" ? p.url : optPlayingUrl
+  let activeName = pAlive && (p.name ?? "") != "" ? p.name : (optPlayingName != "" ? optPlayingName : str.title)
+  let liveTrack = pAlive && (p.track ?? "") != "" ? p.track : ""
+  let liveBitrate = pAlive ? (p.bitrate ?? 0) : 0
+  let liveCodec = pAlive ? (p.codec ?? "") : ""
+  let liveCountry = pAlive ? (p.country ?? "") : ""
+  let liveCode = pAlive ? upper(p.code ?? "") : ""
+
+  // Deterministic analog FM tuner frequency per station (88.1 – 107.9 MHz)
+  let dialNorm = hasActive && activeUrl != "" ? hash(activeUrl) : 0.525
+  let dialMhz = fixed(88.1 + floor(dialNorm * 198) / 10, 1)
+
+  let sh = shared != null ? shared : {}
+  let shAl = sh.alarm != null ? sh.alarm : null
+  let alarmEnabled = shAl != null && shAl.enabled == true
+  let alarmHour = shAl != null && shAl.hour != null ? int(shAl.hour) : 6
+  let alarmMinute = shAl != null && shAl.minute != null ? int(shAl.minute) : 30
+  let alarmRepeat = shAl != null && shAl.repeat != null ? (shAl.repeat == true) : true
+  let alarmFadeSecs = shAl != null && shAl.fadeSecs != null ? int(shAl.fadeSecs) : 30
+  let alarmTargetVol = shAl != null && shAl.targetVol != null ? int(shAl.targetVol) : 90
+  let alarmPhoneVol = shAl != null && shAl.phoneVol != null ? int(shAl.phoneVol) : 65
+  let alarmNextAt = alarmEnabled && shAl.nextAt != null ? int(shAl.nextAt) : 0
+  let alarmLastFired = shAl != null && shAl.lastFired != null ? int(shAl.lastFired) : 0
+  let alarmStation = shAl != null && shAl.station != null ? shAl.station : {name: "Radio Paradise", url: "https://stream.radioparadise.com/aac-320", country: "United States", code: "US", codec: "AAC", bitrate: 320}
+  let alarmStationName = alarmStation.name ?? "Radio Paradise"
+  let alarmStationUrl = alarmStation.url ?? ""
+  let alarmRinging = hasActive && alarmLastFired > 0 && now - alarmLastFired < 600
+  let alarmTimeStr = "${pad(alarmHour, 2, "0")}:${pad(alarmMinute, 2, "0")}"
+  let alarmRemaining = alarmEnabled && alarmNextAt > now ? fmtDuration(alarmNextAt - now) : ""
+
+  let shFavs = sh.favorites ?? []
+  let shRecs = sh.recents ?? []
+  let activeIsFav = activeUrl != "" && any(shFavs, f => f.url == activeUrl)
+  let eqAf = sh.eqAf ?? ""
+  let radioVol = optVol >= 0 ? optVol : (pAlive && p.volume != null ? int(p.volume) : int(sh.radioVol ?? 100))
+  let starterPresets = [
+    {name: "Radio Paradise", url: "https://stream.radioparadise.com/aac-320", country: "United States", code: "US", codec: "AAC", bitrate: 320},
+    {name: "Classic Vinyl HD", url: "https://icecast.walmradio.com:8443/classic", country: "United States", code: "US", codec: "MP3", bitrate: 240},
+    {name: "Groove Salad", url: "https://ice2.somafm.com/groovesalad-128-aac", country: "United States", code: "US", codec: "AAC", bitrate: 128},
+    {name: "Drone Zone", url: "https://ice2.somafm.com/dronezone-128-aac", country: "United States", code: "US", codec: "AAC", bitrate: 128},
+    {name: "Reggae Chill", url: "https://maggie.torontocast.com:2020/stream/reggaechillcafe", country: "Canada", code: "CA", codec: "MP3", bitrate: 128}
+  ]
+  let userPresets = shFavs + shRecs.filter(r => !any(shFavs, f => f.url == r.url))
+  let presetPool = userPresets + starterPresets.filter(b => !any(userPresets, u => u.url == b.url))
+  let quickPresets = presetPool.take(5)
+
+  let genres = [
+    {id: "trending", label: str.genreTrending},
+    {id: "topvote", label: str.genreTop},
+    {id: "pop", label: "Pop"},
+    {id: "jazz", label: "Jazz"},
+    {id: "rock", label: "Rock"},
+    {id: "news", label: "News"},
+    {id: "lofi", label: "Lo-Fi"},
+    {id: "classical", label: "Classical"},
+    {id: "electronic", label: "Electronic"},
+    {id: "chill", label: "Chill"},
+    {id: "hiphop", label: "Hip-Hop"},
+    {id: "reggae", label: "Reggae"},
+    {id: "ambient", label: "Ambient"},
+    {id: "dance", label: "Dance"},
+    {id: "80s", label: "80s"},
+    {id: "blues", label: "Blues"},
+    {id: "indie", label: "Indie"},
+    {id: "country", label: "Country"},
+    {id: "metal", label: "Metal"},
+    {id: "talk", label: "Talk"}
+  ]
+
+  let quickCountries = [
+    {code: "ID", name: "Indonesia"},
+    {code: "JP", name: "Japan"},
+    {code: "US", name: "United States"},
+    {code: "GB", name: "United Kingdom"},
+    {code: "DE", name: "Germany"},
+    {code: "FR", name: "France"},
+    {code: "KR", name: "South Korea"},
+    {code: "SG", name: "Singapore"},
+    {code: "BR", name: "Brazil"},
+    {code: "AU", name: "Australia"}
+  ]
+
+  let exploreList = exploreRes != null && exploreRes.ok && exploreRes.out != null ? exploreRes.out.filter(s => ((s.url_resolved ?? "") != "" || (s.url ?? "") != "")) : []
+  let searchList = searchRes != null && searchRes.ok && searchRes.out != null ? searchRes.out.filter(s => ((s.url_resolved ?? "") != "" || (s.url ?? "") != "")) : []
+  let activeExploreList = sq != "" ? searchList : exploreList
+  let activeExploreRes = sq != "" ? searchRes : exploreRes
+
+  let allCountries = countriesRes != null && countriesRes.ok && countriesRes.out != null ? countriesRes.out.filter(c => (c.iso_3166_1 ?? "") != "" && int(c.stationcount ?? 0) > 0) : []
+  let totalWorldStations = sum(allCountries, c => int(c.stationcount ?? 0))
+  let cf = lower(trim(countryFilter))
+  let cfAlias = get(countryAliases, cf, "")
+  let filteredCountries = cf == "" ? allCountries : allCountries.filter(c => contains(lower(c.name ?? ""), cf) || contains(lower(c.iso_3166_1 ?? ""), cf) || (cfAlias != "" && upper(c.iso_3166_1 ?? "") == cfAlias))
+
+  let rawCountryStations = countryStationsRes != null && countryStationsRes.ok && countryStationsRes.out != null ? countryStationsRes.out.filter(s => ((s.url_resolved ?? "") != "" || (s.url ?? "") != "")) : []
+  let sf = lower(trim(stationFilter))
+  let filteredCountryStations = sf == "" ? rawCountryStations : rawCountryStations.filter(s => contains(lower(s.name ?? ""), sf) || contains(lower(s.tags ?? ""), sf) || contains(lower(s.state ?? ""), sf))
+
+  let tw = tileWidth ?? 260
+  let compact = tw < 235
+  let medium = !compact && tw < 320
+
+  // Auto mirror failover if DE1 is unreachable
+  on exploreRes {
+    if value != null && !value.ok && apiMirror == 0 { apiMirror = 1 }
+  }
+  on countriesRes {
+    if value != null && !value.ok && apiMirror == 0 { apiMirror = 1 }
+  }
+
+  // Sync optimistic playback state from live mpv IPC
+  on player first {
+    if value != null && value.ok && value.out != null {
+      if value.out.alive == true {
+        optPaused = value.out.paused == true
+        optPlayingUrl = value.out.url ?? ""
+        optPlayingName = value.out.name ?? ""
+        if value.out.volume != null { optVol = int(value.out.volume) }
+      } else if now - optStartedAt > 4 {
+        optPlayingUrl = ""
+        optPlayingName = ""
+        optPaused = false
+      }
+    }
+  }
+
+  // Centralized command runners (all static audited Python commands)
+  on playReq {
+    if value != null && (value.url ?? "") != "" {
+      run("python3 -c 'import json, os, signal, subprocess, sys\nurl, name, country, code, codec, br, vol, af = sys.argv[1:9]\nPID, SOCK, META, LOG = \"/tmp/omalauncher-radio.pid\", \"/tmp/omalauncher-radio.sock\", \"/tmp/omalauncher-radio.meta.json\", \"/tmp/omalauncher-radio.log\"\nPATH = os.path.expanduser(\"~/.cache/omalauncher-radio/shared.json\")\nif os.path.exists(PID):\n    try:\n        os.kill(int(open(PID).read().strip()), signal.SIGTERM)\n    except Exception:\n        pass\nfor fn in (PID, SOCK):\n    try:\n        os.unlink(fn)\n    except Exception:\n        pass\nst = {\"url\": url, \"name\": name, \"country\": country, \"code\": code, \"codec\": codec, \"bitrate\": int(float(br or 0))}\nwith open(META, \"w\", encoding=\"utf-8\") as mf:\n    json.dump(st, mf)\ntry:\n    os.makedirs(os.path.dirname(PATH), exist_ok=True)\n    data = json.load(open(PATH, \"r\", encoding=\"utf-8\")) if os.path.exists(PATH) else {}\n    recs = [r for r in (data.get(\"recents\") or []) if isinstance(r, dict) and r.get(\"url\") and r.get(\"url\") != url]\n    recs.insert(0, st)\n    data[\"recents\"] = recs[:25]\n    tmp = PATH + \".tmp\"\n    with open(tmp, \"w\", encoding=\"utf-8\") as f:\n        json.dump(data, f)\n    os.replace(tmp, PATH)\nexcept Exception:\n    pass\ncmd = [\"mpv\", \"--no-config\", \"--no-video\", \"--force-window=no\", \"--no-terminal\", \"--audio-display=no\", \"--input-ipc-server=\" + SOCK, \"--cache=yes\", \"--demuxer-max-bytes=32M\", \"--demuxer-readahead-secs=20\", \"--network-timeout=15\", \"--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5\", \"--ytdl=no\", \"--script-opts=ytdl_hook-ytdl_path=\", \"--msg-level=all=warn\", \"--volume=\" + str(int(float(vol or 100)))]\nif af:\n    cmd.append(\"--af=\" + af)\ncmd.extend([\"--\", url])\nlogf = open(LOG, \"wb\")\nproc = subprocess.Popen(cmd, stdout=logf, stderr=logf, stdin=subprocess.DEVNULL, start_new_session=True)\nwith open(PID, \"w\") as pf:\n    pf.write(str(proc.pid) + \"\\n\")\n' ${sh(value.url)} ${sh(value.name ?? "Radio")} ${sh(value.country ?? "")} ${sh(value.code ?? "")} ${sh(value.codec ?? "")} ${int(value.bitrate ?? 0)} ${int(radioVol)} ${sh(eqAf)}")
+    }
+  }
+
+  on stopReq {
+    if value > 0 {
+      run("""python3 -c '
+import json, os, signal, socket
+PID, SOCK, META = "/tmp/omalauncher-radio.pid", "/tmp/omalauncher-radio.sock", "/tmp/omalauncher-radio.meta.json"
+if os.path.exists(SOCK):
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.settimeout(0.4)
+        s.connect(SOCK)
+        s.sendall((json.dumps({"command": ["quit"]}) + "\n").encode())
+        s.close()
+    except Exception:
+        pass
+if os.path.exists(PID):
+    try:
+        os.kill(int(open(PID).read().strip()), signal.SIGTERM)
+    except Exception:
+        pass
+for fn in (PID, SOCK, META):
+    try:
+        os.unlink(fn)
+    except Exception:
+        pass
+'""")
+    }
+  }
+
+  on pauseReq {
+    if value > 0 {
+      run("""python3 -c '
+import json, socket
+try:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(0.8)
+    s.connect("/tmp/omalauncher-radio.sock")
+    s.sendall((json.dumps({"command": ["cycle", "pause"]}) + "\n").encode())
+    s.close()
+except Exception:
+    pass
+'""")
+    }
+  }
+
+  on volReq {
+    if value != null {
+      run("python3 -c 'import json, socket, sys\ntry:\n    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n    s.settimeout(0.8)\n    s.connect(\"/tmp/omalauncher-radio.sock\")\n    s.sendall((json.dumps({\"command\": [\"set_property\", \"volume\", int(sys.argv[1])]}) + \"\\n\").encode())\n    s.close()\nexcept Exception:\n    pass\n' ${int(value.vol ?? 100)}")
+    }
+  }
+
+  on sharedReq {
+    if value != null {
+      run("python3 -c 'import datetime, json, os, sys, time\nPATH = os.path.expanduser(\"~/.cache/omalauncher-radio/shared.json\")\nos.makedirs(os.path.dirname(PATH), exist_ok=True)\ndata = {}\nif os.path.exists(PATH):\n    try:\n        data = json.load(open(PATH, \"r\", encoding=\"utf-8\"))\n    except Exception:\n        data = {}\ndef default_alarm():\n    return {\"enabled\": False, \"hour\": 6, \"minute\": 30, \"repeat\": True, \"fadeSecs\": 30, \"targetVol\": 90, \"phoneVol\": 65, \"nextAt\": 0, \"lastFired\": 0, \"station\": {\"name\": \"Radio Paradise\", \"url\": \"https://stream.radioparadise.com/aac-320\", \"country\": \"United States\", \"code\": \"US\", \"codec\": \"AAC\", \"bitrate\": 320}}\ndef compute_next(hour, minute):\n    now_dt = datetime.datetime.now()\n    tgt = now_dt.replace(hour=hour, minute=minute, second=0, microsecond=0)\n    if tgt <= now_dt + datetime.timedelta(seconds=5):\n        tgt = tgt + datetime.timedelta(days=1)\n    return int(tgt.timestamp())\ndef get_al():\n    al = data.get(\"alarm\")\n    base = default_alarm()\n    if isinstance(al, dict):\n        base.update(al)\n    return base\naction = sys.argv[1]\nif action == \"alarm_toggle\":\n    al = get_al()\n    en = not bool(al.get(\"enabled\"))\n    al[\"enabled\"] = en\n    al[\"nextAt\"] = compute_next(int(al.get(\"hour\") or 6), int(al.get(\"minute\") or 30)) if en else 0\n    if not en:\n        al[\"lastFired\"] = 0\n    data[\"alarm\"] = al\nelif action == \"alarm_snooze\":\n    al = get_al()\n    al[\"enabled\"] = True\n    al[\"nextAt\"] = int(time.time()) + 600\n    al[\"lastFired\"] = 0\n    data[\"alarm\"] = al\nelif action == \"alarm_dismiss\":\n    al = get_al()\n    al[\"lastFired\"] = 0\n    data[\"alarm\"] = al\nelif action == \"alarm_set_time\":\n    al = get_al()\n    h, m = int(sys.argv[2]) % 24, int(sys.argv[3]) % 60\n    al[\"hour\"], al[\"minute\"], al[\"enabled\"], al[\"nextAt\"] = h, m, True, compute_next(h, m)\n    data[\"alarm\"] = al\nelif action == \"alarm_set_repeat\":\n    al = get_al()\n    al[\"repeat\"] = (sys.argv[2] == \"1\")\n    data[\"alarm\"] = al\nelif action == \"alarm_set_fade\":\n    al = get_al()\n    al[\"fadeSecs\"] = max(0, min(300, int(sys.argv[2])))\n    data[\"alarm\"] = al\nelif action == \"alarm_set_vols\":\n    al = get_al()\n    al[\"targetVol\"] = max(15, min(130, int(sys.argv[2])))\n    al[\"phoneVol\"] = max(10, min(100, int(sys.argv[3])))\n    data[\"alarm\"] = al\nelif action == \"alarm_set_station\":\n    al = get_al()\n    al[\"station\"] = {\"name\": sys.argv[2], \"url\": sys.argv[3], \"country\": sys.argv[4], \"code\": sys.argv[5], \"codec\": sys.argv[6], \"bitrate\": int(float(sys.argv[7] or 0))}\n    data[\"alarm\"] = al\nelif action == \"fav_toggle\":\n    st = {\"name\": sys.argv[2], \"url\": sys.argv[3], \"country\": sys.argv[4], \"code\": sys.argv[5], \"codec\": sys.argv[6], \"bitrate\": int(float(sys.argv[7] or 0))}\n    favs = [f for f in (data.get(\"favorites\") or []) if isinstance(f, dict) and f.get(\"url\")]\n    if any(f.get(\"url\") == st[\"url\"] for f in favs):\n        favs = [f for f in favs if f.get(\"url\") != st[\"url\"]]\n    else:\n        favs.insert(0, st)\n    data[\"favorites\"] = favs[:30]\nelif action == \"fav_add\":\n    st = {\"name\": sys.argv[2], \"url\": sys.argv[3], \"country\": sys.argv[4], \"code\": sys.argv[5], \"codec\": sys.argv[6], \"bitrate\": int(float(sys.argv[7] or 0))}\n    favs = [f for f in (data.get(\"favorites\") or []) if isinstance(f, dict) and f.get(\"url\") != st[\"url\"]]\n    favs.insert(0, st)\n    data[\"favorites\"] = favs[:30]\nelif action == \"set_vol\":\n    data[\"radioVol\"] = max(0, min(130, int(float(sys.argv[2]))))\ntmp = PATH + \".tmp\"\nwith open(tmp, \"w\", encoding=\"utf-8\") as f:\n    json.dump(data, f)\nos.replace(tmp, PATH)\n' ${sh(value.op ?? "")} ${sh(value.a ?? "")} ${sh(value.b ?? "")} ${sh(value.c ?? "")} ${sh(value.d ?? "")} ${sh(value.e ?? "")} ${int(value.n ?? 0)}")
+    }
+  }
+
+  // Trigger scheduled Radio Alarm reliably from home screen
+  at alarmNextAt {
+    if alarmEnabled && alarmNextAt > 0 {
+      alarmFireOut = run("""python3 -c '
+import datetime, fcntl, json, os, signal, subprocess, sys, time
+PATH = os.path.expanduser("~/.cache/omalauncher-radio/shared.json")
+LOCK, PID, SOCK, META, LOG = "/tmp/omalauncher-radio-alarm.lock", "/tmp/omalauncher-radio.pid", "/tmp/omalauncher-radio.sock", "/tmp/omalauncher-radio.meta.json", "/tmp/omalauncher-radio.log"
+os.makedirs(os.path.dirname(PATH), exist_ok=True)
+lf = open(LOCK, "w")
+fcntl.flock(lf, fcntl.LOCK_EX)
+try:
+    data = json.load(open(PATH, "r", encoding="utf-8")) if os.path.exists(PATH) else {}
+except Exception:
+    data = {}
+al = data.get("alarm") or {}
+now_ts = int(time.time())
+if not al.get("enabled") or not al.get("nextAt") or now_ts < int(al.get("nextAt") or 0) - 3:
+    sys.exit(0)
+if now_ts - int(al.get("lastFired") or 0) < 25:
+    sys.exit(0)
+st = al.get("station") or {}
+url = st.get("url") or "https://stream.radioparadise.com/aac-320"
+name = st.get("name") or "Radio Paradise"
+fade = max(0, int(al.get("fadeSecs") if al.get("fadeSecs") is not None else 30))
+tvol = max(15, min(130, int(al.get("targetVol") or 90)))
+af = data.get("eqAf") or ""
+al["lastFired"] = now_ts
+if al.get("repeat", True):
+    now_dt = datetime.datetime.now()
+    tgt = now_dt.replace(hour=int(al.get("hour") or 6), minute=int(al.get("minute") or 30), second=0, microsecond=0)
+    if tgt <= now_dt + datetime.timedelta(seconds=30):
+        tgt = tgt + datetime.timedelta(days=1)
+    al["nextAt"] = int(tgt.timestamp())
+else:
+    al["enabled"] = False
+    al["nextAt"] = 0
+data["alarm"] = al
+tmp = PATH + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(data, f)
+os.replace(tmp, PATH)
+if os.path.exists(PID):
+    try:
+        os.kill(int(open(PID).read().strip()), signal.SIGTERM)
+    except Exception:
+        pass
+for fn in (PID, SOCK):
+    try:
+        os.unlink(fn)
+    except Exception:
+        pass
+with open(META, "w", encoding="utf-8") as mf:
+    json.dump({"url": url, "name": name, "country": st.get("country") or "", "code": st.get("code") or "", "codec": st.get("codec") or "", "bitrate": int(st.get("bitrate") or 0)}, mf)
+start_vol = 15 if fade > 0 else tvol
+cmd = ["mpv", "--no-config", "--no-video", "--force-window=no", "--no-terminal", "--audio-display=no", "--input-ipc-server=" + SOCK, "--cache=yes", "--demuxer-max-bytes=32M", "--demuxer-readahead-secs=20", "--network-timeout=15", "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5", "--ytdl=no", "--script-opts=ytdl_hook-ytdl_path=", "--msg-level=all=warn", "--volume=" + str(start_vol)]
+if af:
+    cmd.append("--af=" + af)
+cmd.extend(["--", url])
+logf = open(LOG, "wb")
+proc = subprocess.Popen(cmd, stdout=logf, stderr=logf, stdin=subprocess.DEVNULL, start_new_session=True)
+with open(PID, "w") as pf:
+    pf.write(str(proc.pid) + "\n")
+if fade > 0 and tvol > start_vol:
+    fader = (
+        "import json, os, socket, sys, time\n"
+        "pid, start_v, end_v, dur = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])\n"
+        "SOCK, PID = \"/tmp/omalauncher-radio.sock\", \"/tmp/omalauncher-radio.pid\"\n"
+        "for _ in range(40):\n"
+        "    if os.path.exists(SOCK): break\n"
+        "    time.sleep(0.25)\n"
+        "steps = max(2, dur * 2)\n"
+        "for i in range(1, steps + 1):\n"
+        "    time.sleep(0.5)\n"
+        "    try:\n"
+        "        if int(open(PID).read().strip()) != pid: break\n"
+        "        v = int(round(start_v + (end_v - start_v) * (i / steps)))\n"
+        "        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n"
+        "        s.settimeout(0.5)\n"
+        "        s.connect(SOCK)\n"
+        "        s.sendall((json.dumps({\"command\": [\"set_property\", \"volume\", v]}) + \"\\n\").encode())\n"
+        "        s.close()\n"
+        "    except Exception:\n"
+        "        break\n"
+    )
+    subprocess.Popen(["python3", "-c", fader, str(proc.pid), str(start_vol), str(tvol), str(fade)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
+print("FIRED")
+'""")
+    }
+  }
+
+  on testAlarmReq {
+    if value > 0 {
+      alarmFireOut = run("""python3 -c '
+import json, os, signal, subprocess
+PATH = os.path.expanduser("~/.cache/omalauncher-radio/shared.json")
+PID, SOCK, META, LOG = "/tmp/omalauncher-radio.pid", "/tmp/omalauncher-radio.sock", "/tmp/omalauncher-radio.meta.json", "/tmp/omalauncher-radio.log"
+try:
+    data = json.load(open(PATH, "r", encoding="utf-8")) if os.path.exists(PATH) else {}
+except Exception:
+    data = {}
+al = data.get("alarm") or {}
+st = al.get("station") or {}
+url = st.get("url") or "https://stream.radioparadise.com/aac-320"
+name = st.get("name") or "Radio Paradise"
+fade = min(15, max(0, int(al.get("fadeSecs") if al.get("fadeSecs") is not None else 30)))
+tvol = max(15, min(130, int(al.get("targetVol") or 90)))
+af = data.get("eqAf") or ""
+if os.path.exists(PID):
+    try:
+        os.kill(int(open(PID).read().strip()), signal.SIGTERM)
+    except Exception:
+        pass
+for fn in (PID, SOCK):
+    try:
+        os.unlink(fn)
+    except Exception:
+        pass
+with open(META, "w", encoding="utf-8") as mf:
+    json.dump({"url": url, "name": name, "country": st.get("country") or "", "code": st.get("code") or "", "codec": st.get("codec") or "", "bitrate": int(st.get("bitrate") or 0)}, mf)
+start_vol = 15 if fade > 0 else tvol
+cmd = ["mpv", "--no-config", "--no-video", "--force-window=no", "--no-terminal", "--audio-display=no", "--input-ipc-server=" + SOCK, "--cache=yes", "--demuxer-max-bytes=32M", "--demuxer-readahead-secs=20", "--network-timeout=15", "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5", "--ytdl=no", "--script-opts=ytdl_hook-ytdl_path=", "--msg-level=all=warn", "--volume=" + str(start_vol)]
+if af:
+    cmd.append("--af=" + af)
+cmd.extend(["--", url])
+logf = open(LOG, "wb")
+proc = subprocess.Popen(cmd, stdout=logf, stderr=logf, stdin=subprocess.DEVNULL, start_new_session=True)
+with open(PID, "w") as pf:
+    pf.write(str(proc.pid) + "\n")
+if fade > 0 and tvol > start_vol:
+    fader = (
+        "import json, os, socket, sys, time\n"
+        "pid, start_v, end_v, dur = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])\n"
+        "SOCK, PID = \"/tmp/omalauncher-radio.sock\", \"/tmp/omalauncher-radio.pid\"\n"
+        "for _ in range(40):\n"
+        "    if os.path.exists(SOCK): break\n"
+        "    time.sleep(0.25)\n"
+        "steps = max(2, dur * 2)\n"
+        "for i in range(1, steps + 1):\n"
+        "    time.sleep(0.5)\n"
+        "    try:\n"
+        "        if int(open(PID).read().strip()) != pid: break\n"
+        "        v = int(round(start_v + (end_v - start_v) * (i / steps)))\n"
+        "        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n"
+        "        s.settimeout(0.5)\n"
+        "        s.connect(SOCK)\n"
+        "        s.sendall((json.dumps({\"command\": [\"set_property\", \"volume\", v]}) + \"\\n\").encode())\n"
+        "        s.close()\n"
+        "    except Exception:\n"
+        "        break\n"
+    )
+    subprocess.Popen(["python3", "-c", fader, str(proc.pid), str(start_vol), str(tvol), str(fade)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
+print("TESTED")
+'""")
+    }
+  }
+
+  on alarmFireOut {
+    if trim(value ?? "") == "FIRED" {
+      volume(alarmPhoneVol)
+      notify(str.alarmRingTitle, alarmStationName)
+      optStartedAt = now
+      optPaused = false
+    } else if trim(value ?? "") == "TESTED" {
+      optPlayingUrl = alarmStationUrl
+      optPlayingName = alarmStationName
+      optStartedAt = now
+      optPaused = false
+    }
+  }
+
+  // Tap anywhere on empty tile opens the built-in World Radio directory & Alarm screen
+  onTap: {
+    haptic("light")
+    screen()
+  }
+
+  component LiveDot(live, rec, s = 9) {
+    Canvas {
+      width: s
+      height: s
+      let cx = width / 2; let cy = height / 2
+      let c = rec ? red : live ? accent : muted
+      if live || rec {
+        let pulse = 0.55 + sin(time * 4.2) * 0.45
+        circle(cx, cy, s * 0.48, fill: alpha(c, 0.25 * pulse))
+        circle(cx, cy, s * 0.28, fill: c)
+      } else {
+        circle(cx, cy, s * 0.28, fill: muted)
+      }
+    }
+  }
+
+  component RadioEmblem(playing, paused, s = 44) {
+    Box {
+      size: s
+      radius: 10 * corners
+      clip: true
+      border: 1
+      borderColor: playing ? alpha(accent, 0.55) : alpha(foreground, 0.1)
+      onTap: {
+        haptic("light")
+        screen()
+      }
+      Canvas {
+        rect(0, 0, width, height, fill: linear(0, 0, width, height, [playing ? accent : alpha(accent, 0.2), playing ? mix(accent, magenta, 0.42) : alpha(foreground, 0.05)]))
+        let cx = width / 2; let cy = height / 2
+        if playing {
+          for i in range(5) {
+            let bh = 5 + (sin(time * (5.8 + i * 1.7) + i * 1.35) * 0.5 + 0.5) * (height * 0.52)
+            rect(width * 0.16 + i * (width * 0.145), height * 0.77 - bh, width * 0.09, bh, radius: 1.8, fill: background)
+          }
+        } else if paused {
+          rect(cx - 6.5, cy - 8, 4.5, 16, radius: 1.8, fill: foreground)
+          rect(cx + 2, cy - 8, 4.5, 16, radius: 1.8, fill: foreground)
+        } else {
+          circle(cx, cy + 4, 3.2, fill: accent)
+          arc(cx, cy + 4, 8.5, -55, 110, stroke: accent, width: 2.0, cap: round)
+          arc(cx, cy + 4, 14, -55, 110, stroke: alpha(accent, 0.55), width: 1.8, cap: round)
+          arc(cx, cy + 4, 19.5, -55, 110, stroke: alpha(accent, 0.24), width: 1.5, cap: round)
+        }
+      }
+    }
+  }
+
+  component StationRow(stName, stUrl, stCountry, stCode, stCodec, stBr, stTags = "") {
+    let isCur = hasActive && activeUrl == stUrl
+    let isFav = any(shFavs, f => f.url == stUrl)
+    let isAlSt = alarmStationUrl == stUrl
+    let codeLbl = upper(stCode) != "" ? upper(stCode) : "FM"
+    let cleanCodec = upper(stCodec) == "UNKNOWN" ? "" : upper(stCodec)
+    let qualLbl = cleanCodec != "" && stBr > 0 ? "${cleanCodec} ${stBr}k" : stBr > 0 ? "${stBr}k" : cleanCodec
+    let cleanTags = lower(trim(stTags)) == "undefined" ? "" : trim(stTags)
+    let subInfo = cleanTags != "" ? cleanTags : stCountry
+    Row {
+      gap: 9
+      padding: [9, 8]
+      radius: 9 * corners
+      background: isCur ? linear(0, 0, 1, 0, [alpha(accent, 0.2), alpha(accent, 0.06)]) : surface
+      border: 1
+      borderColor: isCur ? alpha(accent, 0.5) : alpha(foreground, 0.07)
+      align: center
+      onTap: {
+        haptic("light")
+        if stUrl != "" {
+          let s = reqSeq + 1
+          reqSeq = s
+          optPlayingUrl = stUrl; optPlayingName = stName; optPaused = false; optStartedAt = now
+          playReq = {seq: s, url: stUrl, name: stName, country: stCountry, code: stCode, codec: stCodec, bitrate: stBr}
+        }
+      }
+
+      // Country code badge OR live mini equalizer when currently playing
+      Box {
+        size: 34
+        radius: 7 * corners
+        background: isCur ? accent : (isFav ? alpha(yellow, 0.14) : alpha(foreground, 0.07))
+        border: isCur ? 0 : 1
+        borderColor: isFav ? alpha(yellow, 0.3) : alpha(foreground, 0.06)
+        align: center
+        if isCur && isLivePlaying {
+          Canvas {
+            for i in range(3) {
+              let bh = 4 + (sin(time * (6.5 + i * 2.1) + i * 1.6) * 0.5 + 0.5) * 14
+              rect(7.5 + i * 7, 25 - bh, 4.2, bh, radius: 1.5, fill: background)
+            }
+          }
+        } else if isCur {
+          Canvas {
+            let cx = width / 2; let cy = height / 2
+            rect(cx - 4.5, cy - 5, 3, 10, radius: 1, fill: background)
+            rect(cx + 1.5, cy - 5, 3, 10, radius: 1, fill: background)
+          }
+        } else {
+          Text { text: codeLbl; style: label; font: mono; bold: true; fontSize: 10.5; color: isFav ? yellow : foreground; align: center }
+        }
+      }
+
+      Column {
+        weight: 1
+        gap: 3
+        Text { text: stName; style: small; bold: true; color: isCur ? accent : foreground; maxLines: 1 }
+        Row {
+          gap: 6
+          align: center
+          if qualLbl != "" {
+            Row {
+              padding: [5, 1.5]
+              radius: 4 * corners
+              background: isCur ? alpha(accent, 0.2) : alpha(foreground, 0.08)
+              align: center
+              Text { text: qualLbl; font: mono; fontSize: 9.5; bold: isCur; color: isCur ? accent : foreground }
+            }
+          }
+          if subInfo != "" {
+            Text { text: subInfo; style: label; fontSize: 10.5; color: muted; maxLines: 1; weight: 1 }
+          }
+        }
+      }
+
+      Box {
+        size: 30
+        radius: 7 * corners
+        background: isAlSt ? alpha(yellow, 0.2) : alpha(foreground, 0.055)
+        border: isAlSt ? 1 : 0
+        borderColor: alpha(yellow, 0.45)
+        align: center
+        onTap: {
+          haptic("light")
+          let s = reqSeq + 1
+          reqSeq = s
+          sharedReq = {seq: s, op: "alarm_set_station", a: stName, b: stUrl, c: stCountry, d: stCode, e: stCodec, n: stBr}
+        }
+        Canvas {
+          width: 14
+          height: 14
+          let cx = width / 2; let cy = height / 2 + 0.5
+          circle(cx, cy, 4.8, stroke: isAlSt ? yellow : muted, width: 1.5)
+          line(cx, cy, cx, cy - 2.5, stroke: isAlSt ? yellow : muted, width: 1.4, cap: round)
+          line(cx, cy, cx + 2, cy + 0.8, stroke: isAlSt ? yellow : muted, width: 1.4, cap: round)
+        }
+      }
+
+      Box {
+        size: 30
+        radius: 7 * corners
+        background: isFav ? alpha(yellow, 0.2) : alpha(foreground, 0.055)
+        border: isFav ? 1 : 0
+        borderColor: alpha(yellow, 0.45)
+        align: center
+        onTap: {
+          haptic("light")
+          let s = reqSeq + 1
+          reqSeq = s
+          sharedReq = {seq: s, op: "fav_toggle", a: stName, b: stUrl, c: stCountry, d: stCode, e: stCodec, n: stBr}
+        }
+        Text { text: isFav ? "★" : "☆"; fontSize: 14; color: isFav ? yellow : muted; align: center }
+      }
+    }
+  }
+
+  // ============================================================
+  // COMPACT TILE LAYOUT (3x2)
+  // ============================================================
+  if compact {
+    Box {
+      fill: true
+      if isLivePlaying {
+        Canvas {
+          rect(0, 0, width, height, fill: radial(width * 0.2, height * 0.25, width * 0.85, [alpha(accent, 0.14), transparent]))
+        }
+      }
+      Column {
+        fill: true
+        gap: 6
+        justify: spaceBetween
+
+        Row {
+          gap: 5
+          align: center
+          LiveDot { live: isLivePlaying; rec: isRecording; s: 9 }
+          Text {
+            text: isLivePlaying ? str.live : hasActive ? str.paused : str.title
+            style: label
+            color: isLivePlaying ? accent : muted
+            bold: true
+            weight: 1
+            maxLines: 1
+          }
+          if alarmEnabled {
+            Text { text: alarmTimeStr; style: label; font: mono; color: yellow; bold: true }
+          }
+        }
+
+        Column {
+          gap: 1
+          Text { text: activeName; bold: true; fontSize: 14; maxLines: 1; color: hasActive ? foreground : muted }
+          Text { text: liveTrack != "" ? liveTrack : (hasActive ? str.noTrack : str.tapToOpen); style: small; color: liveTrack != "" ? foreground : muted; maxLines: 1 }
+        }
+
+        Row {
+          gap: 6
+          align: center
+          Box {
+            weight: 1
+            height: 34
+            radius: 8 * corners
+            background: accent
+            align: center
+            onTap: {
+              haptic("medium")
+              if hasActive {
+                optPaused = !isPaused
+                pauseReq = pauseReq + 1
+              } else if len(presetPool) > 0 {
+                let st = presetPool[0]
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                if u != "" {
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                  playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                }
+              }
+            }
+            Canvas {
+              let cx = width / 2; let cy = height / 2
+              if isLivePlaying {
+                rect(cx - 5, cy - 6, 3.5, 12, radius: 1, fill: background)
+                rect(cx + 1.5, cy - 6, 3.5, 12, radius: 1, fill: background)
+              } else {
+                path([[cx - 4, cy - 6], [cx + 6, cy], [cx - 4, cy + 6]], closed: true, fill: background)
+              }
+            }
+          }
+          if hasActive {
+            Box {
+              size: 34
+              radius: 8 * corners
+              background: alpha(red, 0.16)
+              align: center
+              onTap: {
+                haptic("medium")
+                let s = reqSeq + 1
+                reqSeq = s
+                optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+                stopReq = stopReq + 1
+                sharedReq = {seq: s, op: "alarm_dismiss"}
+              }
+              Canvas {
+                let cx = width / 2; let cy = height / 2
+                rect(cx - 5, cy - 5, 10, 10, radius: 2, fill: red)
+              }
+            }
+          }
+          Box {
+            size: 34
+            radius: 8 * corners
+            background: alarmEnabled ? alpha(yellow, 0.2) : alpha(foreground, 0.08)
+            align: center
+            onTap: {
+              haptic("light")
+              let s = reqSeq + 1
+              reqSeq = s
+              sharedReq = {seq: s, op: "alarm_toggle"}
+            }
+            Canvas {
+              let cx = width / 2; let cy = height / 2 + 1
+              circle(cx, cy, 5.2, stroke: alarmEnabled ? yellow : muted, width: 1.6)
+              line(cx, cy, cx, cy - 2.8, stroke: alarmEnabled ? yellow : muted, width: 1.5, cap: round)
+              line(cx, cy, cx + 2.2, cy + 1, stroke: alarmEnabled ? yellow : muted, width: 1.5, cap: round)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ============================================================
+  // MEDIUM (4x2) & WIDE (6x2) TILE LAYOUT
+  // ============================================================
+  else {
+    Box {
+      fill: true
+
+      // Ambient studio backdrop (zero animation cost while standby)
+      Canvas {
+        if isLivePlaying {
+          rect(0, 0, width, height, fill: radial(width * 0.14, height * 0.34, width * 0.72, [alpha(accent, 0.11), transparent]))
+          let yBase = height - 33
+          let bars = 24
+          let step = width / bars
+          for i in range(bars) {
+            let amp = 0.22 + 0.78 * (sin(time * (4.4 + (i % 5) * 1.1) + i * 0.75) * 0.5 + 0.5)
+            let bh = 1.5 + amp * 6.5
+            rect(i * step + 1.5, yBase - bh, max(1.5, step - 3), bh, radius: 1, fill: alpha(accent, 0.14))
+          }
+        } else {
+          let yLine = height - 40
+          line(0, yLine, width, yLine, stroke: alpha(foreground, 0.07), width: 1)
+          let ticks = 20
+          for i in range(ticks + 1) {
+            let tx = i * (width / ticks)
+            let th = i % 5 == 0 ? 5 : 2.5
+            line(tx, yLine - th, tx, yLine, stroke: alpha(foreground, i % 5 == 0 ? 0.14 : 0.07), width: 1)
+          }
+          let nx = dialNorm * width
+          line(nx, yLine - 6.5, nx, yLine + 1, stroke: alpha(accent, 0.45), width: 1.6, cap: round)
+        }
+      }
+
+      Column {
+        fill: true
+        gap: 8
+        justify: spaceBetween
+
+        // Row 1: Radio emblem + Station/Track + Transport controls
+        Row {
+          gap: medium ? 8 : 10
+          align: center
+          weight: 1
+
+          RadioEmblem { playing: isLivePlaying; paused: hasActive && isPaused; s: medium ? 38 : 46 }
+
+          Column {
+            weight: 1
+            gap: 1.5
+            Row {
+              gap: 4
+              align: center
+              LiveDot { live: isLivePlaying; rec: isRecording; s: 8.5 }
+              Text {
+                spans: liveBitrate > 0 ? [
+                  {text: isRecording ? str.rec : isLivePlaying ? str.live : hasActive ? str.paused : str.idle, color: isRecording ? red : isLivePlaying ? accent : muted, bold: true},
+                  {text: " · ${liveBitrate}k", font: "mono", color: muted}
+                ] : hasActive ? [
+                  {text: isRecording ? str.rec : isLivePlaying ? str.live : str.paused, color: isRecording ? red : isLivePlaying ? accent : muted, bold: true},
+                  {text: " · ${dialMhz}", font: "mono", color: muted}
+                ] : [
+                  {text: str.idle, color: muted, bold: true},
+                  {text: " · FM", font: "mono", color: alpha(muted, 0.7)}
+                ]
+                style: label
+                maxLines: 1
+                weight: 1
+              }
+            }
+            Text { text: activeName; bold: true; fontSize: medium ? 13.5 : 15; maxLines: 1; color: foreground }
+            Text {
+              text: liveTrack != "" ? liveTrack : (hasActive ? (liveCountry != "" ? liveCountry : str.noTrack) : str.tapToOpen)
+              style: small
+              fontSize: medium ? 11.5 : 12
+              color: liveTrack != "" ? foreground : muted
+              maxLines: 1
+            }
+          }
+
+          // Transport cluster
+          Row {
+            gap: medium ? 5 : 7
+            align: center
+            if hasActive && len(presetPool) > 1 && !medium {
+              Box {
+                size: 34
+                radius: 8 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let urls = presetPool.map(s => (s.url_resolved ?? "") != "" ? s.url_resolved : (s.url ?? ""))
+                  let idx = indexOf(urls, activeUrl)
+                  let st = presetPool[idx >= 0 ? (idx + 1) % len(presetPool) : 0]
+                  let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                  if u != "" {
+                    let s = reqSeq + 1
+                    reqSeq = s
+                    optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                    playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                  }
+                }
+                Canvas {
+                  let cx = width / 2; let cy = height / 2
+                  path([[cx - 5.5, cy - 5], [cx + 3, cy], [cx - 5.5, cy + 5]], closed: true, fill: foreground)
+                  rect(cx + 3.8, cy - 5, 2, 10, radius: 1, fill: foreground)
+                }
+              }
+            }
+
+            Box {
+              size: medium ? 36 : 42
+              radius: 10 * corners
+              background: accent
+              align: center
+              onTap: {
+                haptic("medium")
+                if hasActive {
+                  optPaused = !isPaused
+                  pauseReq = pauseReq + 1
+                } else if len(presetPool) > 0 {
+                  let st = presetPool[0]
+                  let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                  if u != "" {
+                    let s = reqSeq + 1
+                    reqSeq = s
+                    optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                    playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                  }
+                }
+              }
+              Canvas {
+                let cx = width / 2; let cy = height / 2
+                if isLivePlaying {
+                  rect(cx - 5, cy - 6.5, 3.5, 13, radius: 1.4, fill: background)
+                  rect(cx + 1.5, cy - 6.5, 3.5, 13, radius: 1.4, fill: background)
+                } else {
+                  path([[cx - 4, cy - 6.5], [cx + 6.5, cy], [cx - 4, cy + 6.5]], closed: true, fill: background)
+                }
+              }
+            }
+
+            if hasActive {
+              Box {
+                size: medium ? 30 : 34
+                radius: 8 * corners
+                background: alpha(red, 0.16)
+                border: 1
+                borderColor: alpha(red, 0.25)
+                align: center
+                onTap: {
+                  haptic("medium")
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+                  stopReq = stopReq + 1
+                  sharedReq = {seq: s, op: "alarm_dismiss"}
+                }
+                Canvas {
+                  let cx = width / 2; let cy = height / 2
+                  rect(cx - 4.5, cy - 4.5, 9, 9, radius: 1.8, fill: red)
+                }
+              }
+            }
+          }
+        }
+
+        // Row 2: Snooze/Dismiss (while alarm rings) OR Quick Preset Chips + Divider + Alarm Toggle
+        if alarmRinging {
+          Row {
+            gap: 8
+            align: center
+            Box {
+              weight: 1
+              padding: [10, 7]
+              radius: 8 * corners
+              background: yellow
+              align: center
+              onTap: {
+                haptic("medium")
+                let s = reqSeq + 1
+                reqSeq = s
+                optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+                stopReq = stopReq + 1
+                sharedReq = {seq: s, op: "alarm_snooze"}
+              }
+              Text { text: str.snooze; style: small; color: background; bold: true; align: center }
+            }
+            Box {
+              weight: 1
+              padding: [10, 7]
+              radius: 8 * corners
+              background: alpha(red, 0.18)
+              align: center
+              onTap: {
+                haptic("medium")
+                let s = reqSeq + 1
+                reqSeq = s
+                optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+                stopReq = stopReq + 1
+                sharedReq = {seq: s, op: "alarm_dismiss"}
+              }
+              Text { text: str.dismiss; style: small; color: red; bold: true; align: center }
+            }
+          }
+        } else {
+          Row {
+            gap: 6
+            align: center
+            Row {
+              weight: 1
+              scroll: true
+              gap: 5
+              for st in quickPresets key (st.url ?? st.name ?? "") {
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                let isCur = hasActive && activeUrl == u
+                Box {
+                  padding: [8, 5.5]
+                  radius: 6 * corners
+                  background: isCur ? alpha(accent, 0.22) : alpha(foreground, 0.065)
+                  border: 1
+                  borderColor: isCur ? alpha(accent, 0.45) : alpha(foreground, 0.06)
+                  onTap: {
+                    haptic("light")
+                    if u != "" {
+                      let s = reqSeq + 1
+                      reqSeq = s
+                      optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                      playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                    }
+                  }
+                  Row {
+                    gap: 4
+                    align: center
+                    Text { text: isCur ? "●" : "▶"; fontSize: 8.5; color: isCur ? accent : muted }
+                    Text { text: st.name ?? "Radio"; style: label; color: isCur ? accent : foreground; bold: isCur; maxLines: 1 }
+                  }
+                }
+              }
+            }
+
+            // Subtle separator between preset strip & alarm pill
+            Box {
+              width: 1
+              height: 18
+              background: alpha(foreground, 0.14)
+            }
+
+            // Quick Alarm toggle pill right on the home screen
+            Box {
+              padding: [8, 5.5]
+              radius: 6 * corners
+              background: alarmEnabled ? alpha(yellow, 0.2) : alpha(foreground, 0.065)
+              border: 1
+              borderColor: alarmEnabled ? alpha(yellow, 0.48) : alpha(foreground, 0.08)
+              onTap: {
+                haptic("light")
+                let s = reqSeq + 1
+                reqSeq = s
+                sharedReq = {seq: s, op: "alarm_toggle"}
+              }
+              Row {
+                gap: 4.5
+                align: center
+                Canvas {
+                  width: 12.5
+                  height: 12.5
+                  let cx = width / 2; let cy = height / 2 + 0.5
+                  circle(cx, cy, 4.4, stroke: alarmEnabled ? yellow : muted, width: 1.5)
+                  line(cx, cy, cx, cy - 2.3, stroke: alarmEnabled ? yellow : muted, width: 1.4, cap: round)
+                  line(cx, cy, cx + 1.9, cy + 0.7, stroke: alarmEnabled ? yellow : muted, width: 1.4, cap: round)
+                }
+                Text { text: alarmEnabled ? alarmTimeStr : str.alarmOff; style: label; font: mono; color: alarmEnabled ? yellow : muted; bold: alarmEnabled }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ============================================================
+  // FULL-SCREEN STANDALONE WORLD RADIO STUDIO & ALARM
+  // ============================================================
+  screen {
+    title: str.title
+    Column {
+      fill: true
+      padding: 14
+      gap: 10
+
+      // Now Playing Studio Deck Card
+      Column {
+        padding: 13
+        radius: 10 * corners
+        background: linear(0, 0, 1, 1, [isLivePlaying ? alpha(accent, 0.13) : surface, surface])
+        border: 1
+        borderColor: isLivePlaying ? alpha(accent, 0.45) : alpha(foreground, 0.09)
+        gap: 10
+
+        Row {
+          gap: 11
+          align: center
+
+          Box {
+            size: 50
+            radius: 10 * corners
+            clip: true
+            border: 1
+            borderColor: isLivePlaying ? alpha(accent, 0.5) : alpha(foreground, 0.1)
+            Canvas {
+              rect(0, 0, width, height, fill: linear(0, 0, width, height, [isLivePlaying ? accent : alpha(accent, 0.22), isLivePlaying ? mix(accent, magenta, 0.42) : alpha(foreground, 0.06)]))
+              let cx = width / 2; let cy = height / 2
+              if isLivePlaying {
+                for i in range(5) {
+                  let bh = 6 + (sin(time * (5.8 + i * 1.7) + i * 1.35) * 0.5 + 0.5) * (height * 0.52)
+                  rect(width * 0.16 + i * (width * 0.145), height * 0.77 - bh, width * 0.09, bh, radius: 1.8, fill: background)
+                }
+              } else if hasActive && isPaused {
+                rect(cx - 7, cy - 8, 5, 16, radius: 1.8, fill: foreground)
+                rect(cx + 2, cy - 8, 5, 16, radius: 1.8, fill: foreground)
+              } else {
+                circle(cx, cy + 4, 3.6, fill: accent)
+                arc(cx, cy + 4, 9.5, -55, 110, stroke: accent, width: 2.2, cap: round)
+                arc(cx, cy + 4, 15.5, -55, 110, stroke: alpha(accent, 0.55), width: 1.9, cap: round)
+                arc(cx, cy + 4, 21, -55, 110, stroke: alpha(accent, 0.25), width: 1.5, cap: round)
+              }
+            }
+          }
+
+          Column {
+            weight: 1
+            gap: 2
+            Row {
+              gap: 5
+              align: center
+              LiveDot { live: isLivePlaying; rec: isRecording; s: 9 }
+              Text {
+                text: isRecording ? str.rec : isLivePlaying ? str.live : hasActive ? str.paused : str.idle
+                style: label
+                color: isRecording ? red : isLivePlaying ? accent : muted
+                bold: true
+              }
+              if liveCode != "" {
+                Row {
+                  padding: [4, 1]
+                  radius: 3 * corners
+                  background: alpha(foreground, 0.1)
+                  align: center
+                  Text { text: liveCode; font: mono; fontSize: 9.5; bold: true; color: foreground }
+                }
+              }
+              if liveCodec != "" || liveBitrate > 0 {
+                Text {
+                  text: liveCodec != "" && liveBitrate > 0 ? "${liveCodec} ${liveBitrate}k" : liveBitrate > 0 ? "${liveBitrate}k" : liveCodec
+                  style: label
+                  font: mono
+                  color: muted
+                }
+              }
+              Spacer { weight: 1 }
+            }
+            Text { text: activeName; style: title; fontSize: 16; bold: true; maxLines: 1; color: foreground }
+            Text {
+              text: liveTrack != "" ? liveTrack : (hasActive ? (liveCountry != "" ? liveCountry : str.noTrack) : str.tapToOpen)
+              style: small
+              color: liveTrack != "" ? foreground : muted
+              maxLines: 2
+            }
+          }
+
+          // Quick 1-tap favorite star for currently playing station
+          if hasActive && activeUrl != "" {
+            Box {
+              size: 34
+              radius: 8 * corners
+              background: activeIsFav ? alpha(yellow, 0.2) : alpha(foreground, 0.07)
+              border: 1
+              borderColor: activeIsFav ? alpha(yellow, 0.45) : alpha(foreground, 0.08)
+              align: center
+              onTap: {
+                haptic("light")
+                let s = reqSeq + 1
+                reqSeq = s
+                sharedReq = {seq: s, op: "fav_toggle", a: activeName, b: activeUrl, c: liveCountry, d: liveCode, e: liveCodec, n: liveBitrate}
+              }
+              Text { text: activeIsFav ? "★" : "☆"; fontSize: 15; color: activeIsFav ? yellow : muted; align: center }
+            }
+          }
+        }
+
+        // Analog FM Tuner Dial + Real-Time 24-Bar Audio Spectrum Visualizer
+        Box {
+          fill: width
+          height: 36
+          radius: 7 * corners
+          background: alpha(background, 0.55)
+          border: 1
+          borderColor: isLivePlaying ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+          clip: true
+          Canvas {
+            let padX = 10
+            let span = max(1, width - padX * 2)
+            let nx = padX + dialNorm * span
+
+            // Live 24-bar audio spectrum behind scale when playing
+            if isLivePlaying {
+              let bars = 24
+              let bw = span / bars
+              for i in range(bars) {
+                let amp = 0.2 + 0.8 * (sin(time * (4.6 + (i % 6) * 1.15) + i * 0.72) * 0.5 + 0.5)
+                let bh = 3 + amp * (height * 0.56)
+                rect(padX + i * bw + 1, height - bh, max(1.5, bw - 2.5), bh, radius: 1, fill: alpha(accent, 0.22))
+              }
+            }
+
+            // FM scale ticks (88..108 MHz)
+            for i in range(41) {
+              let tx = padX + (i / 40) * span
+              let major = i % 8 == 0
+              let mid = i % 4 == 0
+              let th = major ? 9 : mid ? 6 : 3.5
+              line(tx, 2, tx, 2 + th, stroke: alpha(foreground, major ? 0.42 : mid ? 0.22 : 0.12), width: major ? 1.2 : 1)
+            }
+
+            // Frequency labels
+            text("88", padX + 1, 18, size: 8.5, font: "mono", color: alpha(muted, 0.8), align: start)
+            text("96", padX + span * 0.4, 18, size: 8.5, font: "mono", color: alpha(muted, 0.8), align: center)
+            text("104", padX + span * 0.8, 18, size: 8.5, font: "mono", color: alpha(muted, 0.8), align: center)
+            // Glowing tuner needle at active station frequency
+            if isLivePlaying {
+              rect(nx - 5, 0, 10, height, fill: linear(nx - 5, 0, nx + 5, 0, [transparent, alpha(accent, 0.3), transparent]))
+            }
+            line(nx, 1, nx, height - 1, stroke: isLivePlaying ? accent : alpha(accent, 0.65), width: 2, cap: round)
+            circle(nx, 4, 2.5, fill: isLivePlaying ? accent : foreground)
+
+            // Crisp frequency readout pill on bottom-right
+            rect(width - 66, height - 16, 62, 13, radius: 3, fill: alpha(background, 0.82))
+            text("${dialMhz} MHz", width - 8, height - 9.5, size: 9.2, font: "mono", bold: true, color: isLivePlaying ? accent : muted, align: end)
+          }
+        }
+
+        // Transport + Volume row
+        Row {
+          gap: 7
+          align: center
+
+          Box {
+            size: 36
+            radius: 8 * corners
+            background: alpha(foreground, 0.08)
+            align: center
+            onTap: {
+              haptic("light")
+              if len(presetPool) > 0 {
+                let urls = presetPool.map(s => (s.url_resolved ?? "") != "" ? s.url_resolved : (s.url ?? ""))
+                let idx = indexOf(urls, activeUrl)
+                let st = presetPool[idx >= 0 ? (idx - 1) % len(presetPool) : len(presetPool) - 1]
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                if u != "" {
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                  playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                }
+              }
+            }
+            Canvas {
+              let cx = width / 2; let cy = height / 2
+              rect(cx - 6, cy - 5, 2, 10, radius: 1, fill: foreground)
+              path([[cx + 5.5, cy - 5], [cx - 3, cy], [cx + 5.5, cy + 5]], closed: true, fill: foreground)
+            }
+          }
+
+          Box {
+            width: 48
+            height: 36
+            radius: 9 * corners
+            background: accent
+            align: center
+            onTap: {
+              haptic("medium")
+              if hasActive {
+                optPaused = !isPaused
+                pauseReq = pauseReq + 1
+              } else if len(presetPool) > 0 {
+                let st = presetPool[0]
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                if u != "" {
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                  playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                }
+              }
+            }
+            Canvas {
+              let cx = width / 2; let cy = height / 2
+              if isLivePlaying {
+                rect(cx - 5, cy - 6.5, 3.5, 13, radius: 1.4, fill: background)
+                rect(cx + 1.5, cy - 6.5, 3.5, 13, radius: 1.4, fill: background)
+              } else {
+                path([[cx - 4, cy - 6.5], [cx + 6.5, cy], [cx - 4, cy + 6.5]], closed: true, fill: background)
+              }
+            }
+          }
+
+          Box {
+            size: 36
+            radius: 8 * corners
+            background: alpha(foreground, 0.08)
+            align: center
+            onTap: {
+              haptic("light")
+              if len(presetPool) > 0 {
+                let urls = presetPool.map(s => (s.url_resolved ?? "") != "" ? s.url_resolved : (s.url ?? ""))
+                let idx = indexOf(urls, activeUrl)
+                let st = presetPool[idx >= 0 ? (idx + 1) % len(presetPool) : 0]
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                if u != "" {
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  optPlayingUrl = u; optPlayingName = st.name ?? "Radio"; optPaused = false; optStartedAt = now
+                  playReq = {seq: s, url: u, name: st.name ?? "Radio", country: st.country ?? "", code: st.code ?? "", codec: st.codec ?? "", bitrate: int(st.bitrate ?? 0)}
+                }
+              }
+            }
+            Canvas {
+              let cx = width / 2; let cy = height / 2
+              path([[cx - 5.5, cy - 5], [cx + 3, cy], [cx - 5.5, cy + 5]], closed: true, fill: foreground)
+              rect(cx + 4, cy - 5, 2, 10, radius: 1, fill: foreground)
+            }
+          }
+
+          if hasActive {
+            Box {
+              size: 36
+              radius: 8 * corners
+              background: alpha(red, 0.16)
+              border: 1
+              borderColor: alpha(red, 0.25)
+              align: center
+              onTap: {
+                haptic("medium")
+                let s = reqSeq + 1
+                reqSeq = s
+                optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+                stopReq = stopReq + 1
+                sharedReq = {seq: s, op: "alarm_dismiss"}
+              }
+              Canvas {
+                let cx = width / 2; let cy = height / 2
+                rect(cx - 5, cy - 5, 10, 10, radius: 2, fill: red)
+              }
+            }
+          }
+
+          Slider {
+            weight: 1
+            height: 28
+            value: radioVol
+            min: 0
+            max: 130
+            step: 5
+            onChange: {
+              let v = int(round(value))
+              let s = reqSeq + 1
+              reqSeq = s
+              optVol = v
+              sharedReq = {seq: s, op: "set_vol", a: "${v}"}
+              if hasActive {
+                volReq = {seq: s, vol: v}
+              }
+            }
+          }
+
+          Text { text: "${radioVol}%"; style: label; font: mono; color: muted }
+        }
+      }
+
+      // Alarm ringing banner if active
+      if alarmRinging {
+        Row {
+          gap: 8
+          align: center
+          padding: 10
+          radius: 9 * corners
+          background: alpha(yellow, 0.14)
+          border: 1
+          borderColor: alpha(yellow, 0.45)
+          Text { text: str.ringingBanner; style: small; color: yellow; bold: true; weight: 1 }
+          Row {
+            padding: [10, 6]
+            radius: 6 * corners
+            background: yellow
+            align: center
+            onTap: {
+              haptic("medium")
+              let s = reqSeq + 1
+              reqSeq = s
+              optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+              stopReq = stopReq + 1
+              sharedReq = {seq: s, op: "alarm_snooze"}
+            }
+            Text { text: str.snooze; style: label; color: background; bold: true }
+          }
+          Row {
+            padding: [10, 6]
+            radius: 6 * corners
+            background: alpha(red, 0.2)
+            align: center
+            onTap: {
+              haptic("medium")
+              let s = reqSeq + 1
+              reqSeq = s
+              optPlayingUrl = ""; optPlayingName = ""; optPaused = false
+              stopReq = stopReq + 1
+              sharedReq = {seq: s, op: "alarm_dismiss"}
+            }
+            Text { text: str.dismiss; style: label; color: red; bold: true }
+          }
+        }
+      }
+
+      // 4-Tab switcher: Explore · Countries · Saved · Alarm
+      Row {
+        gap: 6
+        Box {
+          weight: 1
+          padding: [6, 8]
+          radius: 8 * corners
+          background: screenTab != "countries" && screenTab != "saved" && screenTab != "alarm" ? accent : alpha(foreground, 0.07)
+          align: center
+          onTap: { haptic("light"); screenTab = "explore" }
+          Text { text: str.tabExplore; style: label; bold: true; color: screenTab != "countries" && screenTab != "saved" && screenTab != "alarm" ? background : foreground; align: center; maxLines: 1 }
+        }
+        Box {
+          weight: 1
+          padding: [6, 8]
+          radius: 8 * corners
+          background: screenTab == "countries" ? accent : alpha(foreground, 0.07)
+          align: center
+          onTap: { haptic("light"); screenTab = "countries" }
+          Text { text: str.tabCountries; style: label; bold: true; color: screenTab == "countries" ? background : foreground; align: center; maxLines: 1 }
+        }
+        Box {
+          weight: 1
+          padding: [6, 8]
+          radius: 8 * corners
+          background: screenTab == "saved" ? accent : alpha(foreground, 0.07)
+          align: center
+          onTap: { haptic("light"); screenTab = "saved" }
+          Text { text: str.tabSaved; style: label; bold: true; color: screenTab == "saved" ? background : foreground; align: center; maxLines: 1 }
+        }
+        Box {
+          weight: 1
+          padding: [6, 8]
+          radius: 8 * corners
+          background: screenTab == "alarm" ? (alarmEnabled ? yellow : accent) : alpha(foreground, 0.07)
+          align: center
+          onTap: { haptic("light"); screenTab = "alarm" }
+          Text { text: alarmEnabled ? alarmTimeStr : str.tabAlarm; style: label; font: alarmEnabled ? "mono" : "sans"; bold: true; color: screenTab == "alarm" ? background : (alarmEnabled ? yellow : foreground); align: center; maxLines: 1 }
+        }
+      }
+
+      // ========================================================
+      // TAB 1: EXPLORE (Top Global, 20 Genres & Smart Search)
+      // ========================================================
+      if screenTab != "countries" && screenTab != "saved" && screenTab != "alarm" {
+        // Search bar
+        Row {
+          gap: 8
+          align: center
+          Box {
+            weight: 1
+            padding: [10, 4]
+            radius: 8 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(foreground, 0.1)
+            Input {
+              text: searchDraft
+              placeholder: str.searchPlaceholder
+              underline: false
+              onChange: searchDraft = value
+              onSubmit: {
+                searchDraft = value
+                searchQuery = trim(value)
+              }
+            }
+          }
+          if sq != "" {
+            Row {
+              padding: [12, 9]
+              radius: 8 * corners
+              background: alpha(foreground, 0.08)
+              align: center
+              onTap: { haptic("light"); searchDraft = ""; searchQuery = "" }
+              Text { text: str.clearBtn; style: label; color: muted; bold: true }
+            }
+          } else {
+            Row {
+              padding: [14, 9]
+              radius: 8 * corners
+              background: accent
+              align: center
+              onTap: {
+                haptic("light")
+                if trim(searchDraft) != "" { searchQuery = trim(searchDraft) }
+              }
+              Text { text: str.searchBtn; style: label; color: background; bold: true }
+            }
+          }
+        }
+
+        // Genre / Feed filter chips
+        if sq == "" {
+          Row {
+            scroll: true
+            gap: 6
+            for g in genres key g.id {
+              let sel = genre == g.id
+              Row {
+                padding: [11, 6]
+                radius: 6 * corners
+                background: sel ? alpha(accent, 0.22) : alpha(foreground, 0.065)
+                border: 1
+                borderColor: sel ? alpha(accent, 0.5) : alpha(foreground, 0.06)
+                align: center
+                onTap: { haptic("light"); genre = g.id }
+                Text { text: g.label; style: label; color: sel ? accent : foreground; bold: sel }
+              }
+            }
+          }
+        } else {
+          Text { text: "${str.searchResults} · ${len(searchList)}"; style: label; color: muted; bold: true }
+        }
+
+        // Station list (lazy for instant scrolling across 60–100 live results)
+        if activeExploreRes == null {
+          Column {
+            weight: 1
+            align: center
+            justify: center
+            Text { text: str.loading; style: small; color: muted }
+          }
+        } else if !activeExploreRes.ok {
+          Column {
+            weight: 1
+            align: center
+            justify: center
+            gap: 10
+            Text { text: str.loadErr; style: small; color: red }
+            Row {
+              padding: [12, 8]
+              radius: 8 * corners
+              background: alpha(accent, 0.18)
+              align: center
+              onTap: { haptic("light"); apiMirror = (apiMirror + 1) % 2; refresh() }
+              Text { text: str.retryMirror; style: label; color: accent; bold: true }
+            }
+          }
+        } else if len(activeExploreList) == 0 {
+          Column {
+            weight: 1
+            align: center
+            justify: center
+            Text { text: str.noResults; style: small; color: muted }
+          }
+        } else {
+          Column {
+            weight: 1
+            lazy: true
+            gap: 6
+            for st in activeExploreList key (st.stationuuid ?? st.url ?? st.name ?? "") {
+              let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+              StationRow {
+                stName: trim(st.name ?? "Radio")
+                stUrl: u
+                stCountry: st.country ?? ""
+                stCode: st.countrycode ?? ""
+                stCodec: upper(st.codec ?? "")
+                stBr: int(st.bitrate ?? 0)
+                stTags: take(st.tags ?? "", 28)
+              }
+            }
+          }
+        }
+      }
+
+      // ========================================================
+      // TAB 2: COUNTRIES (Quick Shortcuts + 230+ Country Directory)
+      // ========================================================
+      else if screenTab == "countries" {
+        if selectedCountryCode == "" {
+          // Country filter input
+          Box {
+            padding: [10, 4]
+            radius: 8 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(foreground, 0.1)
+            Input {
+              text: countryFilter
+              placeholder: str.countryFilterPlaceholder
+              underline: false
+              onChange: countryFilter = value
+            }
+          }
+
+          // Quick popular country chips for 1-tap tuning
+          if cf == "" {
+            Row {
+              scroll: true
+              gap: 6
+              for qc in quickCountries key qc.code {
+                Row {
+                  gap: 5
+                  padding: [9, 6]
+                  radius: 6 * corners
+                  background: alpha(accent, 0.12)
+                  border: 1
+                  borderColor: alpha(accent, 0.25)
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    selectedCountryCode = qc.code
+                    selectedCountryName = qc.name
+                    stationFilter = ""
+                  }
+                  Text { text: qc.code; style: label; font: mono; bold: true; color: accent }
+                  Text { text: qc.name; style: label; color: foreground }
+                }
+              }
+            }
+          }
+
+          if len(allCountries) > 0 {
+            Text { text: str.countriesSummary(fmtNum(len(allCountries)), fmtNum(totalWorldStations)); style: label; color: muted; bold: true }
+          }
+
+          if countriesRes == null {
+            Column {
+              weight: 1
+              align: center
+              justify: center
+              Text { text: str.loadingCountries; style: small; color: muted }
+            }
+          } else if !countriesRes.ok {
+            Column {
+              weight: 1
+              align: center
+              justify: center
+              gap: 10
+              Text { text: str.loadErr; style: small; color: red }
+              Row {
+                padding: [12, 8]
+                radius: 8 * corners
+                background: alpha(accent, 0.18)
+                align: center
+                onTap: { haptic("light"); apiMirror = (apiMirror + 1) % 2; refresh() }
+                Text { text: str.retryMirror; style: label; color: accent; bold: true }
+              }
+            }
+          } else {
+            Column {
+              weight: 1
+              lazy: true
+              gap: 6
+              for c in filteredCountries key c.iso_3166_1 {
+                Row {
+                  gap: 10
+                  padding: [10, 9]
+                  radius: 9 * corners
+                  background: surface
+                  border: 1
+                  borderColor: alpha(foreground, 0.07)
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    selectedCountryCode = c.iso_3166_1
+                    selectedCountryName = c.name ?? c.iso_3166_1
+                    stationFilter = ""
+                  }
+                  Box {
+                    width: 34
+                    height: 24
+                    radius: 6 * corners
+                    background: alpha(accent, 0.15)
+                    align: center
+                    Text { text: upper(c.iso_3166_1 ?? ""); style: label; font: mono; bold: true; color: accent; align: center }
+                  }
+                  Text { text: c.name ?? c.iso_3166_1; style: small; bold: true; color: foreground; weight: 1; maxLines: 1 }
+                  Row {
+                    padding: [6, 2]
+                    radius: 4 * corners
+                    background: alpha(foreground, 0.06)
+                    align: center
+                    Text { text: fmtNum(int(c.stationcount ?? 0)); style: label; font: mono; color: muted }
+                  }
+                  Text { text: "›"; fontSize: 16; color: muted }
+                }
+              }
+            }
+          }
+        } else {
+          // Selected country header + back button
+          Row {
+            gap: 8
+            align: center
+            Row {
+              padding: [10, 7]
+              radius: 7 * corners
+              background: alpha(foreground, 0.08)
+              align: center
+              onTap: {
+                haptic("light")
+                selectedCountryCode = ""
+                selectedCountryName = ""
+                stationFilter = ""
+              }
+              Text { text: str.allCountries; style: label; color: foreground; bold: true }
+            }
+            Box {
+              width: 30
+              height: 22
+              radius: 5 * corners
+              background: alpha(accent, 0.18)
+              align: center
+              Text { text: upper(selectedCountryCode); style: label; font: mono; bold: true; color: accent; align: center }
+            }
+            Text { text: selectedCountryName; style: small; bold: true; color: foreground; weight: 1; maxLines: 1 }
+            if len(rawCountryStations) > 0 {
+              Text { text: str.stationsCount(len(filteredCountryStations)); style: label; font: mono; color: muted }
+            }
+          }
+
+          // In-country filter input
+          Box {
+            padding: [10, 4]
+            radius: 8 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(foreground, 0.1)
+            Input {
+              text: stationFilter
+              placeholder: str.stationFilterPlaceholder
+              underline: false
+              onChange: stationFilter = value
+            }
+          }
+
+          if countryStationsRes == null {
+            Column {
+              weight: 1
+              align: center
+              justify: center
+              Text { text: str.loading; style: small; color: muted }
+            }
+          } else if !countryStationsRes.ok {
+            Column {
+              weight: 1
+              align: center
+              justify: center
+              gap: 10
+              Text { text: str.loadErr; style: small; color: red }
+              Row {
+                padding: [12, 8]
+                radius: 8 * corners
+                background: alpha(accent, 0.18)
+                align: center
+                onTap: { haptic("light"); apiMirror = (apiMirror + 1) % 2; refresh() }
+                Text { text: str.retryMirror; style: label; color: accent; bold: true }
+              }
+            }
+          } else if len(filteredCountryStations) == 0 {
+            Column {
+              weight: 1
+              align: center
+              justify: center
+              Text { text: str.noResults; style: small; color: muted }
+            }
+          } else {
+            Column {
+              weight: 1
+              lazy: true
+              gap: 6
+              for st in filteredCountryStations key (st.stationuuid ?? st.url ?? st.name ?? "") {
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                StationRow {
+                  stName: trim(st.name ?? "Radio")
+                  stUrl: u
+                  stCountry: st.state != "" && st.state != null ? st.state : (st.country ?? selectedCountryName)
+                  stCode: st.countrycode ?? selectedCountryCode
+                  stCodec: upper(st.codec ?? "")
+                  stBr: int(st.bitrate ?? 0)
+                  stTags: take(st.tags ?? "", 28)
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ========================================================
+      // TAB 3: SAVED (Favorites, Recents & Custom Streams)
+      // ========================================================
+      else if screenTab == "saved" {
+        Row {
+          gap: 8
+          align: center
+          Text { text: str.presetsTitle; style: label; color: muted; bold: true; weight: 1; maxLines: 1 }
+          Row {
+            padding: [9, 5]
+            radius: 6 * corners
+            background: showAddForm ? alpha(red, 0.14) : alpha(accent, 0.16)
+            align: center
+            onTap: { haptic("light"); showAddForm = !showAddForm }
+            Text { text: showAddForm ? str.cancel : str.addCustom; style: label; color: showAddForm ? red : accent; bold: true }
+          }
+        }
+
+        if showAddForm {
+          Column {
+            padding: 12
+            radius: 9 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(accent, 0.35)
+            gap: 8
+            Box {
+              padding: [10, 4]
+              radius: 7 * corners
+              background: alpha(foreground, 0.05)
+              Input {
+                text: customName
+                placeholder: str.stationNamePlaceholder
+                underline: false
+                onChange: customName = value
+              }
+            }
+            Box {
+              padding: [10, 4]
+              radius: 7 * corners
+              background: alpha(foreground, 0.05)
+              Input {
+                text: customUrl
+                placeholder: str.streamUrlPlaceholder
+                underline: false
+                onChange: customUrl = value
+              }
+            }
+            Box {
+              padding: [12, 9]
+              radius: 8 * corners
+              background: accent
+              align: center
+              onTap: {
+                let u = trim(customUrl)
+                let n = trim(customName) != "" ? trim(customName) : "Custom Radio"
+                if startsWith(u, "http://") || startsWith(u, "https://") {
+                  haptic("medium")
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  optPlayingUrl = u; optPlayingName = n; optPaused = false; optStartedAt = now
+                  sharedReq = {seq: s, op: "fav_add", a: n, b: u, c: "", d: "", e: "", n: 0}
+                  playReq = {seq: s, url: u, name: n, country: "", code: "", codec: "", bitrate: 0}
+                  customName = ""
+                  customUrl = ""
+                  showAddForm = false
+                }
+              }
+              Text { text: str.savePlay; style: small; color: background; bold: true; align: center }
+            }
+          }
+        }
+
+        Column {
+          weight: 1
+          lazy: true
+          gap: 6
+          for st in presetPool key (st.url ?? st.name ?? "") {
+            let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+            StationRow {
+              stName: st.name ?? "Radio"
+              stUrl: u
+              stCountry: st.country ?? ""
+              stCode: st.code ?? ""
+              stCodec: upper(st.codec ?? "")
+              stBr: int(st.bitrate ?? 0)
+            }
+          }
+        }
+      }
+
+      // ========================================================
+      // TAB 4: RADIO ALARM SETTINGS + INTERACTIVE FADE-IN CURVE
+      // ========================================================
+      else {
+        Column {
+          weight: 1
+          scroll: true
+          gap: 11
+
+          // Alarm status + master toggle card
+          Column {
+            padding: 13
+            radius: 10 * corners
+            background: alarmEnabled ? linear(0, 0, 1, 1, [alpha(yellow, 0.12), surface]) : surface
+            border: 1
+            borderColor: alarmEnabled ? alpha(yellow, 0.5) : alpha(foreground, 0.08)
+            gap: 10
+
+            Row {
+              align: center
+              Column {
+                weight: 1
+                gap: 2
+                Text { text: alarmTimeStr; fontSize: 38; font: mono; bold: true; color: alarmEnabled ? yellow : foreground }
+                Text {
+                  text: alarmEnabled ? (alarmRemaining != "" ? str.ringsIn(alarmRemaining) : str.alarmOn) : str.alarmOffLabel
+                  style: label
+                  color: alarmEnabled ? yellow : muted
+                  bold: alarmEnabled
+                }
+              }
+              Row {
+                padding: [16, 10]
+                radius: 8 * corners
+                background: alarmEnabled ? yellow : alpha(foreground, 0.1)
+                align: center
+                onTap: {
+                  haptic("medium")
+                  let s = reqSeq + 1
+                  reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_toggle"}
+                }
+                Text { text: alarmEnabled ? "ON" : "OFF"; style: small; font: mono; bold: true; color: alarmEnabled ? background : foreground }
+              }
+            }
+
+            // Hour / Minute steppers
+            Row {
+              gap: 8
+              align: center
+              Text { text: str.hourLabel; style: label; color: muted; width: 42 }
+              Box {
+                weight: 1
+                padding: [8, 7]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_time", a: "${int((alarmHour - 1) % 24)}", b: "${int(alarmMinute)}"}
+                }
+                Text { text: "-1h"; style: label; font: mono; bold: true; color: foreground; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [8, 7]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_time", a: "${int((alarmHour + 1) % 24)}", b: "${int(alarmMinute)}"}
+                }
+                Text { text: "+1h"; style: label; font: mono; bold: true; color: foreground; align: center }
+              }
+            }
+
+            Row {
+              gap: 6
+              align: center
+              Text { text: str.minLabel; style: label; color: muted; width: 42 }
+              Box {
+                weight: 1
+                padding: [6, 7]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_time", a: "${int(alarmHour)}", b: "${int((alarmMinute - 5) % 60)}"}
+                }
+                Text { text: "-5m"; style: label; font: mono; bold: true; color: foreground; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [6, 7]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_time", a: "${int(alarmHour)}", b: "${int((alarmMinute - 1) % 60)}"}
+                }
+                Text { text: "-1m"; style: label; font: mono; bold: true; color: foreground; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [6, 7]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_time", a: "${int(alarmHour)}", b: "${int((alarmMinute + 1) % 60)}"}
+                }
+                Text { text: "+1m"; style: label; font: mono; bold: true; color: foreground; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [6, 7]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_time", a: "${int(alarmHour)}", b: "${int((alarmMinute + 5) % 60)}"}
+                }
+                Text { text: "+5m"; style: label; font: mono; bold: true; color: foreground; align: center }
+              }
+            }
+
+            // Quick alarm time chips
+            Row {
+              scroll: true
+              gap: 6
+              for qt in [{h: 5, m: 30, l: "05:30"}, {h: 6, m: 0, l: "06:00"}, {h: 6, m: 30, l: "06:30"}, {h: 7, m: 0, l: "07:00"}, {h: 7, m: 30, l: "07:30"}, {h: 8, m: 0, l: "08:00"}] key qt.l {
+                let activeQt = alarmHour == qt.h && alarmMinute == qt.m
+                Row {
+                  padding: [10, 6]
+                  radius: 6 * corners
+                  background: activeQt ? alpha(yellow, 0.22) : alpha(foreground, 0.06)
+                  border: activeQt ? 1 : 0
+                  borderColor: alpha(yellow, 0.45)
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    let s = reqSeq + 1; reqSeq = s
+                    sharedReq = {seq: s, op: "alarm_set_time", a: "${int(qt.h)}", b: "${int(qt.m)}"}
+                  }
+                  Text { text: qt.l; style: label; font: mono; color: activeQt ? yellow : foreground; bold: activeQt }
+                }
+              }
+            }
+          }
+
+          // Schedule + Interactive Smooth Fade-In Curve card
+          Column {
+            padding: 13
+            radius: 10 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(foreground, 0.08)
+            gap: 10
+
+            Text { text: str.repeatTitle; style: label; color: muted; bold: true }
+            Row {
+              gap: 8
+              Box {
+                weight: 1
+                padding: [10, 8]
+                radius: 7 * corners
+                background: alarmRepeat ? alpha(accent, 0.2) : alpha(foreground, 0.06)
+                border: alarmRepeat ? 1 : 0
+                borderColor: alpha(accent, 0.45)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_repeat", a: "1"}
+                }
+                Text { text: str.repeatDaily; style: small; color: alarmRepeat ? accent : foreground; bold: alarmRepeat; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [10, 8]
+                radius: 7 * corners
+                background: !alarmRepeat ? alpha(accent, 0.2) : alpha(foreground, 0.06)
+                border: !alarmRepeat ? 1 : 0
+                borderColor: alpha(accent, 0.45)
+                align: center
+                onTap: {
+                  haptic("light")
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_repeat", a: "0"}
+                }
+                Text { text: str.repeatOnce; style: small; color: !alarmRepeat ? accent : foreground; bold: !alarmRepeat; align: center }
+              }
+            }
+
+            Row {
+              align: center
+              Text { text: str.fadeTitle; style: label; color: muted; bold: true; weight: 1 }
+              Text { text: alarmFadeSecs == 0 ? str.fadeInstantLbl : str.fadeRampLbl(alarmFadeSecs); style: label; font: mono; color: yellow }
+            }
+
+            // Live Fade-In Volume Ramp Curve (Canvas)
+            Box {
+              fill: width
+              height: 62
+              radius: 7 * corners
+              background: alpha(background, 0.55)
+              border: 1
+              borderColor: alpha(foreground, 0.08)
+              clip: true
+              Canvas {
+                let padL = 12; let padR = 12; let padT = 12; let padB = 14
+                let gw = max(1, width - padL - padR)
+                let gh = max(1, height - padT - padB)
+                let yBot = padT + gh
+                let startFrac = alarmFadeSecs > 0 ? clamp(15 / 120, 0.05, 1) : clamp(alarmTargetVol / 120, 0.1, 1)
+                let endFrac = clamp(alarmTargetVol / 120, 0.1, 1)
+                let yStart = yBot - startFrac * gh
+                let yEnd = yBot - endFrac * gh
+
+                // Reference gridlines
+                line(padL, padT, padL + gw, padT, stroke: alpha(foreground, 0.08), width: 1)
+                line(padL, padT + gh * 0.5, padL + gw, padT + gh * 0.5, stroke: alpha(foreground, 0.08), width: 1)
+                line(padL, yBot, padL + gw, yBot, stroke: alpha(foreground, 0.14), width: 1)
+
+                // Ramp area + curve
+                let rampEndX = alarmFadeSecs == 0 ? padL : padL + gw * clamp(alarmFadeSecs / 120, 0.2, 0.85)
+                let curvePts = [
+                  [padL, yStart],
+                  [padL + (rampEndX - padL) * 0.35, lerp(yStart, yEnd, 0.32)],
+                  [padL + (rampEndX - padL) * 0.7, lerp(yStart, yEnd, 0.72)],
+                  [rampEndX, yEnd],
+                  [padL + gw, yEnd]
+                ]
+                let areaPts = [[padL, yBot]] + curvePts + [[padL + gw, yBot]]
+                path(areaPts, closed: true, fill: linear(0, padT, 0, yBot, [alpha(yellow, 0.28), alpha(yellow, 0.02)]))
+                path(curvePts, stroke: yellow, width: 2.2, cap: round)
+
+                circle(padL, yStart, 3, fill: yellow)
+                circle(rampEndX, yEnd, 3.2, fill: yellow)
+                text(alarmFadeSecs > 0 ? "15%" : "${alarmTargetVol}%", padL + 2, yStart - 10, size: 8.5, font: "mono", color: muted, align: start)
+                text("${alarmTargetVol}%", padL + gw, yEnd - 6, size: 9, font: "mono", bold: true, color: yellow, align: end)
+                text("0s", padL, height - 5, size: 8, font: "mono", color: muted, align: start)
+                text(alarmFadeSecs > 0 ? "${alarmFadeSecs}s" : "0s", rampEndX, height - 5, size: 8, font: "mono", color: yellow, align: center)
+              }
+            }
+
+            Row {
+              gap: 6
+              for sec in [0, 15, 30, 60, 120] key "${sec}" {
+                let isF = alarmFadeSecs == sec
+                Box {
+                  weight: 1
+                  padding: [6, 8]
+                  radius: 7 * corners
+                  background: isF ? alpha(yellow, 0.22) : alpha(foreground, 0.06)
+                  border: isF ? 1 : 0
+                  borderColor: alpha(yellow, 0.45)
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    let s = reqSeq + 1; reqSeq = s
+                    sharedReq = {seq: s, op: "alarm_set_fade", a: "${int(sec)}"}
+                  }
+                  Text { text: sec == 0 ? str.fadeInstant : "${sec}s"; style: label; font: mono; color: isF ? yellow : foreground; bold: isF; align: center }
+                }
+              }
+            }
+          }
+
+          // Wake-up volume card
+          Column {
+            padding: 13
+            radius: 10 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(foreground, 0.08)
+            gap: 8
+
+            Text { text: str.wakeVolTitle; style: label; color: muted; bold: true }
+            Row {
+              gap: 8
+              align: center
+              Text { text: str.radioVolLabel; style: label; color: muted; width: 48 }
+              Slider {
+                weight: 1
+                height: 28
+                value: alarmTargetVol
+                min: 20
+                max: 120
+                step: 5
+                color: yellow
+                onChange: {
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_vols", a: "${int(round(value))}", b: "${int(alarmPhoneVol)}"}
+                }
+              }
+              Text { text: "${alarmTargetVol}%"; style: label; font: mono; color: foreground; width: 38; align: end }
+            }
+            Row {
+              gap: 8
+              align: center
+              Text { text: str.phoneVolLabel; style: label; color: muted; width: 48 }
+              Slider {
+                weight: 1
+                height: 28
+                value: alarmPhoneVol
+                min: 15
+                max: 100
+                step: 5
+                color: accent
+                onChange: {
+                  let s = reqSeq + 1; reqSeq = s
+                  sharedReq = {seq: s, op: "alarm_set_vols", a: "${int(alarmTargetVol)}", b: "${int(round(value))}"}
+                }
+              }
+              Text { text: "${alarmPhoneVol}%"; style: label; font: mono; color: foreground; width: 38; align: end }
+            }
+          }
+
+          // Wake-up station + Test fade-in card
+          Column {
+            padding: 13
+            radius: 10 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(foreground, 0.08)
+            gap: 10
+
+            Row {
+              align: center
+              Text { text: str.wakeStationTitle; style: label; color: muted; bold: true; weight: 1 }
+              if hasActive && activeUrl != "" {
+                Row {
+                  padding: [8, 5]
+                  radius: 6 * corners
+                  background: alpha(accent, 0.16)
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    let s = reqSeq + 1; reqSeq = s
+                    sharedReq = {seq: s, op: "alarm_set_station", a: activeName, b: activeUrl, c: liveCountry, d: liveCode, e: liveCodec, n: liveBitrate}
+                  }
+                  Text { text: str.useNowPlaying; style: label; color: accent; bold: true }
+                }
+              }
+            }
+
+            Text { text: alarmStationName; style: body; bold: true; color: yellow; maxLines: 1 }
+
+            Row {
+              scroll: true
+              gap: 6
+              for st in presetPool.take(6) key (st.url ?? st.name ?? "") {
+                let u = (st.url_resolved ?? "") != "" ? st.url_resolved : (st.url ?? "")
+                let stName = st.name ?? "Radio"
+                let isSel = alarmStationUrl == u
+                Row {
+                  padding: [9, 6]
+                  radius: 6 * corners
+                  background: isSel ? alpha(yellow, 0.22) : alpha(foreground, 0.06)
+                  border: isSel ? 1 : 0
+                  borderColor: alpha(yellow, 0.45)
+                  align: center
+                  onTap: {
+                    haptic("light")
+                    let s = reqSeq + 1; reqSeq = s
+                    sharedReq = {seq: s, op: "alarm_set_station", a: stName, b: u, c: st.country ?? "", d: st.code ?? "", e: st.codec ?? "", n: int(st.bitrate ?? 0)}
+                  }
+                  Text { text: stName; style: label; color: isSel ? yellow : foreground; bold: isSel; maxLines: 1 }
+                }
+              }
+            }
+
+            Box {
+              padding: [12, 10]
+              radius: 8 * corners
+              background: alpha(yellow, 0.2)
+              border: 1
+              borderColor: alpha(yellow, 0.45)
+              align: center
+              onTap: {
+                haptic("medium")
+                testAlarmReq = testAlarmReq + 1
+              }
+              Text { text: str.testFade; style: small; color: yellow; bold: true; align: center }
+            }
+          }
+        }
+      }
+    }
+  }
+}

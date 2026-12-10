@@ -1,0 +1,348 @@
+panel "fan" {
+  // An app drawer for one thumb: apps on three arcs around the bottom corner it rests in, the letters on a ring
+  // around them. Slide along the letters to fan out that letter's apps; swing the arcs round for more. For the left
+  // hand or the right. The idea of apps on an arc within the thumb's reach comes from radial launchers such as
+  // Octopi's reachability mode; see README.md.
+  meta { description: "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"; version: "1.0.1"; license: "MIT"; category: "drawer"; owl: 27 }
+  // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
+  asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  strings {
+    en { settings: "settings"; pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"; open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one"; most: "most used"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; left: "left hand"; right: "right hand" }
+    de { settings: "einstellungen"; pin: "zum startbildschirm hinzufügen"; info: "app-info"; uninstall: "deinstallieren"; remove: "entfernen"; edit: "bearbeiten"; voice: "per sprache bearbeiten"; share: "teilen"; open: "öffnen"; ask: "fragen"; askAgent: (bin, text) => "${bin} fragen: ${text}"; noAgent: "einen agenten fragen · einen installieren"; most: "meistgenutzt"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; left: "linke hand"; right: "rechte hand" }
+    es { settings: "configuración"; pin: "agregar a inicio"; info: "info de la app"; uninstall: "desinstalar"; remove: "quitar"; edit: "editar"; voice: "editar por voz"; share: "compartir"; open: "abrir"; ask: "preguntar"; askAgent: (bin, text) => "preguntar a ${bin}: ${text}"; noAgent: "preguntar a un agente · instalar uno"; most: "más usadas"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; left: "mano izquierda"; right: "mano derecha" }
+    fr { settings: "paramètres"; pin: "ajouter à l'accueil"; info: "infos de l'appli"; uninstall: "désinstaller"; remove: "retirer"; edit: "modifier"; voice: "modifier à la voix"; share: "partager"; open: "ouvrir"; ask: "demander"; askAgent: (bin, text) => "demander à ${bin} : ${text}"; noAgent: "demander à un agent · en installer un"; most: "les plus utilisées"; apps: (n) => n == 1 ? "1 appli" : "${n} applis"; left: "main gauche"; right: "main droite" }
+    it { settings: "impostazioni"; pin: "aggiungi alla home"; info: "info app"; uninstall: "disinstalla"; remove: "rimuovi"; edit: "modifica"; voice: "modifica a voce"; share: "condividi"; open: "apri"; ask: "chiedi"; askAgent: (bin, text) => "chiedi a ${bin}: ${text}"; noAgent: "chiedi a un agente · installane uno"; most: "più usate"; apps: (n) => n == 1 ? "1 app" : "${n} app"; left: "mano sinistra"; right: "mano destra" }
+    pt { settings: "configurações"; pin: "adicionar à tela inicial"; info: "informações do app"; uninstall: "desinstalar"; remove: "remover"; edit: "editar"; voice: "editar por voz"; share: "compartilhar"; open: "abrir"; ask: "perguntar"; askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"; noAgent: "perguntar a um agente · instalar um"; most: "mais usados"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; left: "mão esquerda"; right: "mão direita" }
+    ru { settings: "настройки"; pin: "добавить на главный экран"; info: "о приложении"; uninstall: "удалить"; remove: "убрать"; edit: "изменить"; voice: "изменить голосом"; share: "поделиться"; open: "открыть"; ask: "спросить"; askAgent: (bin, text) => "спросить ${bin}: ${text}"; noAgent: "спросить агента · установить агента"; most: "частые"; apps: (n) => "приложений: ${n}"; left: "левая рука"; right: "правая рука" }
+    tr { settings: "ayarlar"; pin: "ana ekrana ekle"; info: "uygulama bilgisi"; uninstall: "kaldır"; remove: "çıkar"; edit: "düzenle"; voice: "sesle düzenle"; share: "paylaş"; open: "aç"; ask: "sor"; askAgent: (bin, text) => "${bin} ile sor: ${text}"; noAgent: "bir ajana sor · önce ajan yükle"; most: "en çok kullanılan"; apps: (n) => "${n} uygulama"; left: "sol el"; right: "sağ el" }
+    id { settings: "setelan"; pin: "tambah ke layar utama"; info: "info aplikasi"; uninstall: "uninstal"; remove: "hapus"; edit: "edit"; voice: "edit dengan suara"; share: "bagikan"; open: "buka"; ask: "tanya"; askAgent: (bin, text) => "tanya ${bin}: ${text}"; noAgent: "tanya agen · instal satu"; most: "paling sering"; apps: (n) => "${n} aplikasi"; left: "tangan kiri"; right: "tangan kanan" }
+    zh { settings: "设置"; pin: "添加到主屏幕"; info: "应用信息"; uninstall: "卸载"; remove: "移除"; edit: "编辑"; voice: "语音编辑"; share: "分享"; open: "打开"; ask: "提问"; askAgent: (bin, text) => "问 ${bin}：${text}"; noAgent: "问智能体 · 先装一个"; most: "最常用"; apps: (n) => "${n} 个应用"; left: "左手"; right: "右手" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  // Ticks while the drawer is closed too: frames don't, so a gap between frames means it was closed.
+  source tick = clock every 1s
+
+  // Which corner the thumb rests in.
+  state lefty = false persist
+  // The letter whose apps fan out, ★ for the most used, and which turn of them.
+  state letter = "★"
+  state page = 0
+  // The fingers, as onTouch last gave them, and what the gesture is doing: "" not yet known, letters, apps or empty.
+  state fingers = []
+  state mode = ""
+  state moved = false
+  state held = 0
+  state menu = ""
+  state pick = null
+  // The tick of the last frame drawn.
+  state drawn = 0
+
+  let typed = trim(query)
+  let searching = typed != ""
+  let W = screenWidth ?? 400
+  let H = max(360, screenHeight ?? 800)
+  // The corner the arcs go round, and which way is out from it across the screen.
+  let side = lefty ? 1 : -1
+  let Cx = lefty ? 14 : W - 14
+  let Cy = H - 14
+  let unit = min(W, H * 0.62)
+  let RL = unit * 0.82
+  let icon = clamp(floor(unit * 0.13), 44, 56)
+  // The arcs the apps sit on, the middle one filled first: it's where a thumb rests.
+  let radii = [unit * 0.5, unit * 0.29, unit * 0.68]
+  // Each arc runs from the floor up to the side, as far as its icons still stay on screen at both ends.
+  let ends = radii.map(r => [deg(atan2(icon / 2 - 6, sqrt(max(1, r * r - pow(icon / 2 - 6, 2)))))].map(e => [e, 90 - e])[0])
+  let counts = range(3).map(k => max(2, floor(radii[k] * rad(ends[k][1] - ends[k][0]) / (icon + 12)) + 1))
+  // The easiest to reach first: the middle of the middle arc, then outward along it and onto the others.
+  let slots = flatten(range(3).map(k => range(counts[k]).map(j => {r: radii[k], a: ends[k][0] + (ends[k][1] - ends[k][0]) * j / (counts[k] - 1)})))
+    .sortBy(t => abs(t.a - 45) + abs(t.r - radii[0]) * 0.3)
+  let per = len(slots)
+
+  // Each app with its first letter; digits, signs and CJK scripts go under #.
+  let tagged = d.apps.map(a => [upper(sub(trim(a.name), 0, 1))].map(c => {a: a, l: match(c, '\p{L}') == null || match(c, '[\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]') != null ? "#" : c})[0]).sortBy(t => lower(t.a.name))
+  let groups = groupBy(tagged, t => t.l)
+  let ring = ["★"] + keys(groups).sortBy(l => l == "#" ? "~" : l)
+  let most = d.apps.sortBy(a => lower(a.name)).sortBy(a => (a.dot ? -0.5 : 0) - (a.score ?? 0)).take(per)
+  let list = letter == "★" ? most : get(groups, letter, []).map(t => t.a)
+  let pages = max(1, ceil(len(list) / per))
+  let turn = clamp(page, 0, pages - 1)
+  let shown = list.drop(turn * per).take(per)
+  // Where each one sits: from the corner, at its angle off the floor.
+  let spots = range(len(shown)).map(i => {x: Cx + side * slots[i].r * cos(rad(slots[i].a)), y: Cy - slots[i].r * sin(rad(slots[i].a))})
+
+  // The letters round the outer ring, as far apart as the ring allows.
+  let step = 84 / max(1, len(ring) - 1)
+  let f = first(fingers)
+  let fa = f != null ? deg(atan2(Cy - f.y, side * (f.x - Cx))) : -99
+  let scrubbing = mode == "letters" && f != null
+  let fl = scrubbing ? (fa - 3) / step : -99
+  let at = scrubbing ? clamp(round(fl, 0), 0, len(ring) - 1) : -1
+  let scrubL = at >= 0 ? ring[at] : ""
+
+  // The app under a finger held still: the one whose icon it's on.
+  let under = f != null && !moved && mode == "apps" ? [range(len(shown)).filter(i => pow(f.x - spots[i].x, 2) + pow(f.y - spots[i].y, 2) <= pow(icon / 2 + 8, 2))].map(h => len(h) > 0 ? h[0] : -1)[0] : -1
+  // How far the arcs are swung round, while a thumb swings them, in degrees.
+  let swing = mode == "apps" && f != null && moved ? clamp(fa - deg(atan2(Cy - f.startY, side * (f.startX - Cx))), -40, 40) : 0
+  let menuI = menu == "" ? -1 : indexOf(shown.map(a => a.key), menu)
+  // The switch between hands, at the top on the far side.
+  let handX = lefty ? W - 140 : 16
+  let handY = 18
+  // The settings button, at the top on the thumb's side, across from the switch; its tap isn't one on empty space.
+  let gearX = lefty ? 12 : W - 56
+
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+
+  on typed { pick = null }
+  on scrubL {
+    if value != "" && value != letter {
+      haptic("light")
+      letter = value
+      page = 0
+    }
+  }
+  every frame {
+    // Opened again after a while: back to the most used.
+    if tick != null {
+      if drawn > 0 && tick - drawn >= 2 {
+        letter = "★"
+        page = 0
+        menu = ""
+      }
+      drawn = tick
+    }
+    if len(fingers) == 1 && !moved && mode == "apps" && menu == "" {
+      held = held + dt
+      if held > 0.45 && under >= 0 {
+        haptic()
+        menu = shown[under].key
+        moved = true
+      }
+    }
+  }
+  // Kept up while open: a rate raised only once a finger is down comes a frame too late for a long press.
+  fps: len(fingers) > 0 ? 30 : 10
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  opacity: 0.97
+  keyboard: false
+  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The launcher's settings, as the stock drawer's button has them; the dot says system updates are waiting.
+  component SettingsButton() {
+    Box {
+      size: 44
+      radius: 22 * corners
+      background: surface
+      align: center
+      onTap: launcher("settings")
+      Image { src: gear; size: 22; tint: accent; label: str.settings }
+      Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
+    }
+  }
+
+  component Face(a, s) {
+    Box {
+      size: s
+      align: center
+      radius: s / 2 * corners
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.62 : s; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s / 3; color: accent }
+      }
+      if a.dot {
+        Box { align: topEnd; size: s; Box { size: 12; radius: 6; background: accent; border: 2; borderColor: background } }
+      }
+    }
+  }
+
+  component Menu(a) {
+    Popup {
+      visible: menu == a.key
+      position: above
+      onDismiss: menu = ""
+      width: 220
+      gap: 0
+      Text { text: a.name; style: label; padding: [14, 10]; fill: width; maxLines: 1 }
+      for w in a.actions {
+        Text { text: get(str, w, w); fontSize: 15; fill: width; padding: [14, 12]; onTap: { menu = ""; appAction(w, a.key) } }
+      }
+    }
+  }
+
+  if searching {
+    Column {
+      gap: 0
+      padding: [8, 0, 8, 0]
+      Row { fill: width; gap: 0; padding: [0, 12, 4, 0]; Spacer { weight: 1 }; SettingsButton { } }
+      Column {
+        lazy: true
+        reverse: true
+        weight: 1
+        fill: width
+        gap: 0
+        for a, i in hits key a.key {
+          Row {
+            fill: width
+            gap: 14
+            padding: [10, 8]
+            align: center
+            radius: 12 * corners
+            border: i == chosen ? 2 : 0
+            borderColor: accent
+            opacity: a.paused ? 0.4 : 1
+            onTap: open(a.key)
+            Face { a: a; s: 44 }
+            Text { text: a.name; style: body; maxLines: 1; weight: 1 }
+          }
+        }
+      }
+      Row {
+        fill: width
+        gap: 10
+        padding: [14, 12]
+        border: chosen == -1 ? 2 : 0
+        borderColor: accent
+        radius: 12 * corners
+        onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+        Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+        Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+      }
+    }
+  } else {
+    Box {
+      fill: true
+      clip: true
+      align: topStart
+      onTouch: {
+        let before = fingers
+        fingers = touches
+        if len(touches) > 0 && len(before) == 0 {
+          // A new touch: what it is depends on where it went down.
+          let t = touches[0]
+          let r = sqrt(pow(t.x - Cx, 2) + pow(t.y - Cy, 2))
+          mode = r > RL - 30 && r < RL + 56 ? "letters" : r <= RL - 30 ? "apps" : "empty"
+          moved = false
+          held = 0
+        }
+        if len(touches) > 0 {
+          let t = touches[0]
+          if abs(t.x - t.startX) + abs(t.y - t.startY) > 14 {
+            moved = true
+          }
+        } else if len(before) > 0 {
+          let p = before[0]
+          if mode == "apps" && moved {
+            // Swung far enough round, the next turn of apps comes in, or the one before.
+            let da = deg(atan2(Cy - p.y, side * (p.x - Cx))) - deg(atan2(Cy - p.startY, side * (p.startX - Cx)))
+            if abs(da) > 14 && pages > 1 {
+              haptic("light")
+              page = (turn + (da > 0 ? 1 : pages - 1)) % pages
+            }
+          } else if mode == "apps" && !moved && menu == "" {
+            let on = range(len(shown)).filter(i => pow(p.x - spots[i].x, 2) + pow(p.y - spots[i].y, 2) <= pow(icon / 2 + 8, 2))
+            if len(on) > 0 {
+              open(shown[on[0]].key)
+            } else {
+              close()
+            }
+          } else if mode == "empty" && !moved && !(p.x >= gearX - 4 && p.x <= gearX + 48 && p.y <= 60) {
+            if p.x >= handX - 8 && p.x <= handX + 140 && p.y <= handY + 40 {
+              haptic("light")
+              lefty = !lefty
+            } else {
+              close()
+            }
+          } else if mode == "empty" && p.y - p.startY > 120 {
+            close()
+          }
+          mode = ""
+        }
+      }
+      // A tap here is the fan's own: this keeps the launcher from also closing the drawer under it.
+      Box { fill: true; ripple: false; onTap: {} }
+      // The letter or "most used" whose apps are out, big, and the turns there are of them.
+      Column {
+        width: W - 32
+        offset: [16, Cy - RL - 150]
+        gap: 2
+        align: lefty ? "end" : "start"
+        Text { fill: width; align: lefty ? "end" : "start"; text: letter == "★" ? str.most : letter; fontSize: letter == "★" ? 30 : 56; fontWeight: 300; color: foreground }
+        Text { text: letter == "★" ? "" : str.apps(len(list)) + (pages > 1 ? "  ·  ${turn + 1}/${pages}" : ""); style: label; fill: width; align: lefty ? "end" : "start" }
+      }
+      Text { text: "⇆  " + (lefty ? str.left : str.right); style: label; offset: [handX, handY]; width: 124; align: lefty ? "end" : "start" }
+      Box { offset: [gearX, 12]; SettingsButton { } }
+      // A faint track under each arc, so the shape reads before the apps fill it.
+      Canvas {
+        fill: true
+        for r in radii {
+          arc(Cx, Cy, r, lefty ? 2 : 272, 86, stroke: alpha(foreground, 0.045), width: icon + 10)
+        }
+        arc(Cx, Cy, RL, lefty ? 0 : 270, 90, stroke: alpha(accent, scrubbing ? 0.18 : 0.08), width: 44)
+      }
+      // The apps, swung round the corner together while a thumb swings them.
+      Box {
+        size: 2 * (RL + 40)
+        offset: [Cx - RL - 40, Cy - RL - 40]
+        rotation: -side * swing
+        animate rotation: spring(0.7, 500)
+        for a, i in shown key a.key {
+          Box {
+            size: icon
+            offset: [spots[i].x - Cx + RL + 40 - icon / 2, spots[i].y - Cy + RL + 40 - icon / 2]
+            scale: i == under ? 0.88 : 1
+            opacity: a.paused ? 0.4 : 1
+            animate scale: spring(0.7, 900)
+            animate offset: spring(0.8, 400)
+            Face { a: a; s: icon }
+          }
+        }
+      }
+      if menuI >= 0 {
+        Box {
+          size: icon
+          offset: [spots[menuI].x - icon / 2, spots[menuI].y - icon / 2]
+          Menu { a: shown[menuI] }
+        }
+      }
+      // The letters on the outer ring. Under a thumb they swell out from the corner, most at the one it's on.
+      for l, i in ring key l {
+        let lean = scrubbing ? pow(max(0, 1 - pow((i - fl) / 3.5, 2)), 2) : 0
+        let la = 3 + i * step
+        let lr = RL + 34 * lean
+        Text {
+          text: l
+          width: 28
+          height: 22
+          align: center
+          offset: [Cx + side * lr * cos(rad(la)) - 14, Cy - lr * sin(rad(la)) - 11]
+          scale: 1 + 1.1 * lean
+          fontSize: 13
+          fontWeight: l == letter ? 800 : 500
+          color: l == letter ? accent : lean > 0.3 ? foreground : muted
+          animate offset: spring(0.75, 700)
+          animate scale: spring(0.75, 700)
+        }
+      }
+    }
+  }
+}

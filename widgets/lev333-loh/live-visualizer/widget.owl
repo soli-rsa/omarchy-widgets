@@ -3,11 +3,11 @@ widget "live-visualizer" {
   minSize: 2x1
   padding: 0
   meta {
-    description: "60fps real-time spectrum visualizer (bars & dot-matrix, normal & mirrored); needs the separate VisBridge Android app, from its GitHub releases, to capture the audio"
-    version: "1.9.2"
+    description: "Real-time 60fps spectrum visualizer (Hi-Fi & 16-bit Pixel modes, 5 styles, peak hold, palettes, studio rack & track HUD); needs the VisBridge Android app from GitHub releases."
+    version: "2.0.0"
     license: "MIT"
     category: "media"
-    owl: 21
+    owl: 23
   }
 
   strings {
@@ -32,7 +32,42 @@ widget "live-visualizer" {
       idleLabel: "Fallback wave when bridge is off"
       on: "On"
       off: "Off"
-      closeBtn: "Close"
+      closeBtn: "Done"
+      signalTab: "Signal"
+      bridgeTab: "Bridge"
+      renderLabel: "Render engine"
+      hifi: "Hi-Fi"
+      pixel: "Pixel 16-bit"
+      presetLabel: "Global preset"
+      themeName: "Theme"
+      hifi80: "Hi-Fi 80s"
+      vfdStudio: "VFD Studio"
+      cyberNeon: "Cyber Neon"
+      sunset: "Sunset"
+      custom: "Custom"
+      visualizerLabel: "Visualizer style"
+      styleLed: "LED"
+      styleWave: "Wave"
+      styleRibbon: "Ribbon"
+      paletteLabel: "Color palette"
+      vfd: "VFD"
+      cyber: "Cyber"
+      spectrum: "Spectrum"
+      mono: "Mono"
+      backdropLabel: "Backdrop / Frame"
+      oled: "OLED"
+      rack: "Rack"
+      glass: "Glass"
+      peakLabel: "Peak hold"
+      responseLabel: "Response"
+      snappy: "Snappy"
+      balanced: "Balanced"
+      smooth: "Smooth"
+      gainLabel: "Gain"
+      gridLabel: "dB grid"
+      trackLabel: "Track HUD"
+      credits: "MIT · by lev333-loh"
+      thanks: "Thanks to SimonSchubert for Omalauncher."
     }
     ru {
       title: "Живой визуализатор"
@@ -55,7 +90,42 @@ widget "live-visualizer" {
       idleLabel: "Волна-заглушка без моста"
       on: "Вкл"
       off: "Выкл"
-      closeBtn: "Закрыть"
+      closeBtn: "Готово"
+      signalTab: "Сигнал"
+      bridgeTab: "Мост"
+      renderLabel: "Режим отрисовки"
+      hifi: "Hi-Fi"
+      pixel: "16-битный пиксель"
+      presetLabel: "Готовые наборы"
+      themeName: "Тема"
+      hifi80: "Hi-Fi 80-х"
+      vfdStudio: "Студия VFD"
+      cyberNeon: "Кибернеон"
+      sunset: "Закат"
+      custom: "Свой набор"
+      visualizerLabel: "Стиль визуализации"
+      styleLed: "Сегменты"
+      styleWave: "Волна"
+      styleRibbon: "Лента"
+      paletteLabel: "Палитра"
+      vfd: "VFD"
+      cyber: "Кибер"
+      spectrum: "Спектр"
+      mono: "Моно"
+      backdropLabel: "Фон и рамка"
+      oled: "OLED"
+      rack: "Стойка"
+      glass: "Стекло"
+      peakLabel: "Удержание пиков"
+      responseLabel: "Отклик"
+      snappy: "Быстрый"
+      balanced: "Средний"
+      smooth: "Плавный"
+      gainLabel: "Усиление"
+      gridLabel: "Сетка дБ"
+      trackLabel: "Панель трека"
+      credits: "MIT · автор lev333-loh"
+      thanks: "Спасибо SimonSchubert за Omalauncher."
     }
     uk {
       title: "Живий візуалізатор"
@@ -78,7 +148,42 @@ widget "live-visualizer" {
       idleLabel: "Хвиля-заглушка без моста"
       on: "Увімк"
       off: "Вимк"
-      closeBtn: "Закрити"
+      closeBtn: "Готово"
+      signalTab: "Сигнал"
+      bridgeTab: "Міст"
+      renderLabel: "Режим відтворення"
+      hifi: "Hi-Fi"
+      pixel: "16-бітний піксель"
+      presetLabel: "Готові набори"
+      themeName: "Тема"
+      hifi80: "Hi-Fi 80-х"
+      vfdStudio: "Студія VFD"
+      cyberNeon: "Кібернеон"
+      sunset: "Захід сонця"
+      custom: "Власний набір"
+      visualizerLabel: "Стиль візуалізації"
+      styleLed: "Сегменти"
+      styleWave: "Хвиля"
+      styleRibbon: "Стрічка"
+      paletteLabel: "Палітра"
+      vfd: "VFD"
+      cyber: "Кібер"
+      spectrum: "Спектр"
+      mono: "Моно"
+      backdropLabel: "Тло та рамка"
+      oled: "OLED"
+      rack: "Стійка"
+      glass: "Скло"
+      peakLabel: "Утримання піків"
+      responseLabel: "Відгук"
+      snappy: "Швидкий"
+      balanced: "Збалансований"
+      smooth: "Плавний"
+      gainLabel: "Підсилення"
+      gridLabel: "Сітка дБ"
+      trackLabel: "Панель треку"
+      credits: "MIT · автор lev333-loh"
+      thanks: "Дякуємо SimonSchubert за Omalauncher."
     }
     zh {
       title: "实时频谱可视化"
@@ -101,12 +206,48 @@ widget "live-visualizer" {
       idleLabel: "桥接关闭时显示备用波形"
       on: "开启"
       off: "关闭"
-      closeBtn: "关闭"
+      closeBtn: "完成"
+      signalTab: "信号"
+      bridgeTab: "桥接"
+      renderLabel: "渲染引擎"
+      hifi: "Hi-Fi"
+      pixel: "16 位像素"
+      presetLabel: "整套预设"
+      themeName: "主题"
+      hifi80: "80 年代 Hi-Fi"
+      vfdStudio: "VFD 录音室"
+      cyberNeon: "赛博霓虹"
+      sunset: "日落"
+      custom: "自定义"
+      visualizerLabel: "可视化样式"
+      styleLed: "LED"
+      styleWave: "波形"
+      styleRibbon: "丝带"
+      paletteLabel: "配色"
+      vfd: "VFD"
+      cyber: "赛博"
+      spectrum: "彩虹"
+      mono: "单色"
+      backdropLabel: "背景与边框"
+      oled: "OLED"
+      rack: "机架"
+      glass: "玻璃"
+      peakLabel: "峰值保持"
+      responseLabel: "响应速度"
+      snappy: "快速"
+      balanced: "均衡"
+      smooth: "平滑"
+      gainLabel: "增益"
+      gridLabel: "分贝网格"
+      trackLabel: "曲目信息栏"
+      credits: "MIT · 作者 lev333-loh"
+      thanks: "感谢 SimonSchubert 开发 Omalauncher。"
     }
   }
 
   source m = android.media
   source apps = android.apps
+  source modes = android.modes
   source omarchyTheme = cmd("""
     t=$(sed -n 's/^[[:space:]]*theme[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ~/.config/omalauncher/style/style.toml 2>/dev/null | head -n 1)
     f="$HOME/.config/omarchy/themes/$t/colors.toml"
@@ -127,20 +268,69 @@ widget "live-visualizer" {
 
   source vis = ws("ws://127.0.0.1:18765") json status
 
+  state renderMode = "hifi" persist
+  state styleMode = "bars" persist
+  state palette = "theme" persist
+  state backdrop = "theme" persist
+  state mirror = false persist
+  state peakHold = false persist
+  state response = "balanced" persist
+  state gain = "1.0" persist
+  state showGrid = false persist
+  state showTrack = false persist
+  state idleWave = false persist
+  state savedCustom = "" persist
+
   state target = range(24).map(_ => 0)
   state smooth = range(24).map(_ => 0)
-  state styleMode = "bars" persist
-  state mirror = false persist
-  state idleWave = false persist
+  state peaks = range(24).map(_ => 0)
+  state settingsTab = "style"
+
+  let presets = {
+    theme: "bars|theme|theme|0|0|0",
+    hifi80: "led|hifi|rack|0|1|1",
+    vfd: "led|vfd|oled|1|1|1",
+    cyber: "wave|cyber|oled|1|0|0",
+    sunset: "ribbon|sunset|glass|1|1|0",
+    spectrum: "bars|spectrum|oled|1|1|0"
+  }
+  let visualFields = [styleMode, palette, backdrop, mirror ? "1" : "0", peakHold ? "1" : "0", showGrid ? "1" : "0"]
+  let combo = join(visualFields, "|")
+  let customValid = len(split(savedCustom, "|")) == 6
+
+  let isRack = backdrop == "rack"
+  let darkDisplay = isRack || backdrop == "oled"
+  let palettes = {
+    theme: {low: alpha(accent, 0.45), mid: accent, high: accent, peak: accent, dim: alpha(muted, 0.30), glow: alpha(accent, 0.30)},
+    hifi: {low: "#22c55e", mid: "#f59e0b", high: "#ef4444", peak: "#f8fafc", dim: "#1e293b", glow: alpha("#22c55e", 0.28)},
+    vfd: {low: "#0d9488", mid: "#2dd4bf", high: "#99f6e4", peak: "#f0fdfa", dim: "#132a2e", glow: alpha("#2dd4bf", 0.30)},
+    sunset: {low: "#7c3aed", mid: "#f97316", high: "#fde047", peak: "#fffbeb", dim: "#261938", glow: alpha("#f97316", 0.30)},
+    cyber: {low: "#06b6d4", mid: "#a855f7", high: "#ec4899", peak: "#fdf4ff", dim: "#1e1633", glow: alpha("#a855f7", 0.30)},
+    spectrum: {low: "#3b82f6", mid: "#10b981", high: "#f43f5e", peak: "#ffffff", dim: "#1e2430", glow: alpha("#38bdf8", 0.28)},
+    mono: darkDisplay
+      ? {low: "#475569", mid: "#cbd5e1", high: "#f8fafc", peak: "#ffffff", dim: "#1e293b", glow: alpha("#f8fafc", 0.24)}
+      : {low: alpha(foreground, 0.30), mid: alpha(foreground, 0.72), high: foreground, peak: accent, dim: alpha(muted, 0.25), glow: alpha(foreground, 0.20)}
+  }
+  let rainbow = ["#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16", "#22c55e", "#14b8a6", "#06b6d4", "#3b82f6", "#6366f1", "#a855f7", "#ec4899"]
+  let pal = palettes[palette] ?? palettes.theme
+  let isSpectrum = palette == "spectrum"
 
   let active = vis.open == true
   let playing = m != null && m.playing == true
   let bridgeInstalled = any(apps ?? [], a => a.package == "dev.visbridge")
-  let compact = (tileHeight ?? 120) < 105
-  let isDot = styleMode == "dot"
-  let isMirror = mirror == true
-  let moving = active && (playing || any(target, v => v > 0.01) || any(smooth, v => v > 0.01))
-  fps: moving ? 60 : (idleWave && playing ? 20 : 0)
+  let compact = (tileHeight ?? 120) < 105 || (tileWidth ?? 320) < 150
+  let isPixel = renderMode == "pixel"
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let settingsFont = isPixel ? pixelFont : null
+  let settingsBorder = isPixel ? 2 : 0
+  let cardRadius = isPixel ? 0 : 10
+  let gainMul = num(gain, 1.0)
+  let peaksMoving = peakHold && any(peaks, v => v > 0.015)
+  let moving = active && (playing || any(target, v => v > 0.01) || any(smooth, v => v > 0.01) || peaksMoving)
+  let waveActive = !active && idleWave && playing
+  let signalLive = active || waveActive
+  let trackVisible = showTrack && !compact && m != null && (m.title ?? "") != ""
+  fps: moving ? (isPixel ? (modes.saver == true ? 12 : 18) : (modes.saver == true ? 20 : 60)) : (waveActive ? (isPixel ? 12 : (modes.saver == true ? 15 : 24)) : 0)
 
   when vis.open {
     if omarchyTheme != null { send(vis, {type: "theme", theme: omarchyTheme}) }
@@ -153,20 +343,33 @@ widget "live-visualizer" {
   on vis each {
     if value != null && len(value) > 0 {
       target = range(24).map(i =>
-        pow(clamp(num(value[min(i, len(value) - 1)], 0), 0, 1), 1.3)
+        pow(clamp(num(value[min(i, len(value) - 1)], 0) * gainMul, 0, 1), 1.25)
       )
     }
   }
 
+  when !active { target = range(24).map(_ => 0) }
+  when !signalLive { smooth = range(24).map(_ => 0) }
+  when !signalLive || !peakHold { peaks = range(24).map(_ => 0) }
+
   every frame {
-    if active {
-      let upRate = clamp(dt * 28, 0, 1)
-      let downRate = clamp(dt * 6.5, 0, 1)
-      smooth = range(24).map(i =>
-        target[i] > smooth[i]
-          ? lerp(smooth[i], target[i], upRate)
-          : lerp(smooth[i], target[i], downRate)
+    if signalLive {
+      let upMul = response == "snappy" ? 42 : (response == "smooth" ? 16 : 28)
+      let downMul = response == "snappy" ? 11 : (response == "smooth" ? 3.8 : 6.5)
+      let peakDrop = response == "snappy" ? 0.45 : (response == "smooth" ? 0.15 : 0.26)
+      let upRate = clamp(dt * upMul, 0, 1)
+      let downRate = clamp(dt * downMul, 0, 1)
+      let inputBands = active ? target : range(24).map(i =>
+        clamp((0.5 + 0.3 * sin(time * (2.4 + (i % 5) * 0.7) + i * 1.3)
+             + 0.2 * sin(time * (4.3 + (i % 3) * 0.9) + i * 2.1))
+        * (0.35 + 0.65 * pow(1 - i / 23, 0.6)) * gainMul, 0, 1)
       )
+      smooth = range(24).map(i =>
+        lerp(smooth[i], inputBands[i], inputBands[i] > smooth[i] ? upRate : downRate)
+      )
+      if peakHold {
+        peaks = range(24).map(i => max(smooth[i], peaks[i] - peakDrop * dt))
+      }
     }
   }
 
@@ -174,153 +377,535 @@ widget "live-visualizer" {
 
   Box {
     fill: true
-    background: background
+    background: isRack ? "#16191f" : (backdrop == "oled" ? "#050608" : (backdrop == "glass" ? alpha(background, 0.45) : background))
+    frost: backdrop == "glass" ? 18 : 0
     clip: true
-
     Canvas {
       fill: true
-      let n = 24
-      let gap = 2.5
-      let padX = 3
-      let usableW = max(width - padX * 2, 1)
-      let bw = max((usableW - gap * (n - 1)) / n, 1)
-      let minH = max(height * 0.055, 6)
-      let cy = height / 2
-      let grad = linear(0, height, 0, 0, [alpha(accent, 0.45), accent])
-      let mirrorGrad = linear(0, 0, 0, height, [accent, alpha(accent, 0.45), accent])
 
-      if isDot {
-        let cols = 38
-        let step = max(usableW / cols, 4)
-        let dotD = clamp(step * 0.64, 3, 7.5)
-        let dotR = dotD / 2
-        let gridW = (cols - 1) * step + dotD
-        let startX = (width - gridW) / 2 + dotR
-        let padY = max(dotR + 4, 6)
-        let rows = max(floor((height - padY * 2) / step) + 1, 2)
-        let halfRows = max(floor((height / 2 - padY) / step), 1)
-        let activeColor = active || (idleWave && playing)
-        let dotColor = activeColor ? accent : alpha(muted, 0.32)
+      let px = compact ? 4 : 6
+      let padX = isRack ? 16 : 7
+      let padTop = (isRack ? 9 : 6) + (trackVisible ? 26 : 0)
+      let padBot = isRack ? 9 : 6
+      let leftX = isPixel ? ceil(padX / px) * px : padX
+      let rightX = isPixel ? floor((width - padX) / px) * px : width - padX
+      let topY = isPixel ? ceil(padTop / px) * px : padTop
+      let botY = isPixel ? floor((height - padBot) / px) * px : height - padBot
+      let cy = isPixel ? floor((topY + botY) / (2 * px)) * px : (topY + botY) / 2
+      let baseY = mirror ? cy : botY
+      let usableW = max(rightX - leftX, 1)
+      let span = max(mirror ? min(cy - topY, botY - cy) : botY - topY, 1)
+      let minBarH = max(span * 0.055, 5)
+      let capH = isPixel ? px : 2.5
+      let showPeaks = peakHold && signalLive
+      let peakGap = isPixel ? 3 : 2
+      let amplitudeRoom = max(span - capH - peakGap, 0)
+      let displayRadius = isPixel ? 0 : 5
+      let barRamp = mirror
+        ? linear(0, baseY - span, 0, baseY + span, [pal.high, pal.mid, pal.low, pal.mid, pal.high])
+        : linear(0, baseY, 0, topY, [pal.low, pal.mid, pal.high])
 
-        for i in range(cols) {
-          let cx = startX + i * step
-          let pos = i * (n - 1) / max(cols - 1, 1)
-          let i0 = floor(pos)
-          let i1 = min(i0 + 1, n - 1)
-          let f = pos - i0
-          let rawAmp = active
-            ? clamp(lerp(smooth[i0], smooth[i1], f), 0, 1)
-            : (idleWave && playing
-                ? clamp((sin(time * (2.4 + (i % 5) * 0.7) + i * 0.9) * 0.3 + sin(time * (4.3 + (i % 3) * 0.9) + i * 1.5) * 0.2 + 0.5) * (0.35 + 0.65 * pow(1 - i / max(cols - 1, 1), 0.6)), 0, 1)
-                : 0)
+      if isRack {
+        rect(1, 1, width - 2, height - 2, radius: displayRadius, stroke: isPixel ? "#4a5364" : "#363c48", width: isPixel ? 2 : 1)
+        rect(12, 6, width - 24, height - 12, radius: displayRadius, fill: "#080a0e", stroke: isPixel ? "#323846" : "#252a33", width: isPixel ? 2 : 1)
+        line(16, 7, width - 16, 7, stroke: "#303641")
+        for i in range(4) {
+          let screwX = i % 2 == 0 ? 6 : width - 6
+          let screwY = i < 2 ? height * 0.28 : height * 0.72
+          if isPixel {
+            let sx = screwX - 3
+            let sy = floor(screwY / px) * px - 3
+            rect(sx, sy, 6, 6, fill: "#3e4656")
+            rect(sx, sy, 4, 4, fill: "#697489")
+            rect(sx, sy, 2, 2, fill: "#a3afc4")
+          } else {
+            circle(screwX, screwY, 2.3, fill: "#596274", stroke: "#101319")
+            line(screwX - 1.1, screwY + 1.1, screwX + 1.1, screwY - 1.1, stroke: "#181c24")
+          }
+        }
+        let statusLed = active ? "#22c55e" : (waveActive ? "#f59e0b" : "#475569")
+        if isPixel {
+          rect(4, floor(height / (2 * px)) * px - 2, 4, 4, fill: statusLed)
+        } else {
+          circle(6, height / 2, 1.8, fill: statusLed)
+        }
+      }
 
-          if isMirror {
-            circle(cx, cy, dotR, fill: dotColor)
-            if activeColor {
-              let lit = floor(rawAmp * halfRows + 0.45)
-              for r in range(1, halfRows + 1) {
-                if r <= lit {
-                  let dy = r * step
-                  circle(cx, cy - dy, dotR, fill: dotColor)
-                  circle(cx, cy + dy, dotR, fill: dotColor)
-                }
+      if showGrid {
+        let gridInk = alpha(darkDisplay ? "#ffffff" : foreground, 0.08)
+        for level in range(1, 5) {
+          let gridY = topY + (botY - topY) * level / 5
+          if !mirror || abs(gridY - cy) > px {
+            if isPixel {
+              let dashY = round(gridY / px) * px
+              for dash in range(min(floor(usableW / (px * 2)), 100)) {
+                rect(leftX + dash * px * 2, dashY, px, 1, fill: gridInk)
+              }
+            } else {
+              line(leftX, gridY, rightX, gridY, stroke: gridInk)
+            }
+          }
+        }
+        if mirror { line(leftX, cy, rightX, cy, stroke: gridInk) }
+      }
+
+      if !isPixel && (styleMode == "wave" || styleMode == "ribbon") {
+        let ribbon = styleMode == "ribbon"
+        let pointCount = ribbon ? 70 : 64
+        let bands = range(pointCount).map(i => i * 23 / (pointCount - 1))
+        let heights = bands.map(b => signalLive
+          ? lerp(smooth[floor(b)], smooth[min(floor(b) + 1, 23)],
+              (b % 1) * (b % 1) * (3 - 2 * (b % 1))) * amplitudeRoom
+          : 0)
+        let upper = range(pointCount).map(i => [leftX + usableW * i / (pointCount - 1), baseY - heights[i]])
+        let lower = range(pointCount).map(i => [leftX + usableW * i / (pointCount - 1), baseY + (mirror ? heights[i] : 0)])
+        let outline = flatten([upper, reverse(lower)], 1)
+        let specRamp = linear(leftX, 0, rightX, 0, rainbow)
+        let specFill = linear(leftX, 0, rightX, 0, rainbow.map(c => alpha(c, 0.24)))
+        let specAura = linear(leftX, 0, rightX, 0, rainbow.map(c => alpha(c, 0.34)))
+        if ribbon {
+          let coreTop = upper.map(p => [p[0], lerp(baseY, p[1], 0.60)])
+          let coreBottom = lower.map(p => [p[0], lerp(baseY, p[1], 0.60)])
+          let core = flatten([coreTop, reverse(coreBottom)], 1)
+          let coreRamp = isSpectrum ? specRamp : linear(leftX, 0, rightX, 0, [pal.low, pal.mid, pal.high])
+          path(outline, closed: true, fill: isSpectrum ? specAura : alpha(pal.low, 0.35), stroke: pal.glow, width: 3)
+          path(core, closed: true, fill: coreRamp)
+          line(leftX, mirror ? baseY : botY - 1, rightX, mirror ? baseY : botY - 1, stroke: alpha(darkDisplay ? pal.peak : foreground, signalLive ? 0.65 : 0.20))
+        } else {
+          let waveStroke = !signalLive ? pal.dim : (isSpectrum ? specRamp : pal.high)
+          path(outline, closed: true, fill: isSpectrum ? specFill : alpha(pal.mid, 0.24))
+          path(upper, stroke: pal.glow, width: 5)
+          path(upper, stroke: waveStroke, width: 2)
+          if mirror {
+            path(lower, stroke: pal.glow, width: 5)
+            path(lower, stroke: waveStroke, width: 2)
+          }
+        }
+        if showPeaks {
+          if ribbon {
+            for i in range(24) {
+              if peaks[i] > 0.015 {
+                let x = leftX + usableW * i / 23
+                let h = peaks[i] * amplitudeRoom + 2
+                circle(x, baseY - h, 1.35, fill: pal.peak)
+                if mirror { circle(x, baseY + h, 1.35, fill: pal.peak) }
               }
             }
-          } else {
-            let baseY = height - padY
-            circle(cx, baseY, dotR, fill: dotColor)
-            if activeColor {
-              let lit = floor(rawAmp * (rows - 1) + 0.45)
-              for r in range(1, rows) {
-                if r <= lit {
-                  circle(cx, baseY - r * step, dotR, fill: dotColor)
-                }
-              }
+          } else if peaksMoving {
+            let peakTrace = range(24).map(i => [leftX + usableW * i / 23, baseY - peaks[i] * amplitudeRoom - 1])
+            path(peakTrace, stroke: alpha(pal.peak, 0.55), width: 1.2)
+            if mirror {
+              let lowerTrace = peakTrace.map(p => [p[0], 2 * baseY - p[1]])
+              path(lowerTrace, stroke: alpha(pal.peak, 0.55), width: 1.2)
             }
           }
         }
       } else {
-        if active {
-          for i in range(n) {
-            let x = padX + i * (bw + gap)
-            let amp = clamp(smooth[i], 0, 1)
-            if isMirror {
-              let h = max(amp * height * 0.9, minH)
-              rect(x, cy - h / 2, bw, h, fill: mirrorGrad, radius: min(bw / 2, 3))
+        let dots = styleMode == "dot"
+        let leds = styleMode == "led"
+        let steps = styleMode == "wave" || styleMode == "ribbon"
+        let ribbon = styleMode == "ribbon"
+        let dotStep = isPixel ? (mirror && span < 65 ? 8 : 10) : clamp(usableW / 34, 7, 11.5)
+        let dotD = isPixel ? (mirror && span < 65 ? 4 : px) : clamp(dotStep * 0.62, 3.2, 6.8)
+        let dotR = dotD / 2
+        let desiredCols = dots
+          ? max(floor(usableW / dotStep), 6)
+          : (leds ? (isPixel ? 14 : 20)
+            : (steps ? max(floor(usableW / px), 24)
+              : (isPixel ? 16 : 24)))
+        let pixelColumns = isPixel && !dots && !steps
+        let gapX = (steps || dots) ? 0 : (isPixel ? max(3, floor(px / 2)) : min(2.5, (usableW / desiredCols) * 0.22))
+        let stepX = dots
+          ? dotStep
+          : (steps
+            ? px
+            : (isPixel ? max(px + gapX, floor((usableW + gapX) / desiredCols)) : usableW / desiredCols))
+        let count = max(min(desiredCols, floor((usableW + (pixelColumns ? gapX : 0)) / max(stepX, 1))), 1)
+        let colW = dots ? dotD : max(stepX - gapX, 1)
+        let totalGridW = dots ? (count - 1) * stepX + dotD : count * stepX - gapX
+        let centeredX = leftX + (usableW - totalGridW) / 2
+        let originX = pixelColumns ? floor(centeredX) : (isPixel ? floor(centeredX / 2) * 2 : centeredX)
+        let segH = isPixel ? (mirror && span < 65 ? 4 : px) : clamp(span / 11, 3, 5.5)
+        let segPitch = leds ? (isPixel ? segH + (mirror && span < 65 ? 3 : 4) : segH + 2) : dotStep
+        let ledGap = mirror ? (isPixel ? (span < 65 ? 2 : 3) : 1.5) : 0
+        let cellH = leds ? segH : dotD
+        let gridSpan = max(span - ledGap, cellH)
+        let totalRows = clamp(floor((gridSpan - (leds ? 0 : dotR)) / segPitch) + (leds ? 0 : 1), 1, 20)
+        let rows = showPeaks && totalRows > 2 ? totalRows - 1 : totalRows
+        let waveHeights = steps ? range(count).map(k =>
+          max(px, floor((signalLive
+            ? clamp(
+                lerp(
+                  smooth[floor(k * 23 / max(count - 1, 1))],
+                  smooth[min(floor(k * 23 / max(count - 1, 1)) + 1, 23)],
+                  (k * 23 / max(count - 1, 1) - floor(k * 23 / max(count - 1, 1)))
+                    * (k * 23 / max(count - 1, 1) - floor(k * 23 / max(count - 1, 1)))
+                    * (3 - 2 * (k * 23 / max(count - 1, 1) - floor(k * 23 / max(count - 1, 1))))
+                ),
+                0, 1)
+            : 0) * amplitudeRoom / px) * px)
+        ) : []
+        let peakHeights = steps && showPeaks ? range(count).map(k =>
+          max(px, floor(clamp(
+            lerp(
+              peaks[floor(k * 23 / max(count - 1, 1))],
+              peaks[min(floor(k * 23 / max(count - 1, 1)) + 1, 23)],
+              (k * 23 / max(count - 1, 1) - floor(k * 23 / max(count - 1, 1)))
+                * (k * 23 / max(count - 1, 1) - floor(k * 23 / max(count - 1, 1)))
+                * (3 - 2 * (k * 23 / max(count - 1, 1) - floor(k * 23 / max(count - 1, 1))))
+            ),
+            0, 1) * amplitudeRoom / px) * px)
+        ) : []
+
+        for i in range(count) {
+          let band = i * 23 / max(count - 1, 1)
+          let lo = floor(band)
+          let hi = min(lo + 1, 23)
+          let fraction = band - lo
+          let amp = signalLive ? clamp(lerp(smooth[lo], smooth[hi], fraction), 0, 1) : 0
+          let peak = showPeaks ? clamp(lerp(peaks[lo], peaks[hi], fraction), 0, 1) : 0
+          let bandColor = rainbow[min(floor(i * len(rainbow) / count), len(rainbow) - 1)]
+          let x = originX + i * stepX
+          let bw = colW
+          let midX = x + bw / 2
+          let rawH = amp * amplitudeRoom
+          let barH = steps ? waveHeights[i] : (isPixel ? max(px, floor(rawH / px) * px) : max(rawH, minBarH))
+          let rawPeak = peak * amplitudeRoom
+          let peakH = isPixel ? max(barH, floor(rawPeak / px) * px) : max(barH, rawPeak)
+          let litInk = isSpectrum ? bandColor : pal.high
+
+          if dots || leds {
+            let lit = leds && signalLive && amp <= 0.02 ? 0 : clamp(max(round(amp * rows), 1), 0, rows)
+            if leds && (darkDisplay || showGrid) {
+              rect(x, baseY - span, bw, mirror ? 2 * span : span, fill: alpha(pal.dim, darkDisplay ? 0.35 : 0.14), radius: isPixel ? 0 : 2)
+            }
+            if leds && lit == 0 && !darkDisplay && !showGrid {
+              let idleY = baseY - ledGap - segH
+              rect(x, idleY, bw, segH, fill: pal.dim, radius: isPixel ? 0 : 1)
+              if mirror { rect(x, baseY + ledGap, bw, segH, fill: pal.dim, radius: isPixel ? 0 : 1) }
+            }
+            for r in range(lit) {
+              let tier = (r + 1) / rows
+              let brick = !signalLive ? pal.dim
+                : ((dots && palette == "theme") ? accent
+                  : (isSpectrum ? bandColor : (tier < 0.58 ? pal.low : (tier < 0.82 ? pal.mid : pal.high))))
+              let dy = r * segPitch
+              if leds {
+                let topBrickY = baseY - ledGap - dy - segH
+                rect(x, topBrickY, bw, segH, fill: brick, radius: isPixel ? 0 : 1)
+                if isPixel && signalLive { rect(x, topBrickY, bw, 1.5, fill: alpha("#ffffff", 0.24)) }
+                if mirror {
+                  let botBrickY = baseY + ledGap + dy
+                  rect(x, botBrickY, bw, segH, fill: brick, radius: isPixel ? 0 : 1)
+                  if isPixel && signalLive { rect(x, botBrickY, bw, 1.5, fill: alpha("#ffffff", 0.24)) }
+                }
+              } else if isPixel {
+                let centerDotY = mirror ? baseY - dotD / 2 : baseY - dotD
+                rect(x, centerDotY - dy, dotD, dotD, fill: brick)
+                if signalLive { rect(x, centerDotY - dy, dotD, 1.5, fill: alpha("#ffffff", 0.22)) }
+                if mirror && r > 0 {
+                  rect(x, centerDotY + dy, dotD, dotD, fill: brick)
+                  if signalLive { rect(x, centerDotY + dy, dotD, 1.5, fill: alpha("#ffffff", 0.22)) }
+                }
+              } else {
+                let centerY = mirror ? baseY : baseY - dotR
+                circle(midX, centerY - dy, dotR, fill: brick)
+                if mirror && r > 0 { circle(midX, centerY + dy, dotR, fill: brick) }
+              }
+            }
+            if peak > 0.015 {
+              let peakRow = clamp(max(lit, round(peak * rows)), leds ? 0 : 1, max(totalRows - 1, leds ? 0 : 1))
+              let peakDy = peakRow * segPitch
+              if leds {
+                rect(x, baseY - ledGap - peakDy - segH, bw, segH, fill: pal.peak, radius: isPixel ? 0 : 1)
+                if mirror { rect(x, baseY + ledGap + peakDy, bw, segH, fill: pal.peak, radius: isPixel ? 0 : 1) }
+              } else if isPixel {
+                let centerDotY = mirror ? baseY - dotD / 2 : baseY - dotD
+                rect(x, centerDotY - peakDy, dotD, dotD, fill: pal.peak)
+                if mirror { rect(x, centerDotY + peakDy, dotD, dotD, fill: pal.peak) }
+              } else {
+                let centerY = mirror ? baseY : baseY - dotR
+                circle(midX, centerY - peakDy, dotR, fill: pal.peak)
+                if mirror { circle(midX, centerY + peakDy, dotR, fill: pal.peak) }
+              }
+            }
+          } else {
+            let extent = mirror ? barH * 2 : barH
+            if steps {
+              let stepPeakH = showPeaks ? max(barH, peakHeights[i]) : barH
+              if ribbon {
+                let coreH = max(px, floor(barH * 0.58 / px) * px)
+                let auraInk = !signalLive ? pal.dim : (isSpectrum ? alpha(bandColor, 0.34) : alpha(pal.low, 0.42))
+                let coreInk = isSpectrum ? bandColor : mix(pal.mid, pal.high, i / max(count - 1, 1))
+                rect(x, baseY - barH, bw, extent, fill: auraInk)
+                if signalLive {
+                  let edgeInk = alpha(isSpectrum ? bandColor : pal.high, 0.38)
+                  rect(x, baseY - barH, bw, 2, fill: edgeInk)
+                  if mirror { rect(x, baseY + barH - 2, bw, 2, fill: edgeInk) }
+                  if i > 0 && abs(barH - waveHeights[i - 1]) > 0 {
+                    let minH = min(barH, waveHeights[i - 1])
+                    let maxH = max(barH, waveHeights[i - 1])
+                    rect(x, baseY - maxH, 2, maxH - minH + 2, fill: edgeInk)
+                    if mirror { rect(x, baseY + minH - 2, 2, maxH - minH + 2, fill: edgeInk) }
+                  }
+                  rect(x, baseY - coreH, bw, mirror ? coreH * 2 : coreH, fill: coreInk)
+                  rect(x, baseY - coreH, bw, 2, fill: alpha("#ffffff", 0.22))
+                }
+                if showPeaks && peak > 0.015 && i % 3 == 1 {
+                  let dotSz = max(3, floor(px / 2))
+                  let dotX = x + (bw - dotSz) / 2
+                  rect(dotX, baseY - stepPeakH - dotSz - 3, dotSz, dotSz, fill: pal.peak)
+                  if mirror { rect(dotX, baseY + stepPeakH + 3, dotSz, dotSz, fill: pal.peak) }
+                }
+              } else {
+                let fillInk = !signalLive ? alpha(pal.dim, 0.35) : alpha(isSpectrum ? bandColor : pal.mid, 0.20)
+                let traceInk = signalLive ? litInk : pal.dim
+                let prevStepPeakH = (showPeaks && i > 0) ? max(waveHeights[i - 1], peakHeights[i - 1]) : stepPeakH
+                rect(x, baseY - barH, bw, extent, fill: fillInk)
+                if showPeaks && peaksMoving {
+                  let peakLineInk = alpha(pal.peak, 0.55)
+                  rect(x, baseY - stepPeakH, bw, 2, fill: peakLineInk)
+                  if mirror { rect(x, baseY + stepPeakH - 2, bw, 2, fill: peakLineInk) }
+                  if i > 0 && abs(stepPeakH - prevStepPeakH) > 0 {
+                    let pMin = min(stepPeakH, prevStepPeakH)
+                    let pMax = max(stepPeakH, prevStepPeakH)
+                    rect(x, baseY - pMax, 2, pMax - pMin + 2, fill: peakLineInk)
+                    if mirror { rect(x, baseY + pMin - 2, 2, pMax - pMin + 2, fill: peakLineInk) }
+                  }
+                }
+                rect(x, baseY - barH, bw, px, fill: traceInk)
+                if i > 0 && abs(barH - waveHeights[i - 1]) > px {
+                  let minH = min(barH, waveHeights[i - 1])
+                  let maxH = max(barH, waveHeights[i - 1])
+                  rect(x, baseY - maxH, px, maxH - minH, fill: traceInk)
+                  if mirror { rect(x, baseY + minH, px, maxH - minH, fill: traceInk) }
+                }
+                if mirror { rect(x, baseY + barH - px, bw, px, fill: traceInk) }
+              }
             } else {
-              let h = max(amp * height * 0.92, minH)
-              rect(x, height - h, bw, h, fill: grad, radius: min(bw / 2, 3))
+              let barInk = !signalLive ? pal.dim : (isSpectrum ? bandColor : barRamp)
+              rect(x, baseY - barH, bw, extent, radius: isPixel ? 0 : min(bw / 2, 3), fill: barInk)
+              if isPixel && signalLive {
+                rect(x, baseY - barH, bw, 2, fill: alpha("#ffffff", 0.25))
+                rect(x, baseY - barH, 2, extent, fill: alpha("#ffffff", 0.14))
+                rect(x + bw - 2, baseY - barH, 2, extent, fill: alpha("#000000", 0.22))
+              }
+            }
+            if !steps && peak > 0.015 {
+              rect(x, baseY - peakH - peakGap - capH, bw, capH, fill: pal.peak)
+              if mirror { rect(x, baseY + peakH + peakGap, bw, capH, fill: pal.peak) }
             }
           }
-        } else if idleWave && playing {
-          for i in range(n) {
-            let t = i / (n - 1)
-            let x = padX + i * (bw + gap)
-            let env = 0.35 + 0.65 * pow(1 - t, 0.6)
-            let v = sin(time * (2.4 + (i % 5) * 0.7) + i * 1.3) * 0.5 + 0.5
-            let v2 = sin(time * (4.3 + (i % 3) * 0.9) + i * 2.1) * 0.5 + 0.5
-            let amp = clamp(v * 0.6 + v2 * 0.4, 0, 1) * env
-            if isMirror {
-              let h = max((0.06 + 0.84 * amp) * height, minH)
-              rect(x, cy - h / 2, bw, h, fill: mirrorGrad, radius: min(bw / 2, 3))
-            } else {
-              let h = max((0.06 + 0.88 * amp) * height, minH)
-              rect(x, height - h, bw, h, fill: grad, radius: min(bw / 2, 3))
-            }
+        }
+        if ribbon {
+          rect(originX, mirror ? baseY - 1 : botY - 2, totalGridW, 2, fill: alpha(darkDisplay ? pal.peak : foreground, signalLive ? 0.55 : 0.20))
+        }
+      }
+
+      if isPixel && darkDisplay {
+        for row in range(floor((botY - topY) / (px * 2))) {
+          rect(leftX, topY + row * px * 2, usableW, 1, fill: alpha("#000000", 0.16))
+        }
+      }
+    }
+    if !signalLive {
+      Box {
+        fill: true
+        align: center
+        padding: trackVisible ? [8, 28, 8, 4] : [8, 4, 8, 4]
+        Column {
+          align: center
+          gap: 3
+          Text {
+            text: bridgeInstalled ? str.bridgeStopped : str.needApk
+            font: settingsFont
+            fontSize: isPixel ? 9 : 14
+            bold: !isPixel
+            align: center
+            color: darkDisplay ? "#f8fafc" : foreground
           }
-        } else {
-          for i in range(n) {
-            let x = padX + i * (bw + gap)
-            let y = isMirror ? cy - minH / 2 : height - minH
-            rect(x, y, bw, minH, fill: alpha(muted, 0.32), radius: min(bw / 2, 3))
+          if !compact {
+            Text {
+              text: bridgeInstalled ? str.tapToStart : str.tapToInstall
+              font: settingsFont
+              fontSize: isPixel ? 7.5 : 11
+              align: center
+              color: darkDisplay ? "#aab5c5" : muted
+            }
           }
         }
       }
     }
 
-    if !active {
-      if !idleWave || !playing {
-        Box {
-          fill: true
+    if trackVisible || !signalLive {
+      Box {
+        fill: true
+        align: top
+        padding: isRack ? [16, 8, 16, 0] : [7, 6, 7, 0]
+        Row {
+          fill: width
           align: center
-          padding: [12, 6, 12, 12]
-          Column {
-            align: center
-            gap: 2
-            Text {
-              text: bridgeInstalled ? str.bridgeStopped : str.needApk
-              style: body
-              bold: true
-              align: center
-              color: foreground
-              maxLines: 1
-            }
-            if !compact {
-              Text {
-                text: bridgeInstalled ? str.tapToStart : str.tapToInstall
-                style: small
+          gap: 4
+          if trackVisible {
+            Box {
+              weight: 1
+              background: alpha(darkDisplay ? "#0d1016" : surface, isPixel ? 0.92 : 0.80)
+              radius: isPixel ? 0 : 8
+              border: isPixel ? 2 : 1
+              borderColor: darkDisplay ? (isPixel ? "#4a5364" : "#363c48") : border
+              padding: [3, 1]
+              Row {
+                fill: width
+                gap: 4
                 align: center
-                color: muted
-                maxLines: 1
+                Box {
+                  width: 24
+                  height: 22
+                  align: center
+                  onTap: { haptic("light"); media("toggle") }
+                  Text { text: isPixel ? (playing ? "||" : ">") : (playing ? "⏸" : "▶"); font: settingsFont; fontSize: isPixel ? 8 : 11; color: darkDisplay ? "#f8fafc" : foreground }
+                }
+                Text {
+                  weight: 1
+                  maxLines: 1
+                  font: settingsFont
+                  fontSize: isPixel ? 7.5 : 11
+                  color: darkDisplay ? "#f8fafc" : foreground
+                  text: m.title + ((m.artist ?? "") != "" ? " · " + m.artist : "")
+                }
+                Box {
+                  width: 24
+                  height: 22
+                  align: center
+                  onTap: screen()
+                  Text { text: isPixel ? "*" : "⚙"; font: settingsFont; fontSize: isPixel ? 9 : 12; color: darkDisplay ? "#f8fafc" : foreground }
+                }
               }
+            }
+          } else {
+            Spacer { weight: 1 }
+          }
+          if !signalLive {
+            Box {
+              width: 74
+              padding: [4, 4]
+              radius: isPixel ? 0 : 8
+              border: settingsBorder
+              borderColor: darkDisplay ? "#4a5364" : border
+              align: center
+              background: alpha(darkDisplay ? "#0d1016" : surface, 0.88)
+              onTap: { settingsTab = "bridge"; screen() }
+              Text { text: str.infoBtn; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: darkDisplay ? "#f8fafc" : muted }
             }
           }
         }
       }
+    }
+  }
 
-      Box {
-        fill: true
-        align: topEnd
-        padding: 6
-        Box {
-          padding: [8, 3, 8, 3]
-          radius: 8
-          background: alpha(surface, 0.85)
-          onTap: screen()
-          Row {
-            Text { text: str.infoBtn; style: label; color: muted }
+  component ChoicePill(group, choice, caption, selected, enabled = true) {
+    Box {
+      align: center
+      padding: isPixel ? [4, 9] : [4, 10]
+      radius: isPixel ? 0 : 8
+      border: settingsBorder
+      borderColor: selected ? foreground : border
+      background: selected ? accent : background
+      onTap: {
+        if enabled {
+          haptic("light")
+          if group == "tab" { settingsTab = choice }
+          else if group == "response" { response = choice }
+          else if group == "gain" { gain = choice }
+          else if group == "track" { showTrack = !showTrack }
+          else if group == "idle" { idleWave = !idleWave }
+          else if group == "render" { renderMode = choice }
+          else {
+            let slot = get({style: 0, palette: 1, backdrop: 2, mirror: 3, peak: 4, grid: 5}, group, -1)
+            let nextCombo = group == "preset"
+              ? (choice == "custom" ? savedCustom : presets[choice])
+              : join(set(visualFields, slot, choice), "|")
+            let parts = split(nextCombo, "|")
+            if len(parts) == 6 {
+              styleMode = parts[0]
+              palette = parts[1]
+              backdrop = parts[2]
+              mirror = parts[3] == "1"
+              peakHold = parts[4] == "1"
+              showGrid = parts[5] == "1"
+              if slot >= 0 { savedCustom = nextCombo }
+            }
           }
         }
+      }
+      Text {
+        text: caption
+        font: settingsFont
+        fontSize: isPixel ? 7.5 : 12
+        maxLines: 1
+        align: center
+        bold: !isPixel && selected
+        color: selected ? background : (enabled ? foreground : muted)
+      }
+    }
+  }
+
+  component ActionBtn(kind, caption, primary = false) {
+    Box {
+      fill: width
+      align: center
+      padding: isPixel ? [8, 11] : [10, 11]
+      radius: isPixel ? 0 : 10
+      border: isPixel ? 2 : 1
+      borderColor: primary ? (isPixel ? foreground : accent) : border
+      background: primary ? accent : background
+      onTap: {
+        haptic("light")
+        if kind == "bridge" { androidApp("dev.visbridge") }
+        else if kind == "player" { media("open") }
+        else if kind == "download" { url("https://github.com/lev333-loh/vis-bridge/releases") }
+        else if kind == "close" { close() }
+      }
+      Text {
+        text: caption
+        font: settingsFont
+        fontSize: isPixel ? 8.5 : 13
+        bold: !isPixel && primary
+        align: center
+        maxLines: 1
+        color: primary ? background : foreground
+      }
+    }
+  }
+
+  component ChoiceRow(group, options, current) {
+    Row {
+      fill: width
+      gap: 5
+      for option in options {
+        ChoicePill {
+          weight: 1
+          group: group
+          choice: option[0]
+          caption: option[1]
+          selected: group == "preset" ? presets[option[0]] == current : option[0] == current
+        }
+      }
+    }
+  }
+
+  component ToggleRow(group, caption, checked) {
+    Row {
+      fill: width
+      align: center
+      gap: 8
+      Text { text: caption; font: settingsFont; fontSize: isPixel ? 8 : 13.5; weight: 1; color: foreground }
+      ChoicePill {
+        width: isPixel ? 76 : 72
+        group: group
+        choice: checked ? "0" : "1"
+        caption: checked ? str.on : str.off
+        selected: checked
       }
     }
   }
@@ -328,108 +913,193 @@ widget "live-visualizer" {
   screen {
     title: str.title
     Column {
-      scroll: true
-      padding: 16
-      gap: 12
+      fill: true
+      padding: 14
+      gap: 10
 
-      Text {
-        text: active ? str.statusOn : (bridgeInstalled ? str.statusOff : str.statusNoApk)
-        style: title
-        color: active ? green : accent
+      Box {
+        fill: width
+        background: surface
+        padding: 5
+        radius: cardRadius
+        border: settingsBorder
+        borderColor: border
+        ChoiceRow {
+          group: "tab"
+          current: settingsTab
+          options: [["style", str.styleLabel], ["signal", str.signalTab], ["bridge", str.bridgeTab]]
+        }
       }
-      Text { text: str.howTo; style: body; color: muted }
 
       Column {
-        gap: 8
-        padding: 12
-        radius: 10
-        background: surface
-        Text { text: str.styleLabel; style: label; color: muted }
-        Row {
-          gap: 8
-          Box {
-            weight: 1
-            padding: [12, 10, 12, 10]
-            radius: 8
-            align: center
-            background: styleMode == "bars" ? accent : background
-            onTap: styleMode = "bars"
-            Row {
-              Text {
-                text: str.styleBars
-                style: body
-                bold: styleMode == "bars"
-                color: styleMode == "bars" ? background : foreground
-              }
-            }
-          }
-          Box {
-            weight: 1
-            padding: [12, 10, 12, 10]
-            radius: 8
-            align: center
-            background: styleMode == "dot" ? accent : background
-            onTap: styleMode = "dot"
-            Row {
-              Text {
-                text: str.styleDot
-                style: body
-                bold: styleMode == "dot"
-                color: styleMode == "dot" ? background : foreground
-              }
-            }
-          }
-        }
-        Row {
-          align: center
-          padding: [4, 2, 4, 2]
-          Text { text: str.mirrorLabel; style: body; weight: 1 }
-          Box {
-            padding: [12, 6, 12, 6]
-            radius: 8
-            background: mirror ? accent : background
-            onTap: mirror = !mirror
-            Row {
-              Text {
-                text: mirror ? str.on : str.off
-                style: label
-                bold: mirror
-                color: mirror ? background : muted
-              }
-            }
-          }
-        }
-      }
-
-      if bridgeInstalled {
-        Row {
-          gap: 8
-          Button { text: str.openBridge; weight: 1; onTap: androidApp("dev.visbridge") }
-          Button { text: str.openPlayer; weight: 1; onTap: media("open") }
-        }
-      } else {
-        Button { text: str.openPlayer; fill: width; onTap: media("open") }
-      }
-
-      Button {
-        text: str.getBridge
         fill: width
-        onTap: url("https://github.com/lev333-loh/vis-bridge/releases")
-      }
+        weight: 1
+        scroll: true
+        gap: 10
 
-      Row {
-        align: center
-        padding: [12, 8, 12, 8]
-        radius: 10
-        background: surface
-        Text { text: str.idleLabel; style: body; weight: 1 }
-        Button {
-          text: idleWave ? str.on : str.off
-          onTap: idleWave = !idleWave
+        if settingsTab == "style" {
+          Column {
+            fill: width
+            padding: 10
+            gap: 6
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text { text: str.renderLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow { group: "render"; current: renderMode; options: [["hifi", str.hifi], ["pixel", str.pixel]] }
+          }
+
+          Column {
+            fill: width
+            padding: 10
+            gap: 6
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text { text: str.presetLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow {
+              group: "preset"
+              current: combo
+              options: [["theme", str.themeName], ["hifi80", str.hifi80], ["vfd", str.vfdStudio]]
+            }
+            ChoiceRow {
+              group: "preset"
+              current: combo
+              options: [["cyber", str.cyberNeon], ["sunset", str.sunset], ["spectrum", str.spectrum]]
+            }
+            ChoicePill {
+              fill: width
+              group: "preset"
+              choice: "custom"
+              caption: str.custom
+              selected: customValid && savedCustom == combo && !any(keys(presets), k => presets[k] == combo)
+              enabled: customValid
+            }
+          }
+
+          Column {
+            fill: width
+            padding: 10
+            gap: 6
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text { text: str.visualizerLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow {
+              group: "style"
+              current: styleMode
+              options: [["bars", str.styleBars], ["led", str.styleLed], ["dot", str.styleDot]]
+            }
+            ChoiceRow { group: "style"; current: styleMode; options: [["wave", str.styleWave], ["ribbon", str.styleRibbon]] }
+          }
+
+          Column {
+            fill: width
+            padding: 10
+            gap: 6
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text { text: str.paletteLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow {
+              group: "palette"
+              current: palette
+              options: [["theme", str.themeName], ["hifi", str.hifi], ["vfd", str.vfd], ["sunset", str.sunset]]
+            }
+            ChoiceRow {
+              group: "palette"
+              current: palette
+              options: [["cyber", str.cyber], ["spectrum", str.spectrum], ["mono", str.mono]]
+            }
+          }
+
+          Column {
+            fill: width
+            padding: 10
+            gap: 6
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text { text: str.backdropLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow {
+              group: "backdrop"
+              current: backdrop
+              options: [["theme", str.themeName], ["oled", str.oled], ["rack", str.rack], ["glass", str.glass]]
+            }
+            ToggleRow { group: "mirror"; caption: str.mirrorLabel; checked: mirror }
+          }
+        } else if settingsTab == "signal" {
+          Column {
+            fill: width
+            padding: 10
+            gap: 8
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            ToggleRow { group: "peak"; caption: str.peakLabel; checked: peakHold }
+            Text { text: str.responseLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow {
+              group: "response"
+              current: response
+              options: [["snappy", str.snappy], ["balanced", str.balanced], ["smooth", str.smooth]]
+            }
+            Text { text: str.gainLabel; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            ChoiceRow {
+              group: "gain"
+              current: gain
+              options: [["0.7", "0.7×"], ["1.0", "1.0×"], ["1.3", "1.3×"], ["1.6", "1.6×"]]
+            }
+            ToggleRow { group: "grid"; caption: str.gridLabel; checked: showGrid }
+            ToggleRow { group: "track"; caption: str.trackLabel; checked: showTrack }
+            ToggleRow { group: "idle"; caption: str.idleLabel; checked: idleWave }
+          }
+        } else {
+          Column {
+            fill: width
+            padding: 12
+            gap: 8
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text {
+              text: active ? str.statusOn : (bridgeInstalled ? str.statusOff : str.statusNoApk)
+              font: settingsFont
+              fontSize: isPixel ? 10 : 16
+              bold: !isPixel
+              maxLines: 2
+              color: active ? green : accent
+            }
+            Text { text: str.howTo; font: settingsFont; fontSize: isPixel ? 7.5 : 13; color: muted }
+            if bridgeInstalled {
+              ActionBtn { kind: "bridge"; caption: str.openBridge; primary: true }
+            }
+            ActionBtn { kind: "player"; caption: str.openPlayer }
+            ActionBtn { kind: "download"; caption: str.getBridge }
+          }
+
+          Column {
+            fill: width
+            padding: 12
+            gap: 5
+            radius: cardRadius
+            border: settingsBorder
+            borderColor: border
+            background: surface
+            Text { text: str.title + " 2.0"; font: settingsFont; fontSize: isPixel ? 9 : 14; bold: !isPixel }
+            Text { text: str.credits; font: settingsFont; fontSize: isPixel ? 7.5 : 11; color: muted }
+            Text { text: str.thanks; font: settingsFont; fontSize: isPixel ? 7 : 11; color: muted }
+          }
         }
       }
 
-      Button { text: str.closeBtn; fill: width; onTap: close() }
+      ActionBtn { kind: "close"; caption: str.closeBtn; primary: true }
     }
   }
 }

@@ -1,0 +1,257 @@
+face "Game Deals" {
+  meta {
+    owl: 13
+    description: "Steam's top featured discounts with cover art, local prices and a one-tap region switcher."
+    version: "1.0.1"
+    license: "MIT"
+    category: "games"
+  }
+  page: 0
+  background: linear(0, 0, 0, 1, ["#0f1c2a", "#1b2838", "#121a24"])
+
+  state region = "us" persist
+  state picker = false
+
+  source deals = http("https://store.steampowered.com/api/featuredcategories?l=english&cc=${enc(region)}") every 24h json
+  source now = clock every 1m
+
+  let todayMidnight = parseTime(fmtTime(now, "yyyy-MM-dd"), "yyyy-MM-dd")
+  let nextMidnight = todayMidnight == null ? null : (todayMidnight > now ? todayMidnight : parseTime(fmtTime(todayMidnight + 90000, "yyyy-MM-dd"), "yyyy-MM-dd"))
+  let items = take(deals.specials.items ?? [], 10)
+  let cur = items == [] ? "USD" : (items[0].currency ?? "USD")
+  let zeroDec = ["IDR", "JPY", "KRW", "VND", "CLP", "COP", "HUF", "INR", "TWD", "KZT"]
+  let symbols = {
+    USD: "$", EUR: "€", GBP: "£", JPY: "¥", KRW: "₩", CNY: "CN¥",
+    HKD: "HK$", TWD: "NT$", SGD: "S$", MYR: "RM", THB: "฿", PHP: "₱",
+    INR: "₹", IDR: "Rp", BRL: "R$", MXN: "MX$", CAD: "CA$", AUD: "A$",
+    NZD: "NZ$", TRY: "₺", PLN: "zł", RUB: "₽", UAH: "₴", ZAR: "R",
+    VND: "₫", CLP: "CLP", COP: "COL", HUF: "Ft", KZT: "₸", AED: "AED", SAR: "SAR"
+  }
+  let regions = [
+    {cc: "id", code: "IDN", flag: "🇮🇩", name: "Indonesia", cur: "IDR"},
+    {cc: "us", code: "USA", flag: "🇺🇸", name: "United States", cur: "USD"},
+    {cc: "gb", code: "GBR", flag: "🇬🇧", name: "United Kingdom", cur: "GBP"},
+    {cc: "de", code: "DEU", flag: "🇩🇪", name: "Germany", cur: "EUR"},
+    {cc: "fr", code: "FRA", flag: "🇫🇷", name: "France", cur: "EUR"},
+    {cc: "jp", code: "JPN", flag: "🇯🇵", name: "Japan", cur: "JPY"},
+    {cc: "kr", code: "KOR", flag: "🇰🇷", name: "South Korea", cur: "KRW"},
+    {cc: "cn", code: "CHN", flag: "🇨🇳", name: "China", cur: "CNY"},
+    {cc: "hk", code: "HKG", flag: "🇭🇰", name: "Hong Kong", cur: "HKD"},
+    {cc: "tw", code: "TWN", flag: "🇹🇼", name: "Taiwan", cur: "TWD"},
+    {cc: "sg", code: "SGP", flag: "🇸🇬", name: "Singapore", cur: "SGD"},
+    {cc: "my", code: "MYS", flag: "🇲🇾", name: "Malaysia", cur: "MYR"},
+    {cc: "th", code: "THA", flag: "🇹🇭", name: "Thailand", cur: "THB"},
+    {cc: "ph", code: "PHL", flag: "🇵🇭", name: "Philippines", cur: "PHP"},
+    {cc: "in", code: "IND", flag: "🇮🇳", name: "India", cur: "INR"},
+    {cc: "au", code: "AUS", flag: "🇦🇺", name: "Australia", cur: "AUD"},
+    {cc: "ca", code: "CAN", flag: "🇨🇦", name: "Canada", cur: "CAD"},
+    {cc: "br", code: "BRA", flag: "🇧🇷", name: "Brazil", cur: "BRL"},
+    {cc: "mx", code: "MEX", flag: "🇲🇽", name: "Mexico", cur: "MXN"},
+    {cc: "tr", code: "TUR", flag: "🇹🇷", name: "Türkiye", cur: "USD"},
+    {cc: "pl", code: "POL", flag: "🇵🇱", name: "Poland", cur: "PLN"}
+  ]
+  let picked = find(regions, r => r.cc == region)
+
+  at nextMidnight { refresh() }
+
+  Column {
+    padding: [12, 28, 12, 8]
+    gap: 0
+
+    Box {
+      weight: 1
+      radius: 18
+      border: 1
+      borderColor: "#2a475e"
+      background: alpha("#171a21", 0.92)
+      clip: true
+
+      Column {
+        padding: [14, 16, 14, 10]
+        gap: 12
+
+        Row {
+          gap: 10
+          align: center
+          Box {
+            width: 4
+            height: 34
+            radius: 2
+            background: linear(0, 0, 0, 1, ["#66c0f4", "#1a9fff"])
+          }
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: "GAME DEALS"; style: label; color: "#66c0f4"; maxLines: 1 }
+            Text { text: "Top 10 featured discounts"; style: title; color: "#ffffff"; maxLines: 1 }
+          }
+          Box {
+            width: 66
+            height: 32
+            align: center
+            background: picker ? "#66c0f4" : alpha("#66c0f4", 0.12)
+            border: 1
+            borderColor: alpha("#66c0f4", 0.35)
+            radius: 7
+            onTap: picker = !picker
+            Text {
+              text: picked == null ? upper(region) : "${picked.flag} ${picked.code}"
+              style: label
+              bold: true
+              align: center
+              color: picker ? "#0e1720" : "#66c0f4"
+            }
+          }
+          Popup {
+            visible: picker
+            onDismiss: picker = false
+            width: tileWidth - 64
+            gap: 0
+            Column {
+              height: 340
+              scroll: true
+              gap: 0
+              for r in regions {
+                Row {
+                  fill: width
+                  align: center
+                  gap: 10
+                  padding: [12, 9]
+                  background: region == r.cc ? alpha("#66c0f4", 0.16) : transparent
+                  onTap: { region = r.cc; picker = false }
+                  Text { text: r.name; weight: 1; maxLines: 1; color: region == r.cc ? "#beee11" : "#c7d5e0"; style: body }
+                  Text { text: r.cur; style: label; color: "#66c0f4" }
+                }
+              }
+            }
+          }
+        }
+
+        if items == [] {
+          Box {
+            weight: 1
+            align: center
+            background: alpha("#16202d", 0.7)
+            radius: 12
+            Column {
+              gap: 8
+              align: center
+              padding: 20
+              Text { text: deals == null ? "Loading deals…" : "No deals right now"; color: "#c7d5e0"; style: body }
+              Text { text: "Featured specials from the Steam store"; style: small; color: "#8f98a0" }
+            }
+          }
+        } else {
+          Column {
+            weight: 1
+            scroll: true
+            gap: 14
+
+            for game in items {
+              Box {
+                radius: 14
+                background: "#16202d"
+                border: 1
+                borderColor: "#22394d"
+                clip: true
+                onTap: url("https://store.steampowered.com/app/${game.id}?cc=${enc(region)}")
+
+                Column {
+                  gap: 0
+
+                  // Cover art with the name over a gradient, and the discount on top.
+                  Box {
+                    fill: width
+                    height: 185
+                    clip: true
+                    align: topEnd
+
+                    Image {
+                      src: game.large_capsule_image
+                      fill: true
+                      fit: cover
+                    }
+
+                    Box {
+                      fill: true
+                      align: bottomStart
+
+                      Box {
+                        fill: width
+                        height: 120
+                        align: bottomStart
+                        background: linear(0, 0, 0, 1, [alpha("#0e1720", 0), alpha("#0e1720", 0.7), "#0e1720"])
+                      }
+
+                      Column {
+                        fill: width
+                        padding: [14, 12]
+                        gap: 2
+                        Text {
+                          text: game.name ?? "Unknown"
+                          style: title
+                          color: "#ffffff"
+                          maxLines: 2
+                        }
+                      }
+                    }
+
+                    if game.discount_percent != null && game.discount_percent > 0 {
+                      Row {
+                        fill: width
+                        justify: end
+                        padding: 10
+                        Text {
+                          text: "-${game.discount_percent}%"
+                          background: "#4c6b22"
+                          radius: 6
+                          padding: [8, 3]
+                          color: "#beee11"
+                          style: label
+                          bold: true
+                        }
+                      }
+                    }
+                  }
+
+                  // Compact price strip below the art.
+                  Row {
+                    align: center
+                    gap: 10
+                    padding: [12, 14, 12, 12]
+                    background: "#0e1720"
+
+                    if game.original_price != null && game.original_price > 0 && (game.final_price == null || game.final_price < game.original_price) {
+                      Text {
+                        text: "${get(symbols, cur, cur)} ${fmtNum(game.original_price / 100, contains(zeroDec, cur) ? 0 : 2)}"
+                        style: small
+                        color: "#738895"
+                      }
+                    }
+
+                    Text {
+                      text: game.final_price == null ? "" : (game.final_price == 0 ? "Free" : "${get(symbols, cur, cur)} ${fmtNum(game.final_price / 100, contains(zeroDec, cur) ? 0 : 2)}")
+                      style: body
+                      color: "#beee11"
+                      bold: true
+                    }
+
+                    Spacer { weight: 1 }
+
+                    Text {
+                      text: "store"
+                      style: label
+                      color: "#66c0f4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    Spacer { height: screenInset }
+  }
+}

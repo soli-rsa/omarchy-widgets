@@ -1,0 +1,163 @@
+app "widget control center" {
+  meta { owl: 16; description: "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."; version: "1.2.1"; license: "MIT"; category: "home" }
+  title: str.title
+  edge: true
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#24283B"/>
+    <rect x="52" y="92" width="152" height="112" rx="14" fill="#E0AF68"/>
+    <rect x="44" y="62" width="168" height="40" rx="12" fill="#F4C27A"/>
+    <rect x="104" y="120" width="48" height="16" rx="8" fill="#8A6A3A"/>
+    <path d="M128 182v-34m0 0-16 16m16-16 16 16" stroke="#24283B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>"""
+
+  requires { pacman: ["jq", "coreutils", "sed", "grep", "gawk"] }
+
+  // text: tr on a Turkish phone, en on any other
+  strings {
+    en {
+      title: "widget control center"
+      tabRemoved: k => "removed (${k})"
+      tabExamples: "examples"
+      toPage: "add to page:"
+      newPage: "new"
+      emptyRemoved: "Nothing removed. When you take a widget off home, it waits here."
+      emptyExamples: "No examples."
+      appLine: "app · goes to the drawer"
+      add: "add"
+      del: "delete"
+      sure: "sure?"
+      addedApp: n => "“${n}” added to the drawer"
+      addedPage: (n, p) => "“${n}” added to page ${p}"
+      addedNew: n => "“${n}” added to a new page"
+      deleted: n => "“${n}” deleted for good"
+      confirmMsg: "Tap “sure?” once more to delete it"
+    }
+    tr {
+      title: "widget kontrol merkezi"
+      tabRemoved: k => "kaldırılanlar (${k})"
+      tabExamples: "örnekler"
+      toPage: "eklenecek sayfa:"
+      newPage: "yeni"
+      emptyRemoved: "Kaldırılan bir şey yok. Ana sayfadan bir widget'ı kaldırınca burada saklanır."
+      emptyExamples: "Örnek yok."
+      appLine: "uygulama · çekmeceye eklenir"
+      add: "ekle"
+      del: "sil"
+      sure: "emin misin?"
+      addedApp: n => "“${n}” çekmeceye eklendi"
+      addedPage: (n, p) => "“${n}” ${p}. sayfaya eklendi"
+      addedNew: n => "“${n}” yeni sayfaya eklendi"
+      deleted: n => "“${n}” kalıcı olarak silindi"
+      confirmMsg: "Silmek için “emin misin?” düğmesine bir daha dokun"
+    }
+  }
+
+  // removed: taken off home (.removed/) · examples: the launcher's examples/ folder
+  state tab = "removed"
+  // the page to add to, from 1
+  state page = 1
+  state msg = ""
+  // the file waiting to be deleted: the first tap asks, the second deletes
+  state confirm = ""
+
+  // pages counts home's pages of tiles; faces aren't numbered
+  source data = cmd("""
+    cd ~/.config/omalauncher/widgets || exit
+    pages=$(awk '/^\[\[page\]\]/ {n++; f[n] = 0} /^face *=/ {f[n] = 1} END {c = 0; for (i = 1; i <= n; i++) if (!f[i]) c++; print c}' ../home/layout.toml 2>/dev/null)
+    info() {
+      f="$1"
+      first=$(grep -m1 -oE '^(widget|app|panel|face) "[^"]*"' "$f")
+      kind=${first%% *}
+      name=$(printf '%s' "$first" | sed -E 's/^[a-z]+ "(.*)"$/\1/')
+      desc=$(grep -m1 -oE 'description: *"[^"]*"' "$f" | sed -E 's/^description: *"(.*)"$/\1/')
+      jq -nc --arg file "${f##*/}" --arg kind "$kind" --arg name "$name" --arg desc "$desc" \
+        --argjson t "$(stat -c %Z "$f")" '{file: $file, kind: $kind, name: $name, desc: $desc, t: $t}'
+    }
+    removed=$(for f in .removed/*.owl; do [ -f "$f" ] && info "$f"; done | jq -sc 'sort_by(-.t)')
+    examples=$(for f in examples/*.owl; do [ -f "$f" ] && info "$f"; done | jq -sc 'map(select(.kind == "widget" or .kind == "app")) | sort_by(.name)')
+    jq -nc --argjson r "$removed" --argjson e "$examples" --argjson p "${pages:-1}" '{removed: $r, examples: $e, pages: $p}'
+  """) every 5m json
+
+  let list = tab == "removed" ? data.removed : data.examples
+  let pages = max(data.pages ?? 1, 1)
+
+  Column {
+    gap: 10
+    padding: [12, 0]
+
+    Row {
+      gap: 8
+      Button { text: str.tabRemoved(len(data.removed ?? [])); color: tab == "removed" ? accent : muted; onTap: { tab = "removed"; msg = ""; confirm = "" } }
+      Button { text: str.tabExamples; color: tab == "examples" ? accent : muted; onTap: { tab = "examples"; msg = ""; confirm = "" } }
+    }
+
+    Row {
+      gap: 6
+      Text { text: str.toPage; color: muted; fontSize: 13 }
+      for p in range(1, pages + 2) {
+        Button { text: p > pages ? str.newPage : "${p}"; color: page == p ? accent : muted; onTap: page = p }
+      }
+    }
+
+    if msg != "" {
+      Text { text: msg; color: confirm != "" ? red : green; fontSize: 13 }
+    }
+
+    Column {
+      scroll: true
+      weight: 1
+      gap: 8
+      if list != null && len(list) == 0 {
+        Text { text: tab == "removed" ? str.emptyRemoved : str.emptyExamples; color: muted; fontSize: 13 }
+      }
+      for it in list ?? [] key it.file {
+        Row {
+          gap: 10
+          padding: 10
+          radius: 10
+          background: surface
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: it.name; maxLines: 1 }
+            Text { text: it.kind == "app" ? str.appLine : (tab == "removed" ? "widget · ${it.file} · ${fmtTime(it.t, "d MMM HH:mm")}" : "widget · ${it.file}"); color: muted; fontSize: 11; maxLines: 1 }
+            if it.desc != "" {
+              Text { text: it.desc; color: muted; fontSize: 12; maxLines: 2 }
+            }
+          }
+          Column {
+            gap: 6
+            Button {
+              text: str.add
+              color: accent
+              onTap: {
+                confirm = ""
+                msg = it.kind == "app" ? str.addedApp(it.name) : page > pages ? str.addedNew(it.name) : str.addedPage(it.name, page)
+                // copy it into the widgets folder under a free name; a widget gets `page:` set (or added) so the
+                // launcher places it there; one from .removed/ leaves it
+                run("set -- ${sh(tab)} ${sh(it.file)} ${sh(it.kind)} ${int(page)}; cd ~/.config/omalauncher/widgets || exit 1; d=.removed; [ \"$1\" = examples ] && d=examples; [ \"$1\" = removed ] || [ \"$1\" = examples ] || exit 1; f=$(basename -- \"$2\"); [ -f \"$d/$f\" ] || exit 1; b=$(basename -- \"$f\" .owl); t=$b.owl; n=2; while [ -e \"$t\" ]; do t=$b-$n.owl; n=$((n + 1)); done; if [ \"$3\" = widget ]; then awk -v p=\"$4\" '!k && /^ *page:/ {k = 1; next} {print} !s && /^widget / {print \"  page: \" p; s = 1}' \"$d/$f\" > \"$t.part\"; else cp -- \"$d/$f\" \"$t.part\"; fi; chmod 600 \"$t.part\"; mv -- \"$t.part\" \"$t\"; if [ \"$1\" = removed ]; then rm -f -- \"$d/$f\"; fi")
+              }
+            }
+            if tab == "removed" {
+              Button {
+                text: confirm == it.file ? str.sure : str.del
+                color: confirm == it.file ? red : muted
+                onTap: {
+                  if confirm == it.file {
+                    confirm = ""
+                    msg = str.deleted(it.name)
+                    run("rm -f -- ~/.config/omalauncher/widgets/.removed/${sh(it.file)}")
+                  } else {
+                    confirm = it.file
+                    msg = str.confirmMsg
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+}

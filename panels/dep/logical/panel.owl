@@ -1,0 +1,303 @@
+panel "logical" {
+  // Swipe up on home. The prompt bar is the type-ahead: what you type narrows the list, best match first, and Enter
+  // opens it. Favs, the apps you long-press to keep, float in a row just above that bar so they stay in reach.
+  // Drag one sideways to move it; the drawer still scrolls up and down. Above them: two rows of the apps you open
+  // most, two of the ones you opened latest (not already in those rows), then every app under its letter.
+  // Long-press a most-used or recent app to hide it from that list; long-press it under its letter to put it back.
+  // Hidden apps stay in the letter list.
+  meta { description: "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"; version: "1.3"; license: "MIT"; category: "system"; owl: 20 }
+
+  source d = android.drawer
+
+  // Which long-press menu is open: the list it belongs to, then the app's key. Shortcuts load into menuShortcuts.
+  state menu = ""
+  state menuShortcuts = null
+  state pick = null
+  state hiddenFrequent = [] persist
+  state hiddenRecent = [] persist
+  // Apps kept in the floating row above the prompt bar, in the order they were added. A sideways drag rewrites it.
+  state favs = [] persist
+  state dragKey = ""
+  state dragX = 0
+
+  // A column for every 76 dp, as the drawer's icons fit. Favs are icons only and 40% smaller, so their columns are too.
+  let cols = max(1, floor(((screenWidth ?? 400) - 24) / 76))
+  let favIcon = round(52 * 0.6)
+  let favCols = max(1, floor(((screenWidth ?? 400) - 24) / round(76 * 0.6)))
+  let all = d.apps ?? []
+  let labels = {pin: "add to home", info: "app info", uninstall: "uninstall", remove: "remove", edit: "edit", voice: "edit by voice", share: "share"}
+  let favApps = filter(map(favs, k => find(all, a => a.key == k)), a => a != null)
+  // Highest score first. Two rows, and a hidden app gives its place to the next one.
+  let frequent = all.filter(a => !contains(hiddenFrequent, a.key)).sortBy(a => -num(a.score, 0)).take(cols * 2)
+  let frequentKeys = frequent.map(a => a.key)
+  // Latest open first, skipping any already in the rows above so the two lists aren't the same icons.
+  let recent = all.filter(a => a.last != null && !contains(hiddenRecent, a.key) && !contains(frequentKeys, a.key)).sortBy(a => -num(a.last, 0)).take(cols * 2)
+  // Accented initials fold into A–Z. Digits, symbols and an empty name share "#", after Z.
+  let fold = {"À": "A", "Á": "A", "Â": "A", "Ã": "A", "Ä": "A", "Å": "A", "Æ": "A", "Ç": "C", "È": "E", "É": "E", "Ê": "E", "Ë": "E", "Ì": "I", "Í": "I", "Î": "I", "Ï": "I", "Ð": "D", "Ñ": "N", "Ò": "O", "Ó": "O", "Ô": "O", "Õ": "O", "Ö": "O", "Ø": "O", "Ù": "U", "Ú": "U", "Û": "U", "Ü": "U", "Ý": "Y", "SS": "S"}
+  let grouped = groupBy(all.sortBy(a => lower(trim(a.name))), a => match(get(fold, upper(sub(trim(a.name), 0, 1)), upper(sub(trim(a.name), 0, 1))), "^[A-Z]$") ?? "#")
+  let letters = sortBy(keys(grouped), L => (L == "#" ? "1" : "0") + L)
+  let letterRows = flatten(letters.map(L => flatten([
+    [{key: "h:" + L, title: L, letter: true}],
+    chunk(get(grouped, L, []), cols).map((cells, r) => {key: L + ":" + r, place: "all", cells: cells})
+  ])))
+  let favRows = chunk(favApps, favCols).map((cells, r) => {key: "v:" + r, cells: cells})
+  let browse = flatten([
+    len(frequent) == 0 ? [] : [{key: "h:frequent", title: "most used"}],
+    chunk(frequent, cols).map((cells, r) => {key: "f:" + r, place: "frequent", cells: cells}),
+    len(recent) == 0 ? [] : [{key: "h:recent", title: "recent"}],
+    chunk(recent, cols).map((cells, r) => {key: "r:" + r, place: "recent", cells: cells}),
+    letterRows
+  ])
+
+  // The prompt bar's text. rank is the same match the bar uses, best first.
+  let typed = trim(query)
+  let searching = typed != ""
+  let hits = searching ? rank(all, typed) : []
+  let hitRows = chunk(hits, cols).map((cells, r) => {key: "q:" + r, start: r * cols, cells: cells})
+  let chosen = pick ?? (len(hits) > 0 ? 0 : -1)
+
+  // Results sit above the bar, best match nearest it. Up and Tab move away from the bar; they stop on the first.
+  onKey: {
+    if searching && len(hits) > 0 {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), 0, len(hits) - 1)
+    }
+  }
+  on typed { pick = null }
+
+  opacity: 0.97
+  enter: searching && len(hits) > 0 ? "▸ open" : ""
+  onSubmit: {
+    if len(hits) > 0 {
+      let k = hits[max(chosen, 0)].key
+      pick = null
+      open(k)
+    }
+  }
+
+  component AppIcon(a, s = 52) {
+    Box {
+      size: s
+      align: topEnd
+      Box {
+        size: s
+        align: center
+        radius: s / 2 * corners
+        background: a.hasIcon && !d.monochrome ? transparent : surface
+        if a.hasIcon {
+          Image { src: a.icon; size: d.monochrome ? round(s * 36 / 52) : s; tint: d.monochrome ? accent : null; label: a.label }
+        } else {
+          Text { text: a.initials; fontSize: round(s * 18 / 52); color: accent }
+        }
+      }
+      if a.dot {
+        Box { size: max(8, round(s * 12 / 52)); radius: max(4, round(s * 6 / 52)); offset: [-2, 2]; background: accent; border: 2; borderColor: background }
+      }
+    }
+  }
+
+  // place is favs, frequent, recent, all or search. Hide only takes an app off the list the press was on.
+  component Cell(a, picked, place) {
+    Column {
+      weight: 1
+      align: center
+      gap: place == "favs" ? 0 : 6
+      padding: place == "favs" ? [2, 4] : [4, 10]
+      radius: 16 * corners
+      border: picked ? 2 : 0
+      borderColor: accent
+      opacity: a.paused ? 0.4 : 1
+      drag: horizontal
+      offset: place == "favs" && dragKey == a.key ? [dragX, 0] : [0, 0]
+      animate offset: spring()
+      onDrag: {
+        if place == "favs" {
+          if dragKey != a.key { dragX = 0 }
+          dragKey = a.key
+          dragX = dragX + dx
+        }
+      }
+      onDragEnd: {
+        if place == "favs" && dragKey == a.key {
+          let shown = map(favApps, b => b.key)
+          let i = indexOf(shown, a.key)
+          if i >= 0 {
+            let w = ((screenWidth ?? 400) - 24) / favCols
+            let slots = round(dragX / w)
+            let step = slots != 0 ? slots : (abs(vx) > 900 ? sign(vx) : 0)
+            let n = clamp(i + step, 0, len(shown) - 1)
+            let rest = remove(shown, i)
+            favs = flatten([take(rest, n), [a.key], drop(rest, n)])
+          }
+          dragX = 0
+          dragKey = ""
+        }
+      }
+      onTap: { pick = null; open(a.key) }
+      onLongPress: {
+        haptic()
+        menuShortcuts = null
+        menu = place + "|" + a.key
+        menuShortcuts = shortcuts(a.key)
+      }
+      AppIcon { a: a; s: place == "favs" ? favIcon : 52 }
+      if place != "favs" {
+        Text { text: a.name; fontSize: 12; align: center; maxLines: 2; minLines: 2; fill: width }
+      }
+      Popup {
+        visible: menu == place + "|" + a.key && menuShortcuts != null
+        position: above
+        onDismiss: menu = ""
+        width: 220
+        gap: 0
+        Text {
+          text: contains(favs, a.key) ? "remove from favs" : "add to favs"
+          fontSize: 15
+          fill: width
+          padding: [12, 12]
+          onTap: {
+            menu = ""
+            favs = contains(favs, a.key) ? filter(favs, k => k != a.key) : flatten([favs, [a.key]])
+          }
+        }
+        if place == "frequent" {
+          Text {
+            text: "hide from most used"
+            fontSize: 15
+            fill: width
+            padding: [12, 12]
+            onTap: { menu = ""; if !contains(hiddenFrequent, a.key) { hiddenFrequent = flatten([hiddenFrequent, [a.key]]) } }
+          }
+        }
+        if place == "recent" {
+          Text {
+            text: "hide from recent"
+            fontSize: 15
+            fill: width
+            padding: [12, 12]
+            onTap: { menu = ""; if !contains(hiddenRecent, a.key) { hiddenRecent = flatten([hiddenRecent, [a.key]]) } }
+          }
+        }
+        if place == "all" || place == "search" {
+          Text {
+            text: contains(hiddenFrequent, a.key) ? "show in most used" : "hide from most used"
+            fontSize: 15
+            fill: width
+            padding: [12, 12]
+            onTap: {
+              menu = ""
+              hiddenFrequent = contains(hiddenFrequent, a.key) ? filter(hiddenFrequent, k => k != a.key) : flatten([hiddenFrequent, [a.key]])
+            }
+          }
+          Text {
+            text: contains(hiddenRecent, a.key) ? "show in recent" : "hide from recent"
+            fontSize: 15
+            fill: width
+            padding: [12, 12]
+            onTap: {
+              menu = ""
+              hiddenRecent = contains(hiddenRecent, a.key) ? filter(hiddenRecent, k => k != a.key) : flatten([hiddenRecent, [a.key]])
+            }
+          }
+        }
+        Spacer { visible: len(menuShortcuts) > 0; height: 1; fill: width; background: border }
+        for s in menuShortcuts key s.key {
+          Row {
+            fill: width
+            align: center
+            gap: 10
+            padding: [12, 6]
+            onTap: { menu = ""; pick = null; open(s.key) }
+            Image { src: s.icon; size: 24; tint: d.monochrome ? accent : null; label: s.name }
+            Text { text: s.name; weight: 1; maxLines: 1 }
+            Text { text: "[+]"; color: accent; onTap: { menu = ""; pick = null; appAction("pin", s.key) } }
+          }
+        }
+        Spacer { visible: len(a.actions) > 0; height: 1; fill: width; background: border }
+        for w in a.actions {
+          Text { text: get(labels, w, w); fontSize: 15; fill: width; padding: [12, 12]; onTap: { menu = ""; pick = null; appAction(w, a.key) } }
+        }
+      }
+    }
+  }
+
+  // Weight stays on the plain column. On the lazy list itself it takes the whole screen and the favs row draws over the last apps.
+  Column {
+    fill: true
+    gap: 0
+    padding: [12, 0]
+    Column {
+      visible: !searching
+      weight: 1
+      fill: width
+      Column {
+        lazy: true
+        fill: true
+        gap: 0
+        for row in browse key row.key {
+          if row.title != null {
+            Row {
+              fill: width
+              align: center
+              padding: row.letter ? [16, 18, 0, 2] : [16, 14, 0, 2]
+              Text { text: row.title; color: row.letter ? foreground : muted; fontSize: row.letter ? 15 : 13; bold: row.letter == true }
+            }
+          } else {
+            Row {
+              fill: width
+              gap: 0
+              for a in row.cells key a.key { Cell { a: a; picked: false; place: row.place } }
+              for s in range(0, cols - len(row.cells)) { Spacer { weight: 1 } }
+            }
+          }
+        }
+      }
+    }
+    Column {
+      visible: searching && len(hits) > 0
+      weight: 1
+      fill: width
+      Column {
+        lazy: true
+        reverse: true
+        fill: true
+        gap: 0
+        for row in hitRows key row.key {
+          Row {
+            fill: width
+            gap: 0
+            for a, i in row.cells key a.key { Cell { a: a; picked: row.start + i == chosen; place: "search" } }
+            for s in range(0, cols - len(row.cells)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+    }
+    Spacer { weight: 1; visible: searching && len(hits) == 0 }
+    Text {
+      text: "no match"
+      visible: searching && len(hits) == 0
+      color: muted
+      padding: [16, 20]
+    }
+    Column {
+      visible: len(favApps) > 0
+      fill: width
+      padding: [0, 4, 0, 6]
+      Column {
+        fill: width
+        background: alpha(surface, 0.92)
+        frost: 16
+        radius: 18 * corners
+        padding: [0, 6, 0, 2]
+        Text { text: "favs"; color: muted; fontSize: 12; padding: [14, 2, 0, 0] }
+        for row in favRows key row.key {
+          Row {
+            fill: width
+            gap: 0
+            for a in row.cells key a.key { Cell { a: a; picked: false; place: "favs" } }
+            for s in range(0, favCols - len(row.cells)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+    }
+  }
+}

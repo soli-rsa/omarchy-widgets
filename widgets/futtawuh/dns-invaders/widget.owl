@@ -1,0 +1,2025 @@
+widget "dns invaders" {
+  // Your Pi-hole as a shooter: every blocked query comes down as a pixel invader and the Pi-hole's
+  // turret shoots it, while allowed queries fall through as green packets to the LAN below. A domain
+  // blocked again and again calls a boss. When blocking stops (paused, off, failed, an empty
+  // blocklist or the Pi-hole unreachable) it's game over. The domains can be shown from setup; tap ⚙,
+  // or the tile before it's set up, for the setup screen.
+  meta { owl: 23; description: "Your Pi-hole as a pixel shooter: every blocked query comes down as an invader, a domain blocked again and again calls a boss, and full screen you play arcade matches. Pi-hole v6"; version: "1.0.1"; license: "MIT"; category: "games" }
+  requires { pacman: ["python"] }
+  page: 1
+  order: 6
+  size: 6x2
+  minSize: 3x2
+  padding: 0
+  source modes = android.modes
+  fps: matchOn ? 60 : min(modes.saver ? 15 : 30, busy ? 30 : idleFps)
+
+  state host = "" persist
+  state port = 80 persist
+  state https = false persist
+  state names = false persist     // show each invader's domain
+  state bossSens = 4 persist      // a boss comes when one domain is blocked this many times in a minute
+  state optCombos = true persist  // "x3 COMBO!" for kills close together
+  state optWaves = true persist   // a new wave every hour
+  state optStars = true persist   // a starfield that scrolls faster with more queries
+  state nonce = 0                 // bumped to poll again at once
+  state pwOut = null
+
+  state t = 0          // seconds, counted by every frame
+  state queue = []     // queries waiting to come down: {d, b}
+  state live = []      // on screen: {id, d, b, born, x, s, y}; y from 0 (top) to 1 (the turret)
+  state shots = []     // {tid, x, born}: a shot at invader tid, or at the boss when tid is -1
+  state booms = []     // {x, y, at, big}
+  state recent = []    // blocked arrivals of the last minute: {d, at}
+  state boss = null    // {d, born, hp, hitAt}
+  state lastBoss = -100
+  state gap = 0.3      // seconds between arrivals, to spread a poll's queries over the next poll
+  state nextAt = 0
+  state seq = 0
+  state turretX = 0.5
+  state lastFire = 0
+  state lastKill = ""
+  state kills = 0
+  state bossKills = 0
+  state comboN = 0      // kills in the current chain
+  state comboAt = -10   // when the chain's last kill was
+  state comboShow = null  // {n, x, y, at}: the label on screen
+  state waveAt = -10    // when the wave banner went up
+  state starOff = 0     // how far the stars have scrolled, in dp
+  state bandOff = 0     // how far the CRT band has rolled, in dp: slower when idle, so few frames still look smooth
+  state bandSpeed = 25
+  state rate = 0        // queries a second, smoothed
+  state optPowerups = true persist  // power-ups dropped by allowed packets
+  state optCrt = false persist      // scanlines and a dark rim, like an old CRT
+  state optLevels = false persist   // a bigger turret for bigger blocklists
+  state optDemo = true persist      // tap GAME OVER while the Pi-hole can't be reached to play a demo
+  state demo = false                // playing the demo; ends by itself once the Pi-hole answers
+  state demoKills = 0
+  state demoN = 0                   // demo queries made, a seed for their domains
+  state tab = "game"                // the screen's tab: game, results or setup
+
+  // ── A match played by hand on the full screen ──
+  // The Pi-hole's bridge keeps polling all the while on its one session, so leaving a match never logs in again;
+  // the tile's own game just stands still during a match and starts over clean after it (resumeWatch).
+  state playing = false     // a match is on, paused or over
+  state pick = false        // choosing DNS FIGHT or CPU FIGHT
+  state gstart = ""         // set by a tap to start a match: "dns" or "cpu"
+  state gquit = false
+  state gmode = "cpu"
+  state gpaused = false
+  state gover = false
+  state resumeWatch = false
+  state pads = []           // fingers on the arrow pads
+  state lastTouch = 0       // a match pauses after 12 s with no finger down (a fallback if a close isn't seen)
+  state gclk = 0            // the launcher's `time` at the last frame: each view has its own clock, so a jump forward = the screen closed
+  state gwall = 0           // `now` at the last frame: a gap = the launcher was away with the screen still open
+  state gx = 135            // the player's turret, in field units (0..270 across, 0..400 down)
+  state gshots = []         // {x, y, py}
+  state gbombs = []         // {x, y, py, v}
+  state ga = []             // the formation's slots still alive, 0..39 (8 across, 5 down)
+  state gnames = []         // DNS FIGHT: each slot's domain
+  state gfx = 42
+  state gfy = 56
+  state gdir = 1
+  state gstepAt = 0
+  state gframe = 0
+  state gsh = []            // shield cells still standing
+  state gufo = null         // the raider across the top: {x, dir, d}
+  state gufoAt = 0
+  state glives = 3
+  state gscore = 0
+  state gwave = 0
+  state gkills = 0
+  state gdeadAt = -10
+  state gpow = null         // {kind, until}
+  state gpick = null        // a power-up falling: {kind, x, y}
+  state gdivers = []        // DNS FIGHT: blocked queries diving in live: {id, x0, x, y, py, d, born}
+  state gdiveAt = 0
+  state gpool = []          // DNS FIGHT: the last 40 blocked domains
+  state gallowed = 0        // towards the next power-up: allowed queries (DNS) or kills (CPU)
+  state gbooms = []         // {x, y, at, k}
+  state gmsg = null         // a banner: {text, at}
+  state glast = ""
+  state gleaks = 0
+  state gextra = false
+  state gshotAt = 0
+  state gbombAt = 0
+  state gbeamAt = -10
+  state gbeamX = 0
+  state gnew = false        // this match made the high scores
+  state hiDns = [] persist  // the five best matches each: {s, w, d}
+  state hiCpu = [] persist
+  state allowedN = 0     // allowed packets since the last power-up
+  state pickup = null    // {kind, x, born}: a power-up falling
+  state power = null     // {kind, until}: rapid, laser, comet or hole, until then
+  state lastHole = -200  // when the last black hole dropped: at most one every 2 min
+  state dayTypes = [0, 0, 0, 0] persist  // today's invaders down by type: ads, malware, trackers, your deny list
+  state powerAt = -10
+  state beamAt = -10     // the laser's last beam
+  state beamX = 0.5
+  state upgradeAt = -10  // the gravity upgrade cutscene
+  state gravSeen = 0 persist   // the blocklists' last update we've seen
+  state gravSize = 0 persist   // the blocklists' last known size, so a failed poll doesn't shrink the turret
+  // Today's game, kept across restarts and reset at midnight; yesterday's results
+  state day = "" persist
+  state dayKills = 0 persist
+  state dayBosses = 0 persist
+  state dayCombo = 0 persist
+  state dayBossNames = [] persist
+  state dayApi = null persist   // the Pi-hole's own numbers for today, saved every minute
+  state yest = null persist
+  state resultsAt = -100        // when the DAY CLEAR screen went up
+
+  let poll = 10
+  let bossHp = 8
+
+  let bridge = """
+import errno, fcntl, json, os, socket, ssl, sys, time, urllib.error, urllib.request
+
+# Pi-hole v6 feed, run every few seconds: prints one JSON line with the queries since the last
+# run (oldest first), whether blocking is on, and today's numbers. Logs in with the password in
+# ~/.config/pihole-face/password and keeps the session and the last query seen in
+# ~/.config/pihole-face/invaders-session for the next run.
+#   bridge host port https
+# states: setup (no host), auth (no or wrong password), down (unreachable or an error), online
+
+PWFILE = os.path.expanduser("~/.config/pihole-face/password")
+STATEFILE = os.path.expanduser("~/.config/pihole-face/invaders-session")
+LOGINS = os.path.expanduser("~/.config/pihole-face/logins")  # shared with the Pi-hole widget
+MAXLOGINS, WINDOW = 3, 1800  # Pi-hole frees an idle seat after 30 min, so this caps our seats at 3
+START = time.time()
+BLOCKED = {"GRAVITY", "REGEX", "DENYLIST", "EXTERNAL_BLOCKED_IP", "EXTERNAL_BLOCKED_NULL",
+           "EXTERNAL_BLOCKED_NXRA", "EXTERNAL_BLOCKED_EDE15", "GRAVITY_CNAME", "REGEX_CNAME",
+           "DENYLIST_CNAME", "SPECIAL_DOMAIN"}
+MALWARE = ("malware", "phish", "threat", "tif.", "scam", "fraud", "ransom", "hoster", "abuse", "crypto", "badware", "dga")
+TRACKERS = ("track", "telemetry", "spy", "privacy", "analytics", "native.", "smart-tv", "smarttv")
+
+args = sys.argv[1:]
+host = args[0].strip() if args else ""
+port = int(args[1]) if len(args) > 1 and args[1].isdigit() else 80
+https = len(args) > 2 and args[2] == "1"
+st = None
+
+
+def save():
+    if st is None:
+        return
+    try:
+        os.makedirs(os.path.dirname(STATEFILE), exist_ok=True)
+        old = os.umask(0o077)
+        with open(STATEFILE, "w") as f:
+            json.dump(st, f)
+        os.umask(old)
+    except OSError:
+        pass
+
+
+def done(o):
+    if st is not None and o.get("state") == "online":
+        st["out"] = {k: v for k, v in o.items() if k != "q"}
+    save()
+    o["at"] = time.time()  # so every run is a new value
+    print(json.dumps(o, separators=(",", ":")))
+    sys.exit(0)
+
+
+def login_undo(who, stamp):
+    # A login that never reached the Pi-hole (refused, no route, unknown host) took no seat:
+    # give its count back, so trying from another network doesn't use up the cap.
+    try:
+        with open(LOGINS + ".lock", "a") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            with open(LOGINS) as f:
+                d = json.load(f)
+            d[who] = [t for t in d.get(who) or [] if t < stamp]
+            with open(LOGINS + ".tmp", "w") as f:
+                json.dump(d, f)
+            os.replace(LOGINS + ".tmp", LOGINS)
+    except (OSError, ValueError):
+        pass
+
+
+def unsent(e):
+    # True when the request surely never got to the Pi-hole; a timeout may have, so it isn't
+    r = e.reason if isinstance(e, urllib.error.URLError) and not isinstance(e, urllib.error.HTTPError) else e
+    if isinstance(r, (TimeoutError, socket.timeout)):
+        return False
+    return isinstance(r, (ConnectionRefusedError, socket.gaierror)) or getattr(r, "errno", None) in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
+
+
+def login_wait(who):
+    # The hard cap on new API sessions: at most MAXLOGINS logins in WINDOW seconds for each widget,
+    # counted on disk before the login is sent, so no crash, kill or retry loop can get past it.
+    # Returns 0 (and counts the login) when one is allowed, else the seconds until one is.
+    try:
+        os.makedirs(os.path.dirname(LOGINS), exist_ok=True)
+        old = os.umask(0o077)
+        with open(LOGINS + ".lock", "a") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            try:
+                with open(LOGINS) as f:
+                    d = json.load(f)
+            except (OSError, ValueError):
+                d = {}
+            now = time.time()
+            mine = [t for t in d.get(who) or [] if now - WINDOW < t < now + 60]
+            if len(mine) >= MAXLOGINS:
+                os.umask(old)
+                return int(mine[0] + WINDOW - now) + 1
+            d[who] = mine + [now]
+            with open(LOGINS + ".tmp", "w") as f:
+                json.dump(d, f)
+            os.replace(LOGINS + ".tmp", LOGINS)
+        os.umask(old)
+        return 0
+    except OSError:
+        return 60  # can't count: don't log in
+
+
+def logout(b, sid):
+    # give a seat back before forgetting its session
+    try:
+        r = urllib.request.Request(b + "auth", method="DELETE")
+        r.add_header("X-FTL-SID", sid)
+        urllib.request.urlopen(r, timeout=2, context=ssl._create_unverified_context()).read()
+    except Exception:
+        pass
+
+
+if not host:
+    done({"state": "setup"})
+
+base = ("https" if https else "http") + "://" + host + ":" + str(port) + "/api/"
+ctx = ssl._create_unverified_context() if https else None
+
+# one run at a time: a run still going when the next starts would log in a second time
+os.makedirs(os.path.dirname(STATEFILE), exist_ok=True)
+lock = open(STATEFILE + ".lock", "a")
+while True:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        break
+    except OSError:
+        if time.time() - START > 5:  # the other run is slow: repeat its last answer, no new queries
+            try:
+                with open(STATEFILE) as f:
+                    o = json.load(f).get("out") or {"state": "down", "err": "busy", "fails": 0}
+            except (OSError, ValueError):
+                o = {"state": "down", "err": "busy", "fails": 0}
+            o["q"], o["at"] = [], time.time()
+            print(json.dumps(o, separators=(",", ":")))
+            sys.exit(0)
+        time.sleep(0.2)
+START = time.time()
+
+try:
+    with open(STATEFILE) as f:
+        st = json.load(f)
+    if st.get("base") != base:
+        if st.get("sid") and st.get("base"):
+            logout(st["base"], st["sid"])
+        st = {}
+except (OSError, ValueError):
+    st = {}
+st["base"] = base
+
+try:
+    pwm = os.path.getmtime(PWFILE)
+except OSError:
+    pwm = None
+if st.get("pwm") != pwm:  # a new password: log in again, now
+    if st.get("sid"):
+        logout(base, st["sid"])
+    st["pwm"], st["sid"], st["authWait"] = pwm, None, 0
+
+
+def req(method, path, body=None, slow=False):
+    data = json.dumps(body).encode() if body is not None else None
+    r = urllib.request.Request(base + path, data=data, method=method)
+    if data is not None:
+        r.add_header("Content-Type", "application/json")
+    if st.get("sid"):
+        r.add_header("X-FTL-SID", st["sid"])
+    # short timeouts, so a run ends well inside the launcher's 10 s; a login gets all that's left,
+    # since the Pi-hole takes ~2.5 s to check a password and gives out the seat even if we hang up
+    left = START + 9.5 - time.time()
+    with urllib.request.urlopen(r, timeout=max(1, left if slow else min(3, left)), context=ctx) as resp:
+        raw = resp.read()
+        return json.loads(raw) if raw else {}
+
+
+def down(e):
+    st["fails"] = (st.get("fails") or 0) + 1
+    if isinstance(e, urllib.error.HTTPError):
+        err = "no free API sessions" if e.code == 429 else "no v6 API here (needs Pi-hole v6)" if e.code == 404 else "HTTP " + str(e.code)
+    else:
+        err = "can't reach " + host
+    done({"state": "down", "err": err, "fails": st["fails"]})
+
+
+def login():
+    # a wrong password is tried again after 30 s, not every poll
+    if time.time() < (st.get("authWait") or 0):
+        done({"state": "auth", "err": st.get("authErr") or "wrong password"})
+    try:
+        with open(PWFILE) as f:
+            pw = f.read().strip()
+    except OSError:
+        pw = ""
+    if not pw:
+        # a Pi-hole without a password answers without a session; get() says so if it wants one
+        st["sid"] = None
+        return False
+    st["sid"] = None
+    # not enough time left in this run to wait out a login: do it first thing next run
+    if START + 9.5 - time.time() < 6:
+        done({"state": "wait", "err": "logging in…"})
+    # a login that went unanswered may still have taken a seat: wait a minute before the next
+    if time.time() < (st.get("loginWait") or 0):
+        done({"state": "wait", "err": "Pi-hole slow to log in, trying again soon"})
+    wait = login_wait("invaders")
+    if wait:
+        done({"state": "wait", "err": "too many logins, next try in %d min" % (wait // 60 + 1)})
+    stamp = time.time() - 1
+    st["loginWait"] = time.time() + 60
+    try:
+        st["sid"] = (req("POST", "auth", {"password": pw}, slow=True).get("session") or {}).get("sid")
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            st["authWait"], st["authErr"] = time.time() + 30, "wrong password"
+            done({"state": "auth", "err": "wrong password"})
+        down(e)
+    except Exception as e:
+        if unsent(e):
+            login_undo("invaders", stamp)
+            st["loginWait"] = 0
+        down(e)
+    if not st["sid"]:
+        st["authWait"], st["authErr"] = time.time() + 30, "password rejected"
+        done({"state": "auth", "err": "password rejected"})
+    st["loginWait"] = 0
+    save()  # at once: a run killed after this still leaves the session for the next one
+    return True
+
+
+def get(path):
+    for attempt in range(2):
+        tried = False
+        if not st.get("sid"):
+            tried = login()
+        try:
+            return req("GET", path)
+        except urllib.error.HTTPError as e:
+            if e.code == 401 and not st.get("sid") and not tried:
+                done({"state": "auth", "err": "no password set"})
+            if e.code == 401 and attempt == 0:
+                st["sid"] = None
+                continue
+            down(e)
+        except Exception as e:
+            down(e)
+
+
+qs = sorted(get("queries?length=100").get("queries") or [], key=lambda q: q.get("id") or 0)
+bl = get("dns/blocking")
+last = st.get("last")
+new = qs[-12:] if last is None else [q for q in qs if (q.get("id") or 0) > last]
+if qs:
+    st["last"] = max(last or 0, qs[-1].get("id") or 0)
+if time.time() - (st.get("statsAt") or 0) > 30 and time.time() - START < 5:
+    s = get("stats/summary")
+    q = s.get("queries") or {}
+    st["stats"] = {"total": q.get("total"), "blocked": q.get("blocked"), "pct": q.get("percent_blocked"),
+                   "gravity": (s.get("gravity") or {}).get("domains_being_blocked"),
+                   "gravUp": (s.get("gravity") or {}).get("last_update")}
+    st["statsAt"] = time.time()
+
+
+def tryget(path):
+    # for the extras: a failure leaves them out instead of failing the poll
+    try:
+        return req("GET", path) or {}
+    except Exception:
+        return {}
+
+
+if time.time() - (st.get("dayAt") or 0) > 300 and time.time() - START < 3:
+    day = {}
+    buckets = {}
+    for e in tryget("history").get("history") or []:
+        ts = e.get("timestamp") or 0
+        hb = int(ts - ts % 3600)
+        buckets[hb] = buckets.get(hb, 0) + (e.get("blocked") or 0)
+    if buckets:
+        b = max(buckets, key=buckets.get)
+        day["busyAt"], day["busyN"] = b, buckets[b]
+    td = (tryget("stats/top_domains?blocked=true&count=1").get("domains") or [{}])[0]
+    day["topDomain"], day["topDomainN"] = td.get("domain"), td.get("count")
+    tc = (tryget("stats/top_clients?blocked=true&count=1").get("clients") or [{}])[0]
+    day["topClient"], day["topClientN"] = tc.get("name") or tc.get("ip"), tc.get("count")
+    st["day"], st["dayAt"] = day, time.time()
+    # what each blocklist is about, from its address and comment: malware, trackers or ads
+    ls = tryget("lists?type=block").get("lists")
+    if ls is not None:
+        cats = {}
+        for l in ls:
+            words = ((l.get("address") or "") + " " + (l.get("comment") or "")).lower()
+            cats[str(l.get("id"))] = "mal" if any(w in words for w in MALWARE) else "trk" if any(w in words for w in TRACKERS) else "ads"
+        st["cats"] = cats
+
+
+def kind(q):
+    # an invader's type: your own deny list, malware, trackers or ads
+    s = q.get("status") or ""
+    if s.startswith("DENYLIST") or s.startswith("REGEX"):
+        return "own"
+    if s.startswith("EXTERNAL_BLOCKED"):
+        return "mal"  # the upstream server's own filter blocked it
+    lid = q.get("list_id")
+    if s.startswith("GRAVITY") and isinstance(lid, int) and lid < -1:
+        return (st.get("cats") or {}).get(str(-lid - 2), "ads")  # FTL reports a blocklist's id as -id - 2
+    return "ads"
+
+
+def who(q):
+    c = q.get("client") or {}
+    n = c.get("name") or c.get("ip") or ""
+    return n[:-4] if n.endswith(".lan") else n
+
+
+# lag: the median reply time of the last 30 queries sent upstream
+fw = [q for q in qs if q.get("status") == "FORWARDED" and isinstance((q.get("reply") or {}).get("time"), (int, float)) and q["reply"]["time"] >= 0][-30:]
+times = sorted(q["reply"]["time"] for q in fw)
+lag = round(times[len(times) // 2] * 1000) if times else None
+ups = [q.get("upstream") for q in fw if q.get("upstream")]
+st["fails"] = 0
+out = {"state": "online", "blocking": bl.get("blocking") or "unknown", "timer": bl.get("timer"),
+       "q": [{"d": q.get("domain") or "?", "b": True, "c": kind(q), "w": who(q)} if q.get("status") in BLOCKED else {"d": q.get("domain") or "?", "b": False} for q in new[-40:]],
+       "lag": lag, "upstream": max(set(ups), key=ups.count) if ups else None, "day": st.get("day")}
+out.update(st.get("stats") or {})
+done(out)
+"""
+
+  source k = cmd("python3 -c ${sh(bridge)} ${sh(host)} ${int(port)} ${int(https ? 1 : 0)} ${int(nonce)}") every 10s json
+  source pwSet = cmd("test -s ~/.config/pihole-face/password && echo yes || echo no; : ${int(nonce)}") every 1m
+  source now = clock every 1s
+
+  let online = k != null && k.state == "online"
+  // Before a Pi-hole is set up the demo can play too (setup › try the demo)
+  let coin = k != null && (k.state == "setup" || k.state == "auth") && !(demo && optDemo && k.state == "setup")
+  // Game over: whatever means blocking isn't working. Unreachable counts after two polls in a row.
+  let overTitle = k == null ? "" :
+    k.state == "down" && (k.fails ?? 0) >= 2 ? "PI-HOLE DOWN" :
+    online && k.blocking == "disabled" ? (k.timer != null ? "BLOCKING PAUSED" : "BLOCKING OFF") :
+    online && k.blocking != "enabled" ? "BLOCKING ${upper(k.blocking)}" :
+    online && k.gravity != null && k.gravity == 0 ? "GRAVITY EMPTY" : ""
+  // Out of reach of the Pi-hole (another Wi-Fi, mobile data): a tap on GAME OVER plays a demo
+  // with made-up queries until the Pi-hole answers again.
+  let unreachable = k != null && k.state == "down" && (k.fails ?? 0) >= 2
+  let demoing = demo && optDemo && k != null && (k.state == "down" || k.state == "wait" || k.state == "setup")
+  let over = overTitle != "" && !demoing
+  let resumesIn = online && k.timer != null ? max(0, round(k.timer - (now - k.at))) : null
+  let overWhy = !over ? "" :
+    resumesIn != null ? "RESUMES IN ${fmtTime(resumesIn, resumesIn >= 3600 ? "H:mm:ss" : "m:ss", "UTC")}" :
+    k.state == "down" ? upper(k.err ?? "no answer") :
+    overTitle == "GRAVITY EMPTY" ? "NO DOMAINS ON THE BLOCKLISTS" : "THE LAN IS OPEN"
+  let statusLine = k == null ? "connecting…" :
+    demoing && k.state == "setup" ? "demo mode · set up your Pi-hole below to play it for real" :
+    demoing ? "demo mode · ${k.err ?? "no answer"} · back to the Pi-hole when it answers" :
+    k.state == "setup" ? "not set up yet" :
+    k.state == "auth" ? k.err :
+    k.state == "down" || k.state == "wait" ? k.err :
+    over ? lower(overTitle) : "online · blocking on · ${fmtNum(k.gravity ?? 0)} domains on the blocklists"
+  // The turret's level, from the blocklists' size; a slow upstream is LAG
+  let level = !optLevels ? 1 : gravSize >= 500000 ? 3 : gravSize >= 100000 ? 2 : 1
+  let lagging = online && k.lag != null && k.lag >= 150
+  // Something on screen that moves fast: invaders, packets, shots, explosions, the boss, a power-up,
+  // or a banner. Without any, only the slow stars drift, and a lower frame rate saves battery.
+  state idleFps = 12   // asked of the launcher; it halves it for this tile, so about 6 fps
+  let matchOn = playing && !gpaused && !gover
+  let GW = 270      // a match's field: 270 across and 400 down, scaled to the screen
+  let GSHY = 330    // the shields' top
+  let GPY = 388     // the player's line
+  let KIND = [1, 0, 0, 2, 2]    // each formation row's sprite
+  let PTS = [50, 30, 30, 20, 20]
+  let SHX = [23, 90, 158, 225]  // each shield's left edge; 11 x 6 cells of 2
+  let SHIELD = range(264).filter(i => !((floor(i % 66 / 11) == 0 && (i % 11 < 2 || i % 11 > 8)) || (floor(i % 66 / 11) == 1 && (i % 11 == 0 || i % 11 == 10)) || (floor(i % 66 / 11) >= 4 && i % 11 >= 4 && i % 11 <= 6)))
+  let hiList = gmode == "dns" ? hiDns : hiCpu
+  let hiTop = len(hiList) > 0 ? hiList[0].s : 0
+  let hiNext = take(flatten([hiList, [{s: gscore, w: gwave, d: fmtTime(now, "d MMM")}]]).sortBy(e => -e.s), 5)
+  let padMid = ((screenWidth ?? 400) - 16) / 2
+  let busy = len(live) > 0 || len(shots) > 0 || len(booms) > 0 || boss != null || pickup != null || (power != null && t < power.until) || len(queue) > 0 || t - waveAt < 3 || t - upgradeAt < 6 || t - resultsAt < 10 || t - powerAt < 1.4 || (comboShow != null && t - comboShow.at < 1.5)
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let topBoss = len(dayBossNames) == 0 ? null : dayBossNames.sortBy(n => -count(dayBossNames, m => m == n))[0]
+
+  // A new batch: queue it and spread it over the next poll. Kept short, so a page that was off
+  // screen for a while doesn't pour down a minute of queries at once.
+  on k {
+    // The Pi-hole answered: the demo ends and its invaders go
+    if demo && value.state != "down" && value.state != "wait" && value.state != "setup" {
+      demo = false
+      live = []
+      shots = []
+      queue = []
+      boss = null
+      pickup = null
+      power = null
+      comboShow = null
+      waveAt = t
+    }
+    if value.q != null && len(value.q) > 0 {
+      queue = flatten([queue, value.q])
+      queue = drop(queue, max(0, len(queue) - 50))
+      gap = clamp(poll / len(queue), 0.06, 1.5)
+    }
+    rate = rate * 0.6 + len(value.q ?? []) / poll * 0.4
+    // The blocklists were updated: the upgrade cutscene
+    if value.gravity != null {
+      gravSize = value.gravity
+    }
+    if value.gravUp != null {
+      if gravSeen > 0 && value.gravUp > gravSeen {
+        upgradeAt = t
+      }
+      gravSeen = value.gravUp
+    }
+  }
+  // The demo's queries: one to four a second, about 40% blocked, and now and then the same
+  // domain again and again, which calls a boss. Made-up .test names, never real traffic.
+  let DEMO_BAD = ["ads.mothership.test", "track.ufo.test", "beacon.saucer.test", "pixel.zorg.test", "metrics.grey.test", "popup.nebula.test", "spy.comet.test", "banner.quasar.test"]
+  let DEMO_CATS = ["ads", "ads", "ads", "trk", "trk", "mal", "own"]
+  let DEMO_DEVS = ["tv.test", "phone.test", "laptop.test"]
+  let DEMO_OK = ["cdn.earth.test", "mail.earth.test", "api.earth.test", "time.earth.test", "lan.home.test"]
+  every 1s {
+    if demoing && len(queue) < 20 {
+      let n = random(1, 4)
+      let hot = DEMO_BAD[floor(demoN / 40) % len(DEMO_BAD)]
+      let batch = range(n).map(i => random() < 0.4 ? {d: random() < 0.3 ? hot : DEMO_BAD[random(len(DEMO_BAD))], b: true, c: DEMO_CATS[random(len(DEMO_CATS))], w: DEMO_DEVS[random(len(DEMO_DEVS))]} : {d: DEMO_OK[random(len(DEMO_OK))], b: false})
+      demoN = demoN + n
+      queue = flatten([queue, batch])
+      gap = clamp(1 / len(queue), 0.06, 1.5)
+      rate = rate * 0.6 + n * 0.4
+    }
+  }
+  every 60s {
+    if online {
+      dayApi = {blocked: k.blocked, pct: k.pct, total: k.total, day: k.day, gravity: k.gravity}
+    }
+  }
+  // A new day: yesterday's results, and a DAY CLEAR screen on the tile
+  on today first {
+    if value != null && day != value {
+      if day != "" && dayApi != null {
+        yest = {day: day, kills: dayKills, bosses: dayBosses, combo: dayCombo, boss: topBoss, api: dayApi}
+        resultsAt = t
+      }
+      day = value
+      dayKills = 0
+      dayBosses = 0
+      dayCombo = 0
+      dayBossNames = []
+      dayTypes = [0, 0, 0, 0]
+    }
+  }
+  // A new wave each hour, the first as the widget starts.
+  let hour = int(fmtTime(now, "H"))
+  on hour first {
+    waveAt = t
+  }
+
+  // The turret goes up when the game is lost.
+  on over {
+    if value {
+      booms = flatten([booms, range(4).map(i => {x: turretX + (i - 1.5) * 0.02, y: 1, at: t + i * 0.08, big: true, k: -1})])
+    }
+  }
+
+  // Invaders march down a step every third of a second; packets fall smoothly and faster.
+  // The turret slides under the lowest invader nobody has fired at yet and fires once lined up;
+  // with nothing low, it leads the boss. A shot climbs 2.6 heights a second.
+  every frame {
+    t = t + dt
+    // The clock went back (a test set t, or a timer kept from an older clock): start every timer
+    // over from now, or one left in the future holds the game still.
+    if nextAt > t + 2 || lastFire > t || lastBoss > t || comboAt > t || powerAt > t || lastHole > t || beamAt > t || upgradeAt > t || resultsAt > t || waveAt > t || (boss != null && boss.born > t) || (pickup != null && pickup.born > t) || (power != null && power.until > t + 13) {
+      nextAt = t
+      lastFire = t - 1
+      lastBoss = t - 100
+      comboAt = t - 10
+      powerAt = t - 10
+      lastHole = t - 200
+      beamAt = t - 10
+      upgradeAt = t - 10
+      resultsAt = t - 100
+      waveAt = t - 10
+      live = []
+      shots = []
+      booms = []
+      recent = []
+      boss = null
+      pickup = null
+      power = null
+      comboShow = null
+    }
+    // After a match: the board starts over from now, with only the latest queries
+    if resumeWatch && !matchOn {
+      resumeWatch = false
+      live = []
+      shots = []
+      booms = []
+      recent = []
+      boss = null
+      pickup = null
+      power = null
+      comboShow = null
+      queue = drop(queue, max(0, len(queue) - 12))
+      nextAt = t
+      waveAt = t
+    }
+    if !matchOn {
+    starOff = starOff + dt * (6 + min(rate, 15) * 5)
+    bandSpeed = bandSpeed + ((busy ? 25 : 5) - bandSpeed) * min(1, dt * 2)
+    bandOff = bandOff + dt * bandSpeed
+    if len(queue) > 0 && t >= nextAt {
+      let q = queue[0]
+      // Every invader gets a random look and, now and then, a random move: about 1 in 6 wears a shell
+      // and takes two hits, about 1 in 6 falls fast with a streak. The blocklist that caught it is
+      // only counted (ck). Allowed packets fall slower while the upstream DNS server lags.
+      let cat = q.c ?? ""
+      let kd = min(3, floor(hash(seq, 11) * 4))
+      let ckd = cat == "ads" ? 0 : cat == "mal" ? 1 : cat == "trk" ? 2 : cat == "own" ? 3 : -1
+      let mv = hash(seq, 17)
+      let slow = !q.b && lagging ? clamp(100 / (k.lag ?? 100), 0.3, 0.75) : 1
+      live = flatten([live, [{id: seq, d: q.d, b: q.b, born: t, x: 0.06 + hash(seq, 3) * 0.88, s: (0.8 + hash(seq, 7) * 0.4) * (q.b && mv >= 0.83 ? 1.6 : 1) * slow, y: 0, k: kd, ck: ckd, fast: q.b && mv >= 0.83, hp: q.b && mv < 0.17 ? 2 : 1, hitAt: -10, slow: slow < 1}]])
+      if !q.b {
+        allowedN = allowedN + 1
+        if optPowerups && !over && allowedN >= 30 && pickup == null && (power == null || t > power.until) {
+          pickup = {kind: hash(seq, 13) < 0.34 ? "rapid" : hash(seq, 13) < 0.67 ? "laser" : "comet", x: 0.1 + hash(seq, 5) * 0.8, born: t}
+          allowedN = 0
+        }
+      }
+      if q.b {
+        recent = flatten([recent.filter(r => t - r.at < 60), [{d: q.d, at: t, w: q.w ?? ""}]])
+        if boss == null && t - lastBoss > 30 && count(recent, r => r.d == q.d) >= bossSens {
+          // The boss is named after the device that asked for the domain most
+          let devs = recent.filter(r => r.d == q.d && r.w != "").map(r => r.w)
+          boss = {d: q.d, w: len(devs) > 0 ? devs.sortBy(w => -count(devs, v => v == w))[0] : "", born: t, hp: bossHp, hitAt: -10}
+          recent = recent.filter(r => r.d != q.d)
+        }
+        // A swarm on screen brings a black hole, at most one every 2 min
+        if optPowerups && !over && pickup == null && (power == null || t > power.until) && t - lastHole > 120 && count(live, p => p.b) >= 8 {
+          pickup = {kind: "hole", x: 0.15 + hash(seq, 17) * 0.7, born: t}
+          lastHole = t
+        }
+      }
+      queue = drop(queue, 1)
+      seq = seq + 1
+      nextAt = t + gap
+    }
+    live = live.map(p => merge(p, {y: p.b ? floor((t - p.born) * p.s * 3) / 3 * 0.3 : (t - p.born) * p.s * 0.8}))
+
+    // a comet's side shots (tid -2) fly at an angle and hit whatever invader they cross
+    let fh = shots.map(sh => sh.tid != -2 ? -1 : first(live.filter(p => p.b && abs(p.x - (sh.x0 + sh.vx * (t - sh.born) * 2.6)) < 0.045 && abs(p.y - (1 - (t - sh.born) * 2.6)) < 0.07)).id ?? -1)
+    let hit = flatten([shots.filter(sh => sh.tid >= 0 && live.any(p => p.id == sh.tid && 1 - (t - sh.born) * 2.6 <= p.y + 0.05)).map(sh => sh.tid), fh.filter(i => i >= 0)])
+    if fh.any(i => i >= 0) {
+      shots = range(len(shots)).filter(j => fh[j] < 0).map(j => shots[j])
+    }
+    let landed = live.filter(p => p.b && p.y >= 1).map(p => p.id)
+    // Malware takes two hits: the first only cracks its shell
+    let tough = live.filter(p => contains(hit, p.id) && (p.hp ?? 1) > 1).map(p => p.id)
+    if len(tough) > 0 {
+      live = live.map(p => contains(tough, p.id) ? merge(p, {hp: p.hp - 1, hitAt: t}) : p)
+      shots = shots.filter(sh => !contains(tough, sh.tid))
+    }
+    let killed = unique(hit.filter(id => !contains(tough, id)))
+    let gone = flatten([killed, landed])
+    if len(gone) > 0 {
+      let dead = live.filter(p => contains(gone, p.id))
+      booms = flatten([booms, dead.map(p => {x: p.x, y: min(p.y, 1), at: t, big: false, k: p.k ?? floor(hash(p.id, 11) * 3)})])
+      lastKill = dead[-1].d
+      if len(killed) > 0 {
+        let downed = dead.filter(p => contains(killed, p.id))
+        comboN = t - comboAt < 1.2 ? comboN + len(killed) : len(killed)
+        comboAt = t
+        // The demo's kills are its own and never count in the day's results
+        if demoing {
+          demoKills = demoKills + len(killed)
+        } else {
+          kills = kills + len(killed)
+          dayKills = dayKills + len(killed)
+          dayCombo = max(dayCombo, comboN)
+          dayTypes = range(4).map(i => (dayTypes[i] ?? 0) + count(downed, p => (p.ck ?? -1) == i))
+        }
+        if comboN >= 3 {
+          comboShow = {n: comboN, x: dead[-1].x, y: dead[-1].y, at: t}
+        }
+      }
+      live = live.filter(p => !contains(gone, p.id))
+      shots = shots.filter(sh => !contains(gone, sh.tid))
+    }
+
+    // The boss sweeps side to side near the top, sinking slowly, and leaves after 45 s.
+    if boss != null {
+      let bx = 0.5 + 0.36 * sin(rad((t - boss.born) * 18))
+      let by = min(0.35, 0.12 + (t - boss.born) * 0.01)
+      let bhit = shots.filter(sh => sh.tid < 0 && 1 - (t - sh.born) * 2.6 <= by + 0.05 && abs((sh.tid == -2 ? sh.x0 + sh.vx * (t - sh.born) * 2.6 : sh.x) - bx) < 0.05)
+      if len(bhit) > 0 {
+        shots = shots.filter(sh => !(sh.tid < 0 && 1 - (t - sh.born) * 2.6 <= by + 0.05 && abs((sh.tid == -2 ? sh.x0 + sh.vx * (t - sh.born) * 2.6 : sh.x) - bx) < 0.05))
+        boss = merge(boss, {hp: boss.hp - len(bhit), hitAt: t})
+      }
+      if boss.hp <= 0 {
+        booms = flatten([booms, range(6).map(i => {x: bx + (i - 2.5) * 0.025, y: by + (i % 2) * 0.05, at: t + i * 0.07, big: true, k: -1})])
+        lastKill = (boss.w ?? "") != "" ? "BOSS ${boss.w} · ${boss.d}" : "BOSS ${boss.d}"
+        if !demoing {
+          bossKills = bossKills + 1
+          dayBosses = dayBosses + 1
+          dayBossNames = flatten([drop(dayBossNames, max(0, len(dayBossNames) - 29)), [boss.d]])
+        }
+        boss = null
+        lastBoss = t
+      }
+    }
+    if boss != null && t - boss.born > 45 {
+      boss = null
+      lastBoss = t
+    }
+
+    if pickup != null && (t - pickup.born) * 0.3 >= 1 && abs(turretX - pickup.x) < 0.07 && !over {
+      power = {kind: pickup.kind, until: t + (pickup.kind == "hole" ? 2.5 : 12), dur: pickup.kind == "hole" ? 2.5 : 12}
+      powerAt = t
+      pickup = null
+    }
+    if pickup != null && (t - pickup.born) * 0.3 > 1.1 {
+      pickup = null
+    }
+
+    live = live.filter(p => p.b || p.y < 1.15)
+    shots = shots.filter(sh => (t - sh.born) * 2.6 < 1.2)
+    booms = booms.filter(b => t - b.at < 0.45)
+
+    // The black hole's end: everything blocked on screen goes in, and the boss loses 4 lives
+    if power != null && power.kind == "hole" && t >= power.until {
+      let sucked = live.filter(p => p.b)
+      booms = flatten([booms, range(8).map(i => {x: 0.5 + sin(rad(i * 45)) * 0.05, y: 0.3 + cos(rad(i * 45)) * 0.1, at: t + i * 0.03, big: true, k: -1})])
+      if len(sucked) > 0 {
+        comboN = len(sucked)
+        comboAt = t
+        if demoing {
+          demoKills = demoKills + len(sucked)
+        } else {
+          kills = kills + len(sucked)
+          dayKills = dayKills + len(sucked)
+          dayCombo = max(dayCombo, comboN)
+          dayTypes = range(4).map(i => (dayTypes[i] ?? 0) + count(sucked, p => (p.ck ?? -1) == i))
+        }
+        if comboN >= 3 {
+          comboShow = {n: comboN, x: 0.5, y: 0.3, at: t}
+        }
+        lastKill = sucked[-1].d
+      }
+      live = live.filter(p => !p.b)
+      shots = []
+      if boss != null {
+        boss = merge(boss, {hp: boss.hp - 4, hitAt: t})
+      }
+      power = null
+    }
+    if !over {
+      let pw = power != null && t < power.until ? power.kind : ""
+      let fireGap = pw == "rapid" ? 0.05 : pw == "laser" ? 0.3 : pw == "comet" ? 0.2 : 0.12
+      let speed = pw == "rapid" ? 3 : 2
+      let aimed = shots.map(sh => sh.tid)
+      let todo = live.filter(p => p.b && p.y > 0.05 && !contains(aimed, p.id)).sortBy(p => -p.y)
+      // A falling power-up is worth fetching unless an invader is about to land
+      let fetch = pickup != null && (t - pickup.born) * 0.3 > 0.55 && (len(todo) == 0 || todo[0].y < 0.7)
+      let urgent = !fetch && pw != "hole" && len(todo) > 0 && (boss == null || todo[0].y > 0.45)
+      if fetch {
+        turretX = turretX + clamp(pickup.x - turretX, -speed * dt, speed * dt)
+      }
+      if urgent {
+        turretX = turretX + clamp(todo[0].x - turretX, -speed * dt, speed * dt)
+        if abs(todo[0].x - turretX) < 0.015 && t - lastFire > fireGap {
+          if pw == "laser" {
+            // The beam takes the whole column, the boss too if it's over it
+            let col = live.filter(p => p.b && abs(p.x - turretX) < 0.06)
+            booms = flatten([booms, col.map(p => {x: p.x, y: p.y, at: t, big: false, k: p.k ?? floor(hash(p.id, 11) * 3)})])
+            comboN = t - comboAt < 1.2 ? comboN + len(col) : len(col)
+            comboAt = t
+            if demoing {
+              demoKills = demoKills + len(col)
+            } else {
+              kills = kills + len(col)
+              dayKills = dayKills + len(col)
+              dayCombo = max(dayCombo, comboN)
+              dayTypes = range(4).map(i => (dayTypes[i] ?? 0) + count(col, p => (p.ck ?? -1) == i))
+            }
+            if comboN >= 3 {
+              comboShow = {n: comboN, x: col[-1].x, y: col[-1].y, at: t}
+            }
+            lastKill = col[-1].d
+            live = live.filter(p => !(p.b && abs(p.x - turretX) < 0.06))
+            beamAt = t
+            beamX = turretX
+            if boss != null && abs(0.5 + 0.36 * sin(rad((t - boss.born) * 18)) - turretX) < 0.08 {
+              boss = merge(boss, {hp: boss.hp - 2, hitAt: t})
+            }
+          } else if pw == "comet" {
+            // Three shots fanned out: one at the invader, two at an angle that hit what they cross
+            shots = flatten([shots, [{tid: todo[0].id, x: turretX, born: t}, {tid: -2, x: turretX, x0: turretX, vx: -0.3, born: t}, {tid: -2, x: turretX, x0: turretX, vx: 0.3, born: t}]])
+          } else {
+            shots = flatten([shots, [{tid: todo[0].id, x: turretX, born: t}]])
+          }
+          lastFire = t
+        }
+      }
+      if !urgent && !fetch && pw != "hole" && boss != null {
+        let by = min(0.35, 0.12 + (t - boss.born) * 0.01)
+        let lead = pw == "laser" ? 0.5 + 0.36 * sin(rad((t - boss.born) * 18)) : 0.5 + 0.36 * sin(rad((t + (1 - by) / 2.6 - boss.born) * 18))
+        turretX = turretX + clamp(lead - turretX, -speed * dt, speed * dt)
+        if abs(lead - turretX) < 0.02 && t - lastFire > (pw == "rapid" ? 0.25 : 0.5) {
+          if pw == "laser" {
+            boss = merge(boss, {hp: boss.hp - 2, hitAt: t})
+            beamAt = t
+            beamX = turretX
+          } else if pw == "comet" {
+            shots = flatten([shots, [{tid: -1, x: turretX, born: t}, {tid: -2, x: turretX, x0: turretX, vx: -0.3, born: t}, {tid: -2, x: turretX, x0: turretX, vx: 0.3, born: t}]])
+          } else {
+            shots = flatten([shots, [{tid: -1, x: turretX, born: t}]])
+          }
+          lastFire = t
+        }
+      }
+    }
+    }
+  }
+
+  // ── The match ──
+  every frame {
+    // The screen and the tile each run their own frame clock. When the screen closes (✕, Back, Home), `time`
+    // jumps forward to the tile's clock: end the match safely, keep its score, and go back to the Pi-hole.
+    let closed = gclk > 0 && time - gclk - dt > 0.5
+    let away = gwall > 0 && now - gwall > 3
+    gclk = time
+    gwall = now
+    if playing && closed {
+      if gscore > 0 && !gover {
+        if gmode == "dns" { hiDns = hiNext } else { hiCpu = hiNext }
+      }
+      playing = false
+      gpaused = false
+      gover = false
+      pick = false
+      pads = []
+      resumeWatch = true
+    } else if matchOn && away {
+      // the launcher went to the background with the screen open: hold the match
+      gpaused = true
+      pads = []
+    }
+    if gstart != "" {
+      gmode = gstart
+      gstart = ""
+      playing = true
+      pick = false
+      gover = false
+      gpaused = false
+      glives = 3
+      gscore = 0
+      gwave = 0
+      gkills = 0
+      gextra = false
+      gnew = false
+      gleaks = 0
+      gallowed = 0
+      glast = ""
+      gx = GW / 2
+      gdeadAt = -10
+      gpow = null
+      gpick = null
+      gufo = null
+      gufoAt = t + 15
+      gdivers = []
+      gdiveAt = t
+      gbooms = []
+      ga = []
+      lastTouch = t
+      pads = []
+      let seen = flatten([recent.map(r => r.d), queue.filter(q => q.b).map(q => q.d)])
+      gpool = drop(seen, max(0, len(seen) - 40))
+      queue = []
+    }
+    if gquit {
+      gquit = false
+      if gscore > 0 {
+        if gmode == "dns" { hiDns = hiNext } else { hiCpu = hiNext }
+      }
+      playing = false
+      gpaused = false
+      resumeWatch = true
+    }
+    if matchOn {
+      let pw = gpow != null && t < gpow.until ? gpow.kind : ""
+      let alive = t - gdeadAt > 1.5
+      let safe = t - gdeadAt > 3
+      if len(pads) > 0 { lastTouch = t }
+      if t - lastTouch > 12 {
+        gpaused = true
+        resumeWatch = true
+      }
+
+      // A new wave: the whole formation and the shields again, a little lower and faster each time
+      if len(ga) == 0 && len(gdivers) == 0 {
+        gwave = gwave + 1
+        ga = range(40)
+        gfx = 42
+        gfy = 56 + min(gwave - 1, 6) * 10
+        gdir = 1
+        gframe = 0
+        gsh = SHIELD
+        gshots = []
+        gbombs = []
+        gstepAt = t + 1.5
+        gbombAt = t + 2.5
+        gnames = range(40).map(i => len(gpool) > 0 ? gpool[(len(gpool) - 1 - i) % len(gpool)] : "")
+        gmsg = {text: "WAVE ${gwave}", at: t}
+      }
+
+      // DNS FIGHT: the Pi-hole's blocked queries dive in as they happen; allowed ones earn power-ups
+      if gmode == "dns" && len(queue) > 0 {
+        let badQ = queue.filter(q => q.b)
+        let bad = badQ.map(q => q.d)
+        let pool2 = flatten([gpool, bad])
+        gpool = drop(pool2, max(0, len(pool2) - 40))
+        gallowed = gallowed + count(queue, q => !q.b)
+        if len(bad) > 0 && len(gdivers) < 3 && t - gdiveAt > 1.2 && t > gstepAt - 1 {
+          let dx = 20 + random() * (GW - 40)
+          let lq = last(badQ)
+          let lk = min(3, floor(random() * 4))
+          let lm = random()
+          gdivers = flatten([gdivers, [{id: seq, x0: dx, x: dx, y: 14, py: 14, d: lq.d, born: t, k: lk, trk: lm >= 0.83, hp: lm < 0.17 ? 2 : 1, hitAt: -10}]])
+          seq = seq + 1
+          gdiveAt = t
+        }
+        queue = []
+      }
+
+      // Power-ups: the star fires fast, the planet's laser takes a column
+      if gpick == null && pw == "" && gallowed >= (gmode == "dns" ? 30 : 15) {
+        let r = random()
+        gpick = {kind: r < 0.3 ? "rapid" : r < 0.6 ? "laser" : r < 0.88 ? "comet" : "hole", x: 20 + random() * (GW - 40), y: 40}
+        gallowed = 0
+      }
+      if gpick != null {
+        if gpick.y >= GPY - 8 && abs(gpick.x - gx) < 14 && alive {
+          // the black hole takes the 12 lowest of the formation, every diver and every bomb
+          gpow = {kind: gpick.kind, until: t + (gpick.kind == "hole" ? 1.5 : 10), dur: gpick.kind == "hole" ? 1.5 : 10, set: gpick.kind == "hole" ? take(ga.sortBy(a => -a), 12) : []}
+          gmsg = {text: gpick.kind == "rapid" ? "RAPID FIRE!" : gpick.kind == "laser" ? "LASER!" : gpick.kind == "comet" ? "COMET!" : "BLACK HOLE!", at: t}
+          gpick = null
+        } else {
+          if gpick.y > 400 { gpick = null } else { gpick = merge(gpick, {y: gpick.y + 70 * dt}) }
+        }
+      }
+
+      // The thumbs move the turret; it fires by itself, one shot at a time
+      let goL = pads.any(f => f.x < padMid)
+      let goR = pads.any(f => f.x >= padMid)
+      if alive {
+        gx = clamp(gx + ((goR ? 1 : 0) - (goL ? 1 : 0)) * (pw == "rapid" ? 170 : 130) * dt, 10, GW - 10)
+      }
+      if alive && pw == "laser" && t - gbeamAt > 0.5 {
+        let col = ga.filter(a => abs(gfx + a % 8 * 24 + 9 - gx) < 10)
+        let dcol = gdivers.filter(d => abs(d.x - gx) < 10)
+        gbooms = flatten([gbooms, col.map(a => {x: gfx + a % 8 * 24 + 9, y: gfy + floor(a / 8) * 20 + 6, at: t, k: KIND[floor(a / 8)]}), dcol.map(d => {x: d.x, y: d.y, at: t, k: 1})])
+        gscore = gscore + sum(col, a => PTS[floor(a / 8)]) + len(dcol) * 60
+        gkills = gkills + len(col) + len(dcol)
+        ga = ga.filter(a => abs(gfx + a % 8 * 24 + 9 - gx) >= 10)
+        gdivers = gdivers.filter(d => abs(d.x - gx) >= 10)
+        // the beam takes the raider too when it's over the turret (it's 32 units wide)
+        if gufo != null && abs(gufo.x - gx) < 17 {
+          let lpts = random(2, 6) * 60
+          gscore = gscore + lpts
+          gbooms = flatten([gbooms, range(5).map(i => {x: gufo.x + (i - 2) * 6, y: 32, at: t + i * 0.06, k: -1})])
+          gmsg = {text: "RAIDER +${lpts}", at: t}
+          if gmode == "dns" && gufo.d != "" { glast = gufo.d }
+          gufo = null
+          gufoAt = t + 18 + random(0, 10)
+        }
+        gbeamAt = t
+        gbeamX = gx
+      }
+      if gpow != null && gpow.kind == "hole" && t >= gpow.until {
+        let gone2 = gpow.set.filter(a => contains(ga, a))
+        gbooms = flatten([gbooms, range(8).map(i => {x: GW / 2 + sin(rad(i * 45)) * 14, y: 170 + cos(rad(i * 45)) * 14, at: t + i * 0.03, k: -1})])
+        gscore = gscore + sum(gone2, a => PTS[floor(a / 8)]) + len(gdivers) * 60
+        gkills = gkills + len(gone2) + len(gdivers)
+        if len(gdivers) > 0 { glast = last(gdivers).d }
+        ga = ga.filter(a => !contains(gone2, a))
+        gdivers = []
+        gbombs = []
+        gpow = null
+      }
+      if alive && pw == "comet" && len(gshots) < 6 && t - gshotAt > 0.3 {
+        // three shots fanned out
+        gshots = flatten([gshots, [-70, 0, 70].map(v => {x: gx, y: GPY - 10, py: GPY - 10, vx: v})])
+        gshotAt = t
+      }
+      if alive && pw != "laser" && pw != "comet" && pw != "hole" && len(gshots) < (pw == "rapid" ? 3 : 1) && t - gshotAt > (pw == "rapid" ? 0.14 : 0.3) {
+        gshots = flatten([gshots, [{x: gx, y: GPY - 10, py: GPY - 10}]])
+        gshotAt = t
+      }
+
+      gshots = gshots.map(sh => {x: sh.x + (sh.vx ?? 0) * dt, vx: sh.vx ?? 0, py: sh.y, y: sh.y - 340 * dt}).filter(sh => sh.y > 10 && sh.x > 0 && sh.x < GW)
+      gbombs = gbombs.map(b => merge(b, {py: b.y, y: b.y + b.v * dt})).filter(b => b.y < 400)
+      gdivers = gdivers.map(d => merge(d, {x: clamp(d.x0 + sin(rad((t - d.born) * 120)) * 18, 8, GW - 8), py: d.y, y: d.y + (28 + gwave * 3) * ((d.trk ?? false) ? 1.6 : 1) * dt}))
+
+      // Shots and bombs chip the shields
+      let sHit = gshots.map(sh => sh.y > GSHY + 12 || sh.py < GSHY ? -1 : first(gsh.filter(i => abs(SHX[floor(i / 66)] + i % 11 * 2 + 1 - sh.x) < 1.5 && GSHY + floor(i % 66 / 11) * 2 <= sh.py && GSHY + floor(i % 66 / 11) * 2 + 2 >= sh.y).sortBy(i => -i)) ?? -1)
+      let bHit = gbombs.map(b => b.y < GSHY || b.py > GSHY + 12 ? -1 : first(gsh.filter(i => abs(SHX[floor(i / 66)] + i % 11 * 2 + 1 - b.x) < 2 && GSHY + floor(i % 66 / 11) * 2 + 2 >= b.py && GSHY + floor(i % 66 / 11) * 2 <= b.y).sortBy(i => i)) ?? -1)
+      let chips = flatten([sHit, bHit]).filter(h => h >= 0)
+      if len(chips) > 0 {
+        gsh = gsh.filter(i => !chips.any(h => floor(h / 66) == floor(i / 66) && abs(floor(h % 66 / 11) - floor(i % 66 / 11)) <= 1 && abs(h % 11 - i % 11) <= 1))
+        gshots = range(len(gshots)).filter(j => sHit[j] < 0).map(j => gshots[j])
+        gbombs = range(len(gbombs)).filter(j => bHit[j] < 0).map(j => gbombs[j])
+      }
+
+      // Shots against the formation, the divers and the raider
+      let fHit = gshots.map(sh => first(ga.filter(a => abs(gfx + a % 8 * 24 + 9 - sh.x) < 9 && gfy + floor(a / 8) * 20 <= sh.py && gfy + floor(a / 8) * 20 + 12 >= sh.y).sortBy(a => -a)) ?? -1)
+      let dHit = gshots.map(sh => first(gdivers.filter(d => abs(d.x - sh.x) < 9 && d.y - 6 <= sh.py && d.y + 6 >= sh.y)).id ?? -1)
+      let uHit = gshots.map(sh => gufo != null && abs(gufo.x - sh.x) < 15 && sh.y <= 40 && sh.py >= 24)
+      let fk = unique(fHit.filter(a => a >= 0))
+      let dhit = unique(dHit.filter(a => a >= 0))
+      // a malware diver takes two hits
+      let dTough = gdivers.filter(d => contains(dhit, d.id) && (d.hp ?? 1) > 1).map(d => d.id)
+      if len(dTough) > 0 {
+        gdivers = gdivers.map(d => contains(dTough, d.id) ? merge(d, {hp: d.hp - 1, hitAt: t}) : d)
+      }
+      let dk = dhit.filter(id => !contains(dTough, id))
+      let uk = any(uHit, u => u)
+      if len(fk) > 0 || len(dhit) > 0 || uk {
+        let deadD = gdivers.filter(d => contains(dk, d.id))
+        gbooms = flatten([gbooms, fk.map(a => {x: gfx + a % 8 * 24 + 9, y: gfy + floor(a / 8) * 20 + 6, at: t, k: KIND[floor(a / 8)]}), deadD.map(d => {x: d.x, y: d.y, at: t, k: 1})])
+        gscore = gscore + sum(fk, a => PTS[floor(a / 8)]) + len(dk) * 60
+        gkills = gkills + len(fk) + len(dk)
+        gallowed = gallowed + (gmode == "cpu" ? len(fk) + len(dk) : 0)
+        if len(fk) > 0 && gmode == "dns" { glast = first(drop(gnames, last(fk))) ?? "" }
+        if len(deadD) > 0 { glast = last(deadD).d }
+        gshots = range(len(gshots)).filter(j => fHit[j] < 0 && dHit[j] < 0 && !uHit[j]).map(j => gshots[j])
+        gdivers = gdivers.filter(d => !contains(dk, d.id))
+        ga = ga.filter(a => !contains(fk, a))
+        if uk {
+          let pts = random(2, 6) * 60
+          gscore = gscore + pts
+          gbooms = flatten([gbooms, range(5).map(i => {x: gufo.x + (i - 2) * 6, y: 32, at: t + i * 0.06, k: -1})])
+          gmsg = {text: "RAIDER +${pts}", at: t}
+          if gmode == "dns" && gufo.d != "" { glast = gufo.d }
+          gufo = null
+          gufoAt = t + 18 + random(0, 10)
+        }
+      }
+      if !gextra && gscore >= 3000 {
+        gextra = true
+        glives = glives + 1
+        gmsg = {text: "EXTRA LIFE", at: t}
+      }
+
+      // The formation steps sideways, and down a row at each edge; faster the fewer are left
+      if len(ga) > 0 && t >= gstepAt {
+        let cs = ga.map(a => a % 8).sort()
+        let edge = gdir > 0 ? gfx + last(cs) * 24 + 22 > GW - 4 : gfx + first(cs) * 24 - 4 < 4
+        if edge {
+          gfy = gfy + 8
+          gdir = -gdir
+        } else {
+          gfx = gfx + gdir * 4
+        }
+        gframe = 1 - gframe
+        gstepAt = t + (0.03 + 0.62 * len(ga) / 40) / (1 + (gwave - 1) * 0.1)
+      }
+      let lowY = len(ga) == 0 ? 0 : gfy + floor(last(sort(ga)) / 8) * 20 + 12
+      if lowY >= GSHY && len(gsh) > 0 {
+        gsh = gsh.filter(i => !ga.any(a => abs(SHX[floor(i / 66)] + i % 11 * 2 + 1 - (gfx + a % 8 * 24 + 9)) < 10 && abs(GSHY + floor(i % 66 / 11) * 2 + 1 - (gfy + floor(a / 8) * 20 + 6)) < 7))
+      }
+      if lowY >= GPY - 10 {
+        glives = 0
+        gdeadAt = t
+      }
+
+      // Bombs from the lowest of a column, often the one over the player
+      if len(ga) > 0 && t >= gbombAt && len(gbombs) < 3 && t > gstepAt - 1 {
+        let cols = unique(ga.map(a => a % 8))
+        let c = random() < 0.4 ? first(cols.sortBy(c2 => abs(gfx + c2 * 24 + 9 - gx))) : cols[random(len(cols))]
+        let low = last(sort(ga.filter(a => a % 8 == c)))
+        gbombs = flatten([gbombs, [{x: gfx + c * 24 + 9, y: gfy + floor(low / 8) * 20 + 12, py: gfy + floor(low / 8) * 20 + 12, v: 90 + gwave * 12 + random(0, 40)}]])
+        gbombAt = t + max(0.35, 1.3 - gwave * 0.1) * (0.6 + random() * 0.8)
+      }
+
+      // The raider: across the top now and then, worth a surprise; in DNS FIGHT it's the most blocked domain
+      if gufo == null && t > gufoAt && len(ga) >= 8 {
+        let dir = random() < 0.5 ? 1 : -1
+        gufo = {x: dir > 0 ? -20 : GW + 20, dir: dir, d: gmode == "dns" && len(gpool) > 0 ? first(gpool.sortBy(d => -count(gpool, e => e == d))) : ""}
+      }
+      if gufo != null {
+        if gufo.x < -30 || gufo.x > GW + 30 {
+          gufo = null
+          gufoAt = t + 20 + random(0, 8)
+        } else {
+          gufo = merge(gufo, {x: gufo.x + gufo.dir * 50 * dt})
+        }
+      }
+
+      // The player is hit
+      if safe && glives > 0 && (gbombs.any(b => b.y >= GPY - 9 && abs(b.x - gx) < 9) || gdivers.any(d => d.y >= GPY - 12 && abs(d.x - gx) < 14)) {
+        glives = glives - 1
+        gdeadAt = t
+        gbombs = []
+        gdivers = []
+        gbooms = flatten([gbooms, range(5).map(i => {x: gx + (i - 2) * 5, y: GPY - 4, at: t + i * 0.08, k: -1})])
+      }
+      // Divers that reach the ground got through
+      let leaked = gdivers.filter(d => d.y >= GPY - 4)
+      if len(leaked) > 0 {
+        gleaks = gleaks + len(leaked)
+        gbooms = flatten([gbooms, leaked.map(d => {x: d.x, y: GPY - 4, at: t, k: -1})])
+        glast = "LEAK ${last(leaked).d}"
+        gdivers = gdivers.filter(d => d.y < GPY - 4)
+      }
+      gbooms = gbooms.filter(b => t - b.at < 0.45)
+
+      if glives <= 0 {
+        gnew = gscore > 0 && (len(hiList) < 5 || gscore > last(hiList).s)
+        if gscore > 0 {
+          if gmode == "dns" { hiDns = hiNext } else { hiCpu = hiNext }
+        }
+        gover = true
+        gpow = null
+        gpick = null
+      }
+    }
+  }
+
+  // Pixel art, one letter per art pixel, colored from the theme so a new theme recolors it all:
+  // x is the body, h its bright highlight, e the eyes (the background showing through).
+  // Three invaders with two frames each, the boss (o its lights), the turret at three levels
+  // (b the barrel tip) and its wreck.
+  let INVADERS = [["""
+    ...hhh...
+    .xxxxxxx.
+    xxexxxexx
+    xxxxxxxxx
+    .x.x.x.x.
+    x.......x
+  """, """
+    ...hhh...
+    .xxxxxxx.
+    xxexxxexx
+    xxxxxxxxx
+    ..x.x.x..
+    .x.x.x.x.
+  """], ["""
+    h......h
+    .xxxxxx.
+    xxexxexx
+    xxxxxxxx
+    x.xxxx.x
+    ..x..x..
+  """, """
+    h......h
+    .xxxxxx.
+    xxexxexx
+    xxxxxxxx
+    .xxxxxx.
+    .x....x.
+  """], ["""
+    ....h....
+    ..xxhxx..
+    .xexxxex.
+    xxxxxxxxx
+    x.x...x.x
+    ..x...x..
+  """, """
+    ....h....
+    ..xxhxx..
+    .xexxxex.
+    xxxxxxxxx
+    .xx...xx.
+    x.......x
+  """], ["""
+    ...hhh...
+    ..xxxxx..
+    .xxeeexx.
+    xxxxxxxxx
+    .x..x..x.
+    x...x...x
+  """, """
+    ...hhh...
+    ..xxxxx..
+    .xxeeexx.
+    xxxxxxxxx
+    .x..x..x.
+    .x..x..x.
+  """]]
+  let BOSS = """
+    ......hhhh......
+    ...xxxhhhhxxx...
+    ..xxxxxxxxxxxx..
+    .xxoxxoxxoxxoxx.
+    xxxxxxxxxxxxxxxx
+    ..xxx..xx..xxx..
+    ...x........x...
+  """
+  let TURRETS = ["""
+    ....b....
+    ...xhx...
+    .xxxxxxx.
+    xxhxxxhxx
+    xx.x.x.xx
+  """, """
+    .....b.....
+    .....h.....
+    ....xhx....
+    ..xxxxxxx..
+    .xxhxxxhxx.
+    xxx.x.x.xxx
+  """, """
+    ...b.....b...
+    ...h.....h...
+    ..xhx...xhx..
+    .xxxxxxxxxxx.
+    xxhxxhxhxxhxx
+    xxx.x.x.x.xxx
+  """]
+  // Power-ups: a twinkling star (rapid fire) and a ringed planet (laser); r is the ring
+  let STAR = ["""
+    ....x....
+    ....x....
+    ...xhx...
+    xxxhhhxxx
+    ...xhx...
+    ....x....
+    ....x....
+  """, """
+    .........
+    ....x....
+    ...xhx...
+    ..xhhhx..
+    ...xhx...
+    ....x....
+    .........
+  """]
+  let PLANET = """
+    .....xxxx...
+    ...xxxxhhx..
+    rrrxxxxxxhrr
+    .rrrrrrrrrr.
+    ..xxxxxxxx..
+    ....xxxx....
+  """
+  // A comet (spread shot) and a black hole (k its core, h its glow, r the disk around it)
+  let COMET = """
+    x..........
+    .xx........
+    ...xx......
+    .....xx.hh.
+    .......xhhh
+    .........hh
+  """
+  let HOLE = """
+    ...hhh...
+    ..hkkkh..
+    rrrkkkrrr
+    ..hkkkh..
+    ...hhh...
+  """
+  let WRECK = """
+    .........
+    .........
+    ..x..x...
+    .xx.xxx.x
+    xx.x.x.xx
+  """
+
+  // The tile shows the game; so does the screen's game tab, larger.
+  Game { tw: tileWidth ?? 300; big: false }
+
+  // The game itself. tw: its width for taps (a Canvas onTap can't read width); big: in the screen.
+  component Game(tw, big) {
+  Canvas {
+    fill: true
+    onTap: {
+      let Z = big ? clamp(tw / 270, 1, 3) : 1
+      let gear = x / Z > tw / Z - 36 && y / Z < 26
+      if big && playing {
+        if gear && !gover && !gpaused {
+          gpaused = true
+          resumeWatch = true
+        }
+      } else {
+      if over && unreachable && optDemo && !gear {
+        demo = true
+        demoKills = 0
+        live = []
+        shots = []
+        queue = []
+        booms = []
+        boss = null
+        pickup = null
+        power = null
+        comboShow = null
+        lastBoss = t - 20
+        waveAt = t
+      } else {
+      if coin || over || gear {
+        tab = "setup"
+        if !big { screen() }
+      } else {
+        if (t - resultsAt < 10 && yest != null) || (x / Z < 110 && y / Z < 26) {
+          tab = "results"
+          if !big { screen() }
+        } else {
+          if !big {
+            tab = "game"
+            screen()
+          }
+        }
+      }
+      }
+      }
+    }
+
+    // On the full screen the scene is drawn at a tile-like size and scaled up, so the sprites grow with it.
+    let Z = big ? clamp(width / 270, 1, 3) : 1
+    let W = width / Z
+    let H = height / Z
+    scale(Z, Z, 0, 0) {
+      if big && playing {
+        // A match: the field is 270 x 400 units, stretched down to fit
+        let gsx = W / GW
+        let gtop = 26
+        let gsy = (H - gtop - 14) / 400
+        let blink = floor(time * 2) % 2 == 0
+        let gpw = gpow != null && t < gpow.until ? gpow.kind : ""
+        let body = [red, magenta, cyan, foreground]
+        let shine = [bright_red, bright_magenta, bright_cyan, yellow]
+        if optStars {
+          for i in range(70) {
+            let depth = hash(i, 3)
+            let sy = (hash(i, 2) * H + t * (4 + depth * 12)) % H
+            rect(hash(i, 1) * W, sy, depth > 0.75 ? 2 : 1, depth > 0.75 ? 2 : 1, color: alpha(foreground, 0.1 + depth * 0.25))
+          }
+        }
+        text("SCORE ${pad(gscore, 6, "0")}", 10, 11, size: 10, font: "mono", bold: true, color: foreground)
+        text("HI ${pad(max(gscore, hiTop), 6, "0")}", W / 2 + 12, 11, size: 10, font: "mono", color: muted, align: center)
+        for i in range(clamp(glives - 1, 0, 5)) {
+          sprite(TURRETS[0], W - 42 - i * 12, 7, 1, palette: {x: blue, h: bright_blue, b: foreground})
+        }
+        if !gover {
+          text("❚❚", W - 12, 11, size: 11, align: end, color: muted)
+        }
+        text("${gmode == "dns" ? "DNS" : "CPU"} FIGHT · WAVE ${gwave}", 10, gtop + 4, size: 7, font: "mono", color: alpha(accent, 0.8))
+
+        if gufo != null {
+          let ux = gufo.x * gsx
+          let uy = gtop + 32 * gsy
+          sprite(BOSS, ux - 16, uy - 7, 2, palette: {x: yellow, h: bright_yellow, o: floor(time * 6) % 2 == 0 ? red : orange})
+          if gufo.d != "" {
+            text(gufo.d, clamp(ux, 12 + len(gufo.d) * 2.2, W - 12 - len(gufo.d) * 2.2), uy + 13, size: 7, font: "mono", color: yellow, align: center)
+          }
+        }
+        // a black hole pulls in what it will take
+        let gpull = gpw == "hole" ? clamp(1 - (gpow.until - t) / 1.5, 0, 1) * clamp(1 - (gpow.until - t) / 1.5, 0, 1) : 0
+        let ghx = GW / 2 * gsx
+        let ghy = gtop + 170 * gsy
+        for a in ga {
+          let kind = KIND[floor(a / 8)]
+          let f = gpw == "hole" && contains(gpow.set, a) ? gpull : 0
+          let ax = (gfx + a % 8 * 24 + 9) * gsx
+          let ay = gtop + (gfy + floor(a / 8) * 20 + 6) * gsy
+          sprite(INVADERS[kind][gframe], ax + (ghx - ax) * f - 9, ay + (ghy - ay) * f - 6, 2, palette: {x: body[kind], h: shine[kind], e: background})
+        }
+        for d in gdivers {
+          let dkd = d.k ?? 1
+          let fl = t - (d.hitAt ?? -10) < 0.12
+          let dx = d.x * gsx + (ghx - d.x * gsx) * gpull
+          let dy = gtop + d.y * gsy + (ghy - gtop - d.y * gsy) * gpull
+          if (d.trk ?? false) && gpull == 0 {
+            rect(dx - 1, dy - 11, 2, 3, color: alpha(cyan, 0.45))
+            rect(dx - 1, dy - 16, 2, 3, color: alpha(cyan, 0.2))
+          }
+          sprite(INVADERS[dkd][floor((t - d.born) * 4) % 2], dx - 9, dy - 6, 2, palette: {x: fl ? white : body[dkd], h: fl ? white : shine[dkd], e: background})
+          if (d.hp ?? 1) > 1 {
+            circle(dx, dy, 12, stroke: alpha(bright_magenta, floor(time * 4) % 2 == 0 ? 0.7 : 0.4), width: 1)
+          }
+          if gpull == 0 {
+            text(d.d, d.x > GW * 0.6 ? dx - 13 : dx + 13, dy, size: 7, font: "mono", color: alpha(muted, 0.9), align: d.x > GW * 0.6 ? "end" : "start")
+          }
+        }
+        if gpw == "hole" {
+          let ha = 1.5 - (gpow.until - t)
+          let hr = 3 + min(1, ha / 0.3) * 9
+          for i in range(16) {
+            let ph = (time * 0.9 + hash(i, 31)) % 1
+            let rr = hr + 4 + 28 * (1 - ph)
+            let ang = i * 22.5 + ph * 300
+            rect(ghx + sin(rad(ang)) * rr * 1.6 - 1, ghy + cos(rad(ang)) * rr * 0.55 - 1, 2, 2, color: alpha(i % 2 == 0 ? orange : yellow, ph))
+          }
+          circle(ghx, ghy, hr + 4, color: alpha(purple, 0.35))
+          circle(ghx, ghy, hr, color: black)
+          arc(ghx, ghy, hr + 1.5, (time * 400) % 360, 140, stroke: orange, width: 2)
+          arc(ghx, ghy, hr + 1.5, (time * 400 + 180) % 360, 90, stroke: bright_yellow, width: 1)
+        }
+        for i in gsh {
+          rect((SHX[floor(i / 66)] + i % 11 * 2) * gsx, gtop + (GSHY + floor(i % 66 / 11) * 2) * gsy, 2 * gsx + 0.4, 2 * gsy + 0.4, color: green)
+        }
+        for sh in gshots {
+          rect(sh.x * gsx - 1, gtop + sh.y * gsy - 4, 2, 7, color: gpw == "rapid" ? bright_yellow : gpw == "comet" ? bright_cyan : yellow)
+        }
+        for b in gbombs {
+          let zig = floor(t * 12 + b.x) % 2 == 0 ? -1 : 1
+          rect(b.x * gsx - 1 + zig, gtop + b.y * gsy - 6, 2, 3, color: orange)
+          rect(b.x * gsx - 1 - zig, gtop + b.y * gsy - 3, 2, 3, color: red)
+        }
+        if t - gbeamAt < 0.18 {
+          rect(gbeamX * gsx - 3, gtop, 6, (GPY - 10) * gsy, color: alpha(bright_magenta, 0.7 * (1 - (t - gbeamAt) / 0.18)))
+          rect(gbeamX * gsx - 1, gtop, 2, (GPY - 10) * gsy, color: alpha(white, 1 - (t - gbeamAt) / 0.18))
+        }
+        if gpick != null {
+          if gpick.kind == "rapid" {
+            sprite(STAR[floor(time * 5) % 2], gpick.x * gsx - 9, gtop + gpick.y * gsy - 7, 2, palette: {x: bright_yellow, h: white})
+          } else if gpick.kind == "laser" {
+            sprite(PLANET, gpick.x * gsx - 12, gtop + gpick.y * gsy - 6, 2, palette: {x: magenta, h: bright_magenta, r: bright_cyan})
+          } else if gpick.kind == "comet" {
+            sprite(COMET, gpick.x * gsx - 11, gtop + gpick.y * gsy - 6, 2, palette: {x: cyan, h: floor(time * 6) % 2 == 0 ? white : bright_cyan})
+          } else {
+            sprite(HOLE, gpick.x * gsx - 9, gtop + gpick.y * gsy - 5, 2, palette: {k: black, h: purple, r: floor(time * 6) % 2 == 0 ? orange : bright_yellow})
+          }
+        }
+        let px = gx * gsx
+        let py = gtop + GPY * gsy
+        if t - gdeadAt < 1.5 || glives <= 0 {
+          sprite(WRECK, px - 9, py - 10, 2, palette: {x: muted})
+        } else {
+          if t - gdeadAt > 3 || floor(time * 8) % 2 == 0 {
+            sprite(TURRETS[0], px - 9, py - 10, 2, palette: {x: blue, h: bright_blue, b: gpw == "laser" ? bright_magenta : gpw == "rapid" ? bright_yellow : gpw == "comet" ? bright_cyan : gpw == "hole" ? orange : foreground})
+          }
+        }
+        line(0, py + 1, W, py + 1, stroke: alpha(gover ? red : green, 0.5), width: 1)
+        if gpw != "" {
+          rect(0, py, W * (gpow.until - t) / (gpow.dur ?? 10), 2, color: gpw == "rapid" ? bright_yellow : gpw == "comet" ? bright_cyan : gpw == "hole" ? orange : bright_magenta)
+        }
+        for b in gbooms {
+          let age = t - b.at
+          if age >= 0 {
+            let r = 60 * age
+            for i in range(8) {
+              rect(b.x * gsx + sin(rad(i * 45)) * r - 1.5, gtop + b.y * gsy - cos(rad(i * 45)) * r - 1.5, 3, 3, color: alpha(b.k < 0 ? (i % 2 == 0 ? yellow : orange) : (i % 2 == 0 ? shine[b.k] : body[b.k]), 1 - age / 0.45))
+            }
+          }
+        }
+        if glast != "" {
+          text("✕ ${len(glast) > 34 ? take(glast, 33) + "…" : glast}", 10, H - 5, size: 8, font: "mono", color: alpha(red, 0.8))
+        }
+        text(gmode == "dns" && gleaks > 0 ? "${gkills} DOWN · ${gleaks} LEAKED" : "${gkills} DOWN", W - 10, H - 5, size: 8, font: "mono", align: end, color: muted)
+        if gmsg != null && t - gmsg.at < 1.6 && !gover {
+          text(gmsg.text, W / 2, gtop + 400 * gsy * 0.55, size: 15, font: "mono", bold: true, color: accent, align: center, letterSpacing: 3)
+        }
+        if gpaused {
+          rect(0, 20, W, H - 20, color: alpha(background, 0.7))
+          text("PAUSED", W / 2, H * 0.42, size: 22, font: "mono", bold: true, color: yellow, align: center, letterSpacing: 3)
+          text("RESUME OR QUIT BELOW", W / 2, H * 0.42 + 22, size: 9, font: "mono", color: muted, align: center)
+        }
+        if gover {
+          rect(0, 20, W, H - 20, color: alpha(background, 0.9))
+          text("GAME OVER", W / 2, H * 0.28, size: 22, font: "mono", bold: true, color: red, align: center, letterSpacing: 3)
+          text("SCORE ${fmtNum(gscore)} · WAVE ${gwave}", W / 2, H * 0.28 + 24, size: 11, font: "mono", color: foreground, align: center)
+          if gnew {
+            text("NEW HIGH SCORE!", W / 2, H * 0.28 + 42, size: 12, font: "mono", bold: true, color: blink ? yellow : alpha(yellow, 0.5), align: center, letterSpacing: 1)
+          }
+          text(gmode == "dns" ? "BEST DNS FIGHTS" : "BEST CPU FIGHTS", W / 2, H * 0.28 + 72, size: 9, font: "mono", bold: true, color: accent, align: center, letterSpacing: 2)
+          for e, i in hiList {
+            text("${i + 1}. ${pad(e.s, 6, "0")}  W${e.w}  ${e.d}", W / 2, H * 0.28 + 90 + i * 14, size: 9, font: "mono", color: gnew && e.s == gscore ? yellow : foreground, align: center)
+          }
+        }
+      } else {
+      let P = 2
+      let top = 24
+      let ground = H - 14
+      let bottom = ground - 5 * P - 4
+      let span = bottom - top
+      let blink = floor(time * 2) % 2 == 0
+      let wave = hour + 1
+      let body = [red, magenta, cyan, foreground]
+      let shine = [bright_red, bright_magenta, bright_cyan, yellow]
+      let pw = power != null && t < power.until ? power.kind : ""
+      // A tile 3 cells wide: the header drops the wave and the footer the last domain
+      let narrow = W < 185
+
+      // Stars behind everything: three depths, the near ones faster and brighter. They scroll
+      // faster the more queries come in.
+      if optStars {
+        for i in range(big ? 80 : 36) {
+          let depth = hash(i, 3)
+          let sy = (hash(i, 2) * (ground - 20) + starOff * (0.3 + depth)) % (ground - 20) + 20
+          rect(hash(i, 1) * W, sy, depth > 0.75 ? 2 : 1, depth > 0.75 ? 2 : 1, color: alpha(foreground, 0.12 + depth * 0.3))
+        }
+      }
+
+      // Header: the score is today's blocked queries.
+      text("SCORE ${pad(demoing ? demoKills : online ? int(k.blocked ?? 0) : 0, 6, "0")}", 10, 11, size: 10, font: "mono", bold: true, color: foreground)
+      text("⚙", W - 12, 11, size: 12, align: end, color: muted)
+      if demoing {
+        text("DEMO", W - 30, 11, size: 10, font: "mono", bold: true, align: end, color: blink ? yellow : alpha(yellow, 0.4))
+      }
+      if online && !over {
+        text(narrow ? "${fixed(k.pct ?? 0, 1)}%" : optWaves ? [{text: "W${wave}", color: accent, bold: true}, " · ${fixed(k.pct ?? 0, 1)}%"] : "BLOCKED ${fixed(k.pct ?? 0, 1)}%", W - 30, 11, size: 10, font: "mono", align: end, color: muted)
+      }
+
+      // Invaders, stepping side to side as they come down; packets as small green squares.
+      // A black hole pulls every invader in
+      let pull = pw == "hole" ? clamp((t - powerAt) / 2.5, 0, 1) * clamp((t - powerAt) / 2.5, 0, 1) : 0
+      for p in live {
+        let y0 = top + clamp(p.y, 0, 1.15) * span
+        if p.b {
+          let frame = floor((t - p.born) * 3) % 2
+          let kind = p.k ?? floor(hash(p.id, 11) * 3)
+          let px = p.x * W + (frame == 0 ? -2 : 2) + (W * 0.5 - p.x * W) * pull
+          let y = y0 + (top + span * 0.3 - y0) * pull
+          let fl = t - (p.hitAt ?? -10) < 0.12
+          // trackers leave a streak; malware wears a shell until its first hit
+          if (p.fast ?? false) && pull == 0 {
+            rect(px - 1, y - 11, 2, 3, color: alpha(cyan, 0.45))
+            rect(px - 1, y - 16, 2, 3, color: alpha(cyan, 0.2))
+          }
+          sprite(INVADERS[kind][frame], px - 9, y - 6, P, palette: {x: fl ? white : body[kind], h: fl ? white : shine[kind], e: background})
+          if (p.hp ?? 1) > 1 && y > 32 {
+            circle(px, y, 12, stroke: alpha(bright_magenta, floor(time * 4) % 2 == 0 ? 0.7 : 0.4), width: 1)
+          }
+          if names && pull == 0 {
+            text(p.d, p.x > 0.6 ? px - 14 : px + 14, y, size: 8, font: "mono", color: alpha(muted, 0.9), align: p.x > 0.6 ? "end" : "start")
+          }
+        } else {
+          // packets in slow motion while DNS lags, with echoes behind them
+          if p.slow ?? false {
+            rect(p.x * W - 2, y0 - 9, 4, 4, color: alpha(green, 0.25 * clamp((1.15 - p.y) / 0.2, 0, 1)))
+            rect(p.x * W - 2, y0 - 16, 4, 4, color: alpha(green, 0.1 * clamp((1.15 - p.y) / 0.2, 0, 1)))
+          }
+          rect(p.x * W - 2, y0 - 2, 4, 4, color: alpha(green, clamp((1.15 - p.y) / 0.2, 0, 1)))
+        }
+      }
+      if pw == "hole" {
+        let ha = t - powerAt
+        let hx = W * 0.5
+        let hy = top + span * 0.3
+        let hr = 3 + min(1, ha / 0.3) * 9
+        for i in range(16) {
+          let ph = (time * 0.9 + hash(i, 31)) % 1
+          let rr = hr + 4 + 28 * (1 - ph)
+          let ang = i * 22.5 + ph * 300
+          rect(hx + sin(rad(ang)) * rr * 1.6 - 1, hy + cos(rad(ang)) * rr * 0.55 - 1, 2, 2, color: alpha(i % 2 == 0 ? orange : yellow, ph))
+        }
+        circle(hx, hy, hr + 4, color: alpha(purple, 0.35))
+        circle(hx, hy, hr, color: black)
+        arc(hx, hy, hr + 1.5, (time * 400) % 360, 140, stroke: orange, width: 2)
+        arc(hx, hy, hr + 1.5, (time * 400 + 180) % 360, 90, stroke: bright_yellow, width: 1)
+      }
+
+      // The boss: its health over it and its domain under it; it flashes white when hit.
+      if boss != null {
+        let bx = (0.5 + 0.36 * sin(rad((t - boss.born) * 18))) * W
+        let by = top + min(0.35, 0.12 + (t - boss.born) * 0.01) * span
+        sprite(BOSS, bx - 16, by - 7, P, palette: {x: t - boss.hitAt < 0.1 ? white : yellow, h: t - boss.hitAt < 0.1 ? white : bright_yellow, o: floor(time * 6) % 2 == 0 ? red : orange})
+        rect(bx - 16, by - 12, 32, 2, color: alpha(muted, 0.4))
+        rect(bx - 16, by - 12, 32 * boss.hp / bossHp, 2, color: red)
+        // named after the device that called it, its domain under that
+        let bl0 = (boss.w ?? "") != "" ? boss.w : boss.d
+        let bn = floor((W - 24) / 5.2)
+        let bl = len(bl0) > bn ? take(bl0, bn - 1) + "…" : bl0
+        text(bl, clamp(bx, 12 + len(bl) * 2.6, W - 12 - len(bl) * 2.6), by + 13, size: 8, font: "mono", bold: (boss.w ?? "") != "", color: yellow, align: center)
+        if (boss.w ?? "") != "" {
+          let dn = floor((W - 24) / 4.4)
+          let bd = len(boss.d) > dn ? take(boss.d, dn - 1) + "…" : boss.d
+          text(bd, clamp(bx, 12 + len(bd) * 2.2, W - 12 - len(bd) * 2.2), by + 23, size: 7, font: "mono", color: alpha(muted, 0.9), align: center)
+        }
+        if t - boss.born < 2.5 && blink {
+          text(!narrow && (boss.w ?? "") != "" && len(boss.w) <= 16 ? "WARNING · ${upper(boss.w)} BOSS" : "WARNING · BOSS INCOMING", W / 2, top + span * 0.55, size: 11, font: "mono", bold: true, color: yellow, align: center)
+        }
+      }
+
+      // Shots
+      for sh in shots {
+        let by = top + (1 - (t - sh.born) * 2.6) * span
+        // a comet's shots fan out from the turret to their invaders
+        let sx = sh.tid == -2 ? sh.x0 + sh.vx * (t - sh.born) * 2.6 : sh.x
+        // only inside the canvas: on the full screen it isn't clipped, and a shot would cross the status line
+        if by > 4 {
+          rect(sx * W - 1, by - 4, 2, 7, color: pw == "rapid" ? bright_yellow : pw == "comet" ? bright_cyan : optCombos && comboN >= 3 && t - comboAt < 1.2 ? bright_cyan : yellow)
+        }
+      }
+
+      // Explosions: pixels flung out from where it was hit, further for big ones
+      for b in booms {
+        let age = t - b.at
+        if age >= 0 {
+          let r = (b.big ? 110 : 60) * age
+          let bx = b.x * W
+          let byy = top + b.y * span
+          for i in range(8) {
+            rect(bx + sin(rad(i * 45)) * r - 1.5, byy - cos(rad(i * 45)) * r - 1.5, 3, 3, color: alpha(b.k == null || b.k < 0 ? (i % 2 == 0 ? yellow : orange) : (i % 2 == 0 ? shine[b.k] : body[b.k]), 1 - age / 0.45))
+          }
+          if age < 0.1 {
+            circle(bx, byy, b.big ? 11 : 7, color: alpha(white, 0.6))
+          }
+        }
+      }
+
+      // The turret (a wreck once the game is lost), a muzzle flash when it fires, and the LAN
+      let tx = clamp(turretX * W, 10, W - 10)
+      if !over && t - lastFire < 0.06 {
+        rect(tx - 2, bottom - 6, 4, 4, color: yellow)
+      }
+      let upg = t - upgradeAt < 6 && t >= upgradeAt
+      let tw = [9, 11, 13][level - 1]
+      let th = [5, 6, 6][level - 1]
+      if over {
+        sprite(WRECK, tx - 9, ground - 5 * P - 1, P, palette: {x: muted})
+      } else {
+        let flash = upg && floor(time * 8) % 2 == 0
+        sprite(TURRETS[level - 1], tx - tw * P / 2, ground - th * P - 1, P, palette: {x: flash ? white : blue, h: flash ? white : bright_blue, b: pw == "laser" ? bright_magenta : pw == "rapid" ? bright_yellow : pw == "comet" ? bright_cyan : pw == "hole" ? orange : foreground})
+      }
+      line(0, ground, W, ground, stroke: alpha(over ? red : green, 0.5), width: 1)
+
+      // The laser's beam
+      if t - beamAt < 0.18 {
+        rect(beamX * W - 3, top - 6, 6, ground - th * P - top + 4, color: alpha(bright_magenta, 0.7 * (1 - (t - beamAt) / 0.18)))
+        rect(beamX * W - 1, top - 6, 2, ground - th * P - top + 4, color: alpha(white, 1 - (t - beamAt) / 0.18))
+      }
+      // A power-up falling, and the time left on one in use, along the ground
+      if pickup != null {
+        let py = top + min(1, (t - pickup.born) * 0.3) * span + 4
+        let pxx = pickup.x * W
+        let pk = pickup.kind
+        // a sparkle trail above it
+        for i in range(4) {
+          rect(pxx - 1 + sin(rad(time * 200 + i * 90)) * 2, py - 12 - i * 6, 2, 2, color: alpha(pk == "rapid" ? bright_yellow : pk == "hole" ? orange : bright_cyan, 0.6 - i * 0.14))
+        }
+        if pk == "rapid" {
+          sprite(STAR[floor(time * 5) % 2], pxx - 9, py - 7, P, palette: {x: bright_yellow, h: white})
+        } else if pk == "laser" {
+          sprite(PLANET, pxx - 12, py - 6, P, palette: {x: magenta, h: bright_magenta, r: bright_cyan})
+        } else if pk == "comet" {
+          sprite(COMET, pxx - 11, py - 6, P, palette: {x: cyan, h: floor(time * 6) % 2 == 0 ? white : bright_cyan})
+        } else {
+          sprite(HOLE, pxx - 9, py - 5, P, palette: {k: black, h: purple, r: floor(time * 6) % 2 == 0 ? orange : bright_yellow})
+        }
+      }
+      if pw != "" {
+        rect(0, ground - 1, W * (power.until - t) / (power.dur ?? 12), 2, color: pw == "rapid" ? bright_yellow : pw == "comet" ? bright_cyan : pw == "hole" ? orange : bright_magenta)
+      }
+      if lastKill != "" && !narrow {
+        text("✕ ${len(lastKill) > floor((W - 150) / 4.9) ? take(lastKill, floor((W - 150) / 4.9) - 1) + "…" : lastKill}", 10, H - 6, size: 8, font: "mono", color: alpha(red, 0.8))
+      }
+      text(demoing ? "${demoKills} DOWN · DEMO" : bossKills > 0 ? "${kills} DOWN · ${bossKills} BOSS" : "${kills} DOWN", W - 10, H - 6, size: 8, font: "mono", align: end, color: muted)
+
+      // A combo's label rises from the last kill and fades
+      if optCombos && comboShow != null && t - comboShow.at < 1 {
+        let age = t - comboShow.at
+        text("x${comboShow.n} COMBO!", clamp(comboShow.x * W, 10 + (8 + len("${comboShow.n}")) * (10 + min(comboShow.n, 8)) * 0.31, W - 10 - (8 + len("${comboShow.n}")) * (10 + min(comboShow.n, 8)) * 0.31), max(top + 12, top + comboShow.y * span - 10 - age * 18), size: 10 + min(comboShow.n, 8), font: "mono", bold: true, color: alpha(cyan, 1 - age), align: center)
+      }
+
+      // The wave banner, for 2.5 s each hour
+      if (optWaves || demoing) && !over && !coin && t - waveAt < 2.5 && t - waveAt >= 0 {
+        rect(0, top + span * 0.42 - 16, W, 32, color: alpha(background, 0.7))
+        text(demoing ? "DEMO MODE" : "WAVE ${wave}", W / 2, top + span * 0.42 - 4, size: 16, font: "mono", bold: true, color: accent, align: center, letterSpacing: 3)
+        text(demoing && k.state == "setup" ? "MADE-UP QUERIES · NO PI-HOLE NEEDED" : demoing ? "BACK TO THE PI-HOLE WHEN IT ANSWERS" : "${pad(hour, 2, "0")}:00–${pad((hour + 1) % 24, 2, "0")}:00", W / 2, top + span * 0.42 + 10, size: 8, font: "mono", color: muted, align: center)
+      }
+
+      // A power-up caught
+      if pw != "" && t - powerAt < 1.4 {
+        text(pw == "rapid" ? "RAPID FIRE!" : pw == "laser" ? "LASER!" : pw == "comet" ? "COMET!" : "BLACK HOLE!", W / 2, top + span * 0.6, size: 14, font: "mono", bold: true, color: pw == "rapid" ? bright_yellow : pw == "laser" ? bright_magenta : pw == "comet" ? bright_cyan : orange, align: center, letterSpacing: 2)
+      }
+
+      // The blocklists were updated: sparks rise round the turret, and a banner
+      if upg && !over {
+        for i in range(10) {
+          let sa = ((t - upgradeAt) * (1 + hash(i, 21)) + hash(i, 22)) % 1
+          rect(tx + (hash(i, 23) - 0.5) * 40, ground - 6 - sa * 40, 2, 2, color: alpha(i % 2 == 0 ? bright_blue : bright_cyan, 1 - sa))
+        }
+        rect(0, top + span * 0.3 - 16, W, 34, color: alpha(background, 0.75))
+        text("SYSTEM UPGRADE", W / 2, top + span * 0.3 - 4, size: 14, font: "mono", bold: true, color: blink ? bright_blue : blue, align: center, letterSpacing: 2)
+        text(optLevels ? "GRAVITY ${fmtNum(k.gravity ?? 0)} DOMAINS · TURRET LV${level}" : "GRAVITY ${fmtNum(k.gravity ?? 0)} DOMAINS", W / 2, top + span * 0.3 + 10, size: 8, font: "mono", color: muted, align: center)
+      }
+
+      // A slow upstream DNS server
+      if lagging && !over {
+        text("LAG ${k.lag}ms", 10, 30, size: 8, font: "mono", bold: true, color: blink ? red : alpha(red, 0.5))
+      }
+
+      // Midnight: yesterday's results for 10 s
+      if yest != null && t - resultsAt < 10 && t >= resultsAt && !over && !coin {
+        rect(0, 20, W, ground - 20, color: alpha(background, 0.85))
+        text("DAY CLEAR", W / 2, top + span * 0.22, size: 18, font: "mono", bold: true, color: accent, align: center, letterSpacing: 3)
+        text("${fmtNum(yest.api.blocked ?? 0)} BLOCKED · ${fixed(yest.api.pct ?? 0, 1)}%", W / 2, top + span * 0.45, size: 10, font: "mono", color: foreground, align: center)
+        text("${yest.kills} DOWN · ${yest.bosses} BOSS · BEST x${yest.combo}", W / 2, top + span * 0.6, size: narrow ? 8 : 10, font: "mono", color: foreground, align: center)
+        text(blink ? "TAP FOR RESULTS" : "", W / 2, top + span * 0.82, size: 9, font: "mono", color: yellow, align: center)
+      }
+
+      // Game over, and insert coin before it's set up
+      if over || coin || k == null {
+        rect(0, 20, W, ground - 20, color: alpha(background, 0.65))
+      }
+      if over {
+        text("GAME OVER", W / 2, top + span * 0.38, size: narrow ? 17 : 22, font: "mono", bold: true, color: red, align: center, letterSpacing: 3)
+        text(overTitle, W / 2, top + span * 0.68, size: 10, font: "mono", bold: true, color: foreground, align: center)
+        text(unreachable && optDemo ? (len(overWhy) <= 16 ? "${overWhy} · TAP FOR DEMO" : "TAP FOR DEMO") : overWhy, W / 2, top + span * 0.86, size: 9, font: "mono", color: blink ? yellow : muted, align: center)
+      }
+      if coin {
+        text("INSERT COIN", W / 2, top + span * 0.42, size: narrow ? 15 : 18, font: "mono", bold: true, color: blink ? yellow : alpha(yellow, 0.35), align: center, letterSpacing: 2)
+        text(k.state == "setup" ? "TAP TO SET UP YOUR PI-HOLE" : "${upper(k.err ?? "")} · TAP TO FIX", W / 2, top + span * 0.74, size: 9, font: "mono", color: muted, align: center)
+      }
+      if k == null {
+        text("CONNECTING…", W / 2, top + span * 0.5, size: 12, font: "mono", color: muted, align: center)
+      }
+      // A match left open (the screen closed without us seeing it): say so, a tap goes back to it
+      if !big && playing {
+        rect(0, top + span * 0.3, W, span * 0.4, color: alpha(background, 0.85))
+        text(gover ? "MATCH OVER" : "MATCH PAUSED", W / 2, top + span * 0.46, size: 14, font: "mono", bold: true, color: yellow, align: center, letterSpacing: 2)
+        text(narrow ? "TAP TO GO BACK" : "TAP TO GO BACK · THE PI-HOLE WATCH GOES ON", W / 2, top + span * 0.6, size: 8, font: "mono", color: muted, align: center)
+      }
+
+      // CRT: scanlines, a bright band rolling down, and a dark rim
+      if optCrt {
+        for i in range(floor(H / 3)) {
+          rect(0, i * 3 + 2, W, 1, color: alpha(mix(dark_background, black, 0.5), 0.32))
+        }
+        let band = bandOff % (H + 30) - 30
+        rect(0, band, W, 30, fill: linear(0, band, 0, band + 30, [transparent, alpha(foreground, 0.035), transparent]))
+        rect(0, 0, W, H, fill: radial(W / 2, H / 2, max(W, H) * 0.72, [transparent, transparent, alpha(mix(dark_background, black, 0.4), 0.6)]))
+      }
+      }
+    }
+  }
+  }
+
+  // ── setup ──
+  component Head(label) {
+    Text { text: label; font: mono; bold: true; color: accent; fontSize: 11; letterSpacing: 1.5; padding: [0, 8, 0, 0] }
+  }
+  component Note(label) {
+    Text { text: label; font: mono; fontSize: 10; color: muted }
+  }
+  component Stat(label, value, tint = foreground) {
+    Row {
+      gap: 8
+      Text { text: label; font: mono; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+      Text { text: value; font: mono; fontSize: 12; bold: true; color: tint; maxLines: 1 }
+    }
+  }
+  component Check(label, on) {
+    Text { text: on ? "[x] ${label}" : "[ ] ${label}"; font: mono; fontSize: 12; padding: [0, 6] }
+  }
+
+  screen {
+    title: "DNS INVADERS"
+    Column {
+      fill: true
+      gap: 6
+      padding: [4, 4]
+
+      Row {
+        gap: 8
+        align: center
+        Text { text: "●"; font: mono; fontSize: 12; color: online && !over ? green : k == null ? muted : over || (k.state == "down") ? red : yellow }
+        Text { text: statusLine; font: mono; fontSize: 11; color: muted; maxLines: 2; weight: 1 }
+        Text { text: "[ ↻ ]"; font: mono; fontSize: 13; padding: [6, 4]; onTap: nonce = nonce + 1 }
+      }
+
+      Row {
+        gap: 6
+        Text { text: tab == "game" ? "[ game ]" : "  game  "; font: mono; fontSize: 13; bold: tab == "game"; color: tab == "game" ? accent : muted; padding: [6, 4]; onTap: tab = "game" }
+        Text { text: tab == "results" ? "[ results ]" : "  results  "; font: mono; fontSize: 13; bold: tab == "results"; color: tab == "results" ? accent : muted; padding: [6, 4]; onTap: tab = "results" }
+        Text { text: tab == "setup" ? "[ setup ]" : "  setup  "; font: mono; fontSize: 13; bold: tab == "setup"; color: tab == "setup" ? accent : muted; padding: [6, 4]; onTap: tab = "setup" }
+      }
+
+      if tab == "game" {
+        Game { tw: (screenWidth ?? 400) - 8; big: true; weight: 1 }
+        if playing && !gpaused && !gover {
+          // One pad for each thumb, at the very bottom
+          Row {
+            height: 88
+            gap: 14
+            padding: [0, 6, 0, 0]
+            onTouch: pads = touches
+            Box {
+              weight: 1
+              fill: height
+              radius: 22
+              background: alpha(foreground, pads.any(f => f.x < padMid) ? 0.22 : 0.07)
+              align: center
+              Text { text: "◀"; fontSize: 34; color: foreground; align: center; fill: width }
+            }
+            Box {
+              weight: 1
+              fill: height
+              radius: 22
+              background: alpha(foreground, pads.any(f => f.x >= padMid) ? 0.22 : 0.07)
+              align: center
+              Text { text: "▶"; fontSize: 34; color: foreground; align: center; fill: width }
+            }
+          }
+        } else if playing {
+          Row {
+            height: 88
+            gap: 14
+            padding: [0, 6, 0, 0]
+            Box {
+              weight: 1
+              fill: height
+              radius: 22
+              background: alpha(accent, 0.15)
+              border: 1
+              borderColor: accent
+              align: center
+              onTap: { if gover { gstart = gmode } else { gpaused = false; lastTouch = t } }
+              Text { text: gover ? "PLAY AGAIN" : "RESUME"; font: mono; bold: true; fontSize: 16; color: accent; letterSpacing: 2; align: center; fill: width }
+            }
+            Box {
+              weight: 1
+              fill: height
+              radius: 22
+              background: alpha(foreground, 0.07)
+              align: center
+              onTap: { if gover { playing = false; gover = false; pick = true; resumeWatch = true } else { gquit = true } }
+              Text { text: gover ? "MENU" : "QUIT"; font: mono; bold: true; fontSize: 16; color: foreground; letterSpacing: 2; align: center; fill: width }
+            }
+          }
+        } else if pick {
+          Column {
+            gap: 8
+            padding: [0, 6, 0, 0]
+            Box {
+              fill: width
+              radius: 16
+              padding: [14, 10]
+              background: alpha(accent, online ? 0.15 : 0.05)
+              border: 1
+              borderColor: online ? accent : border
+              onTap: { if online { gstart = "dns" } }
+              Column {
+                gap: 2
+                Text { text: "DNS FIGHT"; font: mono; bold: true; fontSize: 16; color: online ? accent : muted; letterSpacing: 2 }
+                Text { text: online ? "your Pi-hole's blocked queries dive in live; allowed ones earn power-ups" : "needs the Pi-hole online"; font: mono; fontSize: 10; color: muted }
+                Text { text: len(hiDns) > 0 ? "best ${fmtNum(hiDns[0].s)}" : "no score yet"; font: mono; fontSize: 10; color: yellow }
+              }
+            }
+            Box {
+              fill: width
+              radius: 16
+              padding: [14, 10]
+              background: alpha(foreground, 0.07)
+              onTap: gstart = "cpu"
+              Column {
+                gap: 2
+                Text { text: "CPU FIGHT"; font: mono; bold: true; fontSize: 16; color: foreground; letterSpacing: 2 }
+                Text { text: "classic waves, no Pi-hole needed"; font: mono; fontSize: 10; color: muted }
+                Text { text: len(hiCpu) > 0 ? "best ${fmtNum(hiCpu[0].s)}" : "no score yet"; font: mono; fontSize: 10; color: yellow }
+              }
+            }
+            Text { text: "[ back ]"; font: mono; fontSize: 13; color: muted; padding: [6, 6]; onTap: pick = false }
+          }
+        } else {
+          Box {
+            fill: width
+            height: 64
+            radius: 22
+            background: alpha(accent, 0.15)
+            border: 1
+            borderColor: accent
+            align: center
+            onTap: pick = true
+            Text { text: "▶  PLAY"; font: mono; bold: true; fontSize: 20; color: accent; letterSpacing: 3; align: center; fill: width }
+          }
+        }
+      } else {
+      Column {
+        scroll: true
+        weight: 1
+        gap: 6
+      if tab == "results" {
+        Head { label: "TODAY · ${upper(fmtTime(now, "EEE d MMM"))}" }
+        Stat { label: "score (blocked today)"; value: online ? fmtNum(k.blocked ?? 0) : "…"; tint: accent }
+        Stat { label: "queries"; value: online ? fmtNum(k.total ?? 0) : "…" }
+        Stat { label: "block rate"; value: online ? "${fixed(k.pct ?? 0, 1)}%" : "…" }
+        Stat { label: "invaders down"; value: fmtNum(dayKills) }
+        Stat { label: "bosses beaten"; value: "${dayBosses}"; tint: yellow }
+        Stat { label: "top boss"; value: topBoss ?? "—"; tint: yellow }
+        Stat { label: "best combo"; value: dayCombo > 0 ? "x${dayCombo}" : "—"; tint: cyan }
+        Note { label: "Invaders, bosses and combos count while the tile is on screen." }
+
+        Head { label: "INVADERS BY BLOCKLIST · TODAY" }
+        Stat { label: "ads (red)"; value: fmtNum(dayTypes[0] ?? 0); tint: red }
+        Stat { label: "malware (magenta, 2 hits)"; value: fmtNum(dayTypes[1] ?? 0); tint: magenta }
+        Stat { label: "trackers (cyan, fast)"; value: fmtNum(dayTypes[2] ?? 0); tint: cyan }
+        Stat { label: "your deny list (white)"; value: fmtNum(dayTypes[3] ?? 0); tint: foreground }
+
+        Head { label: "ARCADE · YOUR OWN MATCHES" }
+        Stat { label: "best DNS fight"; value: len(hiDns) > 0 ? "${fmtNum(hiDns[0].s)} · W${hiDns[0].w} · ${hiDns[0].d}" : "—"; tint: accent }
+        Stat { label: "best CPU fight"; value: len(hiCpu) > 0 ? "${fmtNum(hiCpu[0].s)} · W${hiCpu[0].w} · ${hiCpu[0].d}" : "—"; tint: accent }
+
+        Head { label: "LAST 24 H" }
+        Stat { label: "busiest wave"; value: online && k.day != null && k.day.busyAt != null ? "W${int(fmtTime(k.day.busyAt, "H")) + 1} · ${fmtTime(k.day.busyAt, "HH:00")} · ${fmtNum(k.day.busyN)}" : "—" }
+        Stat { label: "most blocked"; value: online && k.day != null && k.day.topDomain != null ? "${k.day.topDomain} ×${fmtNum(k.day.topDomainN)}" : "—"; tint: red }
+        Stat { label: "noisiest device"; value: online && k.day != null && k.day.topClient != null ? "${k.day.topClient} ×${fmtNum(k.day.topClientN)}" : "—" }
+
+        Head { label: "ARSENAL" }
+        Stat { label: "turret"; value: optLevels ? "LV${level} · ${fmtNum(gravSize)} domains" : "${fmtNum(gravSize)} domains"; tint: blue }
+        Stat { label: "upstream reply"; value: online && k.lag != null ? "${k.lag} ms${k.upstream != null ? " · ${k.upstream}" : ""}" : "—"; tint: lagging ? red : green }
+
+        if yest != null {
+          Head { label: "YESTERDAY · ${upper(fmtTime(parseTime(yest.day), "EEE d MMM"))}" }
+          Stat { label: "score"; value: fmtNum(yest.api.blocked ?? 0); tint: accent }
+          Stat { label: "block rate"; value: "${fixed(yest.api.pct ?? 0, 1)}%" }
+          Stat { label: "invaders down"; value: fmtNum(yest.kills) }
+          Stat { label: "bosses beaten"; value: "${yest.bosses}"; tint: yellow }
+          Stat { label: "top boss"; value: yest.boss ?? "—"; tint: yellow }
+          Stat { label: "best combo"; value: yest.combo > 0 ? "x${yest.combo}" : "—"; tint: cyan }
+          if yest.api.day != null && yest.api.day.topDomain != null {
+            Stat { label: "most blocked"; value: "${yest.api.day.topDomain}"; tint: red }
+          }
+        }
+      } else {
+        Head { label: "PI-HOLE" }
+        Note { label: "host or ip" }
+        Input { text: host; placeholder: "192.168.1.2 or pi.hole"; fontSize: 14; onSubmit: {
+          if startsWith(lower(trim(value)), "https://") { https = true; if port == 80 { port = 443 } }
+          if contains(split(replace(replace(trim(value), "https://", ""), "http://", ""), "/")[0], ":") { port = int(num(split(split(replace(replace(trim(value), "https://", ""), "http://", ""), "/")[0], ":")[1], port)) }
+          host = trim(split(split(replace(replace(trim(value), "https://", ""), "http://", ""), "/")[0], ":")[0])
+        } }
+        Note { label: "port" }
+        Input { text: "${port}"; placeholder: "80"; fontSize: 14; onSubmit: port = int(num(value, 80)) }
+        Box {
+          onTap: { https = !https; if https && port == 80 { port = 443 } else { if !https && port == 443 { port = 80 } } }
+          Check { label: "use https (self-signed certificates accepted)"; on: https }
+        }
+        Note { label: "api password · ${pwSet == "yes" ? "saved" : "not set"}" }
+        Input {
+          password: true
+          clear: true
+          placeholder: pwSet == "yes" ? "saved — type to replace" : "the web password or an app password"
+          fontSize: 14
+          onSubmit: { pwOut = run("mkdir -p ~/.config/pihole-face && umask 077 && printf %s ${sh(value)} > ~/.config/pihole-face/password && echo saved"); nonce = nonce + 1 }
+        }
+        if pwOut != null {
+          Text { text: trim(pwOut) == "saved" ? "> password saved, logging in" : trim(pwOut) == "forgotten" ? "> password forgotten" : "> couldn't save: ${pwOut}"; font: mono; fontSize: 11; color: trim(pwOut) == "saved" ? green : trim(pwOut) == "forgotten" ? muted : red }
+        }
+        Note { label: "It's kept in ~/.config/pihole-face/password, readable only by Linux and shared with the pi-hole widget, never in the widget's settings. An app password (Settings › Web interface / API) works too. If your Pi-hole has no password, leave it empty." }
+        if pwSet == "yes" {
+          Text { text: "[ forget password ]"; font: mono; fontSize: 12; color: red; padding: [0, 4]; onTap: { pwOut = run("rm -f ~/.config/pihole-face/password && echo forgotten"); nonce = nonce + 1 } }
+        }
+
+        Head { label: "GAME" }
+        Box {
+          onTap: names = !names
+          Check { label: "show each invader's domain"; on: names }
+        }
+        Box {
+          onTap: optCombos = !optCombos
+          Check { label: "combos: kills close together score x3 COMBO!"; on: optCombos }
+        }
+        Box {
+          onTap: optWaves = !optWaves
+          Check { label: "waves: a new wave every hour"; on: optWaves }
+        }
+        Box {
+          onTap: optStars = !optStars
+          Check { label: "starfield: scrolls faster with more queries"; on: optStars }
+        }
+        Box {
+          onTap: optPowerups = !optPowerups
+          Check { label: "power-ups: every 30 allowed packets drop a star (RAPID), a planet (LASER) or a comet (spread shot); a swarm of 8 invaders brings a BLACK HOLE"; on: optPowerups }
+        }
+        Box {
+          onTap: optCrt = !optCrt
+          Check { label: "CRT: scanlines and a dark rim"; on: optCrt }
+        }
+        Box {
+          onTap: optLevels = !optLevels
+          Check { label: "turret levels: bigger blocklists, bigger turret (LV2 at 100k, LV3 at 500k)"; on: optLevels }
+        }
+        Box {
+          onTap: { optDemo = !optDemo; demo = false }
+          Check { label: "demo mode: away from the Pi-hole, tap GAME OVER to play with made-up queries; it switches back by itself once the Pi-hole answers"; on: optDemo }
+        }
+        if k != null && k.state == "setup" {
+          Text { text: demo ? "[ stop the demo ]" : "[ try the demo: made-up queries, no Pi-hole needed ]"; font: mono; fontSize: 12; color: accent; padding: [0, 6]; onTap: { demo = !demo; optDemo = true; live = []; shots = []; queue = []; boss = null; pickup = null; power = null; waveAt = t; lastBoss = t - 20 } }
+        }
+        Note { label: "boss when one domain is blocked ${bossSens} times in a minute" }
+        Slider { value: bossSens; min: 2; max: 12; step: 1; onChange: bossSens = value }
+
+        Head { label: "HOW IT PLAYS" }
+        Note { label: "Every blocked query comes down as an invader and the turret shoots it; allowed queries fall to the LAN as green packets. The score is today's blocked queries. A domain blocked again and again calls a boss with ${bossHp} lives, at most one every 30 s. It's game over while blocking is paused or off, has failed, the blocklists are empty, or the Pi-hole doesn't answer. Each invader gets a random look; about 1 in 6 falls fast with a streak, and about 1 in 6 wears a shell and takes two hits. A boss is named after the device that asked for its domain most. Catch a power-up with the turret: the star fires fast, the planet's laser clears a column, the comet fires three shots at three invaders, and the black hole, which comes when 8 or more invaders swarm the screen, swallows them all and takes 4 lives from a boss. While the upstream DNS server lags, allowed packets fall in slow motion. The turret's level follows the blocklists' size, and it upgrades when they update. LAG shows when the upstream DNS server takes 150 ms or more. Tap the tile to play full screen, SCORE for results; at midnight the tile shows the day's." }
+        Note { label: "Needs Pi-hole v6. The tile asks the Pi-hole every ${poll} s, on one API session of its own." }
+      }
+      }
+      }
+    }
+  }
+}

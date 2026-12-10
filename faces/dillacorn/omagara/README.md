@@ -1,6 +1,20 @@
-# Omagara v2.0.0
+# Omagara v2.1.1
 
-## v2.0.0 development changes
+## v2.1.1 changes
+
+- **Default shading:** MIXED, with only notification cards (48%) and the Alphabet background (35%) shaded, using Theme color. Clock/date/event, alphabet worm, media player, notification headings, app labels, and Search/buttons remain transparent. Existing explicit choices are preserved.
+
+- Alphabet app-row touch and highlight bounds stop before the right alphabet rail, retaining the existing left alignment.
+- **Shades → Alphabet background:** Wallpaper dimming while browsing A–Z, on by default (can be disabled), with 35% starting opacity and a live 0–100% slider. The shade uses the configured shade color and participates in the master shade cycle.
+
+## v2.1.0 changes
+
+- **Shades:** Dedicated settings with independent visibility and live opacity controls, including separate media and notification card opacity. Inline Home editor controls adjust each shade beside its content. The master button cycles OFF → MIXED → ALL ON, remembering the custom selection across restarts and backups; Cancel restores the original settings.
+- **Home layout:** Optional compact clock and date scaling with the header gap, example notification cards for editing, and consistent Reset button geometry.
+- **Appearance:** Added Lexend, Outfit, Space Grotesk and Pixelify Sans fonts, adjustable haptic strength, and clearer settings organization. Reduce motion is now in Alphabet and defaults to ON for new preferences.
+- **Compatibility:** OWL 29 (Omalauncher 1.15.0 or newer). Existing contact features, conventional scrolling and saved preferences remain supported.
+
+## v2.0.0 changes
 
 - Add individual contacts to the Alphabet worm from their Contact actions menu. Contacts appear under their current name, with a person icon; tap to open contact actions or hold to move/remove the entry. Only explicitly added contacts appear in Alphabet. Contacts permission and contact search must remain enabled; missing or changed contact identities are not launched. Selections persist and are included in settings exports (up to 100). Phone numbers remain hidden by default; regular typed Search and app pins/folders are unchanged.
 
@@ -8,12 +22,12 @@
 - Adaptive contact actions: Dial and SMS stay visible, with a compact overflow menu for additional services. Telegram and WhatsApp are detected from installed apps and can be explicitly added per contact number; optional +1 conversion handles local US/Canadian numbers. Other services (Signal, Discord, Messenger, Instagram, email and more) use user-provided HTTPS profile/chat links or mailto addresses, with installed-app name suggestions. Choose multiple independent quick actions per contact number. Use the up/down controls in Saved actions to change their order; the same order controls the left-to-right quick actions and which ones fit before overflow. Reordering preserves each action's visibility, destination and backup data. Centered, borderless contact controls use theme-colored phone, message and overflow drawings rather than emoji, with compact installed-app icons (or centered text fallbacks) for services. Fixed 40dp touch targets remain, and actions that do not fit stay available in the contact menu. The add-service form is collapsed until requested. No account membership lookup, account login, automatic messages or extra permissions. Saved actions are local and included in settings exports; keep backups private. Android contact IDs and numbers identify saved actions, so associations may need to be recreated after a device migration.
 - Username shortcuts: Messenger accepts Facebook usernames or direct Facebook profile URLs (including numeric profile IDs), Instagram accepts usernames or direct profile URLs, Telegram accepts usernames, and Discord accepts numeric user IDs. Other services retain explicit links. Preview and test the destination before saving; this does not verify account ownership or guarantee that a service opens a chat. Messenger share links are not resolved. Invalid inputs explain the reason and give a supported format or recovery step; valid destinations still need to be tested because format validation does not verify account membership.
 - Backup: explicit clipboard feedback and a local file fallback at `~/.config/omalauncher/omagara-settings.json`. Loading either source still uses the existing import validator.
-- Requires OWL 29 (Omalauncher v1.15.0). This private development version is not ready for the upstream store until its checker and supported language levels are updated.
+- Requires OWL 29 (Omalauncher v1.15.0 or newer).
 
 
 ## v1.9.5 changes
 
-- **Default font:** Launcher is now the default face font. Existing installations receive this change once; subsequent font choices remain saved.
+- **Default font:** Launcher is now the default face font. Existing installations receive this change once; subsequent font choices remain saved. Optional downloadable fonts include Lexend, Outfit, Space Grotesk and Pixelify Sans.
 
 - **Scrolling defaults:** Smooth alphabet opening is now OFF and static app-list scrolling is ON, with the existing 1-row step and vibration OFF defaults. Existing installations receive the two changed preferences once; later user selections are preserved. Fast flicks still coast smoothly. Revisit these defaults if the OWL engine's 60 FPS limit is lifted.
 
@@ -47,7 +61,7 @@ Niagara-inspired OWL 29 home face for [Omalauncher](https://github.com/SimonSchu
 - **Apps:** Buffered full-height browser with elastic ends, adjustable scale, padded A–Z headings, and two compact bottom settings actions under a Settings heading. Holding the cog previews only Omagara settings and Omalauncher settings. Empty Search places the most recently opened app first.
 - **Notifications:** Grouped cards, optional per-app hiding (Omagara only) and alert compression, optional timestamps, swipe feedback, expandable actions/replies, and native scrolling with the rest of the home page.
 - **Appearance:** Clock, date and event alignment with the notification column (or screen center), automatic centering when the home alphabet is hidden, adjustable text/shade colors, opacity, and corners.
-- **Settings:** Home, Clock, Apps, Alphabet, Notifications, Appearance, Holidays, and Backup; 12/24-hour time, icons, fonts, and Reduce Motion.
+- **Settings:** Home, Clock, Apps, Alphabet, Notifications, Appearance, Shades, Holidays, and Backup; 12/24-hour time, icons, fonts, and vibration strength. Reduce motion lives in Alphabet and defaults to on.
 - **Media:** Optional native playback and connected-device preview, compact by default. Home editing offers a separate **Expand/Compact** toggle and smaller **↕ Art size** handle with Reset. Dragging adjusts compact album artwork from 32 to 52dp without changing modes; expanded mode retains its larger artwork, song details, and Bluetooth output information. Pinned apps and notifications reflow below. The audio shortcuts chevron remains independent of preview size and play/pause. Bluetooth outputs show the device name and battery percentage on one line when available.
 - **Utilities:** Calculator in Search, calendar, next alarm, timer, stopwatch, and world clocks.
 
@@ -66,8 +80,8 @@ No new permissions or packages required.
 
 ## v1.9.1 changes
 
-- **Inline shade visibility:** Home editing now offers individual eye/slashed-eye controls beside the clock, alphabet Worm, media player, notification headings and cards, pinned app labels (when present), and Search/buttons. Shades toggle immediately; Home ✓ saves changes, while × restores their previous values. The existing Appearance settings retain fine-grained opacity controls.
-- **All Shades shortcut:** The Home editing button appears opposite the alphabet worm, hides every shade at once, and can restore previous per-element choices. Its ON/OFF/MIXED indicator tracks the shades for currently visible elements, including when their eye controls are toggled individually.
+- **Inline shade visibility:** Home editing now offers individual eye/slashed-eye controls beside the clock, alphabet Worm, media player, notification headings and cards, pinned app labels (when present), and Search/buttons. Shades toggle immediately; Home ✓ saves changes, while × restores their previous values. Tap an individual shade eye to open its local live opacity slider beside the surface; hold the eye to toggle visibility directly. Compact header scaling defaults to on and can be toggled in Home editing. A non-interactive example notification appears in Home editing when no real card is visible. The Shades settings category also offers individual opacity, visibility, and reset controls.
+- **All Shades shortcut:** The Home editing button and Shades settings share the OFF → MIXED → ALL ON cycle across all shade categories, including temporarily hidden surfaces. MIXED restores the most recent individual visibility choices; if none have been saved, the default mixed style (notification cards and Alphabet background) is restored. Individual opacity values are untouched. The mixed selection persists across restarts, is included in settings backups, and is restored by Home edit Cancel.
 - **Cleaner Home editor:** Relocate the Worm position handle and its shade eye beneath pinned apps, above pin-row alignment controls. Remove it from the clock area. Place the notification-card eye beside Alerts gap instead of over notification content.
 - **Clock and date:** Expand the clock shade to the full Home content width, keep the clock inside the shade at its smallest size, allow the compact date/battery row to align right, and increase spacing before the battery percentage.
 - **Media artwork:** Tapping the album art opens the current media app, like tapping the song details.
@@ -106,7 +120,7 @@ No new permissions or packages required.
 
 ## v1.7 changes
 
-- **Shading:** Independent opacity for the clock/header, alphabet, notification headings/cards, app labels, and Search/X buttons. Theme, grey, black, white, or custom hex shade color.
+- **Shading:** Independent opacity for the clock/header, alphabet, media player, notification headings/cards, app labels, and Search/X buttons. Theme, grey, black, white, or custom hex shade color.
 - **Text:** Custom hex text colors and readable high-contrast defaults.
 - **Corners:** Restored compact header and notification-card rounding, refined alphabet-worm caps, and added an all-on/all-off rounding control.
 - **Gestures:** Passive L-shaped six-dot swipe hint (optional), better separation from notification scrolling, and scrollable empty footer area.

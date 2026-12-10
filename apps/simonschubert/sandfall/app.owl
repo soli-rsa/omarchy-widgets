@@ -1,0 +1,942 @@
+app "sandfall" {
+  // A falling-sand puzzle. Spouts at the top pour coloured sand; draw ramps with a finger (the ink
+  // is limited) to lead it into the jars that want it. Sand that runs through a tinted glass takes
+  // its colour, and a grain of the wrong colour in a jar costs two of the right one.
+  //
+  // How it works: the board is a grid of GW x GH cells, kept as a list of rows of one-letter cells
+  // (a list holds at most 1000 items, so one flat list wouldn't do). `.` is empty, k/K rock, w ink,
+  // j a jar's glass, a-d sand of the four colours and A-D the same a shade darker. The whole board
+  // is drawn in one `sprite` call with a palette. The grains that can still move are in `grains`;
+  // each frame they're worked through bottom row first in one `reduce`, each falling one cell, or
+  // sliding down-left or down-right, as plain falling-sand rules go. A grain that hasn't moved
+  // for a while settles: it stays in the grid but leaves the list, so piles cost nothing. Erasing
+  // ink wakes every grain on the board again.
+  meta { owl: 23; description: "A falling-sand puzzle: draw ramps to pour coloured sand into the jars that want it, and run it through tinted glass to change its colour"; version: "1.0"; license: "MIT"; category: "games" }
+
+  title: ""
+  statusBar: false
+  edge: true
+  fps: mode == "play" ? (modes.saver ? 30 : 60) : 10
+  source modes = android.modes
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+    <rect width="256" height="256" rx="56" fill="#2a2140"/>
+    <path d="M40 40H216V64H40Z" fill="#4a3d6b"/>
+    <path d="M112 64H144V80H112Z" fill="#6b5a94"/>
+    <path d="M120 80H136V96H120ZM124 104H132V112H124ZM120 120H128V128H120Z" fill="#f2c14e"/>
+    <path d="M40 120L152 176V192L40 136Z" fill="#7aa2f7"/>
+    <path d="M136 128H144V136H136ZM152 136H160V144H152ZM144 152H152V160H144Z" fill="#f2c14e"/>
+    <path d="M160 168H168V176H160ZM176 176H184V184H176Z" fill="#f2c14e"/>
+    <path d="M152 184H224V216H152Z" fill="#e7a93a"/>
+    <path d="M144 176H152V224H144ZM224 176H232V224H224ZM144 216H232V232H144Z" fill="#c9d1f5" fill-opacity="0.85"/>
+    <path d="M160 176H168V184H160ZM176 168H184V176H176ZM192 176H200V184H192ZM208 176H216V184H208Z" fill="#f2c14e"/>
+  </svg>"""
+
+  strings {
+    en {
+      tagline: "pour the sand into the jars"
+      play: "play"
+      levels: "levels"
+      draw: "draw"
+      erase: "erase"
+      clear: "clear"
+      restart: "restart"
+      pour: "pour"
+      pouring: "pouring"
+      ink: "ink"
+      solved: "solved"
+      next: "next"
+      again: "again"
+      allDone: "every level solved"
+      inkUsed: (n, p) => "${n} ink · par ${p}"
+      howTo: "draw ramps with your finger, then pour. Tinted glass changes the sand's colour; a wrong grain in a jar costs two."
+      n1: "first pour"; h1: "draw a ramp from the spout down to the jar"
+      n2: "the rock"; h2: "the rock splits the sand: catch both sides"
+      n3: "two jars"; h3: "one spout, two jars"
+      n4: "tinted glass"; h4: "sand through the blue glass turns blue"
+      n5: "fork"; h5: "split the stream between the glasses"
+      n6: "blend"; h6: "both colours turn green in the glass"
+      n7: "overhang"; h7: "the jar hides under a ledge"
+      n8: "three ways"; h8: "the middle jar fills itself; share the rest"
+      n9: "detour"; h9: "keep the blue sand out of the red glass"
+      n10: "funnel"; h10: "three spouts, one narrow jar"
+      n11: "mixdown"; h11: "the green jar needs a bit of both"
+      outOfSand: "out of sand"
+      outHint: "every grain is precious here"
+      n12: "rationed"; h12: "the spout holds just enough: spill nothing"
+      n13: "slalom"; h13: "steer clear of the red glass"
+      n14: "mirror"; h14: "each colour has to turn into the other"
+      n15: "keyhole"; h15: "slip under the roof into the narrow jar"
+      n16: "switch"; h16: "the jars want different amounts: change the route mid-pour"
+      n17: "pinball"; h17: "weave past the rocks into the narrow jar"
+      n18: "mixer"; h18: "pause the pour to draw across a falling stream"
+      n19: "three orders"; h19: "one spout, three jars, three colours"
+      n20: "grand mix"; h20: "mind the yellow glass under both spouts"
+    }
+    de {
+      tagline: "schütte den Sand in die Gläser"
+      play: "spielen"
+      levels: "Level"
+      draw: "zeichnen"
+      erase: "radieren"
+      clear: "leeren"
+      restart: "neu"
+      pour: "schütten"
+      pouring: "läuft"
+      ink: "Tinte"
+      solved: "gelöst"
+      next: "weiter"
+      again: "nochmal"
+      allDone: "alle Level gelöst"
+      inkUsed: (n, p) => "${n} Tinte · Par ${p}"
+      howTo: "Zeichne Rampen mit dem Finger, dann schütte. Farbiges Glas färbt den Sand; ein falsches Korn im Glas kostet zwei."
+      n1: "erster Guss"; h1: "zeichne eine Rampe vom Auslauf hinunter zum Glas"
+      n2: "der Fels"; h2: "der Fels teilt den Sand: fang beide Seiten auf"
+      n3: "zwei Gläser"; h3: "ein Auslauf, zwei Gläser"
+      n4: "farbiges Glas"; h4: "Sand durch das blaue Glas wird blau"
+      n5: "Gabelung"; h5: "teile den Strom zwischen den Gläsern"
+      n6: "Mischung"; h6: "beide Farben werden im Glas grün"
+      n7: "Überhang"; h7: "das Glas steckt unter einem Vorsprung"
+      n8: "drei Wege"; h8: "das mittlere Glas füllt sich selbst; teile den Rest"
+      n9: "Umweg"; h9: "halte den blauen Sand vom roten Glas fern"
+      n10: "Trichter"; h10: "drei Ausläufe, ein schmales Glas"
+      n11: "Mischpult"; h11: "das grüne Glas braucht etwas von beiden"
+      outOfSand: "kein Sand mehr"
+      outHint: "hier zählt jedes Korn"
+      n12: "rationiert"; h12: "der Auslauf hat gerade genug: verschütte nichts"
+      n13: "Slalom"; h13: "halte dich vom roten Glas fern"
+      n14: "Spiegel"; h14: "jede Farbe muss zur anderen werden"
+      n15: "Schlüsselloch"; h15: "schlüpf unter dem Dach ins schmale Glas"
+      n16: "Weiche"; h16: "die Gläser wollen verschieden viel: ändere den Weg beim Schütten"
+      n17: "Flipper"; h17: "schlängle dich an den Felsen vorbei ins schmale Glas"
+      n18: "Mischer"; h18: "halte das Schütten an, um über einen fallenden Strahl zu zeichnen"
+      n19: "drei Bestellungen"; h19: "ein Auslauf, drei Gläser, drei Farben"
+      n20: "große Mischung"; h20: "Vorsicht, gelbes Glas unter beiden Ausläufen"
+    }
+    es {
+      tagline: "vierte la arena en los frascos"
+      play: "jugar"
+      levels: "niveles"
+      draw: "dibujar"
+      erase: "borrar"
+      clear: "limpiar"
+      restart: "reiniciar"
+      pour: "verter"
+      pouring: "vertiendo"
+      ink: "tinta"
+      solved: "resuelto"
+      next: "siguiente"
+      again: "otra vez"
+      allDone: "todos los niveles resueltos"
+      inkUsed: (n, p) => "${n} de tinta · par ${p}"
+      howTo: "Dibuja rampas con el dedo y luego vierte. El cristal tintado cambia el color de la arena; un grano equivocado en un frasco cuesta dos."
+      n1: "primer vertido"; h1: "dibuja una rampa desde el caño hasta el frasco"
+      n2: "la roca"; h2: "la roca divide la arena: recoge ambos lados"
+      n3: "dos frascos"; h3: "un caño, dos frascos"
+      n4: "cristal tintado"; h4: "la arena que cruza el cristal azul se vuelve azul"
+      n5: "bifurcación"; h5: "divide el chorro entre los cristales"
+      n6: "mezcla"; h6: "ambos colores se vuelven verdes en el cristal"
+      n7: "voladizo"; h7: "el frasco se esconde bajo una cornisa"
+      n8: "tres caminos"; h8: "el frasco del medio se llena solo; reparte el resto"
+      n9: "desvío"; h9: "mantén la arena azul lejos del cristal rojo"
+      n10: "embudo"; h10: "tres caños, un frasco estrecho"
+      n11: "mezcla final"; h11: "el frasco verde necesita un poco de ambos"
+      outOfSand: "sin arena"
+      outHint: "aquí cuenta cada grano"
+      n12: "racionado"; h12: "el caño tiene lo justo: no derrames nada"
+      n13: "eslalon"; h13: "evita el cristal rojo"
+      n14: "espejo"; h14: "cada color tiene que volverse el otro"
+      n15: "cerradura"; h15: "cuélate bajo el techo hasta el frasco estrecho"
+      n16: "desvío"; h16: "los frascos piden cantidades distintas: cambia el camino mientras cae"
+      n17: "pinball"; h17: "esquiva las rocas hasta el frasco estrecho"
+      n18: "mezcladora"; h18: "pausa el vertido para dibujar sobre un chorro que cae"
+      n19: "tres pedidos"; h19: "un caño, tres frascos, tres colores"
+      n20: "gran mezcla"; h20: "cuidado con el cristal amarillo bajo ambos caños"
+    }
+    id {
+      tagline: "tuang pasir ke dalam toples"
+      play: "main"
+      levels: "level"
+      draw: "gambar"
+      erase: "hapus"
+      clear: "bersihkan"
+      restart: "ulang"
+      pour: "tuang"
+      pouring: "menuang"
+      ink: "tinta"
+      solved: "selesai"
+      next: "lanjut"
+      again: "lagi"
+      allDone: "semua level selesai"
+      inkUsed: (n, p) => "${n} tinta · par ${p}"
+      howTo: "Gambar jalur miring dengan jarimu, lalu tuang. Kaca berwarna mengubah warna pasir; satu butir yang salah di toples mengurangi dua."
+      n1: "tuangan pertama"; h1: "gambar jalur miring dari corong ke toples"
+      n2: "batu"; h2: "batu membelah pasir: tangkap kedua sisi"
+      n3: "dua toples"; h3: "satu corong, dua toples"
+      n4: "kaca berwarna"; h4: "pasir yang melewati kaca biru menjadi biru"
+      n5: "cabang"; h5: "bagi aliran di antara kaca"
+      n6: "campuran"; h6: "kedua warna menjadi hijau di kaca"
+      n7: "tebing"; h7: "toples tersembunyi di bawah tebing"
+      n8: "tiga jalan"; h8: "toples tengah terisi sendiri; bagi sisanya"
+      n9: "jalan memutar"; h9: "jauhkan pasir biru dari kaca merah"
+      n10: "corong"; h10: "tiga corong, satu toples sempit"
+      n11: "campuran akhir"; h11: "toples hijau butuh sedikit dari keduanya"
+      outOfSand: "pasir habis"
+      outHint: "di sini setiap butir berharga"
+      n12: "dijatah"; h12: "corongnya cuma cukup: jangan tumpah"
+      n13: "slalom"; h13: "jauhi kaca merah"
+      n14: "cermin"; h14: "tiap warna harus berubah jadi yang lain"
+      n15: "lubang kunci"; h15: "menyelinap di bawah atap ke toples sempit"
+      n16: "jalur ganti"; h16: "toplesnya butuh jumlah berbeda: ubah jalur saat menuang"
+      n17: "pinball"; h17: "berkelok melewati batu ke toples sempit"
+      n18: "pengaduk"; h18: "jeda tuangan untuk menggambar melintasi aliran"
+      n19: "tiga pesanan"; h19: "satu corong, tiga toples, tiga warna"
+      n20: "campuran besar"; h20: "awas kaca kuning di bawah kedua corong"
+    }
+    pt {
+      tagline: "despeje a areia nos potes"
+      play: "jogar"
+      levels: "níveis"
+      draw: "desenhar"
+      erase: "apagar"
+      clear: "limpar"
+      restart: "reiniciar"
+      pour: "despejar"
+      pouring: "despejando"
+      ink: "tinta"
+      solved: "resolvido"
+      next: "próximo"
+      again: "de novo"
+      allDone: "todos os níveis resolvidos"
+      inkUsed: (n, p) => "${n} de tinta · par ${p}"
+      howTo: "Desenhe rampas com o dedo e depois despeje. O vidro colorido muda a cor da areia; um grão errado num pote custa dois."
+      n1: "primeiro despejo"; h1: "desenhe uma rampa da bica até o pote"
+      n2: "a rocha"; h2: "a rocha divide a areia: pegue os dois lados"
+      n3: "dois potes"; h3: "uma bica, dois potes"
+      n4: "vidro colorido"; h4: "a areia que passa pelo vidro azul fica azul"
+      n5: "bifurcação"; h5: "divida o fluxo entre os vidros"
+      n6: "mistura"; h6: "as duas cores ficam verdes no vidro"
+      n7: "saliência"; h7: "o pote se esconde sob uma saliência"
+      n8: "três caminhos"; h8: "o pote do meio se enche sozinho; divida o resto"
+      n9: "desvio"; h9: "mantenha a areia azul longe do vidro vermelho"
+      n10: "funil"; h10: "três bicas, um pote estreito"
+      n11: "mistura final"; h11: "o pote verde precisa de um pouco de cada"
+      outOfSand: "acabou a areia"
+      outHint: "aqui cada grão conta"
+      n12: "racionado"; h12: "a bica tem o suficiente: não derrame nada"
+      n13: "slalom"; h13: "fique longe do vidro vermelho"
+      n14: "espelho"; h14: "cada cor tem de virar a outra"
+      n15: "fechadura"; h15: "passe por baixo do teto até o pote estreito"
+      n16: "desvio"; h16: "os potes querem quantidades diferentes: mude o caminho no meio"
+      n17: "pinball"; h17: "desvie das rochas até o pote estreito"
+      n18: "misturador"; h18: "pause o despejo para desenhar sobre um fio que cai"
+      n19: "três pedidos"; h19: "uma bica, três potes, três cores"
+      n20: "grande mistura"; h20: "cuidado com o vidro amarelo sob as duas bicas"
+    }
+    ru {
+      tagline: "насыпь песок в банки"
+      play: "играть"
+      levels: "уровни"
+      draw: "рисовать"
+      erase: "стереть"
+      clear: "очистить"
+      restart: "заново"
+      pour: "сыпать"
+      pouring: "сыплется"
+      ink: "чернила"
+      solved: "решено"
+      next: "дальше"
+      again: "ещё раз"
+      allDone: "все уровни решены"
+      inkUsed: (n, p) => "чернил ${n} · пар ${p}"
+      howTo: "Рисуй пальцем горки, потом сыпь. Цветное стекло меняет цвет песка; чужая песчинка в банке стоит двух."
+      n1: "первая струйка"; h1: "нарисуй горку от носика до банки"
+      n2: "скала"; h2: "скала делит песок: поймай обе стороны"
+      n3: "две банки"; h3: "один носик, две банки"
+      n4: "цветное стекло"; h4: "песок через синее стекло становится синим"
+      n5: "развилка"; h5: "раздели поток между стёклами"
+      n6: "смесь"; h6: "оба цвета становятся зелёными в стекле"
+      n7: "навес"; h7: "банка спрятана под выступом"
+      n8: "три пути"; h8: "средняя банка наполнится сама; раздели остальное"
+      n9: "обход"; h9: "не пускай синий песок в красное стекло"
+      n10: "воронка"; h10: "три носика, одна узкая банка"
+      n11: "финальная смесь"; h11: "зелёной банке нужно немного обоих"
+      outOfSand: "песок кончился"
+      outHint: "здесь важна каждая песчинка"
+      n12: "по норме"; h12: "песка ровно впритык: ничего не просыпь"
+      n13: "слалом"; h13: "обходи красное стекло"
+      n14: "зеркало"; h14: "каждый цвет должен стать другим"
+      n15: "замочная скважина"; h15: "проскользни под крышей в узкую банку"
+      n16: "стрелка"; h16: "банкам нужно разное количество: меняй путь на ходу"
+      n17: "пинбол"; h17: "петляй между камнями к узкой банке"
+      n18: "миксер"; h18: "останови песок, чтобы рисовать поперёк струи"
+      n19: "три заказа"; h19: "один носик, три банки, три цвета"
+      n20: "большая смесь"; h20: "осторожно: жёлтое стекло под обоими носиками"
+    }
+    tr {
+      tagline: "kumu kavanozlara dök"
+      play: "oyna"
+      levels: "bölümler"
+      draw: "çiz"
+      erase: "sil"
+      clear: "temizle"
+      restart: "yeniden"
+      pour: "dök"
+      pouring: "dökülüyor"
+      ink: "mürekkep"
+      solved: "çözüldü"
+      next: "sonraki"
+      again: "tekrar"
+      allDone: "tüm bölümler çözüldü"
+      inkUsed: (n, p) => "${n} mürekkep · par ${p}"
+      howTo: "Parmağınla rampalar çiz, sonra dök. Renkli cam kumun rengini değiştirir; kavanozdaki yanlış bir tane ikiye mal olur."
+      n1: "ilk döküş"; h1: "musluktan kavanoza bir rampa çiz"
+      n2: "kaya"; h2: "kaya kumu ikiye böler: iki yanı da yakala"
+      n3: "iki kavanoz"; h3: "bir musluk, iki kavanoz"
+      n4: "renkli cam"; h4: "mavi camdan geçen kum maviye döner"
+      n5: "çatal"; h5: "akışı camlar arasında böl"
+      n6: "karışım"; h6: "iki renk de camda yeşile döner"
+      n7: "çıkıntı"; h7: "kavanoz bir çıkıntının altında saklı"
+      n8: "üç yol"; h8: "ortadaki kavanoz kendi dolar; kalanı paylaştır"
+      n9: "dolambaç"; h9: "mavi kumu kırmızı camdan uzak tut"
+      n10: "huni"; h10: "üç musluk, bir dar kavanoz"
+      n11: "son karışım"; h11: "yeşil kavanoza ikisinden de biraz gerek"
+      outOfSand: "kum bitti"
+      outHint: "burada her tane değerli"
+      n12: "karne"; h12: "musluk ancak yetecek kadar: hiç dökme"
+      n13: "slalom"; h13: "kırmızı camdan uzak dur"
+      n14: "ayna"; h14: "her renk diğerine dönüşmeli"
+      n15: "anahtar deliği"; h15: "çatının altından dar kavanoza süzül"
+      n16: "makas"; h16: "kavanozlar farklı miktar istiyor: dökerken yolu değiştir"
+      n17: "langırt"; h17: "kayaların arasından dar kavanoza ilerle"
+      n18: "karıştırıcı"; h18: "düşen akışın üstüne çizmek için dökmeyi durdur"
+      n19: "üç sipariş"; h19: "bir musluk, üç kavanoz, üç renk"
+      n20: "büyük karışım"; h20: "iki musluğun altındaki sarı cama dikkat"
+    }
+    zh {
+      tagline: "把沙子倒进罐子里"
+      play: "开始"
+      levels: "关卡"
+      draw: "画线"
+      erase: "擦除"
+      clear: "清空"
+      restart: "重来"
+      pour: "倒沙"
+      pouring: "倒沙中"
+      ink: "墨水"
+      solved: "过关"
+      next: "下一关"
+      again: "再来"
+      allDone: "全部关卡已过"
+      inkUsed: (n, p) => "墨水 ${n} · 标准 ${p}"
+      howTo: "用手指画出坡道，然后倒沙。彩色玻璃会改变沙子的颜色；罐里每颗错色的沙子扣两颗。"
+      n1: "第一次倒"; h1: "从出沙口画一道坡到罐子"
+      n2: "岩石"; h2: "岩石把沙子分成两边：两边都要接住"
+      n3: "两个罐子"; h3: "一个出沙口，两个罐子"
+      n4: "彩色玻璃"; h4: "穿过蓝色玻璃的沙子会变蓝"
+      n5: "分岔"; h5: "把沙流分到两块玻璃"
+      n6: "混合"; h6: "两种颜色在玻璃里都会变绿"
+      n7: "悬崖"; h7: "罐子藏在岩檐下面"
+      n8: "三条路"; h8: "中间的罐子会自己装满；分好剩下的"
+      n9: "绕路"; h9: "别让蓝沙穿过红色玻璃"
+      n10: "漏斗"; h10: "三个出沙口，一个窄罐"
+      n11: "最终混合"; h11: "绿罐需要两种颜色各一些"
+      outOfSand: "沙子用完了"
+      outHint: "这里每一粒都很珍贵"
+      n12: "配给"; h12: "沙子刚好够用：一粒也别洒"
+      n13: "绕桩"; h13: "避开红色玻璃"
+      n14: "镜像"; h14: "每种颜色都要变成另一种"
+      n15: "钥匙孔"; h15: "从顶棚下钻进窄罐"
+      n16: "转辙"; h16: "两个罐要的量不同：倒沙途中改路线"
+      n17: "弹球"; h17: "绕过岩石进入窄罐"
+      n18: "搅拌机"; h18: "暂停倒沙，才能在下落的沙流上画线"
+      n19: "三份订单"; h19: "一个出沙口，三个罐，三种颜色"
+      n20: "大混合"; h20: "当心两个出沙口下的黄色玻璃"
+    }
+  }
+
+  let GW = 36
+  let GH = 60
+  // the most grains that move at once; a spout waits while there are more
+  let CAP = 320
+  let LET = ["a", "b", "c", "d"]
+  let UP = ["A", "B", "C", "D"]
+  let COL = [yellow, red, blue, green]
+  // Levels. spouts: [x, colour] at the top row; rocks: [x, y, w, h]; filters (tinted glass):
+  // [x, y, w, h, colour]; jars: [x, y, w, h, colour, grains needed], the glass on three sides
+  // and open at the top; ink: cells of ink you have; par: the ink of a three-star solution.
+  // From level 12 on a spout carries a third number, the grains it holds: run out before the
+  // jars are full and the level is lost.
+  let LEVELS = [
+    {spouts: [[9, 0]], rocks: [], filters: [], jars: [[22, 50, 9, 10, 0, 240]], ink: 70, par: 20},
+    {spouts: [[18, 0]], rocks: [[11, 22, 15, 3]], filters: [], jars: [[13, 50, 10, 10, 0, 280]], ink: 80, par: 22},
+    {spouts: [[18, 0]], rocks: [[16, 30, 5, 2]], filters: [], jars: [[3, 50, 9, 10, 0, 180], [25, 50, 9, 10, 0, 180]], ink: 80, par: 30},
+    {spouts: [[8, 0]], rocks: [], filters: [[15, 26, 9, 6, 2]], jars: [[24, 50, 9, 10, 2, 240]], ink: 70, par: 26},
+    {spouts: [[18, 0]], rocks: [], filters: [[3, 34, 9, 6, 1], [25, 34, 9, 6, 2]], jars: [[3, 50, 9, 10, 1, 180], [25, 50, 9, 10, 2, 180]], ink: 80, par: 34},
+    {spouts: [[6, 0], [30, 2]], rocks: [], filters: [[13, 36, 10, 6, 3]], jars: [[13, 50, 10, 10, 3, 360]], ink: 80, par: 40},
+    {spouts: [[6, 1]], rocks: [[18, 40, 15, 2]], filters: [], jars: [[26, 50, 9, 10, 1, 240]], ink: 70, par: 30},
+    {spouts: [[18, 0]], rocks: [], filters: [[3, 36, 9, 6, 1], [25, 36, 9, 6, 2]], jars: [[3, 50, 9, 10, 1, 160], [14, 50, 8, 10, 0, 160], [25, 50, 9, 10, 2, 160]], ink: 80, par: 36},
+    {spouts: [[6, 2]], rocks: [], filters: [[2, 22, 9, 6, 1]], jars: [[2, 50, 9, 10, 2, 240]], ink: 80, par: 36},
+    {spouts: [[5, 0], [18, 0], [31, 0]], rocks: [[15, 18, 7, 2], [24, 30, 8, 2]], filters: [], jars: [[8, 50, 6, 10, 0, 480]], ink: 110, par: 60},
+    {spouts: [[8, 1], [28, 0]], rocks: [], filters: [[13, 30, 10, 6, 3]], jars: [[2, 50, 9, 10, 1, 180], [13, 50, 10, 10, 3, 180], [25, 50, 9, 10, 0, 180]], ink: 90, par: 40},
+    {spouts: [[5, 0, 240]], rocks: [[14, 20, 3, 26]], filters: [], jars: [[26, 50, 8, 10, 0, 220]], ink: 36, par: 28},
+    {spouts: [[10, 0, 260]], rocks: [], filters: [[8, 10, 12, 5, 1], [22, 20, 12, 5, 2], [14, 38, 10, 5, 1]], jars: [[26, 50, 8, 10, 0, 220]], ink: 50, par: 38},
+    {spouts: [[6, 1, 230], [29, 2, 230]], rocks: [[17, 22, 2, 38]], filters: [[10, 24, 6, 5, 2], [20, 24, 6, 5, 1]], jars: [[2, 50, 8, 10, 2, 190], [26, 50, 8, 10, 1, 190]], ink: 56, par: 46},
+    {spouts: [[8, 2, 240]], rocks: [[20, 28, 16, 2]], filters: [], jars: [[27, 50, 4, 10, 2, 200]], ink: 50, par: 40},
+    {spouts: [[18, 0, 380]], rocks: [], filters: [[22, 24, 8, 5, 2]], jars: [[2, 50, 8, 10, 0, 120], [26, 50, 8, 10, 2, 200]], ink: 50, par: 18},
+    {spouts: [[30, 2, 250]], rocks: [[8, 12, 6, 2], [20, 22, 6, 2], [3, 32, 9, 2], [14, 42, 8, 2]], filters: [[22, 34, 8, 5, 1]], jars: [[3, 50, 5, 10, 2, 210]], ink: 40, par: 30},
+    {spouts: [[8, 1, 230], [27, 2, 230]], rocks: [], filters: [[13, 32, 10, 5, 3]], jars: [[4, 50, 7, 10, 1, 100], [14, 50, 8, 10, 3, 220], [24, 50, 7, 10, 2, 100]], ink: 40, par: 24},
+    {spouts: [[18, 0, 470]], rocks: [], filters: [[14, 30, 8, 5, 1], [25, 20, 8, 4, 2]], jars: [[2, 50, 7, 10, 0, 80], [14, 50, 8, 10, 1, 160], [27, 50, 7, 10, 2, 110]], ink: 50, par: 10},
+    {spouts: [[8, 1, 240], [27, 2, 240]], rocks: [], filters: [[6, 20, 5, 4, 0], [25, 20, 5, 4, 0], [13, 32, 10, 5, 3]], jars: [[5, 50, 7, 10, 1, 90], [14, 50, 8, 10, 3, 220], [24, 50, 7, 10, 2, 90]], ink: 70, par: 54}
+  ]
+  let NAMES = [str.n1, str.n2, str.n3, str.n4, str.n5, str.n6, str.n7, str.n8, str.n9, str.n10, str.n11, str.n12, str.n13, str.n14, str.n15, str.n16, str.n17, str.n18, str.n19, str.n20]
+  let HINTS = [str.h1, str.h2, str.h3, str.h4, str.h5, str.h6, str.h7, str.h8, str.h9, str.h10, str.h11, str.h12, str.h13, str.h14, str.h15, str.h16, str.h17, str.h18, str.h19, str.h20]
+
+  // "title", "levels" or "play"
+  state mode = "title"
+  state lvl = 0
+  // the best stars per level, 0 for not yet solved (saved by 1.0 with 11 levels; STARS pads it)
+  state stars = [] persist
+  // set to a level's number to start it (again)
+  state want = -1
+  state G = []
+  state grains = []
+  state got = []
+  state ink = 0
+  state pouring = false
+  state tool = "draw"
+  // the cell the finger was over at the last touch, null while it's up
+  state lastC = null
+  state tick = 0
+  state won = false
+  state earned = 0
+  // the grains each spout has left, -1 for no end; lost once they're all out short of the goal
+  state left = []
+  state lost = false
+  // set by the store's screenshots (screens.txt): holds the board still while it's drawn
+  state still = false
+
+  let L = LEVELS[lvl]
+  let STARS = range(len(LEVELS)).map(i => i < len(stars) ? stars[i] : 0)
+  let EMPTY = range(GW).map(x => x == 0 || x == GW - 1 ? "k" : ".")
+  // what each row holds of the level's rocks and jars, as [from, to, 1 rock / 2 glass] spans
+  let SPANS = range(GH).map(y => L.rocks.filter(r => y >= r[1] && y < r[1] + r[3]).map(r => [r[0], r[0] + r[2], 1])
+    + flatten(L.jars.filter(j => y >= j[1] && y < j[1] + j[3]).map(j => y == j[1] + j[3] - 1 ? [[j[0], j[0] + j[2], 2]] : [[j[0], j[0] + 1, 2], [j[0] + j[2] - 1, j[0] + j[2], 2]])))
+  let BASE = range(GH).map(y => len(SPANS[y]) == 0 ? EMPTY : range(GW).map(x => x == 0 || x == GW - 1 ? "k"
+    : [SPANS[y].find(s => x >= s[0] && x < s[1])].map(s => s == null ? "." : s[2] == 2 ? "j" : hash(x, y) < 0.35 ? "K" : "k")[0]))
+  // per row: the jars whose inside it crosses, as [jar, index], and the tinted glasses
+  let JROW = range(GH).map(y => L.jars.map((j, i) => [j, i]).filter(e => y >= e[0][1] && y < e[0][1] + e[0][3] - 1))
+  let FROW = range(GH).map(y => L.filters.filter(f => y >= f[1] && y < f[1] + f[3]))
+  let ROWS = G.map(r => join(r, ""))
+  let done = len(got) > 0 && all(L.jars.map((j, i) => got[i] >= j[5]), v => v)
+  let unlocked = min(len(LEVELS) - 1, count(STARS, s => s > 0))
+
+  let W = screenWidth ?? 400
+  let H = screenHeight ?? 800
+  let TOP = max(screenTop ?? 0, 8)
+  let INSET = screenInset ?? 0
+  let C = floor(min((W - 12) / GW, (H - TOP - 66 - 96 - 12 - INSET) / GH) * 4) / 4
+  let BW = GW * C
+  let BH = GH * C
+  // ink in the foreground colour, never one of the sand's
+  let INK = mix(foreground, background, 0.12)
+  let PAL = {k: mix(muted, background, 0.35), K: mix(muted, background, 0.6), w: INK, j: alpha(foreground, 0.45),
+    a: yellow, b: red, c: blue, d: green,
+    A: mix(yellow, black, 0.22), B: mix(red, black, 0.22), C: mix(blue, black, 0.22), D: mix(green, black, 0.22)}
+
+  on want {
+    if want >= 0 {
+      lvl = want
+      G = BASE
+      grains = []
+      got = LEVELS[want].jars.map(j => 0)
+      ink = 0
+      pouring = false
+      tool = "draw"
+      lastC = null
+      won = false
+      lost = false
+      left = LEVELS[want].spouts.map(s => len(s) > 2 ? s[2] : -1)
+      earned = 0
+      mode = "play"
+      want = -1
+    }
+  }
+
+  every frame {
+    if mode == "play" && !still && len(G) == GH {
+      tick = tick + 1
+      // The spouts pour a grain a frame, wobbling a cell either way, while they hold any.
+      if pouring && !won && !lost && len(grains) < CAP {
+        let xs = L.spouts.map((s, i) => [s[0] + floor(tick / 2) % 3 - 1, s[1], i]).filter(s => G[0][s[0]] == "." && (left[s[2]] ?? -1) != 0)
+        if len(xs) > 0 {
+          G = set(G, 0, reduce(xs, (r, s) => set(r, s[0], (hash(tick, s[0]) < 0.5 ? UP : LET)[s[1]]), G[0]))
+          grains = grains + xs.map(s => {x: s[0], y: 0, s: 0})
+          left = left.map((n, i) => n > 0 && any(xs, s => s[2] == i) ? n - 1 : n)
+        }
+      }
+      if len(grains) > 0 {
+        // A = [grid, grains still moving, grains that fell into a jar as [jar, colour]].
+        // V = [this row, the row below (null at the bottom), which side to try first];
+        // N = the cell it goes to, or null; M = [grid with its cell emptied, its letter, the jar it's in].
+        let R = reduce(grains.sortBy(p => -p.y), (A, p) => [[A[0][p.y], p.y + 1 < GH ? A[0][p.y + 1] : null, hash(p.x, p.y, tick) < 0.5 ? -1 : 1]].map(V =>
+          [V[1] == null ? [p.x, GH]
+            : V[1][p.x] == "." ? [p.x, p.y + 1]
+            : V[1][p.x + V[2]] == "." && V[0][p.x + V[2]] == "." ? [p.x + V[2], p.y + 1]
+            : V[1][p.x - V[2]] == "." && V[0][p.x - V[2]] == "." ? [p.x - V[2], p.y + 1]
+            : null].map(N => N == null ? [A[0], A[1] + [{x: p.x, y: p.y, s: p.s + 1}], A[2]]
+            : [[set(A[0], p.y, set(V[0], p.x, ".")), V[0][p.x], N[1] < GH ? JROW[N[1]].find(e => N[0] > e[0][0] && N[0] < e[0][0] + e[0][2] - 1) : null]].map(M =>
+                N[1] >= GH ? [M[0], A[1], A[2]]
+                : M[2] != null ? [M[0], A[1], A[2] + [[M[2][1], indexOf(LET, lower(M[1]))]]]
+                : [FROW[N[1]].find(f => N[0] >= f[0] && N[0] < f[0] + f[2])].map(F =>
+                    [set(M[0], N[1], set(M[0][N[1]], N[0], F == null ? M[1] : (M[1] == upper(M[1]) ? UP : LET)[F[4]])), A[1] + [{x: N[0], y: N[1], s: 0}], A[2]])[0])[0])[0])[0],
+          [G, [], []])
+        G = R[0]
+        grains = R[1].filter(p => p.s < 40)
+        if len(R[2]) > 0 {
+          got = got.map((g, i) => clamp(g + count(R[2], h => h[0] == i && h[1] == L.jars[i][4]) - 2 * count(R[2], h => h[0] == i && h[1] != L.jars[i][4]), 0, L.jars[i][5]))
+        }
+      }
+      if !won && done {
+        won = true
+        pouring = false
+        earned = ink <= L.par ? 3 : ink <= L.par * 1.6 ? 2 : 1
+        stars = set(STARS, lvl, max(STARS[lvl], earned))
+        haptic("strong")
+      } else if !won && !lost && len(left) > 0 && all(left, n => n == 0) && len(grains) == 0 {
+        lost = true
+        pouring = false
+        haptic("medium")
+      }
+    }
+  }
+
+
+  // The game's buttons: a raised face with a gloss on a darker base, that sinks into it while pressed,
+  // the label outlined so it reads on any colour. `id` says what it does (see onTap).
+  state pressed = ""
+  let SLATE = mix(mix(background, foreground, 0.2), blue, 0.15)
+  component Btn(id, label = "", icon = "", c = accent, on = true, size = 17) {
+    Box {
+      fill: true
+      ripple: false
+      onPress: if on { pressed = id }
+      onRelease: pressed = ""
+      onTap: {
+        if on {
+          haptic("light")
+          if id == "play" || id == "levels" {
+            mode = "levels"
+          } else if id == "toTitle" {
+            mode = "title"
+          } else if id == "toLevels" {
+            pouring = false
+            mode = "levels"
+          } else if id == "draw" || id == "erase" {
+            tool = id
+          } else if id == "clear" {
+            G = G.map(r => r.map(c => c == "w" ? "." : c))
+            ink = 0
+            grains = take(flatten(G.map((r, y) => range(1, GW - 1).filter(x => contains("abcdABCD", r[x])).map(x => {x: x, y: y, s: 0}))), 900)
+          } else if id == "restart" || id == "again" {
+            want = lvl
+          } else if id == "next" {
+            want = lvl + 1
+          } else if id == "pour" {
+            pouring = !pouring
+          }
+        }
+      }
+      Canvas {
+        fill: true
+        let k = on ? c : mix(c, background, 0.6)
+        let D = height > 60 ? 7 : 5
+        let d = pressed == id ? D - 1 : 0
+        let fh = height - D
+        let R = min(14, fh / 3)
+        let rim = mix(k, black, 0.68)
+        // the drop shadow, the base it sits on, the face, its gloss and its rims
+        rect(2, D + 1, width - 4, fh + 1, radius: R, fill: alpha(black, 0.28))
+        rect(0, D, width, fh, radius: R, fill: mix(k, black, 0.45))
+        rect(0, d, width, fh, radius: R, fill: linear(0, d, 0, d + fh, [mix(k, white, 0.32), k, mix(k, black, 0.12)]))
+        rect(4, d + 3, width - 8, fh * 0.4, radius: max(2, R - 3), fill: alpha(white, 0.2))
+        rect(1.5, d + 1.5, width - 3, fh - 3, radius: R, stroke: alpha(white, 0.22), width: 1)
+        rect(0.75, d + 0.75, width - 1.5, fh - 1.5, radius: R, stroke: rim, width: 1.5)
+        let both = icon != "" && label != ""
+        let iy = both ? d + fh * 0.36 : d + fh / 2
+        let ly = both ? d + fh * 0.74 : d + fh / 2
+        let fg = on ? mix(white, k, 0.06) : mix(white, k, 0.4)
+        if icon != "" {
+          for o in [[-1.7, 0], [1.7, 0], [0, -1.7], [0, 1.7], [-1.2, 1.2], [1.2, 1.2], [0, 3]] {
+            text(icon, width / 2 + o[0], iy + o[1], size: both ? 21 : size + 6, bold: true, align: center, color: rim)
+          }
+          text(icon, width / 2, iy, size: both ? 21 : size + 6, bold: true, align: center, color: fg)
+        }
+        if label != "" {
+          for o in [[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1.4], [-1, 1], [1, 1], [0, 2.6]] {
+            text(upper(label), width / 2 + o[0], ly + o[1], size: both ? 11 : size, bold: true, letterSpacing: 1, align: center, color: rim)
+          }
+          text(upper(label), width / 2, ly, size: both ? 11 : size, bold: true, letterSpacing: 1, align: center, color: fg)
+        }
+      }
+    }
+  }
+
+  // A level's card: a bevelled tile with its number, name and stars, or a padlock.
+  component LevelCard(i) {
+    Box {
+      height: 112
+      ripple: false
+      onPress: if i <= unlocked { pressed = "L${i}" }
+      onRelease: pressed = ""
+      onTap: if i <= unlocked { haptic("light"); want = i }
+      Canvas {
+        fill: true
+        let open = i <= unlocked
+        let n = STARS[i]
+        let k = !open ? mix(SLATE, background, 0.55) : i == unlocked && n == 0 ? mix(SLATE, accent, 0.4) : SLATE
+        let D = 5
+        let d = pressed == "L${i}" ? 4 : 0
+        let fh = height - D
+        let rim = mix(k, black, 0.55)
+        rect(2, D + 1, width - 4, fh + 1, radius: 14, fill: alpha(black, 0.28))
+        rect(0, D, width, fh, radius: 14, fill: mix(k, black, 0.45))
+        rect(0, d, width, fh, radius: 14, fill: linear(0, d, 0, d + fh, [mix(k, white, 0.22), k, mix(k, black, 0.1)]))
+        rect(4, d + 3, width - 8, fh * 0.35, radius: 11, fill: alpha(white, open ? 0.12 : 0.05))
+        rect(0.75, d + 0.75, width - 1.5, fh - 1.5, radius: 14, stroke: n == 3 ? mix(yellow, black, 0.15) : rim, width: n == 3 ? 2.5 : 1.5)
+        let fg = open ? mix(white, k, 0.05) : mix(white, k, 0.55)
+        for o in [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5], [0, 2.8]] {
+          text("${i + 1}", width / 2 + o[0], d + 30 + o[1], size: 28, bold: true, align: center, color: rim)
+        }
+        text("${i + 1}", width / 2, d + 30, size: 28, bold: true, align: center, color: fg)
+        // outlined like the buttons' labels, so it reads on a light theme's pale cards too
+        if open {
+          for o in [[-1, 0], [1, 0], [0, -1], [0, 1], [0, 1.8]] {
+            text(NAMES[i], width / 2 + o[0], d + 58 + o[1], size: 11, bold: true, align: center, color: rim)
+          }
+        }
+        text(NAMES[i], width / 2, d + 58, size: 11, bold: true, align: center, color: open ? mix(white, k, 0.1) : alpha(white, 0.35))
+        if open {
+          for s in range(3) {
+            let cx = width / 2 + (s - 1) * 22
+            let cy = d + 82 - (s == 1 ? 3 : 0)
+            let r = s == 1 ? 10 : 8.5
+            let pts = range(10).map(m => [cx + (m % 2 == 0 ? r : r * 0.45) * sin(m * pi / 5), cy - (m % 2 == 0 ? r : r * 0.45) * cos(m * pi / 5)])
+            path(pts, closed: true, fill: s < n ? linear(cx, cy - r, cx, cy + r, [mix(yellow, white, 0.35), yellow, mix(yellow, black, 0.2)]) : alpha(black, 0.3), stroke: s < n ? mix(yellow, black, 0.5) : alpha(white, 0.15), width: 1.2)
+          }
+        } else {
+          // a padlock
+          rect(width / 2 - 6.5, d + 70, 13, 18, radius: 6.5, stroke: fg, width: 3)
+          rect(width / 2 - 10, d + 79, 20, 15, radius: 3, fill: fg)
+          circle(width / 2, d + 85, 2.2, fill: k)
+        }
+      }
+    }
+  }
+
+  // stars drawn as shapes, for the solved panel
+  component Stars(n) {
+    Canvas {
+      width: 200
+      height: 64
+      for s in range(3) {
+        let cx = 100 + (s - 1) * 62
+        let cy = s == 1 ? 30 : 36
+        let r = s == 1 ? 28 : 22
+        let pts = range(10).map(m => [cx + (m % 2 == 0 ? r : r * 0.46) * sin(m * pi / 5), cy - (m % 2 == 0 ? r : r * 0.46) * cos(m * pi / 5)])
+        path(pts.map(q => [q[0], q[1] + 3]), closed: true, fill: alpha(black, 0.3))
+        path(pts, closed: true, fill: s < n ? linear(cx, cy - r, cx, cy + r, [mix(yellow, white, 0.45), yellow, mix(yellow, red, 0.25)]) : alpha(black, 0.35), stroke: s < n ? mix(yellow, black, 0.55) : alpha(white, 0.18), width: 2)
+        if s < n {
+          path(pts.map(q => [cx + (q[0] - cx) * 0.55, cy - r * 0.18 + (q[1] - cy) * 0.5]), closed: true, fill: alpha(white, 0.28))
+        }
+      }
+    }
+  }
+
+  // big lettering with an outline and a drop shadow, for titles
+  component Title(t, size = 24, c = yellow, w = 300) {
+    Canvas {
+      width: w
+      height: size * 1.5
+      let y = size * 0.7
+      let rim = mix(c, black, 0.65)
+      text(t, w / 2, y + size * 0.12, size: size, bold: true, letterSpacing: 2, align: center, color: alpha(black, 0.4))
+      for o in [[-2, 0], [2, 0], [0, -2], [0, 2], [-1.4, -1.4], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4]] {
+        text(t, w / 2 + o[0], y + o[1], size: size, bold: true, letterSpacing: 2, align: center, color: rim)
+      }
+      text(t, w / 2, y, size: size, bold: true, letterSpacing: 2, align: center, color: c)
+      clip(0, 0, w, y - size * 0.05) {
+        text(t, w / 2, y, size: size, bold: true, letterSpacing: 2, align: center, color: mix(c, white, 0.45))
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    background: radial(0.5, 0.3, 1, [mix(background, foreground, 0.07), background])
+
+    if mode == "title" {
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 12
+        padding: [24, TOP, 24, INSET]
+        Canvas {
+          width: 200
+          height: 220
+          // an hourglass: sand in the top, a stream, and a pile of coloured layers below
+          let p = 7
+          let flow = floor(time * 10)
+          for y in range(26) {
+            let half = y < 12 ? 12 - y : y < 14 ? 1 : y - 12
+            rect(100 - (half + 1) * p, 6 + y * p, p, p, fill: alpha(foreground, 0.35))
+            rect(100 + half * p, 6 + y * p, p, p, fill: alpha(foreground, 0.35))
+            for x in range(-half, half) {
+              if y < 12 && y >= 5 {
+                rect(100 + x * p, 6 + y * p, p, p, fill: hash(x, y) < 0.3 ? mix(yellow, black, 0.2) : yellow)
+              } else if y >= 12 && y < 19 && x == 0 && (y + flow) % 3 != 0 {
+                rect(100 + x * p, 6 + y * p, p, p, fill: yellow)
+              } else if y >= 19 {
+                let band = [yellow, green, blue, red, yellow, red, blue][y - 19]
+                rect(100 + x * p, 6 + y * p, p, p, fill: hash(x, y) < 0.3 ? mix(band, black, 0.2) : band)
+              }
+            }
+          }
+          rect(0, 0, 200, 8, fill: muted, radius: 3)
+          rect(0, 214, 200, 8, fill: muted, radius: 3)
+        }
+        Title { t: "SANDFALL"; size: 46; w: 340 }
+        Text { text: str.tagline; color: muted; align: center; letterSpacing: 1 }
+        Spacer { height: 14 }
+        Box { width: 230; height: 68; scale: 1 + 0.025 * sin(time * 4); Btn { id: "play"; label: "▶ ${str.play}"; c: green; size: 26 } }
+        Spacer { height: 8 }
+        Text { text: str.howTo; color: muted; align: center; style: small }
+      }
+    }
+
+    if mode == "levels" {
+      Column {
+        fill: true
+        scroll: true
+        gap: 14
+        padding: [16, TOP + 8, 16, INSET + 12]
+        Row {
+          align: center
+          gap: 10
+          Box { width: 48; height: 50; Btn { id: "toTitle"; icon: "‹"; c: SLATE; size: 20 } }
+          Box { weight: 1; height: 40; Title { t: upper(str.levels); size: 24; c: foreground; w: 170 } }
+          Box {
+            width: 112
+            height: 36
+            padding: [12, 0]
+            radius: 18
+            border: 2
+            borderColor: mix(yellow, black, 0.5)
+            background: linear(0, 0, 0, 1, [mix(background, yellow, 0.25), mix(background, yellow, 0.1)])
+            align: center
+            Text { text: "★ ${sum(STARS)}/${len(LEVELS) * 3}"; color: yellow; bold: true; align: center }
+          }
+        }
+        Grid {
+          columns: 3
+          gap: 10
+          for i in range(len(LEVELS)) {
+            LevelCard { i: i }
+          }
+        }
+        if unlocked == len(LEVELS) - 1 && STARS[len(LEVELS) - 1] > 0 {
+          Text { text: str.allDone; color: green; bold: true; align: center; fill: width }
+        }
+      }
+    }
+
+    if mode == "play" {
+      Column {
+        fill: true
+        gap: 0
+        padding: [0, TOP, 0, INSET]
+        // the level's name, its hint, and the ink left
+        Row {
+          height: 66
+          padding: [8, 6, 14, 4]
+          align: center
+          gap: 8
+          Box { width: 48; height: 50; Btn { id: "toLevels"; icon: "‹"; c: SLATE; size: 20 } }
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: "${lvl + 1} · ${upper(NAMES[lvl])}"; bold: true; letterSpacing: 1; maxLines: 1 }
+            Text { text: won ? str.inkUsed(ink, L.par) : HINTS[lvl]; style: small; color: muted; maxLines: 2 }
+          }
+          // the ink meter: a bevelled tube that empties as you draw
+          Canvas {
+            width: 92
+            height: 40
+            let f = (L.ink - ink) / L.ink
+            let c = L.ink - ink < 10 ? red : accent
+            text("${upper(str.ink)} ${L.ink - ink}", 92, 9, size: 11, bold: true, letterSpacing: 1, align: end, color: L.ink - ink < 10 ? red : muted)
+            rect(0, 20, 92, 16, radius: 8, fill: alpha(black, 0.35))
+            rect(0, 20, 92, 16, radius: 8, stroke: mix(SLATE, black, 0.3), width: 2)
+            if f > 0 {
+              rect(2, 22, max(12, 88 * f), 12, radius: 6, fill: linear(0, 22, 0, 34, [mix(c, white, 0.35), c, mix(c, black, 0.25)]))
+              rect(5, 23.5, max(6, 88 * f - 6), 3.5, radius: 2, fill: alpha(white, 0.3))
+            }
+            for t in range(1, 4) {
+              line(92 * t / 4, 23, 92 * t / 4, 33, stroke: alpha(black, 0.25), width: 1)
+            }
+          }
+        }
+        Box {
+          weight: 1
+          fill: width
+          align: center
+          Box {
+            width: BW + 8
+            height: BH + 8
+            radius: 10
+            border: 2
+            borderColor: mix(SLATE, black, 0.35)
+            background: mix(SLATE, black, 0.3)
+            align: center
+            Box {
+              width: BW
+              height: BH
+              clip: true
+              radius: 6
+              align: center
+              onTouch: {
+                let t = first(touches)
+                if t == null {
+                  if lastC != null && tool == "erase" {
+                    grains = take(flatten(G.map((r, y) => range(1, GW - 1).filter(x => contains("abcdABCD", r[x])).map(x => {x: x, y: y, s: 0}))), 900)
+                  }
+                  lastC = null
+                } else if !won && !lost && len(G) == GH {
+                  let cx = clamp(floor(t.x / C), 0, GW - 1)
+                  let cy = clamp(floor(t.y / C), 0, GH - 1)
+                  let from = lastC ?? [cx, cy]
+                  let n = max(abs(cx - from[0]), abs(cy - from[1]))
+                  let pts = range(n + 1).map(i => [round(lerp(from[0], cx, n == 0 ? 0 : i / n)), round(lerp(from[1], cy, n == 0 ? 0 : i / n))])
+                  if tool == "draw" {
+                    let R = reduce(pts, (A, q) => A[1] < L.ink && q[0] >= 1 && q[0] <= GW - 2 && q[1] >= 3 && A[0][q[1]][q[0]] == "."
+                      && !any(L.jars, j => q[0] > j[0] && q[0] < j[0] + j[2] - 1 && q[1] >= j[1] - 1 && q[1] < j[1] + j[3])
+                      ? [set(A[0], q[1], set(A[0][q[1]], q[0], "w")), A[1] + 1] : A, [G, ink])
+                    G = R[0]
+                    ink = R[1]
+                  } else {
+                    let near = flatten(pts.map(q => [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(d => [q[0] + d[0], q[1] + d[1]])))
+                    let R = reduce(near, (A, q) => q[0] >= 1 && q[0] <= GW - 2 && q[1] >= 0 && q[1] < GH && A[0][q[1]][q[0]] == "w"
+                      ? [set(A[0], q[1], set(A[0][q[1]], q[0], ".")), A[1] - 1] : A, [G, ink])
+                    G = R[0]
+                    ink = R[1]
+                  }
+                  lastC = [cx, cy]
+                }
+              }
+              Canvas {
+                fill: true
+                rect(0, 0, width, height, fill: mix(background, foreground, 0.05))
+                // tinted glass, behind the sand
+                for f in L.filters {
+                  rect(f[0] * C, f[1] * C, f[2] * C, f[3] * C, fill: alpha(COL[f[4]], 0.22))
+                  for k in range(floor((f[2] + f[3]) / 2)) {
+                    let a = k * 2
+                    clip(f[0] * C, f[1] * C, f[2] * C, f[3] * C) {
+                      line(f[0] * C + a * C, f[1] * C, f[0] * C + (a - f[3]) * C, (f[1] + f[3]) * C, stroke: alpha(COL[f[4]], 0.25), width: 1.5)
+                    }
+                  }
+                  rect(f[0] * C, f[1] * C, f[2] * C, f[3] * C, stroke: alpha(COL[f[4]], 0.8), width: 1.5)
+                }
+                // what each jar holds, from the bottom up
+                for i in range(len(L.jars)) {
+                  let j = L.jars[i]
+                  let inner = (j[3] - 1) * C
+                  let full = len(got) > i ? got[i] / j[5] : 0
+                  rect((j[0] + 1) * C, j[1] * C, (j[2] - 2) * C, inner, fill: alpha(COL[j[4]], 0.1))
+                  // the sand in it, in rows a grain high, some a shade darker
+                  for r in range(ceil(full * (j[3] - 1))) {
+                    let top = max(j[1] * C + inner * (1 - full), (j[1] + j[3] - 2 - r) * C)
+                    rect((j[0] + 1) * C, top, (j[2] - 2) * C, (j[1] + j[3] - 1 - r) * C - top, fill: hash(i, r) < 0.4 ? mix(COL[j[4]], black, 0.18) : COL[j[4]])
+                  }
+                }
+                sprite(ROWS, 0, 0, C, palette: PAL)
+                for i in range(len(L.jars)) {
+                  let j = L.jars[i]
+                  let left = len(got) > i ? j[5] - got[i] : j[5]
+                  rect(j[0] * C, (j[1] - 0.5) * C, j[2] * C, 0.5 * C, fill: COL[j[4]], radius: 1)
+                  rect((j[0] + j[2] / 2) * C - 19, (j[1] - 2.2) * C - 10, 38, 20, radius: 10, fill: mix(mix(background, black, 0.8), COL[j[4]], 0.15), stroke: COL[j[4]], width: 2)
+                  text(left > 0 ? "${left}" : "✓", (j[0] + j[2] / 2) * C, (j[1] - 2.2) * C, size: 12, bold: true, align: center, color: mix(COL[j[4]], white, 0.55))
+                }
+                // the spouts
+                for i in range(len(L.spouts)) {
+                  let s = L.spouts[i]
+                  path([[(s[0] - 1.5) * C, 0], [(s[0] + 2.5) * C, 0], [(s[0] + 1.5) * C, 1.2 * C], [(s[0] - 0.5) * C, 1.2 * C]], closed: true, fill: COL[s[1]])
+                  // what a spout has left, beside it and on the side away from the nearer wall
+                  if len(s) > 2 {
+                    let n = len(left) > i ? left[i] : s[2]
+                    let lx = (s[0] < GW / 2 ? s[0] + 5.5 : s[0] - 4.5) * C
+                    rect(lx - 19, 1.6 * C - 10, 38, 20, radius: 10, fill: mix(mix(background, black, 0.8), COL[s[1]], 0.15), stroke: n == 0 ? muted : COL[s[1]], width: 2)
+                    text("${n}", lx, 1.6 * C, size: 12, bold: true, align: center, color: n == 0 ? muted : mix(COL[s[1]], white, 0.55))
+                  }
+                }
+                if won || lost {
+                  rect(0, 0, width, height, fill: alpha(background, 0.55))
+                }
+              }
+              if lost {
+                Column {
+                  width: 280
+                  align: center
+                  gap: 12
+                  padding: [20, 18, 20, 20]
+                  radius: 20
+                  border: 3
+                  borderColor: mix(mix(SLATE, red, 0.25), black, 0.5)
+                  background: linear(0, 0, 0, 1, [mix(mix(SLATE, red, 0.25), white, 0.12), mix(SLATE, red, 0.25), mix(mix(SLATE, red, 0.25), black, 0.25)])
+                  Title { t: upper(str.outOfSand); size: 24; c: red; w: 250 }
+                  Text { text: str.outHint; color: alpha(white, 0.75); align: center }
+                  Box { width: 170; height: 54; Btn { id: "again"; label: "↺ ${str.again}"; c: accent } }
+                }
+              }
+              if won {
+                Column {
+                  width: 290
+                  align: center
+                  gap: 10
+                  padding: [18, 16, 18, 20]
+                  radius: 20
+                  border: 3
+                  borderColor: mix(mix(SLATE, yellow, 0.18), black, 0.5)
+                  background: linear(0, 0, 0, 1, [mix(mix(SLATE, yellow, 0.18), white, 0.12), mix(SLATE, yellow, 0.18), mix(mix(SLATE, yellow, 0.18), black, 0.25)])
+                  Title { t: upper(str.solved); size: 28; c: yellow; w: 260 }
+                  Stars { n: earned }
+                  Text { text: str.inkUsed(ink, L.par); color: alpha(white, 0.75); align: center }
+                  Row {
+                    gap: 10
+                    Box { width: 116; height: 54; Btn { id: "again"; label: "↺ ${str.again}"; c: SLATE; size: 15 } }
+                    if lvl < len(LEVELS) - 1 {
+                      Box { width: 116; height: 54; Btn { id: "next"; label: "${str.next} ▶"; c: green; size: 15 } }
+                    } else {
+                      Box { width: 116; height: 54; Btn { id: "levels"; label: "★ ${str.levels}"; c: accent; size: 15 } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        // the tools
+        Row {
+          height: 96
+          padding: [10, 12, 10, 12]
+          gap: 7
+          Box { weight: 1; fill: height; Btn { id: "draw"; label: str.draw; icon: "✎"; c: tool == "draw" ? accent : SLATE } }
+          Box { weight: 1; fill: height; Btn { id: "erase"; label: str.erase; icon: "⌫"; c: tool == "erase" ? accent : SLATE } }
+          Box { weight: 1; fill: height; Btn { id: "clear"; label: str.clear; icon: "✕"; c: mix(SLATE, red, 0.35) } }
+          Box { weight: 1; fill: height; Btn { id: "restart"; label: str.restart; icon: "↺"; c: SLATE } }
+          Box { weight: 1.4; fill: height; Btn { id: "pour"; label: pouring ? str.pouring : str.pour; icon: pouring ? "⏸" : "▶"; c: pouring ? mix(yellow, red, 0.3) : green; on: !won && !lost } }
+        }
+      }
+    }
+  }
+}

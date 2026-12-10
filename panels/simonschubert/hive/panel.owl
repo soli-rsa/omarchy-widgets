@@ -1,0 +1,346 @@
+panel "hive" {
+  // An app drawer of icons on a honeycomb seen through a lens: big in the middle, smaller toward the edges, the most
+  // used apps in the center and the rest spiralling out. Drag to roam it, pinch to see the whole hive at once.
+  // The idea is the Apple Watch's app grid; see README.md.
+  meta { description: "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
+  asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  strings {
+    en { settings: "settings"; pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"; open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one" }
+    de { settings: "einstellungen"; pin: "zum startbildschirm hinzufügen"; info: "app-info"; uninstall: "deinstallieren"; remove: "entfernen"; edit: "bearbeiten"; voice: "per sprache bearbeiten"; share: "teilen"; open: "öffnen"; ask: "fragen"; askAgent: (bin, text) => "${bin} fragen: ${text}"; noAgent: "einen agenten fragen · einen installieren" }
+    es { settings: "configuración"; pin: "agregar a inicio"; info: "info de la app"; uninstall: "desinstalar"; remove: "quitar"; edit: "editar"; voice: "editar por voz"; share: "compartir"; open: "abrir"; ask: "preguntar"; askAgent: (bin, text) => "preguntar a ${bin}: ${text}"; noAgent: "preguntar a un agente · instalar uno" }
+    fr { settings: "paramètres"; pin: "ajouter à l'accueil"; info: "infos de l'appli"; uninstall: "désinstaller"; remove: "retirer"; edit: "modifier"; voice: "modifier à la voix"; share: "partager"; open: "ouvrir"; ask: "demander"; askAgent: (bin, text) => "demander à ${bin} : ${text}"; noAgent: "demander à un agent · en installer un" }
+    it { settings: "impostazioni"; pin: "aggiungi alla home"; info: "info app"; uninstall: "disinstalla"; remove: "rimuovi"; edit: "modifica"; voice: "modifica a voce"; share: "condividi"; open: "apri"; ask: "chiedi"; askAgent: (bin, text) => "chiedi a ${bin}: ${text}"; noAgent: "chiedi a un agente · installane uno" }
+    pt { settings: "configurações"; pin: "adicionar à tela inicial"; info: "informações do app"; uninstall: "desinstalar"; remove: "remover"; edit: "editar"; voice: "editar por voz"; share: "compartilhar"; open: "abrir"; ask: "perguntar"; askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"; noAgent: "perguntar a um agente · instalar um" }
+    ru { settings: "настройки"; pin: "добавить на главный экран"; info: "о приложении"; uninstall: "удалить"; remove: "убрать"; edit: "изменить"; voice: "изменить голосом"; share: "поделиться"; open: "открыть"; ask: "спросить"; askAgent: (bin, text) => "спросить ${bin}: ${text}"; noAgent: "спросить агента · установить агента" }
+    tr { settings: "ayarlar"; pin: "ana ekrana ekle"; info: "uygulama bilgisi"; uninstall: "kaldır"; remove: "çıkar"; edit: "düzenle"; voice: "sesle düzenle"; share: "paylaş"; open: "aç"; ask: "sor"; askAgent: (bin, text) => "${bin} ile sor: ${text}"; noAgent: "bir ajana sor · önce ajan yükle" }
+    id { settings: "setelan"; pin: "tambah ke layar utama"; info: "info aplikasi"; uninstall: "uninstal"; remove: "hapus"; edit: "edit"; voice: "edit dengan suara"; share: "bagikan"; open: "buka"; ask: "tanya"; askAgent: (bin, text) => "tanya ${bin}: ${text}"; noAgent: "tanya agen · instal satu" }
+    zh { settings: "设置"; pin: "添加到主屏幕"; info: "应用信息"; uninstall: "卸载"; remove: "移除"; edit: "编辑"; voice: "语音编辑"; share: "分享"; open: "打开"; ask: "提问"; askAgent: (bin, text) => "问 ${bin}：${text}"; noAgent: "问智能体 · 先装一个" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  source tick = clock every 1s
+
+  // Where the lens looks, in hive dp (zoom 1), and how fast it's drifting after a fling, in hive dp a second.
+  state cx = 0
+  state cy = 0
+  state vx = 0
+  state vy = 0
+  // 1 is close up; down to `far`, the whole hive.
+  state zoom = 1
+  // The fingers, as onTouch last gave them, and what the gesture has done so far.
+  state fingers = []
+  state moved = false
+  state held = 0
+  state pinchD = 0
+  state pinchZ = 1
+  // Where the lens was a frame ago, for the speed a fling leaves with.
+  state lastX = 0
+  state lastY = 0
+  state menu = ""
+  state pick = null
+  // The tick of the last frame drawn: a gap means the drawer was shut in between.
+  state drawn = 0
+
+  let typed = trim(query)
+  let searching = typed != ""
+  let W = screenWidth ?? 400
+  let H = max(300, screenHeight ?? 800)
+  // The lens's middle, a little above the panel's: the thumb comes from below.
+  let ox = W / 2
+  let oy = H * 0.46
+  let icon = 64
+  // The hex's size: neighbours sit sp × √3 apart, a few dp more than an icon.
+  let sp = 41
+  let s3 = sqrt(3)
+
+  // The most used first, then by name: they fill the hive from the middle out.
+  let apps = d.apps.sortBy(a => lower(a.name)).sortBy(a => (a.dot ? -0.5 : 0) - (a.score ?? 0)).take(600)
+  let n = len(apps)
+  let rings = n <= 1 ? 0 : ceil((sqrt(12 * n - 3) - 3) / 6)
+  // The cells in a spiral: the middle, then ring after ring, each walked round its six sides.
+  let dirs = [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]]
+  let cells = [[0, 0]] + flatten(range(1, rings + 1).map(k => flatten(range(6).map(s => range(k).map(j =>
+    [-k * dirs[(s + 4) % 6][0] + j * dirs[s][0], -k * dirs[(s + 4) % 6][1] + j * dirs[s][1]])))))
+  let spots = range(n).map(i => {x: sp * s3 * (cells[i][0] + cells[i][1] / 2), y: sp * 1.5 * cells[i][1]})
+  let reach = sp * s3 * max(1, rings)
+  // Zoomed out, the whole hive fits across.
+  let far = min(1, (W / 2 - 20) / (reach + sp * 0.6))
+  // How strong the lens is: full close up, none at all from far.
+  let lens = clamp((zoom - far) / max(0.01, 1 - far), 0, 1)
+  // The lens: the edges pile up at `edge` times these, so it reaches a little past the sides, as a watch's
+  // does, and up and down stays clear of the name under it.
+  let edge = 1.44
+  let rx = W * 0.6 / edge
+  let ry = min(H * 0.4, W * 0.85) / edge
+
+  // Each app where the lens puts it. The middle is flat, every icon full size; past it they shrink by
+  // 1 / (1 + k e²), e how far past, and are pulled in by just as much (its integral, an arctangent), so neighbours
+  // keep touching and the edges pile up.
+  let kk = 2.2 * lens
+  let flat = 0.38
+  let shown = range(n).map(i => [[(spots[i].x - cx) * zoom, (spots[i].y - cy) * zoom]].map(P =>
+    [sqrt(pow(P[0] / rx, 2) + pow(P[1] / ry, 2))].map(u => [max(0, u - flat)].map(e =>
+      [e > 0.001 && kk > 0.001 ? (flat + atan2(sqrt(kk) * e, 1) / sqrt(kk)) / u : 1].map(g =>
+        {i: i, x: P[0] * g, y: P[1] * g, k: zoom / (1 + kk * e * e), u: u})[0])[0])[0])[0])
+    .filter(p => p.k * icon >= 10 && abs(p.x) < W / 2 + 20 && abs(p.y) < H / 2 + 40)
+  // The app nearest the middle: named under the hive.
+  let middle = len(shown) > 0 ? shown.sortBy(p => p.u)[0] : null
+  // The app under a finger held still: the one whose drawn icon it's on.
+  // The settings button, top end as in the stock drawer, over the hive: a tap there isn't one on the apps under it.
+  let gearX = W - 56
+  let pressed = len(fingers) == 1 && !moved && !(fingers[0].x >= gearX - 4 && fingers[0].x <= gearX + 48 && fingers[0].y <= 60) ? fingers[0] : null
+  let under = pressed != null ? [shown.filter(p => pow(pressed.x - ox - p.x, 2) + pow(pressed.y - oy - p.y, 2) <= pow(p.k * icon / 2 + 4, 2))].map(h => len(h) > 0 ? h.sortBy(p => -p.k)[0].i : -1)[0] : -1
+  let menuAt = menu == "" ? null : find(shown, p => apps[p.i].key == menu)
+
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+  let busy = len(fingers) > 0 || abs(vx) + abs(vy) > 1
+
+  on typed { pick = null }
+  on n first { zoom = 1; cx = 0; cy = 0 }
+  every frame {
+    // Opened again after a while: back to the middle, close up.
+    if tick != null {
+      if drawn > 0 && tick - drawn >= 2 {
+        cx = 0
+        cy = 0
+        vx = 0
+        vy = 0
+        zoom = 1
+        menu = ""
+      }
+      drawn = tick
+    }
+    if len(fingers) > 0 {
+      // The speed the lens moves at, smoothed, for the fling it leaves with.
+      vx = lerp(vx, (cx - lastX) / max(dt, 0.001), 0.4)
+      vy = lerp(vy, (cy - lastY) / max(dt, 0.001), 0.4)
+      if len(fingers) == 1 && !moved && menu == "" {
+        held = held + dt
+        if held > 0.45 && under >= 0 {
+          haptic()
+          menu = apps[under].key
+          moved = true
+        }
+      }
+    } else if abs(vx) + abs(vy) > 1 {
+      cx = clamp(cx + vx * dt, -reach, reach)
+      cy = clamp(cy + vy * dt, -reach, reach)
+      vx = abs(vx) < 20 ? 0 : vx * pow(0.04, dt)
+      vy = abs(vy) < 20 ? 0 : vy * pow(0.04, dt)
+    }
+    lastX = cx
+    lastY = cy
+  }
+  // Kept up while the drawer is open: a rate raised only once a finger is down comes a frame too late for a long press.
+  fps: busy ? 60 : 20
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  opacity: 0.97
+  // Roamed more than searched: the keyboard comes up once the bar is tapped.
+  keyboard: false
+  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The launcher's settings, as the stock drawer's button has them; the dot says system updates are waiting.
+  component SettingsButton() {
+    Box {
+      size: 44
+      radius: 22 * corners
+      background: surface
+      align: center
+      onTap: launcher("settings")
+      Image { src: gear; size: 22; tint: accent; label: str.settings }
+      Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
+    }
+  }
+
+  component Face(a, s) {
+    Box {
+      size: s
+      align: center
+      radius: s / 2
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.62 : s; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s / 3; color: accent }
+      }
+    }
+  }
+
+  component Menu(a) {
+    Popup {
+      visible: menu == a.key
+      position: below
+      onDismiss: menu = ""
+      width: 220
+      gap: 0
+      Text { text: a.name; style: label; padding: [14, 10]; fill: width; maxLines: 1 }
+      for w in a.actions {
+        Text { text: get(str, w, w); fontSize: 15; fill: width; padding: [14, 12]; onTap: { menu = ""; appAction(w, a.key) } }
+      }
+    }
+  }
+
+  if searching {
+    Column {
+      gap: 0
+      padding: [8, 0, 8, 0]
+      Row { fill: width; gap: 0; padding: [0, 12, 4, 0]; Spacer { weight: 1 }; SettingsButton { } }
+      Column {
+        lazy: true
+        reverse: true
+        weight: 1
+        fill: width
+        gap: 0
+        for a, i in hits key a.key {
+          Row {
+            fill: width
+            gap: 14
+            padding: [10, 8]
+            align: center
+            radius: 12 * corners
+            border: i == chosen ? 2 : 0
+            borderColor: accent
+            opacity: a.paused ? 0.4 : 1
+            onTap: open(a.key)
+            Face { a: a; s: 44 }
+            Text { text: a.name; style: body; maxLines: 1; weight: 1 }
+          }
+        }
+      }
+      Row {
+        fill: width
+        gap: 10
+        padding: [14, 12]
+        border: chosen == -1 ? 2 : 0
+        borderColor: accent
+        radius: 12 * corners
+        onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+        Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+        Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+      }
+    }
+  } else {
+    Box {
+      fill: true
+      clip: true
+      align: topStart
+      onTouch: {
+        let before = fingers
+        fingers = touches
+        if len(touches) >= 2 {
+          let a = touches[0]
+          let b = touches[1]
+          let gap = max(20, sqrt(pow(a.x - b.x, 2) + pow(a.y - b.y, 2)))
+          if len(before) < 2 {
+            pinchD = gap
+            pinchZ = zoom
+          } else {
+            zoom = clamp(pinchZ * gap / pinchD, far, 1.25)
+          }
+          moved = true
+          vx = 0
+          vy = 0
+        } else if len(touches) == 1 {
+          let t = touches[0]
+          if len(before) == 0 {
+            moved = false
+            held = 0
+            vx = 0
+            vy = 0
+            lastX = cx
+            lastY = cy
+          } else if len(before) == 1 && before[0].id == t.id {
+            cx = clamp(cx - (t.x - before[0].x) / zoom, -reach, reach)
+            cy = clamp(cy - (t.y - before[0].y) / zoom, -reach, reach)
+          }
+          if abs(t.x - t.startX) + abs(t.y - t.startY) > 14 {
+            moved = true
+          }
+        } else {
+          // Let go: a tap opens what it's on, or closes the drawer on the space between.
+          if len(before) == 1 && !moved && menu == "" && !(before[0].x >= gearX - 4 && before[0].x <= gearX + 48 && before[0].y <= 60) {
+            let p = before[0]
+            let on = [shown.filter(q => pow(p.x - ox - q.x, 2) + pow(p.y - oy - q.y, 2) <= pow(q.k * icon / 2 + 4, 2))].map(h => len(h) > 0 ? h.sortBy(q => -q.k)[0].i : -1)[0]
+            if on >= 0 {
+              open(apps[on].key)
+            } else {
+              close()
+            }
+          }
+          // Let go a little past the edge of the hive's close-up, and it settles back to it.
+          if zoom > 1 {
+            zoom = 1
+          }
+          if len(before) >= 2 && zoom < far + (1 - far) * 0.35 {
+            zoom = far
+            cx = 0
+            cy = 0
+          } else if len(before) >= 2 && zoom < 0.75 {
+            zoom = 1
+          }
+        }
+      }
+      // A tap on the hive is its own: this keeps the launcher from also closing the drawer under it.
+      Box { fill: true; ripple: false; onTap: {} }
+      for p in shown key apps[p.i].key {
+        Box {
+          size: icon
+          offset: [ox + p.x - icon / 2, oy + p.y - icon / 2]
+          // The size follows the lens at once, like the position; only the dip under a pressing finger is eased.
+          scale: p.k
+          opacity: apps[p.i].paused ? 0.4 : 1
+          Box {
+            size: icon
+            scale: p.i == under ? 0.9 : 1
+            animate scale: spring(0.8, 900)
+            Face { a: apps[p.i]; s: icon }
+            if apps[p.i].dot {
+              Box { align: topEnd; size: icon; Box { size: 14; radius: 7; background: accent; border: 2.5; borderColor: background } }
+            }
+          }
+        }
+      }
+      if menuAt != null {
+        Box {
+          size: icon
+          offset: [ox + menuAt.x - icon / 2, oy + menuAt.y + menuAt.k * icon / 2 - icon / 2]
+          Menu { a: apps[menuAt.i] }
+        }
+      }
+      // The middle app's name, under the hive.
+      Column {
+        fill: width
+        offset: [0, oy + ry * edge + 10]
+        align: center
+        Text {
+          text: lens > 0.5 ? (middle != null ? apps[middle.i].name : "") : ""
+          style: body
+          align: center
+          maxLines: 1
+          opacity: busy ? 0.4 : 1
+          animate opacity: tween(160ms, "out")
+        }
+      }
+      Box { offset: [gearX, 12]; SettingsButton { } }
+    }
+  }
+}

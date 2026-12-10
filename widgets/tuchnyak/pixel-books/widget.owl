@@ -1,0 +1,141 @@
+// pixel books: an 8-bit launcher button for Yandex Books.
+// 1×1 — an open book on a yellow cover, with a red ribbon bookmark;
+// bigger — muted bookshelves with one yellow book carrying a red band and ribbon,
+// and where there's room a «BOOKS» plate.
+// Tap opens the app (or its Play page when it isn't installed).
+widget "pixel books" {
+  size: 1x1
+  minSize: 1x1
+  padding: 0
+  background: transparent
+  meta { owl: 11; description: "An 8-bit bookshelf that opens Yandex Books: an open book at 1x1, bookshelves with one yellow book when bigger"; version: "1.0.1"; license: "MIT"; category: "media" }
+
+  source apps = android.apps
+  let pkg = "ru.plus.bookmate"
+  let app = apps.find(a => a.package == pkg)
+    ?? apps.find(a => lower(a.name) == "яндекс книги" || lower(a.name) == "yandex books")
+
+  onTap: if app != null { open(app.key) } else { url("https://play.google.com/store/apps/details?id=${pkg}") }
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  let YEL = #ffcc00
+  let RED = #fc3f1d
+  let INK = #1a1c2c
+
+  // open book, 22×14: p page, l text line, g gutter, e page edges, y cover, s cover shade, r ribbon
+  let BOOK = [
+    "...pppppp....pprppp...",
+    "..pppppppp..ppprpppp..",
+    ".pppppppppggppprppppp.",
+    ".ppllllllpggpllrlllpp.",
+    ".pppppppppggppprppppp.",
+    ".pplllllppggpllrlllpp.",
+    ".pppppppppggppprppppp.",
+    ".ppllllllpggpllrllppp.",
+    ".pppppppppggppprppppp.",
+    ".pppppppppggppprppppp.",
+    ".eeeeeeeeeggeeereeeee.",
+    "yyyyyyyyyyssyyyryyyyyy",
+    ".ssssssssssssssrsssss.",
+    "..............r.r....."
+  ]
+  let BOOKPAL = {p: #efe2c4, l: #9a8c78, g: #c9b993, e: #d6c6a2, y: YEL, s: mix(YEL, #000000, 0.35), r: RED}
+
+  // spines on the shelves, muted towards the theme
+  let SPINES = [#b07a72, #6f93ad, #84a878, #b39a72, #8f7fb3, #6fa89c, #bf8a66, #a3a3ad]
+
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+    Canvas {
+      fill: true
+      let s = min(width, height)
+      let icon = s < 90 && max(width, height) < s * 1.5
+
+      if icon {
+        // ── 1×1: the open book ──
+        let p = s * 0.88 / 22
+        let x0 = round((width - 22 * p) / 2)
+        let y0 = round((height - 15 * p) / 2)
+        rect(x0 + 2 * p, y0 + 13 * p, 18 * p, p, color: alpha(#000000, 0.4))
+        sprite(BOOK, x0, y0, p, palette: BOOKPAL)
+      } else {
+        // ── the bookshelves ──
+        let p = max(2, floor(s / 30))
+        let wide = width > height * 1.8
+        let big = !wide && s >= 150
+        let unitH = 13 * p
+        // a big tile keeps the bottom for the plate
+        let bfs = max(6, floor(min(p * 2.2, (width - 6 * p) / 7)))
+        let blh = bfs + 3 * p
+        let shelfH = big ? height - blh - 3 * p : height
+        // as many shelves as fit best, the books scaled so they fill the height
+        let nShelves = max(1, round(shelfH / unitH))
+        let q = max(2, floor(shelfH / (nShelves * 13)))
+        let oy = round((shelfH - nShelves * 13 * q) / 2)
+        let nSlots = ceil(width / (3 * q)) + 1
+        let heroShelf = big ? max(0, floor((nShelves - 2) / 2)) : floor((nShelves - 1) / 2)
+        let heroSlot = wide ? floor(nSlots * 0.22) : floor(nSlots / 2)
+        let WALL = mix(#3a2a1e, background, 0.78)
+        let WOOD = mix(#7a5536, background, 0.45)
+        let WOODD = mix(#4a3220, background, 0.45)
+
+        clip(0, 0, width, height) {
+          rect(0, 0, width, height, color: WALL)
+          for sh in range(nShelves) {
+            let base = oy + (sh + 1) * 13 * q - 2 * q
+            for i in range(nSlots) {
+              let hero = sh == heroShelf && i == heroSlot
+              if hero || hash(sh, i) > 0.1 {
+                let bh = hero ? 10 * q : (6 + floor(hash(sh, i, 1) * 4)) * q
+                let bw = hero || hash(sh, i, 2) < 0.4 ? 3 * q : 2 * q
+                let bx = i * 3 * q - p
+                let c = hero ? YEL : mix(SPINES[floor(hash(sh, i, 3) * 8)], background, 0.25)
+                rect(bx, base - bh, bw, bh, color: c)
+                if hero {
+                  // the yellow book: red bands and a ribbon out of the top
+                  rect(bx, base - bh + 2 * q, bw, p, color: RED)
+                  rect(bx, base - 3 * q, bw, p, color: RED)
+                  rect(bx + p, base - bh - 2 * q, p, 2 * q, color: RED)
+                  rect(bx, base - bh, p, bh, color: mix(YEL, #ffffff, 0.35))
+                } else if hash(sh, i, 4) < 0.6 {
+                  rect(bx, base - bh + 2 * q, bw, p, color: mix(c, #000000, 0.3))
+                }
+              }
+            }
+            rect(0, base, width, p, color: WOOD)
+            rect(0, base + p, width, p, color: WOODD)
+          }
+
+          // plate: right when wide, at the bottom when big
+          if wide {
+            let lx0 = round(width * 0.48 / p) * p
+            let avail = width - lx0 - p
+            let fs = max(6, floor(min(p * 2.6, height * 0.15, (avail - 6 * p) / 5.2)))
+            let lw = min(avail - 2 * p, fs * 5 + 6 * p)
+            let lx = lx0 + round((avail - 2 * p - lw) / 2 / p) * p
+            let lh = fs * 2.4
+            let ly = round((height - lh) / 2 / p) * p
+            rect(lx - p, ly - p, lw + 2 * p, lh + 2 * p, color: INK)
+            rect(lx, ly, lw, lh, color: alpha(background, 0.94))
+            rect(lx, ly, p, lh, color: YEL)
+            text("BOOKS", lx + p + (lw - p) / 2, ly + lh / 2, size: fs, align: center, color: foreground, font: pixelFont)
+          } else if big {
+            let fs = bfs
+            let lh = blh
+            let lw = width - 4 * p
+            let lx = 2 * p
+            let ly = height - lh - 2 * p
+            rect(lx - p, ly - p, lw + 2 * p, lh + 2 * p, color: INK)
+            rect(lx, ly, lw, lh, color: alpha(background, 0.94))
+            rect(lx, ly, p, lh, color: YEL)
+            text("BOOKS", lx + p + (lw - p) / 2, ly + lh / 2, size: fs, align: center, color: foreground, font: pixelFont)
+          }
+        }
+      }
+    }
+  }
+}

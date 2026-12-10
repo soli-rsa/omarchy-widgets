@@ -1,0 +1,130 @@
+widget "cpu jarum" {
+  size: 2x3
+  minSize: 2x3
+  padding: 5
+  fps: modes.saver ? 10 : 20
+  requires { pacman: ["gawk", "coreutils", "btop"] }
+  meta {
+    owl: 21
+    description: "Each CPU core as a needle gauge, updated every second"
+    version: "1.0.1"
+    license: "MIT"
+    category: "system"
+  }
+  source cores = stream("""
+awk '
+BEGIN {
+  NC = 8
+  NS = 8
+  while (1) {
+    for (c = 0; c < NC; c++) {
+      sum = 0
+      seen = 0
+      for (k = 0; k < NS; k++) {
+        t = 0
+        f = "/sys/devices/system/cpu/cpu" c "/cpuidle/state" k "/time"
+        if ((getline t < f) > 0) { sum += t; seen = 1 }
+        close(f)
+      }
+      on = 1
+      v = 1
+      f = "/sys/devices/system/cpu/cpu" c "/online"
+      if ((getline v < f) > 0) on = (v + 0 != 0)
+      close(f)
+      now[c] = (on && seen) ? sum : -1
+    }
+    if (have) {
+      out = ""
+      for (c = 0; c < NC; c++) {
+        u = 0
+        if (now[c] >= 0 && prev[c] >= 0) {
+          u = 100 - (now[c] - prev[c]) / 10000
+          if (u < 0) u = 0
+          if (u > 100) u = 100
+        }
+        out = out (c ? " " : "") sprintf("%.1f", u)
+      }
+      print out
+      fflush()
+    }
+    for (c = 0; c < NC; c++) prev[c] = now[c]
+    have = 1
+    system("sleep 1")
+  }
+}'
+""")
+  source modes = android.modes
+  state coreShown = []
+
+  let vals = cores == null ? [] : words(cores).map(w => num(w, 0))
+  let target = vals.map(v => clamp(num(v, 0), 0, 100))
+
+  every frame {
+    let t = target
+    let k = min(dt * 6, 1)
+    coreShown = range(len(t)).map(i => abs(t[i] - (coreShown[i] ?? 0)) < 0.5 ? t[i] : (coreShown[i] ?? 0) + (t[i] - (coreShown[i] ?? 0)) * k)
+  }
+
+  let shown = range(len(target)).map(i => clamp(coreShown[i] ?? 0, 0, 100))
+  let avg = len(shown) > 0 ? round(avg(shown)) : null
+  let hot = avg == null ? muted : avg >= 85 ? red : avg >= 60 ? yellow : green
+  onTap: terminal("btop")
+  component Dial(i, amount) {
+    let v = amount == null ? 0 : clamp(amount, 0, 100)
+    let tint = amount == null ? muted : v >= 85 ? red : v >= 60 ? yellow : v >= 30 ? green : cyan
+    Column {
+      gap: 2
+      Canvas {
+        weight: 1
+        fill: width
+        let cx = width / 2
+        let r = max(8, min(width / 2 - 3, (height - 3) / 1.5))
+        let cy = 2 + r
+        let start = 240
+        let sweep = 240
+        arc(cx, cy, r, start, sweep, stroke: alpha(muted, 0.25), width: 2, cap: round)
+        if v > 0.5 {
+          arc(cx, cy, r, start, max(1, v * 2.4), stroke: tint, width: 2.6, cap: round)
+        }
+        for k in range(11) {
+          let long = k % 5 == 0
+          rotate(start + k * 24, cx, cy) {
+            line(cx, cy - r + 1, cx, cy - r + (long ? 4 : 2.5),
+              stroke: alpha(muted, long ? 0.85 : 0.4), width: long ? 1.1 : 1)
+          }
+        }
+        rotate(start + v * 2.4, cx, cy) {
+          path([[cx - 1.9, cy + 3], [cx, cy - r + 3], [cx + 1.9, cy + 3]],
+            fill: amount == null ? muted : foreground, closed: true)
+        }
+        circle(cx, cy, 2.4, fill: amount == null ? muted : tint)
+        circle(cx, cy, 0.9, fill: background)
+      }
+      Text {
+        spans: ["${i} ", { text: amount == null ? "…" : "${round(amount)}%", bold: true, color: tint }]
+        fontSize: 9
+        color: muted
+        align: center
+        maxLines: 1
+      }
+    }
+  }
+  Column {
+    gap: 2
+    fill: true
+    Row {
+      padding: [1, 0, 1, 1]
+      Text { text: "CPU"; style: label; color: muted }
+      Spacer { weight: 1 }
+      Text { text: avg == null ? "…" : "${avg}%"; fontSize: 10; bold: true; color: hot }
+    }
+    for row in range(4) {
+      Row {
+        weight: 1
+        gap: 3
+        Dial { i: row; amount: shown[row] ?? null; weight: 1 }
+        Dial { i: row + 4; amount: shown[row + 4] ?? null; weight: 1 }
+      }
+    }
+  }
+}

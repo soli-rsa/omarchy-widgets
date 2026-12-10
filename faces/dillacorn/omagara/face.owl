@@ -1,5 +1,5 @@
 face "Omagara" {
-  meta { owl: 29; description: "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"; version: "2.0.0"; license: "MIT"; category: "home" }
+  meta { owl: 29; description: "Niagara-inspired transparent home face with elastic alphabetical navigation, app and contact search, notifications, calendar, timers and world clocks"; version: "2.1.1"; license: "MIT"; category: "home" }
   // Omalauncher OWL time animations are capped at 60 FPS, regardless of display Hz.
   // Keep the highest supported rate; reduce work rather than reducing responsiveness.
   fps: 60
@@ -218,8 +218,11 @@ face "Omagara" {
   state homeEditOriginalMusicAreaSize = 0
   // Quick shade edits belong to the same Save/Cancel session as Home layout.
   state homeEditOriginalShadePrefs = {}
-  // Temporary snapshot for the reversible All shades shortcut.
-  state homeShadeAllRestore = {}
+  // Remember the last real mixed shade selection across edit sessions/restarts.
+  state homeShadeAllRestore = {} persist
+  state homeEditOriginalShadeRestore = {}
+  // One local shade adjustment row at a time. Empty means closed.
+  state homeShadePicker = ""
   state alphabetRailShift = 0 persist
   state headerSpacing = 0 persist
   state noticeSpacing = 0 persist
@@ -238,15 +241,16 @@ face "Omagara" {
   state timerLeft = 0 persist
   state watchStarted = 0
   state watchElapsed = 0
-  let defaults = {idleAlphabet: true, hideEmpty: true, icons: true, iconStyle: "Theme overlay", iconOverlayOpacity: 30, faceFont: "Launcher", headerAlignment: "Content column", clock: true, date: true, dateAbbreviated: false, batteryPercentage: false, event: true, notifications: true, previews: true, curve: true, smoothAlphabet: false, staticScrolling: true, staticScrollVibrate: false, staticScrollStep: "1 row", reduceMotion: false, leftInput: true, grouping: true, actions: true, clockTap: true, dateTap: true, eventTap: true, searchContacts: false, showContactNumbers: false, contactIntegrations: true, telegramContacts: true, whatsappContacts: true, telegramNorthAmerica: false, calculator: true, sortMode: "Most used", compactPins: false, musicShortcuts: true, mediaPlayer: true, noticeAutoPosition: true, noticeStartPercent: 24, appScale: 80, timeFormat: "24-hour", notificationTimes: true, hapticFeedback: "Every letter", roundTime: false, roundDate: false, roundEvent: false, roundAlphabet: false, roundNotifications: false, roundNoticeHeading: false, roundClearAll: false, roundSearch: false, roundClose: false, roundLetterCue: false, roundCalendar: false, bubbleBorder: false, textTone: "Theme", textContrast: "High", customTextHex: "#FAFAFA", shadeColorMode: "Theme", shadeCustomHex: "#555555", shadeHeader: true, shadeAlphabet: true, shadeNoticeLabels: true, shadeAppLabels: true, shadeMediaCard: true, shadeNoticeCards: true, shadeButtons: true, shadeHeaderOpacity: 29, shadeAlphabetOpacity: 49, shadeNoticeOpacity: 49, shadeCardOpacity: 48, shadeAppOpacity: 78, shadeButtonOpacity: 85, holidayEasterEggs: true, showSwipeCue: true, roundAppLabels: false, alphabetSide: "Right", controlSide: "Right", closeSide: "Follow search"}
+  let defaults = {idleAlphabet: true, hideEmpty: true, icons: true, iconStyle: "Theme overlay", iconOverlayOpacity: 30, faceFont: "Launcher", headerAlignment: "Content column", clock: true, date: true, dateAbbreviated: false, batteryPercentage: false, event: true, notifications: true, previews: true, curve: true, smoothAlphabet: false, staticScrolling: true, staticScrollVibrate: false, staticScrollStep: "1 row", reduceMotion: true, leftInput: true, grouping: true, actions: true, clockTap: true, dateTap: true, eventTap: true, searchContacts: false, showContactNumbers: false, contactIntegrations: true, telegramContacts: true, whatsappContacts: true, telegramNorthAmerica: false, calculator: true, sortMode: "Most used", compactPins: false, musicShortcuts: true, mediaPlayer: true, noticeAutoPosition: true, noticeStartPercent: 24, appScale: 80, timeFormat: "24-hour", notificationTimes: true, hapticFeedback: "Every letter", hapticStrength: "medium", roundTime: false, roundDate: false, roundEvent: false, roundAlphabet: false, roundNotifications: false, roundNoticeHeading: false, roundClearAll: false, roundSearch: false, roundClose: false, roundLetterCue: false, roundCalendar: false, bubbleBorder: false, textTone: "Theme", textContrast: "High", customTextHex: "#FAFAFA", shadeColorMode: "Theme", shadeCustomHex: "#555555", shadeHeader: false, shadeAlphabet: false, shadeNoticeLabels: false, shadeAppLabels: false, shadeMediaCard: false, shadeNoticeCards: true, shadeButtons: false, shadeBrowser: true, shadeBrowserOpacity: 35, shadeHeaderOpacity: 29, shadeAlphabetOpacity: 49, shadeNoticeOpacity: 49, shadeCardOpacity: 48, shadeMediaOpacity: 48, compactScaleWithGap: true, shadeAppOpacity: 78, shadeButtonOpacity: 85, holidayEasterEggs: true, showSwipeCue: true, roundAppLabels: false, alphabetSide: "Right", controlSide: "Right", closeSide: "Follow search"}
   let sortModeChoices = ["Most used", "Alphabetical"]
   let appScaleChoices = [75, 80, 85, 90, 95, 100, 105, 110, 115]
   let hapticChoices = ["Off", "Reduced", "Every letter"]
+  let hapticStrengthChoices = ["light", "medium", "strong"]
   let staticScrollStepChoices = ["½ row", "1 row", "1½ rows", "2 rows"]
   let timeFormatChoices = ["12-hour", "24-hour"]
   let iconStyleChoices = ["Colored", "Theme overlay"]
   let iconOverlayChoices = [0, 10, 20, 30, 40, 50, 60]
-  let faceFontChoices = ["Sans", "Serif", "Launcher"]
+  let faceFontChoices = ["Launcher", "Sans", "Serif", "Lexend", "Outfit", "Space Grotesk", "Pixelify Sans"]
   let headerAlignmentChoices = ["Content column", "Screen center"]
   let textToneChoices = ["Theme", "Light", "Dark", "Custom"]
   let customTextPresets = [{name: "White", hex: "#FAFAFA"}, {name: "Warm", hex: "#FFEBD6"}, {name: "Blue", hex: "#CEE4FF"}, {name: "Amber", hex: "#FFDB96"}, {name: "Black", hex: "#101010"}]
@@ -254,9 +258,10 @@ face "Omagara" {
   let holidayPreviewChoices = ["Auto", "Halloween", "Christmas", "New Year"]
   let roundingKeys = ["roundTime", "roundDate", "roundEvent", "roundAlphabet", "roundNotifications", "roundNoticeHeading", "roundClearAll", "roundSearch", "roundClose", "roundLetterCue", "roundCalendar", "roundAppLabels"]
   let textContrastChoices = ["High", "Standard"]
-  let shadeOpacityControls = [{key: "shadeHeaderOpacity", name: "Clock, date and event"}, {key: "shadeAlphabetOpacity", name: "Alphabet worm"}, {key: "shadeNoticeOpacity", name: "Notification headings"}, {key: "shadeCardOpacity", name: "Notification cards"}, {key: "shadeAppOpacity", name: "App labels"}, {key: "shadeButtonOpacity", name: "Search and close buttons"}]
-  let quickShadeToggles = [{key: "shadeHeader", name: "Clock / date"}, {key: "shadeAlphabet", name: "Alphabet worm"}, {key: "shadeMediaCard", name: "Media player"}, {key: "shadeNoticeCards", name: "Notification cards"}, {key: "shadeNoticeLabels", name: "Notification headings"}, {key: "shadeAppLabels", name: "App labels"}, {key: "shadeButtons", name: "Search / buttons"}]
-  let cfg = merge(defaults, prefs, {alphabetSide: contains(["Left", "Right"], prefs.alphabetSide) ? prefs.alphabetSide : "Right", controlSide: contains(["Left", "Right"], prefs.controlSide) ? prefs.controlSide : "Right", closeSide: contains(["Follow search", "Left", "Right"], prefs.closeSide) ? prefs.closeSide : "Follow search", searchContacts: prefs.searchContacts == true, showContactNumbers: prefs.showContactNumbers == true, staticScrollStep: contains(staticScrollStepChoices, prefs.staticScrollStep) ? prefs.staticScrollStep : "1 row", sortMode: contains(sortModeChoices, prefs.sortMode) ? prefs.sortMode : "Most used", noticeAutoPosition: prefs.noticeAutoPosition != false, noticeStartPercent: contains(range(6, 51), prefs.noticeStartPercent) ? prefs.noticeStartPercent : 24, appScale: contains(appScaleChoices, prefs.appScale) ? prefs.appScale : 80, hapticFeedback: contains(hapticChoices, prefs.hapticFeedback) ? prefs.hapticFeedback : "Every letter", timeFormat: contains(timeFormatChoices, prefs.timeFormat) ? prefs.timeFormat : "24-hour", shadeHeaderOpacity: contains(range(101), prefs.shadeHeaderOpacity) ? prefs.shadeHeaderOpacity : 29, shadeAlphabetOpacity: contains(range(101), prefs.shadeAlphabetOpacity) ? prefs.shadeAlphabetOpacity : 49, shadeNoticeOpacity: contains(range(101), prefs.shadeNoticeOpacity) ? prefs.shadeNoticeOpacity : 49, shadeCardOpacity: contains(range(101), prefs.shadeCardOpacity) ? prefs.shadeCardOpacity : 48, shadeAppOpacity: contains(range(101), prefs.shadeAppOpacity) ? prefs.shadeAppOpacity : 78, shadeButtonOpacity: contains(range(101), prefs.shadeButtonOpacity) ? prefs.shadeButtonOpacity : 85, bubbleBorder: prefs.bubbleBorder == true, iconStyle: contains(iconStyleChoices, prefs.iconStyle) ? prefs.iconStyle : "Theme overlay", iconOverlayOpacity: contains(iconOverlayChoices, prefs.iconOverlayOpacity) ? prefs.iconOverlayOpacity : 30, faceFont: contains(faceFontChoices, prefs.faceFont) ? prefs.faceFont : defaults.faceFont, headerAlignment: contains(headerAlignmentChoices, prefs.headerAlignment) ? prefs.headerAlignment : "Content column", textTone: contains(textToneChoices, prefs.textTone) ? prefs.textTone : "Theme", customTextHex: match(prefs.customTextHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.customTextHex) : "#FAFAFA", shadeColorMode: contains(shadeColorChoices, prefs.shadeColorMode) ? prefs.shadeColorMode : "Theme", shadeCustomHex: match(prefs.shadeCustomHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.shadeCustomHex) : "#555555", textContrast: "High"})
+  let shadeOpacityControls = [{key: "shadeHeaderOpacity", name: "Clock / date / event", toggle: "shadeHeader"}, {key: "shadeAlphabetOpacity", name: "Alphabet worm", toggle: "shadeAlphabet"}, {key: "shadeMediaOpacity", name: "Media player", toggle: "shadeMediaCard"}, {key: "shadeCardOpacity", name: "Notification cards", toggle: "shadeNoticeCards"}, {key: "shadeNoticeOpacity", name: "Notification headings", toggle: "shadeNoticeLabels"}, {key: "shadeAppOpacity", name: "App labels", toggle: "shadeAppLabels"}, {key: "shadeButtonOpacity", name: "Search / buttons", toggle: "shadeButtons"}, {key: "shadeBrowserOpacity", name: "Alphabet background", toggle: "shadeBrowser"}]
+  let quickShadeToggles = [{key: "shadeHeader", name: "Clock / date"}, {key: "shadeAlphabet", name: "Alphabet worm"}, {key: "shadeMediaCard", name: "Media player"}, {key: "shadeNoticeCards", name: "Notification cards"}, {key: "shadeNoticeLabels", name: "Notification headings"}, {key: "shadeAppLabels", name: "App labels"}, {key: "shadeButtons", name: "Search / buttons"}, {key: "shadeBrowser", name: "Alphabet background"}]
+  let homeEditPrefKeys = quickShadeToggles.map(item => item.key) + shadeOpacityControls.map(item => item.key) + ["compactScaleWithGap"]
+  let cfg = merge(defaults, prefs, {alphabetSide: contains(["Left", "Right"], prefs.alphabetSide) ? prefs.alphabetSide : "Right", controlSide: contains(["Left", "Right"], prefs.controlSide) ? prefs.controlSide : "Right", closeSide: contains(["Follow search", "Left", "Right"], prefs.closeSide) ? prefs.closeSide : "Follow search", searchContacts: prefs.searchContacts == true, showContactNumbers: prefs.showContactNumbers == true, staticScrollStep: contains(staticScrollStepChoices, prefs.staticScrollStep) ? prefs.staticScrollStep : "1 row", sortMode: contains(sortModeChoices, prefs.sortMode) ? prefs.sortMode : "Most used", noticeAutoPosition: prefs.noticeAutoPosition != false, noticeStartPercent: contains(range(6, 51), prefs.noticeStartPercent) ? prefs.noticeStartPercent : 24, appScale: contains(appScaleChoices, prefs.appScale) ? prefs.appScale : 80, hapticFeedback: contains(hapticChoices, prefs.hapticFeedback) ? prefs.hapticFeedback : "Every letter", hapticStrength: contains(hapticStrengthChoices, prefs.hapticStrength) ? prefs.hapticStrength : "medium", timeFormat: contains(timeFormatChoices, prefs.timeFormat) ? prefs.timeFormat : "24-hour", shadeHeaderOpacity: contains(range(101), prefs.shadeHeaderOpacity) ? prefs.shadeHeaderOpacity : 29, shadeAlphabetOpacity: contains(range(101), prefs.shadeAlphabetOpacity) ? prefs.shadeAlphabetOpacity : 49, shadeNoticeOpacity: contains(range(101), prefs.shadeNoticeOpacity) ? prefs.shadeNoticeOpacity : 49, shadeCardOpacity: contains(range(101), prefs.shadeCardOpacity) ? prefs.shadeCardOpacity : 48, shadeMediaOpacity: contains(range(101), prefs.shadeMediaOpacity) ? prefs.shadeMediaOpacity : contains(range(101), prefs.shadeCardOpacity) ? prefs.shadeCardOpacity : 48, compactScaleWithGap: prefs.compactScaleWithGap != false, shadeAppOpacity: contains(range(101), prefs.shadeAppOpacity) ? prefs.shadeAppOpacity : 78, shadeButtonOpacity: contains(range(101), prefs.shadeButtonOpacity) ? prefs.shadeButtonOpacity : 85, shadeBrowser: prefs.shadeBrowser != false, shadeBrowserOpacity: contains(range(101), prefs.shadeBrowserOpacity) ? prefs.shadeBrowserOpacity : 35, bubbleBorder: prefs.bubbleBorder == true, iconStyle: contains(iconStyleChoices, prefs.iconStyle) ? prefs.iconStyle : "Theme overlay", iconOverlayOpacity: contains(iconOverlayChoices, prefs.iconOverlayOpacity) ? prefs.iconOverlayOpacity : 30, faceFont: contains(faceFontChoices, prefs.faceFont) ? prefs.faceFont : defaults.faceFont, headerAlignment: contains(headerAlignmentChoices, prefs.headerAlignment) ? prefs.headerAlignment : "Content column", textTone: contains(textToneChoices, prefs.textTone) ? prefs.textTone : "Theme", customTextHex: match(prefs.customTextHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.customTextHex) : "#FAFAFA", shadeColorMode: contains(shadeColorChoices, prefs.shadeColorMode) ? prefs.shadeColorMode : "Theme", shadeCustomHex: match(prefs.shadeCustomHex ?? "", "^#[0-9A-Fa-f]{6}$") != null ? upper(prefs.shadeCustomHex) : "#555555", textContrast: "High"})
   // Existing v1.8 Alphabetical preferences otherwise override the new default.
   when !mostUsedMigrationDone {
     prefs = set(prefs, "sortMode", "Most used")
@@ -310,6 +315,7 @@ face "Omagara" {
   let appLabelShade = alpha(shadeBase, cfg.shadeAppOpacity / 100)
   // Notification cards historically used the unblended theme background.
   let noticeCardShade = alpha(cfg.shadeColorMode == "Theme" ? background : shadeBase, cfg.shadeCardOpacity / 100)
+  let mediaCardShade = alpha(cfg.shadeColorMode == "Theme" ? background : shadeBase, cfg.shadeMediaOpacity / 100)
   // Omalauncher OWL does not expose the Android 12/24-hour setting.
   // Keep the selected manual format consistent across all displayed times.
   let timePattern = cfg.timeFormat == "12-hour" ? "h:mm a" : "HH:mm"
@@ -319,7 +325,7 @@ face "Omagara" {
   // Only the visible alphabet needs room. Hidden worm => center media, notifications
   // and the content-aligned header automatically, regardless of older saved prefs.
   let noticePanelShift = cfg.idleAlphabet ? (alphabetSide == -1 ? 20 : -20) : 0
-  let chosenFont = cfg.faceFont == "Serif" ? "serif" : cfg.faceFont == "Launcher" ? "mono" : "sans"
+  let chosenFont = cfg.faceFont == "Serif" ? "serif" : cfg.faceFont == "Launcher" ? "mono" : cfg.faceFont == "Lexend" ? "https://raw.githubusercontent.com/google/fonts/main/ofl/lexend/Lexend%5Bwght%5D.ttf" : cfg.faceFont == "Outfit" ? "https://raw.githubusercontent.com/google/fonts/main/ofl/outfit/Outfit%5Bwght%5D.ttf" : cfg.faceFont == "Space Grotesk" ? "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf" : cfg.faceFont == "Pixelify Sans" ? "https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf" : "sans"
   let zoneChoices = ["UTC", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Toronto", "America/Sao_Paulo", "Europe/London", "Europe/Paris", "Europe/Berlin", "Asia/Dubai", "Asia/Kolkata", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland"]
   // Optional terminal actions don't make the face require Linux.
   // At rest, the no-op true command keeps the checker happy; it does not
@@ -337,7 +343,7 @@ face "Omagara" {
      {key: "dateAbbreviated", name: "Abbreviate weekday and month"},
      {key: "batteryPercentage", name: "Show battery percentage beside date"},
     {key: "event", name: "Today's calendar event"},
-    {key: "reduceMotion", name: "Reduce motion"},
+    {key: "compactScaleWithGap", name: "Resize compact clock & date with gap"},
     {key: "shadeHeader", name: "Clock and date shade"},
     {key: "shadeAlphabet", name: "Alphabet shade"},
     {key: "shadeNoticeLabels", name: "Notification heading shade"},
@@ -360,6 +366,7 @@ face "Omagara" {
     {key: "hideEmpty", name: "Hide empty letters"},
     {key: "leftInput", name: "Enable opposite-edge alphabet gestures"},
     {key: "curve", name: "Curved alphabet"},
+    {key: "reduceMotion", name: "Reduce motion"},
     {key: "smoothAlphabet", name: "Smooth alphabet opening"},
     {key: "staticScrolling", name: "Static app-list scrolling"},
     {key: "staticScrollVibrate", name: "Vibrate on scroll step"},
@@ -609,7 +616,16 @@ face "Omagara" {
   let headerClockFont = floor(clamp(min(48, (availableHeight - 320) / 6, 48 + min(0, headerSpacing) * 0.62, (headerClockWidthBudget - 16) / max(0.1, headerClockGlyphUnits)), 18, 48))
   // Reserve a real text line plus vertical breathing room at the smallest clock size.
   let headerClockHeight = max(32, round(63 * headerClockFont / 48))
-  let compactHeaderClockFont = floor(clamp(min(27, headerClockFont * 0.67, (min(118, noticeWidth * 0.36) - 4) / max(0.1, headerClockGlyphUnits)), 14, 27))
+  // Compact scaling is optional; fixed mode ignores gap for text sizing.
+  let compactGapScale = cfg.compactScaleWithGap ? headerSpacing : 0
+  let compactClockTarget = clamp(24 + compactGapScale * 0.26, 14, 40)
+  let compactDateTarget = clamp(12 + compactGapScale * 0.08, 10, 18)
+  let compactClockWidth = cfg.date ? min(118 + max(0, compactGapScale) * 0.9, noticeWidth * (cfg.compactScaleWithGap ? 0.52 : 0.36)) : max(40, noticeWidth - 12)
+  let compactDateWidth = max(30, noticeWidth - 12 - (cfg.clock ? compactClockWidth + 8 : 0))
+  let compactDateGlyphUnits = cfg.faceFont == "Launcher" ? 0.68 * len(compactHeaderDateText) : sum(map(range(len(compactHeaderDateText)), i => contains("iltfjI!.,:; '1", sub(compactHeaderDateText, i, i + 1)) ? 0.30 : contains("MW@QO", sub(compactHeaderDateText, i, i + 1)) ? 0.77 : 0.58))
+  let compactHeaderClockFont = floor(clamp(min(compactClockTarget, (availableHeight - 320) / 6, (compactClockWidth - 4) / max(0.1, headerClockGlyphUnits)), 14, 46))
+  let compactHeaderDateFont = floor(clamp(min(compactDateTarget, (compactDateWidth - 4) / max(0.1, compactDateGlyphUnits)), 10, 20))
+  let compactHeaderRowHeight = cfg.compactScaleWithGap ? max(30, round(max(cfg.clock ? compactHeaderClockFont : 0, cfg.date ? compactHeaderDateFont : 0) * 1.5 + 8)) : 44
   let headerDateHeight = 27
   let headerEventHeight = 24
   let headerPadTop = max(0, (compactHeader ? 4 : compact ? 0 : 20) + min(0, headerSpacing))
@@ -617,23 +633,29 @@ face "Omagara" {
   let headerDateWidth = min(headerShapeMax, 28 + 16 * (cfg.faceFont == "Launcher" ? 0.68 * len(headerDateText) : sum(map(range(len(headerDateText)), i => contains("iltfjI!.,:; '1", sub(headerDateText, i, i + 1)) ? 0.30 : contains("MW@QO", sub(headerDateText, i, i + 1)) ? 0.77 : 0.55))))
   let headerEventWidth = min(headerShapeMax, 26 + 13 * (cfg.faceFont == "Launcher" ? 0.68 * len(headerEventText) : sum(map(range(len(headerEventText)), i => contains("iltfjI!.,:; '1", sub(headerEventText, i, i + 1)) ? 0.30 : contains("MW@QO", sub(headerEventText, i, i + 1)) ? 0.77 : 0.55))))
   let headerRows = (cfg.clock ? [{w: headerClockWidth, h: headerClockHeight}] : []) + (cfg.date ? [{w: headerDateWidth, h: headerDateHeight}] : []) + (cfg.event && todayEvent != null ? [{w: headerEventWidth, h: headerEventHeight}] : [])
-  let headerShapeHeight = compactHeader ? ((cfg.clock || cfg.date ? 44 : 0) + (cfg.event && todayEvent != null ? 22 : 0)) : sum(map(headerRows, r => r.h))
+  let headerShapeHeight = compactHeader ? ((cfg.clock || cfg.date ? compactHeaderRowHeight : 0) + (cfg.event && todayEvent != null ? 22 : 0)) : sum(map(headerRows, r => r.h))
   // Temporary editor space prevents drag controls from covering Home content.
   let homeEditorVisible = layoutEditMode == "home" || moveMode == "pin"
-  // A global shade control reflects what the editor currently exposes.
-  // Hidden media, notification and label preferences cannot falsely keep it
-  // in MIXED when every visible shade has been manually turned off.
-  let visibleShadeToggles = quickShadeToggles.filter(item =>
-    item.key == "shadeHeader" ? len(headerRows) > 0 :
-    item.key == "shadeMediaCard" ? (hasMedia || showMusicApps || bluetoothBatteryVisible) :
-    item.key == "shadeNoticeCards" ? cfg.notifications && len(noticeRows) > 0 :
-    item.key == "shadeNoticeLabels" ? cfg.notifications && len(regularNoticeItems) > 0 :
-    item.key == "shadeAppLabels" ? any(pinnedRows, pins => len(pins) == 1) :
-    true)
-  let allShadesOn = all(visibleShadeToggles, item => get(cfg, item.key) == true)
-  let allShadesHidden = all(visibleShadeToggles, item => get(cfg, item.key) == false)
-  let allShadesStatus = allShadesOn ? "ON" : allShadesHidden ? "OFF" : "MIXED"
-  let headerEditorLane = homeEditorVisible && len(headerRows) > 0 ? 48 : 0
+  let exampleNoticeVisible = layoutEditMode == "home" && (!cfg.notifications || notices == null || notices.available == false || len(noticeRows) == 0)
+  // Both master buttons use all seven preferences, even for hidden content.
+  // OFF -> MIXED -> ALL ON -> OFF; mixed never means all on or all off.
+  let currentShadeSelection = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(cfg, item.key) == true), {})
+  let settingsShadesOn = all(quickShadeToggles, item => get(currentShadeSelection, item.key) == true)
+  let settingsShadesOff = all(quickShadeToggles, item => get(currentShadeSelection, item.key) == false)
+  let allShadesStatus = settingsShadesOn ? "ALL ON" : settingsShadesOff ? "OFF" : "MIXED"
+  // Old saved mixed selections predate the optional browser shade.
+  let savedMixedShades = merge({shadeBrowser: true}, homeShadeAllRestore)
+  let savedMixedValid = all(quickShadeToggles, item => get(savedMixedShades, item.key) == true || get(savedMixedShades, item.key) == false) && any(quickShadeToggles, item => get(savedMixedShades, item.key) == true) && any(quickShadeToggles, item => get(savedMixedShades, item.key) == false)
+  let mixedShadeRestore = savedMixedValid ? savedMixedShades : reduce(quickShadeToggles, (m, item) => set(m, item.key, get(defaults, item.key) == true), {})
+  let nextShadePrefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, settingsShadesOff ? get(mixedShadeRestore, item.key) : !settingsShadesOn), prefs)
+  // Capture individual visibility changes, but never overwrite the mixed
+  // selection with a master OFF or ALL ON selection.
+  on currentShadeSelection first {
+    if !settingsShadesOn && !settingsShadesOff { homeShadeAllRestore = value }
+  }
+  let headerScaleLane = layoutEditMode == "home" && compactHeader ? 34 : 0
+  let headerOpacityLane = layoutEditMode == "home" && homeShadePicker == "shadeHeader" ? 46 : 0
+  let headerEditorLane = homeEditorVisible && len(headerRows) > 0 ? 48 + headerScaleLane + headerOpacityLane : 0
   // Home editing places Worm beside the clock, not over the media or pins.
   // The Alphabet editor keeps a separate handle beside the upper worm.
   let wormEditorTop = clamp(railTop - 42,
@@ -800,7 +822,10 @@ face "Omagara" {
   // Keep icons clear whenever Search or Close occupies the left edge.
   // Both controls on the right preserve the original app-list placement.
   let appPanelInset = controlSide == -1 || closeSide == -1 ? 112 : 48
-  let appPanelWidth = max(80, availableWidth - appPanelInset)
+  // The right rail starts 4dp in from the edge and owns 44dp (visible)
+  // or 20dp (opposite-edge input). Keep the row hit/ripple bounds outside it.
+  let appPanelRightInset = alphabetSide == 1 ? 48 : cfg.leftInput ? 24 : 0
+  let appPanelWidth = max(0, availableWidth - appPanelInset - appPanelRightInset)
   let appSections = fullAlphabet.filter(c => !cfg.hideEmpty || len(get(groups, c, [])) > 0)
   let appSectionEnds = scan(appSections, (height, c) => height + appLabelHeight + len(get(groups, c, [])) * appRowHeight, 0)
   let appSectionStarts = map(appSections, (c, i) => appEdgeSpace + (i == 0 ? 0 : appSectionEnds[i - 1]))
@@ -818,7 +843,7 @@ face "Omagara" {
   // alphabet cog. Keep a small bottom inset rather than the old oversized
   // padding. Search and Close have independent positions, not tied to the rail.
   let appMenuTail = max(28, appSafeBottom - (railTop + railHeight + len(folderStops) * railStep + railStep / 2) - appRowHeight / 2)
-  let appMenuTextWidth = controlSide == -1 || closeSide == -1 ? max(32, min(appPanelWidth - 52 * appScale, (tileWidth ?? 400) - screenLeft - controlRight - 110 - 46 * appScale)) : max(32, (tileWidth ?? 400) - screenLeft - controlRight - 110 - 46 * appScale)
+  let appMenuTextWidth = max(0, min(appPanelWidth - 52 * appScale, (tileWidth ?? 400) - screenLeft - controlRight - 110 - 46 * appScale))
   let appDocumentHeight = appMenuBottom + appMenuTail
   let appMaxScroll = max(0, appDocumentHeight - appPanelHeight)
   // Read time ONLY while gliding. An every-frame trigger would keep OWL's
@@ -1043,7 +1068,7 @@ face "Omagara" {
   // `time` is only observed while a pulse is pending; no idle polling.
   when stackSecondHapticAt > 0 && time >= stackSecondHapticAt {
     stackSecondHapticAt = 0
-    if cfg.hapticFeedback != "Off" { haptic() }
+    if cfg.hapticFeedback != "Off" { haptic(cfg.hapticStrength) }
   }
 
   // A committed swipe continues off the card's current position.
@@ -1208,7 +1233,7 @@ face "Omagara" {
             noticeSwipeHapticFired = true
             // Haptic feedback only; keep tracking the finger and allow reversal.
             if cfg.hapticFeedback != "Off" {
-              haptic()
+              haptic(cfg.hapticStrength)
               if stacked { stackSecondHapticAt = time + 0.12 }
             }
           }
@@ -1228,7 +1253,7 @@ face "Omagara" {
           // Singles get one release tap only if the fast flick bypassed breakaway.
           // Stacks already got their two timed taps at the threshold.
           if cfg.hapticFeedback != "Off" && !noticeSwipeHapticFired {
-            haptic()
+            haptic(cfg.hapticStrength)
             if stacked { stackSecondHapticAt = time + 0.12 }
           }
           if stacked {
@@ -2080,8 +2105,8 @@ face "Omagara" {
               homeEditOriginalCompactHeader = compactHeader
                homeEditOriginalMusicAreaExpanded = musicAreaExpanded
                homeEditOriginalMusicAreaSize = musicAreaSize
-              homeEditOriginalShadePrefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(cfg, item.key)), {})
-              homeShadeAllRestore = {}
+              homeEditOriginalShadePrefs = reduce(homeEditPrefKeys, (m, k) => set(m, k, get(cfg, k)), {}); homeShadePicker = ""
+              homeEditOriginalShadeRestore = homeShadeAllRestore
             }
             layoutEditMode = "home"
             moveMode = "pin"
@@ -2249,8 +2274,9 @@ face "Omagara" {
         compactHeader = homeEditOriginalCompactHeader
         musicAreaExpanded = homeEditOriginalMusicAreaExpanded
         musicAreaSize = homeEditOriginalMusicAreaSize
-        prefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(homeEditOriginalShadePrefs, item.key, get(defaults, item.key))), prefs)
-        homeShadeAllRestore = {}
+        prefs = reduce(homeEditPrefKeys, (m, k) => set(m, k, get(homeEditOriginalShadePrefs, k, get(defaults, k))), prefs)
+        homeShadeAllRestore = homeEditOriginalShadeRestore
+        homeShadePicker = ""
         moveMode = ""
         moveKey = ""
         moveLetter = ""
@@ -2276,7 +2302,7 @@ face "Omagara" {
           pinnedLayouts = pinDraftLayouts
           pinnedAppKeys = pinDraftKeys
         }
-        homeShadeAllRestore = {}
+        homeShadePicker = ""
         moveMode = ""
         moveKey = ""
         moveLetter = ""
@@ -2347,12 +2373,16 @@ face "Omagara" {
       align: center
       background: alpha(surface, 0.78)
       border: 1
-      borderColor: alpha(accent, get(cfg, prefKey) ? 0.36 : 0.72)
+      borderColor: alpha(accent, homeShadePicker == prefKey && layoutEditMode == "home" ? 1 : get(cfg, prefKey) ? 0.36 : 0.72)
       radius: cfg.roundAppLabels ? 7 : 0
       onTap: {
-        homeShadeAllRestore = {}
-        prefs = set(prefs, prefKey, !get(cfg, prefKey))
+        if layoutEditMode == "home" {
+          homeShadePicker = homeShadePicker == prefKey ? "" : prefKey
+        } else {
+          prefs = set(prefs, prefKey, !get(cfg, prefKey))
+        }
       }
+      onLongPress: { if layoutEditMode == "home" { prefs = set(prefs, prefKey, !get(cfg, prefKey)) } }
       Canvas {
         size: 20
         path([[1, 10], [4, 6.5], [7, 4.5], [10, 4], [13, 4.5], [16, 6.5], [19, 10], [16, 13.5], [13, 15.5], [10, 16], [7, 15.5], [4, 13.5]], closed: true, stroke: primaryText, width: 1.5)
@@ -2360,6 +2390,60 @@ face "Omagara" {
         if !get(cfg, prefKey) {
           line(2, 18, 18, 2, stroke: accent, width: 2.2, cap: round)
         }
+      }
+    }
+  }
+
+  // Identical geometry and border in both states; only enabled Reset responds.
+  component ShadeReset(opacityKey) {
+    Box {
+      width: 56
+      height: 32
+      align: center
+      border: 1
+      borderColor: alpha(accent, get(cfg, opacityKey) != get(defaults, opacityKey) ? 0.85 : 0.30)
+      onTap: { if get(cfg, opacityKey) != get(defaults, opacityKey) { prefs = set(prefs, opacityKey, get(defaults, opacityKey)) } }
+      Text { text: "Reset"; font: chosenFont; fontSize: 12; color: get(cfg, opacityKey) != get(defaults, opacityKey) ? accent : muted; align: center }
+    }
+  }
+
+  // Inline editor is a sibling of the selected Home surface, never a floating menu.
+  // Explicit height is essential: OWL Slider's fill suppresses its intrinsic height.
+  component LocalShadeSlider(prefKey) {
+    let control = find(shadeOpacityControls, item => item.toggle == prefKey)
+    if layoutEditMode == "home" && homeShadePicker == prefKey && control != null {
+      Row {
+        width: noticeWidth
+        height: 42
+        gap: 4
+        align: center
+        padding: [4, 2]
+        background: alpha(surface, 0.86)
+        border: 1
+        borderColor: alpha(accent, 0.55)
+        Box {
+          width: 38
+          height: 32
+          align: center
+          border: 1
+          borderColor: alpha(accent, 0.55)
+          onTap: { prefs = set(prefs, prefKey, !get(cfg, prefKey)) }
+          Text { text: get(cfg, prefKey) ? "ON" : "OFF"; font: chosenFont; fontSize: 11; color: get(cfg, prefKey) ? accent : secondaryText; align: center }
+        }
+        Slider {
+          width: max(30, noticeWidth - 154)
+          height: 34
+          min: 0
+          max: 100
+          step: 1
+          live: true
+          value: get(cfg, control.key)
+          onChange: {
+            prefs = set(set(prefs, prefKey, true), control.key, clamp(round(value), 0, 100))
+          }
+        }
+        Text { text: str(get(cfg, control.key)) + "%"; width: 34; font: chosenFont; fontSize: 11; color: primaryText; align: center }
+        ShadeReset { opacityKey: control.key }
       }
     }
   }
@@ -2415,14 +2499,14 @@ face "Omagara" {
             if cfg.clock || cfg.date {
               Row {
                 fill: width
-                height: 44
+                height: compactHeaderRowHeight
                 align: center
                 gap: 8
                 padding: [6, 2]
                 if cfg.clock {
                   Text {
                     text: headerClockText
-                    width: min(118, noticeWidth * 0.36)
+                    width: compactClockWidth
                     font: chosenFont
                     fontSize: compactHeaderClockFont
                     fontWeight: 300
@@ -2435,7 +2519,7 @@ face "Omagara" {
                   Text {
                     text: compactHeaderDateText
                     font: chosenFont
-                    fontSize: 12
+                    fontSize: compactHeaderDateFont
                     color: secondaryText
                     weight: 1
                     align: end
@@ -2547,6 +2631,27 @@ face "Omagara" {
             height: 40
             offset: [max(0, noticeWidth - 136), headerPadTop + headerShapeHeight + 4 + max(0, headerSpacing)]
             LayoutSpacingHandle { zone: "header" }
+          }
+          if layoutEditMode == "home" && compactHeader {
+            Box {
+              width: noticeWidth
+              height: 30
+              offset: [0, headerPadTop + headerShapeHeight + 48 + max(0, headerSpacing)]
+              align: center
+              background: alpha(surface, 0.78)
+              border: 1
+              borderColor: alpha(accent, 0.36)
+              onTap: prefs = set(prefs, "compactScaleWithGap", !cfg.compactScaleWithGap)
+              Text { text: cfg.compactScaleWithGap ? "Resize with gap · ON" : "Resize with gap · OFF"; font: chosenFont; fontSize: 12; color: cfg.compactScaleWithGap ? accent : secondaryText; align: center }
+            }
+          }
+          if headerOpacityLane > 0 {
+            Box {
+              width: noticeWidth
+              height: 42
+              offset: [0, headerPadTop + headerShapeHeight + 48 + headerScaleLane + max(0, headerSpacing)]
+              LocalShadeSlider { prefKey: "shadeHeader" }
+            }
           }
         }
       }
@@ -2945,7 +3050,7 @@ face "Omagara" {
           fill: width
           gap: 3
           padding: [8, 4]
-          background: cfg.shadeMediaCard ? noticeCardShade : transparent
+          background: cfg.shadeMediaCard ? mediaCardShade : transparent
           radius: cfg.roundNotifications ? 12 : 0
           if hasMedia {
             // Compact artwork can grow a little without switching layouts.
@@ -3070,7 +3175,7 @@ face "Omagara" {
                   align: center
                   // Music shortcuts inherit the media shade visibility and
                   // opacity; All Shades OFF must leave no independent chip.
-                  background: cfg.shadeMediaCard ? noticeCardShade : transparent
+                  background: cfg.shadeMediaCard ? mediaCardShade : transparent
                   radius: cfg.roundAppLabels ? 8 : 0
                   onTap: open(a.key)
                   if a.icon != null && a.icon != "" {
@@ -3113,6 +3218,7 @@ face "Omagara" {
                 LayoutSpacingHandle { zone: "music" }
               }
             }
+            LocalShadeSlider { prefKey: "shadeMediaCard" }
           }
         }
       }
@@ -3198,6 +3304,7 @@ face "Omagara" {
             WormEditControls {}
           }
         }
+        LocalShadeSlider { prefKey: "shadeAlphabet" }
       }
       // Label shade control belongs below visible standalone pinned-app labels.
       // Horizontal icon-only stacks do not need an unrelated eye control.
@@ -3210,6 +3317,7 @@ face "Omagara" {
           Text { text: "App labels"; font: chosenFont; fontSize: 12; color: secondaryText }
           ShadeEye { prefKey: "shadeAppLabels" }
         }
+        LocalShadeSlider { prefKey: "shadeAppLabels" }
       }
       // Always expose an alignment action in Home editing. Select a pin
       // to shift only its logical row; Shift all works without a selection.
@@ -3283,7 +3391,7 @@ face "Omagara" {
         Box {
           width: noticeWidth
           height: 46 + noticeSpacing
-          if cfg.notifications && len(noticeRows) > 0 {
+          if exampleNoticeVisible || cfg.notifications && len(noticeRows) > 0 {
             Row {
               width: 96
               height: 40
@@ -3301,6 +3409,7 @@ face "Omagara" {
             LayoutSpacingHandle { zone: "notices" }
           }
         }
+        LocalShadeSlider { prefKey: "shadeNoticeCards" }
       } else if noticeSpacing > 0 {
         Spacer { width: noticeWidth; height: noticeSpacing }
       }
@@ -3349,6 +3458,31 @@ face "Omagara" {
           }
         }
       }
+      }
+      if !exampleNoticeVisible && cfg.notifications && len(regularNoticeItems) > 0 {
+        LocalShadeSlider { prefKey: "shadeNoticeLabels" }
+      }
+      if exampleNoticeVisible {
+        Row {
+          fill: width
+          gap: 8
+          align: center
+          Text { text: "Notifications"; font: chosenFont; fontSize: 12; color: primaryText; padding: [4, 7]; background: cfg.shadeNoticeLabels ? noticeHeadingShade : transparent; radius: cfg.roundNoticeHeading ? 7 : 0 }
+          ShadeEye { prefKey: "shadeNoticeLabels" }
+          Spacer { weight: 1 }
+          Text { text: "Preview"; font: chosenFont; fontSize: 12; color: secondaryText; padding: [4, 7]; background: cfg.shadeNoticeLabels ? noticeHeadingShade : transparent; radius: cfg.roundClearAll ? 7 : 0 }
+        }
+        LocalShadeSlider { prefKey: "shadeNoticeLabels" }
+        Column {
+          fill: width
+          padding: [12, 8]
+          gap: 4
+          background: cfg.shadeNoticeCards ? noticeCardShade : transparent
+          radius: cfg.roundNotifications ? 12 : 0
+          Text { text: "Omagara · Preview"; font: chosenFont; fontSize: 12; color: secondaryText }
+          Text { text: "Example notification"; font: chosenFont; fontSize: 16; bold: true; color: primaryText }
+          Text { text: "Adjust shading here."; font: chosenFont; fontSize: 14; color: secondaryText }
+        }
       }
       // This loop is a DIRECT lazy-column child, not nested in the
       // notification-access conditional. Large lists stay virtualized.
@@ -3406,7 +3540,7 @@ face "Omagara" {
           let onAlphabet = y < railHeight
           let pressedLetter = onAlphabet ? get(alphabet, clamp(floor(y / railStep), 0, max(0, len(alphabet) - 1)), letter) : letter
           if onAlphabet { letter = pressedLetter }
-          if cfg.hapticFeedback != "Off" { haptic() }
+          if cfg.hapticFeedback != "Off" { haptic(cfg.hapticStrength) }
           // Keep the continuous list near the same position on release.
           let pressedApps = get(groups, pressedLetter, [])
           let pressedHeight = appLabelHeight + len(pressedApps) * appRowHeight
@@ -3452,7 +3586,7 @@ face "Omagara" {
           if nextSettings != railSettingsSelected || nextFolder != railFolderSelected || (nextOnAlphabet && nextLetter != letter) {
             hapticSteps = hapticSteps + 1
             // Entering Settings must give one definite bump, even with Reduced haptics.
-            if cfg.hapticFeedback != "Off" && (nextSettings || cfg.hapticFeedback == "Every letter" || hapticSteps % 2 == 0) { haptic() }
+            if cfg.hapticFeedback != "Off" && (nextSettings || cfg.hapticFeedback == "Every letter" || hapticSteps % 2 == 0) { haptic(cfg.hapticStrength) }
           }
           railSettingsSelected = nextSettings
           railFolderSelected = nextFolder
@@ -4063,10 +4197,10 @@ face "Omagara" {
             appElastic = 0
             if advanced {
               appTracking = true
-              // OWL 21 supports haptic() with default system strength; separate from worm feedback.
+              // Step feedback has its own enable toggle and shares the selected strength.
               // Cap pulses on fast drags, and never vibrate against an edge.
               if cfg.staticScrollVibrate && time - staticLastHaptic >= 0.05 {
-                haptic()
+                haptic(cfg.hapticStrength)
                 staticLastHaptic = time
               }
             }
@@ -4243,10 +4377,10 @@ face "Omagara" {
             appElastic = 0
             if advanced {
               appTracking = true
-              // OWL 21 supports haptic() with default system strength; separate from worm feedback.
+              // Step feedback has its own enable toggle and shares the selected strength.
               // Cap pulses on fast drags, and never vibrate against an edge.
               if cfg.staticScrollVibrate && time - staticLastHaptic >= 0.05 {
-                haptic()
+                haptic(cfg.hapticStrength)
                 staticLastHaptic = time
               }
             }
@@ -4426,6 +4560,8 @@ face "Omagara" {
 
   Box {
     fill: true
+    // Paint behind all browser content; no new gesture owner or animation.
+    background: browsing && cfg.shadeBrowser ? alpha(shadeBase, cfg.shadeBrowserOpacity / 100) : transparent
     ripple: false
     onPress: { if appVelocity != 0 { appScroll = appOffset; appVelocity = 0; if appFirst != null { appAnchor = appFirst.id; appAnchorSection = appFirst.section; appAnchorOffset = appOffset - appFirst.top } } }
     onTap: { if moveMode == "" && layoutEditMode != "alphabet" { appVelocity = 0; browsing = false; activeSide = 0; railHeld = false; draggingSide = 0; letter = first(liveAlphabet) ?? "A"; appScroll = 0; appAnchor = ""; queryText = ""; menu = ""; expandedStack = ""; replyKey = ""; replyDraft = "" } }
@@ -4630,18 +4766,11 @@ face "Omagara" {
           align: center
           background: alpha(surface, 0.78)
           border: 1
-          borderColor: alpha(accent, allShadesOn ? 0.36 : allShadesHidden ? 0.72 : 0.55)
+          borderColor: alpha(accent, settingsShadesOn ? 0.36 : settingsShadesOff ? 0.72 : 0.55)
           radius: cfg.roundAppLabels ? 7 : 0
           onTap: {
-            if allShadesHidden {
-              // Restore the prior individual shade choices after all-off.
-              // If they were all already off, enable every shade instead.
-              prefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(homeShadeAllRestore, item.key, true)), prefs)
-              homeShadeAllRestore = {}
-            } else {
-              homeShadeAllRestore = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(cfg, item.key)), {})
-              prefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, false), prefs)
-            }
+            if !settingsShadesOn && !settingsShadesOff { homeShadeAllRestore = currentShadeSelection }
+            prefs = nextShadePrefs
           }
           Row {
             align: center
@@ -4650,12 +4779,22 @@ face "Omagara" {
               size: 20
               path([[1, 10], [4, 6.5], [7, 4.5], [10, 4], [13, 4.5], [16, 6.5], [19, 10], [16, 13.5], [13, 15.5], [10, 16], [7, 15.5], [4, 13.5]], closed: true, stroke: primaryText, width: 1.5)
               circle(10, 10, 3, stroke: primaryText, width: 1.5)
-              if allShadesHidden {
+              if settingsShadesOff {
                 line(2, 18, 18, 2, stroke: accent, width: 2.2, cap: round)
               }
             }
             Text { text: "Shades " + allShadesStatus; font: chosenFont; fontSize: 12; color: primaryText }
           }
+        }
+      }
+      // Search/buttons has its own local control just above its eye and cog.
+      if homeShadePicker == "shadeButtons" {
+        Box {
+          fill: true
+          align: bottom
+          padding: [screenLeft + 40, 0, screenRight + 40, searchBottom + (controlSide == alphabetSide ? 108 : 172)]
+          offset: [noticePanelShift, 0]
+          LocalShadeSlider { prefKey: "shadeButtons" }
         }
       }
       // The Search shade eye sits beside Settings; Settings stays over ✓.
@@ -4707,8 +4846,8 @@ face "Omagara" {
             homeEditOriginalCompactHeader = compactHeader
                homeEditOriginalMusicAreaExpanded = musicAreaExpanded
                homeEditOriginalMusicAreaSize = musicAreaSize
-              homeEditOriginalShadePrefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(cfg, item.key)), {})
-              homeShadeAllRestore = {}
+              homeEditOriginalShadePrefs = reduce(homeEditPrefKeys, (m, k) => set(m, k, get(cfg, k)), {}); homeShadePicker = ""
+              homeEditOriginalShadeRestore = homeShadeAllRestore
             layoutEditMode = "home"
             moveMode = ""; moveKey = ""; moveLetter = ""
             moveDragX = 0; moveDragY = 0; moveDragging = false
@@ -5333,7 +5472,7 @@ face "Omagara" {
         Flow {
           fill: width
           gap: 6
-          for section in ["Home", "Clock", "Apps", "Alphabet", "Notifications", "Appearance", "Holidays", "Backup"] {
+          for section in ["Home", "Clock", "Apps", "Alphabet", "Notifications", "Appearance", "Shades", "Holidays", "Backup"] {
             Button {
               text: (settingsSection == section ? "✓ " : "") + section
               color: settingsSection == section ? accent : secondaryText
@@ -5361,12 +5500,12 @@ face "Omagara" {
                   homeEditOriginalCompactHeader = compactHeader
                homeEditOriginalMusicAreaExpanded = musicAreaExpanded
                homeEditOriginalMusicAreaSize = musicAreaSize
-              homeEditOriginalShadePrefs = reduce(quickShadeToggles, (m, item) => set(m, item.key, get(cfg, item.key)), {})
-              homeShadeAllRestore = {}
+              homeEditOriginalShadePrefs = reduce(homeEditPrefKeys, (m, k) => set(m, k, get(cfg, k)), {}); homeShadePicker = ""
+              homeEditOriginalShadeRestore = homeShadeAllRestore
                   layoutEditMode = "home"; moveMode = ""; browsing = false; activeSide = 0; railHeld = false; close()
                 }
               }
-              Text { text: "Drag a ↕ bar directly to adjust its position smoothly. Each bar has its own Reset button. Tap ✓ to save or × to cancel Home edits."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Drag ↕ to adjust. Tap a shade eye for opacity; hold to toggle. ✓ saves; × cancels."; font: chosenFont; fontSize: 12; color: secondaryText }
               Flow {
                 fill: width
                 gap: 8
@@ -5374,7 +5513,7 @@ face "Omagara" {
                 Button { text: "Reset alerts gap"; onTap: noticeSpacing = 0 }
               }
               Text { text: "Media / audio preview"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 10, 0, 2] }
-              Text { text: "Compact is the default. Drag ↕ Art size in Edit Home layout to enlarge compact artwork slightly without switching modes. Expand preview separately for the large media or Bluetooth view. The shortcuts arrow is independent."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Adjust artwork with ↕ Art size. Preview and shortcuts expand separately."; font: chosenFont; fontSize: 12; color: secondaryText }
               Flow {
                 fill: width
                 gap: 8
@@ -5382,7 +5521,6 @@ face "Omagara" {
                 Button { text: "Reset media size"; onTap: musicAreaSize = 0 }
               }
               Text { text: "Default home"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
-              Text { text: "Choose which Omalauncher page opens when you press Home."; font: chosenFont; fontSize: 14 }
               Flow {
                 fill: width
                 gap: 8
@@ -5414,7 +5552,7 @@ face "Omagara" {
               if homeApplyStatus != "" {
                 Text { text: homeApplyStatus; font: chosenFont; fontSize: 14; color: homeApplyPage != "" ? accent : secondaryText }
               }
-              Text { text: "Changes apply in the background, without opening a terminal. A configuration backup is saved automatically."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Automatically backs up the launcher config."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: "Switch page temporarily"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
               Button { text: "View Omagara"; onTap: launcher("page:0") }
               Button { text: "View original tile home"; onTap: launcher("page:1") }
@@ -5433,9 +5571,13 @@ face "Omagara" {
                   }
                 }
               }
-              Text { text: "Omagara time is set here; it does not follow Android's time format."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Independent of Android time format."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: "Home header"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
               Button { text: (compactHeader ? "✓ " : "") + "Compact clock & date · " + (compactHeader ? "ON" : "OFF"); onTap: compactHeader = !compactHeader }
+              if compactHeader {
+                for pref in preferenceRows.filter(p => p.key == "compactScaleWithGap") { SettingToggle { pref: pref } }
+                Text { text: "Off keeps text size fixed."; font: chosenFont; fontSize: 12; color: secondaryText }
+              }
               Text { text: "Header alignment"; font: chosenFont; fontSize: 15 }
               Flow {
                 fill: width
@@ -5444,7 +5586,6 @@ face "Omagara" {
                   Button { text: (cfg.headerAlignment == option ? "✓ " : "") + option; onTap: prefs = set(prefs, "headerAlignment", option) }
                 }
               }
-              Text { text: "Content column follows the media and notifications when the alphabet side changes. Screen center restores the original position."; font: chosenFont; fontSize: 12; color: secondaryText }
               for pref in preferenceRows.filter(p => contains(["clock", "date", "dateAbbreviated", "batteryPercentage", "event", "clockTap", "dateTap", "eventTap"], p.key)) {
                 SettingToggle { pref: pref }
               }
@@ -5464,10 +5605,10 @@ face "Omagara" {
               if cfg.searchContacts { Text { text: phoneContacts.contactsGranted == true ? ("Contacts permission granted. " + str(len(phoneContacts.contacts ?? [])) + " contacts available. Tap a contact to open it or Dial to open the phone dialer.") : "Allow Contacts in Omalauncher Settings → Permissions. Call and call-history permissions are not required."; font: chosenFont; fontSize: 12; color: secondaryText } }
               if cfg.searchContacts {
                 for pref in preferenceRows.filter(p => contains(["showContactNumbers", "contactIntegrations"], p.key)) { SettingToggle { pref: pref } }
-                Text { text: "Phone numbers are hidden by default in Omagara. Dial and messaging still use the selected number. Other apps and exported backups may show contact details."; font: chosenFont; fontSize: 12; color: secondaryText }
+                Text { text: "Hides numbers here, not in other apps or backups."; font: chosenFont; fontSize: 12; color: secondaryText }
                 if cfg.contactIntegrations {
                   for pref in preferenceRows.filter(p => contains(["telegramContacts", "whatsappContacts", "telegramNorthAmerica"], p.key)) { SettingToggle { pref: pref } }
-                  Text { text: "Use … beside a contact to add messaging services or profile links and show quick actions on the row. Installed apps are suggestions, not proof of account membership. " + str(len(socialActions)) + " saved actions."; font: chosenFont; fontSize: 12; color: secondaryText }
+                  Text { text: "Tap … to manage contact links and quick actions. App suggestions do not confirm accounts. " + str(len(socialActions)) + " saved actions."; font: chosenFont; fontSize: 12; color: secondaryText }
                 }
               }
               Text { text: "App icon style"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
@@ -5503,9 +5644,9 @@ face "Omagara" {
                   Button { text: (cfg.sortMode == sortOption ? "✓ " : "") + sortOption; onTap: { appScroll = 0; appAnchor = ""; prefs = set(prefs, "sortMode", sortOption) } }
                 }
               }
-              Text { text: "Most used is the default. Long-press an app in the A–Z list to move it within its letter or reset its automatic position. A small line marks moved apps. Search is unaffected."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Long-press an A–Z app to move or reset it. Search is unaffected."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: "Pinned apps & folders · " + str(len(pinnedAppKeys)) + " · " + str(pinRowCapacity) + " per row"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
-              Text { text: "Home row alignment and Shift All are available in Edit Home layout. Settings here manages pins and row grouping."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Align rows in Edit Home layout."; font: chosenFont; fontSize: 12; color: secondaryText }
               for pinKey in pinnedAppKeys key pinKey {
                 let pinnedEntry = find(pinnedApps, a => a.key == pinKey)
                 Column {
@@ -5543,11 +5684,10 @@ face "Omagara" {
               }
               Text { text: "Custom folders"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
               Button { text: "Manage folders (" + str(len(customFolders)) + ")"; onTap: { folderDraft = ""; screenMode = "folderList" } }
-              Text { text: "Folders appear below the last app section with miniature app icons. A single folder shortcut above the cog jumps to them. Tap a folder for a floating app list; hold a folder row to edit."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Folders follow A–Z. Tap to open; hold to edit."; font: chosenFont; fontSize: 12; color: secondaryText }
               for pref in preferenceRows.filter(p => p.key == "musicShortcuts") { SettingToggle { pref: pref } }
-              Text { text: "The audio shortcut arrow expands shortcuts only. Media/Bluetooth preview size is separate in Home settings and Home layout editing; neither follows playback pause."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: "Alphabet visibility / audio shortcuts"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
-              Text { text: "Hidden apps are removed only from the A–Z worm. They remain available in normal Search. Select up to five audio shortcuts."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Hidden apps stay searchable. Up to 5 audio shortcuts."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: str(len(hiddenAppKeys)) + " hidden · " + str(len(musicAppKeys)) + " audio shortcuts"; font: chosenFont; fontSize: 13; color: secondaryText }
               Input { text: appPickerQuery; placeholder: "Find an app or shortcut…"; onChange: appPickerQuery = value }
               for a in appCatalog.filter(a => contains(hiddenAppKeys, a.key) || contains(musicAppKeys, a.key)).sortBy(a => lower(a.name)) key a.key {
@@ -5584,14 +5724,14 @@ face "Omagara" {
                   }
                 }
               }
-              Text { text: "Showing up to 40 apps. Search by name or package for more."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Showing 40 apps max. Search for more."; font: chosenFont; fontSize: 12; color: secondaryText }
             } else if shownSection == "Alphabet" {
               Text { text: "Edit layout"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               Button {
                 text: "Edit Alphabet layout"
                 onTap: { layoutEditMode = "alphabet"; moveMode = ""; appVelocity = 0; appAnchor = ""; appScroll = 0; browsing = true; activeSide = 0; railHeld = false; close() }
               }
-              Text { text: "Drag the ↕ Worm bar to position the alphabet smoothly. Its Reset button restores only the worm position. Tap an app to select it for moving."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Drag ↕ Worm to reposition. Select an app to move."; font: chosenFont; fontSize: 12; color: secondaryText }
               Button { text: "Reset worm position"; onTap: alphabetRailShift = 0 }
               Text { text: "Alphabet navigation"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               Text { text: "Alphabet position"; font: chosenFont; fontSize: 15 }
@@ -5618,10 +5758,15 @@ face "Omagara" {
                   Button { text: (cfg.closeSide == edge ? "✓ " : "") + edge; onTap: prefs = set(prefs, "closeSide", edge) }
                 }
               }
-              for pref in preferenceRows.filter(p => contains(["idleAlphabet", "hideEmpty", "leftInput", "curve", "smoothAlphabet", "staticScrolling"], p.key)) {
+              for pref in preferenceRows.filter(p => contains(["idleAlphabet", "hideEmpty", "leftInput", "curve", "reduceMotion", "smoothAlphabet"], p.key)) {
                 SettingToggle { pref: pref }
               }
-              Text { text: "Smooth alphabet opening: ON eases the initial worm expansion over 200 ms. OFF uses the original 160 ms animation."; font: chosenFont; fontSize: 12; color: secondaryText }
+              if cfg.smoothAlphabet && cfg.reduceMotion {
+                Text { text: "Reduce motion is on (Alphabet). Smooth opening is disabled."; font: chosenFont; fontSize: 12; color: accent }
+              } else if cfg.smoothAlphabet && !cfg.curve {
+                Text { text: "Enable Curved alphabet to use smooth opening."; font: chosenFont; fontSize: 12; color: accent }
+              }
+              for pref in preferenceRows.filter(p => p.key == "staticScrolling") { SettingToggle { pref: pref } }
               if cfg.staticScrolling {
                 for pref in preferenceRows.filter(p => p.key == "staticScrollVibrate") { SettingToggle { pref: pref } }
                 Text { text: "Static scroll step"; font: chosenFont; fontSize: 15; padding: [0, 12, 0, 0] }
@@ -5632,9 +5777,9 @@ face "Omagara" {
                     Button { text: (cfg.staticScrollStep == stepChoice ? "✓ " : "") + stepChoice; onTap: prefs = set(prefs, "staticScrollStep", stepChoice) }
                   }
                 }
-                Text { text: "The app list jumps one step per half-row of finger movement. Choose how many rows each jump travels. Default: 1 row per step. Slow drags move in discrete steps; a deliberate fast flick coasts normally, even with Reduce motion enabled. Edge bounce stays off. Optional haptic feedback marks steps. Alphabet worm gestures and app editing are unchanged."; font: chosenFont; fontSize: 12; color: secondaryText }
+                Text { text: "Slow drags step; fast flicks coast. Edge bounce stays off."; font: chosenFont; fontSize: 12; color: secondaryText }
               }
-              Text { text: "When the alphabet is hidden, notifications, music and the content-aligned header center automatically. The chosen alphabet edge still opens it; opposite-edge gestures are optional."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Hidden worm centers Home content. Edge gestures still work."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: "Haptic feedback"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
               Flow {
                 fill: width
@@ -5643,15 +5788,23 @@ face "Omagara" {
                   Button { text: (cfg.hapticFeedback == mode ? "✓ " : "") + mode; onTap: prefs = set(prefs, "hapticFeedback", mode) }
                 }
               }
-              Text { text: "Reduced: every second letter. Every letter: each change."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Reduced: every second letter."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Vibration strength"; font: chosenFont; fontSize: 15 }
+              Flow {
+                fill: width
+                gap: 8
+                for strength in hapticStrengthChoices {
+                  Button { text: (cfg.hapticStrength == strength ? "✓ " : "") + (strength == "light" ? "Light" : strength == "strong" ? "Strong" : "Medium"); onTap: { prefs = set(prefs, "hapticStrength", strength); haptic(strength) } }
+                }
+              }
+              Text { text: "Uses Android touch feedback. Applies to all Omagara vibrations."; font: chosenFont; fontSize: 12; color: secondaryText }
             } else if shownSection == "Notifications" {
               Text { text: "Notifications"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               for pref in preferenceRows.filter(p => contains(["notifications", "notificationTimes", "previews", "grouping", "actions", "mediaPlayer"], p.key)) {
                 SettingToggle { pref: pref }
               }
-              Text { text: "Clock, date, pinned apps and notifications scroll together. Dismissing an alert moves the remaining content up naturally; hiding clock or date also frees space."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: "Per-app notification controls"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
-              Text { text: "Hide removes an app's notifications only from Omagara. Android's notification shade and the music player remain unchanged. Compress stacks repetitive alerts; neither option dismisses them."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Hide or stack alerts here without dismissing Android notifications."; font: chosenFont; fontSize: 12; color: secondaryText }
               Text { text: str(len(hiddenNoticeApps)) + " hidden · " + str(len(compactAlertApps)) + " compressed"; font: chosenFont; fontSize: 13; color: secondaryText }
               Input { text: appPickerQuery; placeholder: "Find an app to hide or compress…"; onChange: appPickerQuery = value }
               // Selected apps stay at the top for easy reversal, regardless of search text.
@@ -5692,7 +5845,7 @@ face "Omagara" {
                   }
                 }
               }
-              Text { text: "Only active notifications are available. A full daily history still requires Omalauncher engine support."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Active notifications only."; font: chosenFont; fontSize: 12; color: secondaryText }
             } else if shownSection == "Appearance" {
               Text { text: "Appearance"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               Text { text: "Text color"; font: chosenFont; fontSize: 15 }
@@ -5730,41 +5883,12 @@ face "Omagara" {
                   Button { text: (cfg.faceFont == faceFontName ? "✓ " : "") + faceFontName; onTap: prefs = set(prefs, "faceFont", faceFontName) }
                 }
               }
-              Text { text: "Shading & motion"; color: accent; font: chosenFont; fontSize: 16; padding: [0, 12, 0, 2] }
-              for pref in preferenceRows.filter(p => contains(["reduceMotion", "shadeHeader", "shadeAlphabet", "shadeMediaCard", "shadeNoticeCards", "shadeNoticeLabels", "shadeAppLabels", "shadeButtons", "showSwipeCue"], p.key)) {
+              Text { text: "Aa  12:34  ·  Omagara"; font: chosenFont; fontSize: 22; color: primaryText }
+              Text { text: "Extra fonts download from Google Fonts when selected."; font: chosenFont; fontSize: 12; color: secondaryText }
+              for pref in preferenceRows.filter(p => p.key == "showSwipeCue") {
                 SettingToggle { pref: pref }
               }
-              Text { text: "Shade color"; font: chosenFont; color: accent; fontSize: 16; padding: [0, 12, 0, 2] }
-              Flow {
-                fill: width
-                gap: 6
-                for shadeMode in shadeColorChoices {
-                  Button { text: (cfg.shadeColorMode == shadeMode ? "✓ " : "") + shadeMode; onTap: prefs = set(prefs, "shadeColorMode", shadeMode) }
-                }
-              }
-              if cfg.shadeColorMode == "Custom" {
-                Text { text: "Current shade hex: " + cfg.shadeCustomHex; font: chosenFont; fontSize: 14; color: secondaryText }
-                Input { text: customShadeEntry; placeholder: "#RRGGBB"; onChange: customShadeEntry = value }
-                if match(trim(customShadeEntry), "^#[0-9A-Fa-f]{6}$") != null {
-                  Button { text: "Apply shade color"; onTap: { prefs = set(prefs, "shadeCustomHex", upper(trim(customShadeEntry))); customShadeEntry = "" } }
-                } else if trim(customShadeEntry) != "" {
-                  Text { text: "Enter a six-digit hex color (example: #333333)."; font: chosenFont; fontSize: 12; color: secondaryText }
-                }
-              }
-              if cfg.shadeColorMode != "Theme" {
-                Button { text: "Reset shade color to Theme"; onTap: { prefs = set(prefs, "shadeColorMode", "Theme"); customShadeEntry = "" } }
-              }
-              Text { text: "Shade opacity"; font: chosenFont; color: accent; fontSize: 16; padding: [0, 12, 0, 2] }
-              for shadeControl in shadeOpacityControls {
-                Text { text: shadeControl.name + ": " + str(get(cfg, shadeControl.key)) + "%"; font: chosenFont; color: secondaryText; fontSize: 14 }
-                Slider { value: get(cfg, shadeControl.key); min: 0; max: 100; step: 1; live: true; onChange: prefs = set(prefs, shadeControl.key, clamp(round(value), 0, 100)) }
-                if get(cfg, shadeControl.key) != get(defaults, shadeControl.key) {
-                  Button {
-                    text: "Reset to default (" + str(get(defaults, shadeControl.key)) + "%)"
-                    onTap: prefs = set(prefs, shadeControl.key, get(defaults, shadeControl.key))
-                  }
-                }
-              }
+              Button { text: "Shading settings"; onTap: settingsSection = "Shades" }
               Row {
                 fill: width
                 align: center
@@ -5790,9 +5914,60 @@ face "Omagara" {
               for pref in preferenceRows.filter(p => contains(roundingKeys, p.key)) {
                 SettingToggle { pref: pref }
               }
+            } else if shownSection == "Shades" {
+              Text { text: "Shading"; color: accent; font: chosenFont; fontSize: 18 }
+              Row {
+                fill: width
+                align: center
+                padding: [12, 14]
+                background: alpha(surface, 0.30)
+                onTap: {
+                  if !settingsShadesOn && !settingsShadesOff { homeShadeAllRestore = currentShadeSelection }
+                  prefs = nextShadePrefs
+                }
+                Text { text: "All shades"; font: chosenFont; fontSize: 15; weight: 1 }
+                Text { text: allShadesStatus; font: chosenFont; fontSize: 14; color: settingsShadesOn ? accent : muted }
+              }
+              Text { text: "Cycles OFF → MIXED → ALL ON. Mixed recalls your last individual choices."; font: chosenFont; fontSize: 12; color: secondaryText }
+              for shadeControl in shadeOpacityControls {
+                Column {
+                  fill: width
+                  gap: 4
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    Text { text: shadeControl.name; font: chosenFont; fontSize: 14; weight: 1 }
+                    Button { text: get(cfg, shadeControl.toggle) ? "ON" : "OFF"; onTap: { prefs = set(prefs, shadeControl.toggle, !get(cfg, shadeControl.toggle)) } }
+                    Text { text: str(get(cfg, shadeControl.key)) + "%"; font: chosenFont; fontSize: 12; color: secondaryText }
+                    ShadeReset { opacityKey: shadeControl.key }
+                  }
+                  Slider { value: get(cfg, shadeControl.key); min: 0; max: 100; step: 1; live: true; onChange: prefs = set(prefs, shadeControl.key, clamp(round(value), 0, 100)) }
+                }
+              }
+              Text { text: "Shade color"; font: chosenFont; color: accent; fontSize: 16; padding: [0, 12, 0, 2] }
+              Flow {
+                fill: width
+                gap: 6
+                for shadeMode in shadeColorChoices {
+                  Button { text: (cfg.shadeColorMode == shadeMode ? "✓ " : "") + shadeMode; onTap: prefs = set(prefs, "shadeColorMode", shadeMode) }
+                }
+              }
+              if cfg.shadeColorMode == "Custom" {
+                Text { text: "Current shade hex: " + cfg.shadeCustomHex; font: chosenFont; fontSize: 14; color: secondaryText }
+                Input { text: customShadeEntry; placeholder: "#RRGGBB"; onChange: customShadeEntry = value }
+                if match(trim(customShadeEntry), "^#[0-9A-Fa-f]{6}$") != null {
+                  Button { text: "Apply shade color"; onTap: { prefs = set(prefs, "shadeCustomHex", upper(trim(customShadeEntry))); customShadeEntry = "" } }
+                } else if trim(customShadeEntry) != "" {
+                  Text { text: "Enter a six-digit hex color (example: #333333)."; font: chosenFont; fontSize: 12; color: secondaryText }
+                }
+              }
+              if cfg.shadeColorMode != "Theme" {
+                Button { text: "Reset shade color to Theme"; onTap: { prefs = set(prefs, "shadeColorMode", "Theme"); customShadeEntry = "" } }
+              }
             } else if shownSection == "Holidays" {
               Text { text: "Holiday Easter eggs"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
-              Text { text: "Small seasonal decorations near Search and a subtle alphabet tint. No new permissions or packages."; font: chosenFont; fontSize: 13; color: secondaryText }
+              Text { text: "Seasonal ornaments and alphabet tint."; font: chosenFont; fontSize: 13; color: secondaryText }
               for pref in preferenceRows.filter(p => p.key == "holidayEasterEggs") {
                 SettingToggle { pref: pref }
               }
@@ -5809,12 +5984,12 @@ face "Omagara" {
                   }
                 }
               }
-              Text { text: "Tap the holiday ornament near Search to play it. When it disappears, opening the alphabet resets it. Previews work even with automatic effects OFF."; font: chosenFont; fontSize: 12; color: secondaryText }
-              Text { text: "Reduce motion skips animation: tap the ornament to dismiss it."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Tap ornament to play. Open A–Z to reset. Previews work when off."; font: chosenFont; fontSize: 12; color: secondaryText }
+              Text { text: "Reduce motion: tap to dismiss."; font: chosenFont; fontSize: 12; color: secondaryText }
             } else {
               Text { text: "Backup & reset"; color: accent; font: chosenFont; fontSize: 18; padding: [0, 8, 0, 4] }
               Text { text: "Export or restore Omagara preferences."; font: chosenFont; fontSize: 13; color: secondaryText }
-        Button { text: "Export Omagara settings to clipboard"; onTap: copy(toJson({version: 1, prefs: cfg, zones: worldZones, hiddenApps: hiddenAppKeys, shortcutNames: shortcutNames, socialActions: socialActions, alphabetContacts: alphabetContacts, musicApps: musicAppKeys, compactAlerts: compactAlertApps, hiddenNotifications: hiddenNoticeApps, manualMoves: manualAppMoves, rightAlignedApps: rightAlignedAppKeys, layout: {rail: alphabetRailShift, header: headerSpacing, notices: noticeSpacing, compact: compactHeader, musicExpanded: musicAreaExpanded, musicSize: musicAreaSize}, folders: customFolders, folderSerial: folderSerial, pinnedApps: pinnedAppKeys, pinLayouts: pinnedLayouts})) }
+        Button { text: "Export Omagara settings to clipboard"; onTap: copy(toJson({version: 1, prefs: cfg, mixedShades: mixedShadeRestore, zones: worldZones, hiddenApps: hiddenAppKeys, shortcutNames: shortcutNames, socialActions: socialActions, alphabetContacts: alphabetContacts, musicApps: musicAppKeys, compactAlerts: compactAlertApps, hiddenNotifications: hiddenNoticeApps, manualMoves: manualAppMoves, rightAlignedApps: rightAlignedAppKeys, layout: {rail: alphabetRailShift, header: headerSpacing, notices: noticeSpacing, compact: compactHeader, musicExpanded: musicAreaExpanded, musicSize: musicAreaSize}, folders: customFolders, folderSerial: folderSerial, pinnedApps: pinnedAppKeys, pinLayouts: pinnedLayouts})) }
         Button { text: "Paste from clipboard"; onTap: { clipboardDraft = paste(); if trim(clipboardDraft) != "" { importText = clipboardDraft; importStatus = "Clipboard loaded. Press Import." } else { importStatus = "Clipboard empty or unavailable. Paste manually or load a settings file." }; clipboardDraft = "" } }
         Button { text: "Load settings file"; onTap: { if trim(backupFile ?? "") != "" { importText = backupFile; importStatus = "Settings file loaded. Press Import." } else { importStatus = "No settings file at ~/.config/omalauncher/omagara-settings.json" } } }
         Input { text: importText; placeholder: "Paste Omagara settings JSON"; lines: 3; onChange: importText = value }
@@ -5822,9 +5997,11 @@ face "Omagara" {
           text: "Import Omagara settings"
           onTap: {
             let imported = parseJson(importText)
-            if imported.version == 1 && all(keys(defaults), k => (k == "shadeHeaderOpacity" || k == "shadeAlphabetOpacity" || k == "shadeNoticeOpacity" || k == "shadeCardOpacity" || k == "shadeAppOpacity" || k == "shadeButtonOpacity") ? get(imported.prefs, k) == null || contains(range(101), get(imported.prefs, k)) : k == "staticScrollStep" ? get(imported.prefs, k) == null || contains(staticScrollStepChoices, get(imported.prefs, k)) : k == "sortMode" ? get(imported.prefs, k) == null || contains(sortModeChoices, get(imported.prefs, k)) || get(imported.prefs, k) == "Manual" : k == "noticeStartPercent" ? get(imported.prefs, k) == null || contains(range(6, 51), get(imported.prefs, k)) : k == "appScale" ? get(imported.prefs, k) == null || contains(appScaleChoices, get(imported.prefs, k)) : k == "hapticFeedback" ? get(imported.prefs, k) == null || contains(hapticChoices, get(imported.prefs, k)) : k == "bubbleBorder" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : k == "iconStyle" ? get(imported.prefs, k) == null || contains(iconStyleChoices, get(imported.prefs, k)) : k == "iconOverlayOpacity" ? get(imported.prefs, k) == null || contains(iconOverlayChoices, get(imported.prefs, k)) : k == "faceFont" ? get(imported.prefs, k) == null || contains(faceFontChoices, get(imported.prefs, k)) : k == "headerAlignment" ? get(imported.prefs, k) == null || contains(headerAlignmentChoices, get(imported.prefs, k)) : k == "textTone" ? get(imported.prefs, k) == null || contains(textToneChoices, get(imported.prefs, k)) : k == "textContrast" ? get(imported.prefs, k) == null || contains(textContrastChoices, get(imported.prefs, k)) : k == "customTextHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "shadeColorMode" ? get(imported.prefs, k) == null || contains(shadeColorChoices, get(imported.prefs, k)) : k == "shadeCustomHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "timeFormat" ? get(imported.prefs, k) == null || get(imported.prefs, k) == "System" || contains(timeFormatChoices, get(imported.prefs, k)) : k == "alphabetSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "controlSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "closeSide" ? get(imported.prefs, k) == null || contains(["Follow search", "Left", "Right"], get(imported.prefs, k)) : k == "showSwipeCue" || k == "holidayEasterEggs" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : get(imported.prefs, k) == true || get(imported.prefs, k) == false || (k == "calculator" || k == "searchContacts" || k == "showContactNumbers" || k == "contactIntegrations" || k == "telegramContacts" || k == "whatsappContacts" || k == "telegramNorthAmerica" || k == "notificationTimes" || k == "mediaPlayer" || k == "musicShortcuts" || k == "noticeAutoPosition" || k == "compactPins" || k == "batteryPercentage" || k == "dateAbbreviated" || k == "shadeMediaCard" || k == "shadeNoticeCards" || k == "shadeButtons" || k == "smoothAlphabet" || k == "staticScrolling" || k == "staticScrollVibrate") && get(imported.prefs, k) == null) && sub(toJson(imported.zones), 0, 1) == "[" && all(imported.zones, z => contains(zoneChoices, z)) && sub(toJson(imported.hiddenApps ?? []), 0, 1) == "[" && sub(toJson(imported.shortcutNames ?? []), 0, 1) == "[" && all(imported.shortcutNames ?? [], n => sub(toJson(n.key), 0, 1) == "\"" && sub(n.key, 0, 2) == "s:" && sub(toJson(n.name), 0, 1) == "\"" && trim(n.name) != "" && len(trim(n.name)) <= 64) && sub(toJson(imported.alphabetContacts ?? []), 0, 1) == "[" && len(imported.alphabetContacts ?? []) <= 100 && all(imported.alphabetContacts ?? [], p => sub(toJson(p.id), 0, 1) == "\"" && match(p.id, "^[0-9]{1,20}$") != null && sub(toJson(p.dial), 0, 1) == "\"" && len(p.dial) > 0 && len(p.dial) <= 128) && len(unique((imported.alphabetContacts ?? []).map(p => p.id))) == len(imported.alphabetContacts ?? []) && sub(toJson(imported.socialActions ?? []), 0, 1) == "[" && len(imported.socialActions ?? []) <= 200 && all(imported.socialActions ?? [], a => sub(toJson(a.key), 0, 1) == "\"" && len(a.key) <= 128 && sub(toJson(a.name), 0, 1) == "\"" && trim(a.name) != "" && len(a.name) <= 24 && contains(["telegram", "whatsapp", "link"], a.kind) && (a.preferred == true || a.preferred == false) && sub(toJson(a.link), 0, 1) == "\"" && (a.kind == "link" ? len(a.link) <= 512 && match(a.link, socialLinkPattern) != null : a.link == "")) && len(unique((imported.socialActions ?? []).map(a => toJson([a.key, a.kind, a.link])))) == len(imported.socialActions ?? []) && sub(toJson(imported.musicApps ?? []), 0, 1) == "[" && sub(toJson(imported.compactAlerts ?? []), 0, 1) == "[" && sub(toJson(imported.hiddenNotifications ?? []), 0, 1) == "[" && sub(toJson(imported.manualMoves ?? []), 0, 1) == "[" && all(imported.manualMoves ?? [], m => m.key != null && m.anchor != null && contains(fullAlphabet, m.letter) && (m.after == true || m.after == false)) && sub(toJson(imported.rightAlignedApps ?? []), 0, 1) == "[" && (imported.layout == null || (num(get(imported.layout, "rail", 0)) != null && num(get(imported.layout, "header", 0)) != null && num(get(imported.layout, "notices", 0)) != null && (get(imported.layout, "compact", false) == true || get(imported.layout, "compact", false) == false) && (get(imported.layout, "musicExpanded", false) == true || get(imported.layout, "musicExpanded", false) == false) && num(get(imported.layout, "musicSize", 0)) != null && num(get(imported.layout, "musicSize", 0)) >= 0 && num(get(imported.layout, "musicSize", 0)) <= 80)) && sub(toJson(imported.pinnedApps ?? []), 0, 1) == "[" && sub(toJson(imported.pinLayouts ?? []), 0, 1) == "[" && all(imported.pinLayouts ?? [], p => p.key != null && (p.showLabel == null || p.showLabel == true || p.showLabel == false) && (p.newRow == null || p.newRow == true || p.newRow == false) && (p.alignRight == null || p.alignRight == true || p.alignRight == false)) && sub(toJson(imported.folders ?? []), 0, 1) == "[" && all(imported.folders ?? [], f => f.id != null && f.name != null && trim(f.name) != "" && len(f.name) <= 32 && sub(toJson(f.keys ?? []), 0, 1) == "[") && (imported.folderSerial == null || num(imported.folderSerial) >= 0 && num(imported.folderSerial) < 1000000000) {
+            if imported.version == 1 && all(keys(defaults), k => (k == "shadeHeaderOpacity" || k == "shadeAlphabetOpacity" || k == "shadeNoticeOpacity" || k == "shadeCardOpacity" || k == "shadeMediaOpacity" || k == "shadeAppOpacity" || k == "shadeButtonOpacity" || k == "shadeBrowserOpacity") ? get(imported.prefs, k) == null || contains(range(101), get(imported.prefs, k)) : k == "staticScrollStep" ? get(imported.prefs, k) == null || contains(staticScrollStepChoices, get(imported.prefs, k)) : k == "sortMode" ? get(imported.prefs, k) == null || contains(sortModeChoices, get(imported.prefs, k)) || get(imported.prefs, k) == "Manual" : k == "noticeStartPercent" ? get(imported.prefs, k) == null || contains(range(6, 51), get(imported.prefs, k)) : k == "appScale" ? get(imported.prefs, k) == null || contains(appScaleChoices, get(imported.prefs, k)) : k == "hapticFeedback" ? get(imported.prefs, k) == null || contains(hapticChoices, get(imported.prefs, k)) : k == "hapticStrength" ? get(imported.prefs, k) == null || contains(hapticStrengthChoices, get(imported.prefs, k)) : k == "bubbleBorder" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : k == "iconStyle" ? get(imported.prefs, k) == null || contains(iconStyleChoices, get(imported.prefs, k)) : k == "iconOverlayOpacity" ? get(imported.prefs, k) == null || contains(iconOverlayChoices, get(imported.prefs, k)) : k == "faceFont" ? get(imported.prefs, k) == null || contains(faceFontChoices, get(imported.prefs, k)) : k == "headerAlignment" ? get(imported.prefs, k) == null || contains(headerAlignmentChoices, get(imported.prefs, k)) : k == "textTone" ? get(imported.prefs, k) == null || contains(textToneChoices, get(imported.prefs, k)) : k == "textContrast" ? get(imported.prefs, k) == null || contains(textContrastChoices, get(imported.prefs, k)) : k == "customTextHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "shadeColorMode" ? get(imported.prefs, k) == null || contains(shadeColorChoices, get(imported.prefs, k)) : k == "shadeCustomHex" ? get(imported.prefs, k) == null || match(get(imported.prefs, k), "^#[0-9A-Fa-f]{6}$") != null : k == "timeFormat" ? get(imported.prefs, k) == null || get(imported.prefs, k) == "System" || contains(timeFormatChoices, get(imported.prefs, k)) : k == "alphabetSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "controlSide" ? get(imported.prefs, k) == null || contains(["Left", "Right"], get(imported.prefs, k)) : k == "closeSide" ? get(imported.prefs, k) == null || contains(["Follow search", "Left", "Right"], get(imported.prefs, k)) : k == "showSwipeCue" || k == "holidayEasterEggs" || k == "reduceMotion" ? get(imported.prefs, k) == null || get(imported.prefs, k) == true || get(imported.prefs, k) == false : get(imported.prefs, k) == true || get(imported.prefs, k) == false || (k == "calculator" || k == "searchContacts" || k == "showContactNumbers" || k == "contactIntegrations" || k == "telegramContacts" || k == "whatsappContacts" || k == "telegramNorthAmerica" || k == "notificationTimes" || k == "mediaPlayer" || k == "musicShortcuts" || k == "noticeAutoPosition" || k == "compactPins" || k == "batteryPercentage" || k == "dateAbbreviated" || k == "shadeMediaCard" || k == "shadeNoticeCards" || k == "shadeButtons" || k == "shadeBrowser" || k == "smoothAlphabet" || k == "compactScaleWithGap" || k == "staticScrolling" || k == "staticScrollVibrate") && get(imported.prefs, k) == null) && sub(toJson(imported.zones), 0, 1) == "[" && all(imported.zones, z => contains(zoneChoices, z)) && sub(toJson(imported.hiddenApps ?? []), 0, 1) == "[" && sub(toJson(imported.shortcutNames ?? []), 0, 1) == "[" && all(imported.shortcutNames ?? [], n => sub(toJson(n.key), 0, 1) == "\"" && sub(n.key, 0, 2) == "s:" && sub(toJson(n.name), 0, 1) == "\"" && trim(n.name) != "" && len(trim(n.name)) <= 64) && sub(toJson(imported.alphabetContacts ?? []), 0, 1) == "[" && len(imported.alphabetContacts ?? []) <= 100 && all(imported.alphabetContacts ?? [], p => sub(toJson(p.id), 0, 1) == "\"" && match(p.id, "^[0-9]{1,20}$") != null && sub(toJson(p.dial), 0, 1) == "\"" && len(p.dial) > 0 && len(p.dial) <= 128) && len(unique((imported.alphabetContacts ?? []).map(p => p.id))) == len(imported.alphabetContacts ?? []) && sub(toJson(imported.socialActions ?? []), 0, 1) == "[" && len(imported.socialActions ?? []) <= 200 && all(imported.socialActions ?? [], a => sub(toJson(a.key), 0, 1) == "\"" && len(a.key) <= 128 && sub(toJson(a.name), 0, 1) == "\"" && trim(a.name) != "" && len(a.name) <= 24 && contains(["telegram", "whatsapp", "link"], a.kind) && (a.preferred == true || a.preferred == false) && sub(toJson(a.link), 0, 1) == "\"" && (a.kind == "link" ? len(a.link) <= 512 && match(a.link, socialLinkPattern) != null : a.link == "")) && len(unique((imported.socialActions ?? []).map(a => toJson([a.key, a.kind, a.link])))) == len(imported.socialActions ?? []) && sub(toJson(imported.musicApps ?? []), 0, 1) == "[" && sub(toJson(imported.compactAlerts ?? []), 0, 1) == "[" && sub(toJson(imported.hiddenNotifications ?? []), 0, 1) == "[" && sub(toJson(imported.manualMoves ?? []), 0, 1) == "[" && all(imported.manualMoves ?? [], m => m.key != null && m.anchor != null && contains(fullAlphabet, m.letter) && (m.after == true || m.after == false)) && sub(toJson(imported.rightAlignedApps ?? []), 0, 1) == "[" && (imported.layout == null || (num(get(imported.layout, "rail", 0)) != null && num(get(imported.layout, "header", 0)) != null && num(get(imported.layout, "notices", 0)) != null && (get(imported.layout, "compact", false) == true || get(imported.layout, "compact", false) == false) && (get(imported.layout, "musicExpanded", false) == true || get(imported.layout, "musicExpanded", false) == false) && num(get(imported.layout, "musicSize", 0)) != null && num(get(imported.layout, "musicSize", 0)) >= 0 && num(get(imported.layout, "musicSize", 0)) <= 80)) && sub(toJson(imported.pinnedApps ?? []), 0, 1) == "[" && sub(toJson(imported.pinLayouts ?? []), 0, 1) == "[" && all(imported.pinLayouts ?? [], p => p.key != null && (p.showLabel == null || p.showLabel == true || p.showLabel == false) && (p.newRow == null || p.newRow == true || p.newRow == false) && (p.alignRight == null || p.alignRight == true || p.alignRight == false)) && sub(toJson(imported.folders ?? []), 0, 1) == "[" && all(imported.folders ?? [], f => f.id != null && f.name != null && trim(f.name) != "" && len(f.name) <= 32 && sub(toJson(f.keys ?? []), 0, 1) == "[") && (imported.folderSerial == null || num(imported.folderSerial) >= 0 && num(imported.folderSerial) < 1000000000) {
               letter = highlightedLetter; appTracking = false
-              prefs = reduce(keys(defaults), (m, k) => set(m, k, k == "textContrast" ? "High" : k == "timeFormat" && get(imported.prefs, k) == "System" ? "24-hour" : k == "sortMode" && get(imported.prefs, k) == "Manual" ? "Most used" : (get(imported.prefs, k) ?? get(defaults, k))), {})
+              prefs = reduce(keys(defaults), (m, k) => set(m, k, k == "textContrast" ? "High" : k == "shadeMediaOpacity" ? (get(imported.prefs, k) ?? get(imported.prefs, "shadeCardOpacity") ?? get(defaults, k)) : k == "timeFormat" && get(imported.prefs, k) == "System" ? "24-hour" : k == "sortMode" && get(imported.prefs, k) == "Manual" ? "Most used" : (get(imported.prefs, k) ?? get(defaults, k))), {})
+              let importedMixedShades = merge({shadeBrowser: true}, imported.mixedShades ?? {})
+               homeShadeAllRestore = all(quickShadeToggles, item => get(importedMixedShades, item.key) == true || get(importedMixedShades, item.key) == false) ? reduce(quickShadeToggles, (m, item) => set(m, item.key, get(importedMixedShades, item.key)), {}) : {}
               worldZones = unique(imported.zones ?? [])
               hiddenAppKeys = unique(imported.hiddenApps ?? [])
               shortcutNames = (imported.shortcutNames ?? []).map(n => {key: n.key, name: trim(n.name)})
@@ -5859,7 +6036,7 @@ face "Omagara" {
         if resetConfirm {
           Text { text: "Reset Omagara appearance and world clocks?"; font: chosenFont }
           Row {
-            Button { text: "Confirm reset"; onTap: { letter = highlightedLetter; appTracking = false; prefs = {}; worldZones = []; hiddenAppKeys = []; shortcutNames = []; socialActions = []; alphabetContacts = []; manualAppMoves = []; rightAlignedAppKeys = []; alphabetRailShift = 0; headerSpacing = 0; noticeSpacing = 0; compactHeader = false; musicAreaExpanded = false; musicAreaSize = 0; layoutEditMode = ""; customFolders = []; folderSerial = 0; pinnedAppKeys = []; pinnedLayouts = []; expandedPinnedKey = ""; pinnedNoticeShown = 4; pinnedMenuKey = ""; pinnedMenuShortcuts = null; musicAppKeys = []; compactAlertApps = []; hiddenNoticeApps = []; appPickerQuery = ""; holidayPreview = "Auto"; holidayAnimPlaying = false; holidayPlayedStamp = ""; resetConfirm = false; importText = ""; customTextEntry = ""; customShadeEntry = ""; importStatus = "" } }
+            Button { text: "Confirm reset"; onTap: { letter = highlightedLetter; appTracking = false; prefs = {}; homeShadeAllRestore = {}; worldZones = []; hiddenAppKeys = []; shortcutNames = []; socialActions = []; alphabetContacts = []; manualAppMoves = []; rightAlignedAppKeys = []; alphabetRailShift = 0; headerSpacing = 0; noticeSpacing = 0; compactHeader = false; musicAreaExpanded = false; musicAreaSize = 0; layoutEditMode = ""; customFolders = []; folderSerial = 0; pinnedAppKeys = []; pinnedLayouts = []; expandedPinnedKey = ""; pinnedNoticeShown = 4; pinnedMenuKey = ""; pinnedMenuShortcuts = null; musicAppKeys = []; compactAlertApps = []; hiddenNoticeApps = []; appPickerQuery = ""; holidayPreview = "Auto"; holidayAnimPlaying = false; holidayPlayedStamp = ""; resetConfirm = false; importText = ""; customTextEntry = ""; customShadeEntry = ""; importStatus = "" } }
             Button { text: "Cancel"; onTap: resetConfirm = false }
           }
         }

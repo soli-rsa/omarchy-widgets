@@ -1,0 +1,231 @@
+// pixel taxi: an 8-bit launcher button for Yandex Go, taxi-themed.
+// 1×1 — the taxi roof light: a yellow sign with a big Y and a checker band;
+// bigger — the taxi from the side on a muted city street, and where there's room a «TAXI» plate.
+// The street follows the time of day: dawn 7:00–8:30, day, dusk 18:20–20:15, then night.
+// Headlights and windows light up from dusk to dawn; the sun and moon cross the sky.
+// Tap opens the app (or its Play page when it isn't installed).
+widget "pixel taxi" {
+  size: 1x1
+  minSize: 1x1
+  padding: 0
+  background: transparent
+  meta { owl: 11; description: "An 8-bit taxi that opens Yandex Go: a roof light at 1x1, a taxi on a city street that follows the time of day when bigger"; version: "1.0.1"; license: "MIT"; category: "fun" }
+
+  source apps = android.apps
+  let pkg = "ru.yandex.taxi"
+  let app = apps.find(a => a.package == pkg)
+    ?? apps.find(a => lower(a.name) == "yandex go" || lower(a.name) == "яндекс go" || lower(a.name) == "яндекс go: такси и доставка")
+
+  onTap: if app != null { open(app.key) } else { url("https://play.google.com/store/apps/details?id=${pkg}") }
+
+  // ── time of day: fixed phases (hours on the phone's clock) ──
+  // dawn 7:00–8:30, day 8:30–18:20, dusk 18:20–20:15, night 20:15–7:00;
+  // the sun rises mid-dawn and sets mid-dusk, so it's on the horizon then
+  source now = clock every 2m
+  let hour = num(fmtTime(now, "H")) + num(fmtTime(now, "m")) / 60
+  let DAWN = 7
+  let DAY = 8.5
+  let DUSK = 18 + 20 / 60
+  let NIGHT = 20.25
+  let sunrise = (DAWN + DAY) / 2
+  let sunset = (DUSK + NIGHT) / 2
+  let phase = hour >= DAWN && hour < DAY ? "dawn"
+    : hour >= DAY && hour < DUSK ? "day"
+    : hour >= DUSK && hour < NIGHT ? "dusk" : "night"
+  // where the sun (by day) or the moon (by night) is along its arc, 0 rising … 1 setting
+  let sunT = (hour - sunrise) / (sunset - sunrise)
+  let moonT = ((hour - sunset + 24) % 24) / (24 - (sunset - sunrise))
+  let arcT = phase == "night" ? moonT : clamp(sunT, -0.12, 1.12)
+
+  // sky bands, top to horizon, per phase
+  let SKY = {
+    day: [#3f7fc4, #5592cf, #6fa6d8, #8fbbe0],
+    dawn: [#3d4a80, #8a6a9a, #d68a86, #f0b88a],
+    dusk: [#2c2f5e, #6b3f73, #b8566a, #e88a4f],
+    night: [#0d1222, #111830, #161e38, #1b2440]
+  }
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  let YEL = #ffcc00
+  let INK = #1a1c2c
+
+  // taxi roof light with the Y, 18×13: o outline, y body, h highlight, s shade, k checkers / letter
+  let SIGN = [
+    "...oooooooooooo...",
+    "..ohhhhhhhhhhhyo..",
+    ".ohyyykkyykkyyyso.",
+    ".ohyyykkyykkyyyso.",
+    "ohyyyyykkkkyyyyyso",
+    "ohyyyyyykkyyyyyyso",
+    "ohyyyyyykkyyyyyyso",
+    "ohyyyyyykkyyyyyyso",
+    "oyyyyyyyyyyyyyyyso",
+    "okykykykykykykykyo",
+    "oykykykykykykykyko",
+    "osssssssssssssssso",
+    ".oooooooooooooooo."
+  ]
+  // taxi from the side, facing right, 28×9, no outline: y body, h highlight, s shade,
+  // w glass, v glint, k checkers, t tail light, l headlight, c lit roof sign
+  let SIDE = [
+    "............hhhh............",
+    "...........ycycyc...........",
+    ".........hhhhhhhhhh.........",
+    "........yvwwwyvwwwwyy.......",
+    ".......ywwwwwywwwwwwyy......",
+    "..hhhhhhyyyyyyyyyyyyyyhhhh..",
+    ".tyyyyyyyyyyyyyyyyyyyyyyyyl.",
+    ".ykykykykykykykykykykykykyy.",
+    ".ssssssssssssssssssssssssss."
+  ]
+  let WHEEL = [
+    ".gg.",
+    "grrg",
+    "grrg",
+    ".gg."
+  ]
+  let SHADOW = [
+    ".kkkkkkkkkkkkkk.",
+    "kkkkkkkkkkkkkkkk"
+  ]
+  let CLOUD = [
+    "...ww.....",
+    ".wwwww.ww.",
+    "wwwwwwwwww"
+  ]
+  let MOON = [
+    "..mmmm..",
+    ".mmmmmm.",
+    "mmmmmmmm",
+    "mmmmmmmm",
+    "mmmmmmmm",
+    "mmmmmmmm",
+    ".mmmmmm.",
+    "..mmmm.."
+  ]
+  let PAL = {o: INK, y: YEL, h: mix(YEL, #ffffff, 0.5), s: mix(YEL, #000000, 0.35),
+    w: mix(#5aa0e6, background, 0.55), v: mix(#5aa0e6, #ffffff, 0.35), c: #fff6c8, k: INK, l: #fff6c8, t: #fc3f1d, g: #101016, r: #9a9aa8}
+
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+    Canvas {
+      fill: true
+      let s = min(width, height)
+      let icon = s < 90 && max(width, height) < s * 1.5
+
+      if icon {
+        // ── 1×1: the taxi roof light ──
+        let p = s * 0.84 / 18
+        let x0 = round((width - 18 * p) / 2)
+        let y0 = round((height - 14 * p) / 2)
+        sprite(SHADOW, x0 + p, y0 + 12 * p, p, palette: {k: alpha(#000000, 0.4)})
+        sprite(SIGN, x0, y0, p, palette: PAL)
+      } else {
+        // ── the street ──
+        let wide = width > height * 1.8
+        // tall tiles: the street lower down, the sky above it, the plate at the bottom
+        let tall = height > width * 1.5
+        let big = !wide && (s >= 150 || tall)
+        let p = max(2, floor(min(width * (wide ? 0.46 : tall ? 0.86 : 0.7) / 28, height * (big ? 0.34 : 0.48) / 16)))
+        let carX = wide ? round((width * 0.3 - 14 * p) / p) * p : round((width / 2 - 14 * p) / p) * p
+        let carY = round(((tall ? height * 0.6 : big ? height * 0.42 : height * 0.5) - 7 * p) / p) * p
+        let roadTop = carY + 6 * p
+        let roadBot = carY + 13 * p
+
+        let isDay = phase == "day"
+        let isNight = phase == "night"
+        let skyK = isNight ? 0.55 : 0.3
+        let FAR = isDay ? mix(#4b5870, background, 0.25) : isNight ? mix(background, foreground, 0.06) : mix(#241f3a, background, 0.3)
+        let LIT = isDay ? mix(#a9cbe6, background, 0.4) : mix(YEL, background, 0.68)
+        let ROAD = isDay ? mix(#4a4e5a, background, 0.25) : mix(background, foreground, 0.09)
+        let CURB = isDay ? mix(#8a8e9a, background, 0.3) : mix(background, foreground, 0.16)
+        let DASH = isDay ? mix(#e0e0e0, background, 0.35) : mix(background, foreground, 0.24)
+        let WALK = isDay ? mix(#4b5870, background, 0.45) : FAR
+        let horizon = roadTop - p
+        let band = ceil(horizon / 4 / p) * p
+        let bodyPx = max(1, round(p / 2))
+        let bodyX = round(width * lerp(0.1, 0.84, arcT) / p) * p
+        let bodySz = 8 * bodyPx
+        let bodyY = round((horizon - bodySz * 0.6 - sin(rad(180 * arcT)) * max(0, horizon - bodySz * 0.6 - 2 * p) * 0.9) / p) * p
+
+        clip(0, 0, width, height) {
+          // sky in four bands
+          for i in range(4) {
+            rect(0, i * band, width, i == 3 ? horizon - 3 * band : band, color: mix(SKY[phase][i], background, skyK))
+          }
+          // the sun by day, low and orange at dawn and dusk; a dim moon at night
+          if horizon > 8 * p {
+            sprite(MOON, bodyX, bodyY, bodyPx, palette: {m: isNight ? mix(foreground, background, 0.75) : isDay ? mix(#ffd84a, background, 0.12) : mix(#ff9a3c, background, 0.12)})
+          }
+          // a couple of clouds by day
+          if isDay && horizon > 10 * p {
+            sprite(CLOUD, round(width * (0.08 + hash(fmtTime(now, "D"), 1) * 0.3) / p) * p, round(horizon * 0.18 / p) * p, p, palette: {w: mix(#ffffff, background, 0.4)})
+            sprite(CLOUD, round(width * (0.55 + hash(fmtTime(now, "D"), 2) * 0.3) / p) * p, round(horizon * 0.36 / p) * p, p, palette: {w: mix(#ffffff, background, 0.5)})
+          }
+          // skyline: muted towers; windows lit from dusk to dawn, pale reflections by day
+          for i in range(ceil(width / (6 * p)) + 1) {
+            let bw = (4 + floor(hash(i, 1) * 2)) * p
+            let bh = (5 + floor(hash(i) * 11)) * p
+            let bx = i * 6 * p - p
+            rect(bx, roadTop - bh, bw, bh, color: FAR)
+            if hash(i, 2) < 0.6 {
+              rect(bx + p, roadTop - bh + (1 + floor(hash(i, 3) * 3)) * p, p, p, color: LIT)
+            }
+            if hash(i, 4) < 0.4 && bh > 8 * p {
+              rect(bx + 2 * p, roadTop - bh + (4 + floor(hash(i, 5) * 3)) * p, p, p, color: LIT)
+            }
+          }
+
+          // road with curbs and a dashed lane line
+          rect(0, roadTop - p, width, p, color: CURB)
+          rect(0, roadTop, width, roadBot - roadTop, color: ROAD)
+          rect(0, roadBot, width, p, color: CURB)
+          rect(0, roadBot + p, width, height, color: WALK)
+          for i in range(ceil(width / (8 * p)) + 1) {
+            rect(i * 8 * p + 2 * p, roadTop + 2 * p, 4 * p, p, color: DASH)
+          }
+
+          // headlight beam, widening in steps ahead of the car, from dusk to dawn
+          for j in range(isDay ? 0 : 5) {
+            rect(carX + (27 + j * 3) * p, carY + (6 - j) * p, 3 * p, (1 + 2 * j) * p, color: alpha(YEL, 0.2 - j * 0.035))
+          }
+
+          // the taxi
+          rect(carX + 3 * p, carY + 11 * p, 22 * p, p, color: alpha(#000000, 0.35))
+          sprite(SIDE, carX, carY, p, palette: PAL)
+          sprite(WHEEL, carX + 5 * p, carY + 7 * p, p, palette: PAL)
+          sprite(WHEEL, carX + 19 * p, carY + 7 * p, p, palette: PAL)
+
+          // plate: right of the car when wide, at the bottom when big
+          if wide {
+            let lx0 = carX + 34 * p
+            let avail = width - lx0 - p
+            let fs = max(6, floor(min(p * 2.6, height * 0.15, (avail - 6 * p) / 5)))
+            let lw = min(avail - 2 * p, fs * 4.5 + 6 * p)
+            let lx = lx0 + round((avail - 2 * p - lw) / 2 / p) * p
+            let lh = fs * 2.4
+            let ly = round((height * 0.42 - lh / 2) / p) * p
+            rect(lx - p, ly - p, lw + 2 * p, lh + 2 * p, color: INK)
+            rect(lx, ly, lw, lh, color: alpha(background, 0.92))
+            rect(lx, ly, p, lh, color: YEL)
+            text("TAXI", lx + p + (lw - p) / 2, ly + lh / 2, size: fs * 1.1, align: center, color: foreground, font: pixelFont)
+          } else if big {
+            let fs = max(6, floor(min(p * 2.4, (width - 6 * p) / 5)))
+            let lh = fs + 3 * p
+            let lw = width - 4 * p
+            let lx = 2 * p
+            let ly = height - lh - 2 * p
+            rect(lx - p, ly - p, lw + 2 * p, lh + 2 * p, color: INK)
+            rect(lx, ly, lw, lh, color: alpha(background, 0.92))
+            rect(lx, ly, p, lh, color: YEL)
+            text("TAXI", lx + p + (lw - p) / 2, ly + lh / 2, size: fs, align: center, color: foreground, font: pixelFont)
+          }
+        }
+      }
+    }
+  }
+}

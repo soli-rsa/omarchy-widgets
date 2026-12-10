@@ -1,0 +1,266 @@
+face "pixel-clock" {
+  page: 0
+  padding: 0
+
+  meta {
+    owl: 18
+    description: "A big pixel-art clock (HH:mm:ss) along the bottom, the weekday and date in a small pixel font, and phone, messages, camera and browser. Tap the clock for alarms, the date for the calendar."
+    version: "1.0"
+    license: "MIT"
+    category: "time"
+  }
+
+  requires { pacman: [] }
+
+  source now = clock every 1s
+  source alarm = android.alarm
+  source apps = android.apps
+  source d = android.drawer
+
+  let clockPkgs = [
+    "com.google.android.deskclock",
+    "com.sec.android.app.clockpackage",
+    "com.android.deskclock",
+    "com.oneplus.deskclock",
+    "com.coloros.alarmclock",
+    "com.miui.clock",
+    "com.nothing.clock",
+    "com.asus.deskclock",
+    "com.sonyericsson.organizer",
+    "com.huawei.deskclock",
+    "org.fossify.clock",
+    "com.simplemobiletools.clock",
+    "com.better.alarm",
+    "com.urbandroid.sleep",
+    "droom.sleepIfUCan"
+  ]
+  let personalApps = (apps ?? []).filter(a => a.profile == null)
+  let clockApp = personalApps.find(a => contains(clockPkgs, a.package))
+    ?? personalApps.find(a => contains(["uhr", "wecker", "clock", "alarm"], lower(a.name ?? "")))
+    ?? personalApps.find(a => contains(lower(a.package ?? ""), "deskclock") || contains(lower(a.package ?? ""), "alarm"))
+    ?? personalApps.find(a => contains(lower(a.package ?? ""), "clock"))
+
+  // Phone, messages, camera and browser: the usual packages first, then anything whose package names the kind.
+  let allDrawer = d.apps ?? []
+  let personalAndroid = filter(allDrawer, a => a.kind == "android" && a.profile == null)
+  let droid = personalAndroid.map(a => {app: a, pkg: lower(split(a.key ?? "", "/")[0])})
+  let appPhone = find(droid, x => contains(["com.google.android.dialer", "com.samsung.android.dialer", "com.android.dialer", "com.oneplus.dialer", "com.android.contacts", "com.asus.contacts", "org.fossify.phone"], x.pkg))
+    ?? find(droid, x => contains(x.pkg, "dialer"))
+  let appMessages = find(droid, x => contains(["com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging", "org.fossify.messages", "com.moez.qksms"], x.pkg))
+    ?? find(droid, x => contains(x.pkg, "messaging") || contains(x.pkg, ".mms"))
+  let appCamera = find(droid, x => contains(["com.google.android.googlecamera", "com.sec.android.app.camera", "com.android.camera", "com.android.camera2", "com.oneplus.camera", "com.oplus.camera", "com.huawei.camera", "org.lineageos.aperture", "com.motorola.camera3"], x.pkg))
+    ?? find(droid, x => contains(x.pkg, "camera") || contains(x.pkg, "aperture"))
+  let appBrowser = find(droid, x => contains(["com.android.chrome", "org.mozilla.firefox", "com.brave.browser", "com.sec.android.app.sbrowser", "com.microsoft.emmx", "com.opera.browser", "com.duckduckgo.mobile.android", "com.vivaldi.browser", "org.mozilla.fennec_fdroid", "app.vanadium.browser", "org.mozilla.focus"], x.pkg))
+    ?? find(droid, x => contains(x.pkg, "browser") || contains(x.pkg, "chrome") || contains(x.pkg, "firefox"))
+  let barApps = filter([appPhone, appMessages, appCamera, appBrowser], x => x != null).map(x => x.app)
+  // 6x9 bold arcade pixel-art digits (0-9) and 2x9 colon.
+  let glyphs = [
+    [".xxxx.", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", ".xxxx."],
+    ["..xx..", ".xxx..", "..xx..", "..xx..", "..xx..", "..xx..", "..xx..", "..xx..", "xxxxxx"],
+    [".xxxx.", "xx..xx", "....xx", "....xx", "..xxx.", ".xx...", "xx....", "xx....", "xxxxxx"],
+    [".xxxx.", "xx..xx", "....xx", "....xx", "..xxx.", "....xx", "....xx", "xx..xx", ".xxxx."],
+    ["...xx.", "..xxx.", ".xxxx.", "xx.xx.", "xx.xx.", "xxxxxx", "...xx.", "...xx.", "...xx."],
+    ["xxxxxx", "xx....", "xx....", "xxxxx.", "....xx", "....xx", "....xx", "xx..xx", ".xxxx."],
+    [".xxxx.", "xx..xx", "xx....", "xxxxx.", "xx..xx", "xx..xx", "xx..xx", "xx..xx", ".xxxx."],
+    ["xxxxxx", "xx..xx", "....xx", "...xx.", "...xx.", "..xx..", "..xx..", "..xx..", "..xx.."],
+    [".xxxx.", "xx..xx", "xx..xx", "xx..xx", ".xxxx.", "xx..xx", "xx..xx", "xx..xx", ".xxxx."],
+    [".xxxx.", "xx..xx", "xx..xx", "xx..xx", ".xxxxx", "....xx", "....xx", "xx..xx", ".xxxx."]
+  ]
+  let colon = ["..", "..", "cc", "cc", "..", "cc", "cc", "..", ".."]
+
+  let hms = fmtTime(now, "HHmmss") ?? "000000"
+  let d0 = range(6).map(i => glyphs[num(sub(hms, i, i + 1), 0)])
+  let clockRows = range(9).map(r => join([
+    d0[0][r], ".", d0[1][r], ".", colon[r], ".",
+    d0[2][r], ".", d0[3][r], ".", colon[r], ".",
+    d0[4][r], ".", d0[5][r]
+  ], ""))
+
+  // 5x8 lowercase pixel font for the date line (a-z, common accents, digits, '.', '-', ' '); row 8 is the descender.
+  let dfont = {
+    "a": [".....", ".....", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "b": ["x....", "x....", "xxxx.", "x...x", "x...x", "x...x", "xxxx.", "....."],
+    "c": [".....", ".....", ".xxx.", "x....", "x....", "x....", ".xxx.", "....."],
+    "d": ["....x", "....x", ".xxxx", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "e": [".....", ".....", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....."],
+    "f": ["..xx.", ".x...", ".x...", "xxx..", ".x...", ".x...", ".x...", "....."],
+    "g": [".....", ".....", ".xxxx", "x...x", "x...x", ".xxxx", "....x", ".xxx."],
+    "h": ["x....", "x....", "xxxx.", "x...x", "x...x", "x...x", "x...x", "....."],
+    "i": [".x.", "...", "xx.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "j": ["...x.", ".....", "..xx.", "...x.", "...x.", "...x.", "...x.", ".xx.."],
+    "k": ["x....", "x....", "x..x.", "x.x..", "xx...", "x.x..", "x..x.", "....."],
+    "l": ["xx.", ".x.", ".x.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "m": [".....", ".....", "xx.x.", "x.x.x", "x.x.x", "x.x.x", "x.x.x", "....."],
+    "n": [".....", ".....", "xxxx.", "x...x", "x...x", "x...x", "x...x", "....."],
+    "o": [".....", ".....", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "p": [".....", ".....", "xxxx.", "x...x", "x...x", "xxxx.", "x....", "x...."],
+    "q": [".....", ".....", ".xxxx", "x...x", "x...x", ".xxxx", "....x", "....x"],
+    "r": [".....", ".....", "x.xx.", "xx..x", "x....", "x....", "x....", "....."],
+    "s": [".....", ".....", ".xxxx", "x....", ".xxx.", "....x", "xxxx.", "....."],
+    "t": [".x...", ".x...", "xxxx.", ".x...", ".x...", ".x..x", "..xx.", "....."],
+    "u": [".....", ".....", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "v": [".....", ".....", "x...x", "x...x", "x...x", ".x.x.", "..x..", "....."],
+    "w": [".....", ".....", "x...x", "x...x", "x.x.x", "x.x.x", ".x.x.", "....."],
+    "x": [".....", ".....", "x...x", ".x.x.", "..x..", ".x.x.", "x...x", "....."],
+    "y": [".....", ".....", "x...x", "x...x", "x...x", ".xxxx", "....x", ".xxx."],
+    "z": [".....", ".....", "xxxxx", "...x.", "..x..", ".x...", "xxxxx", "....."],
+    "ı": ["...", "...", "xx.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "ł": ["xx.", ".x.", ".x.", ".xx", "xx.", ".x.", "xxx", "..."],
+    "ø": [".....", "....x", ".xxx.", "x..xx", "x.x.x", "xx..x", ".xxx.", "x...."],
+    "ß": ["xxx..", "x..x.", "x..x.", "x.x..", "x..x.", "x...x", "x.xx.", "....."],
+    "-": ["...", "...", "...", "...", "xxx", "...", "...", "..."],
+    "0": [".xxx.", "x...x", "x...x", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "1": ["..x..", ".xx..", "..x..", "..x..", "..x..", "..x..", ".xxx.", "....."],
+    "2": [".xxx.", "x...x", "....x", "...x.", "..x..", ".x...", "xxxxx", "....."],
+    "3": [".xxx.", "x...x", "....x", "..xx.", "....x", "x...x", ".xxx.", "....."],
+    "4": ["...x.", "..xx.", ".x.x.", "x..x.", "xxxxx", "...x.", "...x.", "....."],
+    "5": ["xxxxx", "x....", "xxxx.", "....x", "....x", "x...x", ".xxx.", "....."],
+    "6": [".xxx.", "x....", "x....", "xxxx.", "x...x", "x...x", ".xxx.", "....."],
+    "7": ["xxxxx", "....x", "...x.", "..x..", "..x..", "..x..", "..x..", "....."],
+    "8": [".xxx.", "x...x", "x...x", ".xxx.", "x...x", "x...x", ".xxx.", "....."],
+    "9": [".xxx.", "x...x", "x...x", ".xxxx", "....x", "....x", ".xxx.", "....."],
+    ".": [".", ".", ".", ".", ".", ".", "c", "."],
+    " ": ["..", "..", "..", "..", "..", "..", "..", ".."],
+    "à": [".x...", "..x..", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "á": ["...x.", "..x..", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "â": ["..x..", ".x.x.", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "ä": [".x.x.", ".....", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "ã": [".x..x", "x.xx.", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "å": ["..x..", ".x.x.", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "ă": ["x...x", ".xxx.", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....."],
+    "è": [".x...", "..x..", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....."],
+    "é": ["...x.", "..x..", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....."],
+    "ê": ["..x..", ".x.x.", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....."],
+    "ë": [".x.x.", ".....", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....."],
+    "ě": [".x.x.", "..x..", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....."],
+    "ì": ["x..", ".x.", "xx.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "í": ["..x", ".x.", "xx.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "î": [".x.", "x.x", "xx.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "ï": ["x.x", "...", "xx.", ".x.", ".x.", ".x.", "xxx", "..."],
+    "ò": [".x...", "..x..", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "ó": ["...x.", "..x..", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "ô": ["..x..", ".x.x.", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "ö": [".x.x.", ".....", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "õ": [".x..x", "x.xx.", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "ő": ["..x.x", ".x.x.", ".xxx.", "x...x", "x...x", "x...x", ".xxx.", "....."],
+    "ù": [".x...", "..x..", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "ú": ["...x.", "..x..", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "û": ["..x..", ".x.x.", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "ü": [".x.x.", ".....", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "ű": ["..x.x", ".x.x.", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "ů": ["..x..", ".x.x.", "x...x", "x...x", "x...x", "x...x", ".xxxx", "....."],
+    "ñ": [".x..x", "x.xx.", "xxxx.", "x...x", "x...x", "x...x", "x...x", "....."],
+    "ń": ["...x.", "..x..", "xxxx.", "x...x", "x...x", "x...x", "x...x", "....."],
+    "ň": [".x.x.", "..x..", "xxxx.", "x...x", "x...x", "x...x", "x...x", "....."],
+    "č": [".x.x.", "..x..", ".xxx.", "x....", "x....", "x....", ".xxx.", "....."],
+    "ć": ["...x.", "..x..", ".xxx.", "x....", "x....", "x....", ".xxx.", "....."],
+    "š": [".x.x.", "..x..", ".xxxx", "x....", ".xxx.", "....x", "xxxx.", "....."],
+    "ś": ["...x.", "..x..", ".xxxx", "x....", ".xxx.", "....x", "xxxx.", "....."],
+    "ž": [".x.x.", "..x..", "xxxxx", "...x.", "..x..", ".x...", "xxxxx", "....."],
+    "ź": ["...x.", "..x..", "xxxxx", "...x.", "..x..", ".x...", "xxxxx", "....."],
+    "ř": [".x.x.", "..x..", "x.xx.", "xx..x", "x....", "x....", "x....", "....."],
+    "ý": ["...x.", "..x..", "x...x", "x...x", "x...x", ".xxxx", "....x", ".xxx."],
+    "ğ": ["x...x", ".xxx.", ".xxxx", "x...x", "x...x", ".xxxx", "....x", ".xxx."],
+    "ç": [".....", ".....", ".xxx.", "x....", "x....", "x....", ".xxx.", "..x.."],
+    "ş": [".....", ".....", ".xxxx", "x....", ".xxx.", "....x", "xxxx.", "..x.."],
+    "ș": [".....", ".....", ".xxxx", "x....", ".xxx.", "....x", "xxxx.", "..x.."],
+    "ţ": [".x...", ".x...", "xxxx.", ".x...", ".x...", ".x..x", "..xx.", "..x.."],
+    "ț": [".x...", ".x...", "xxxx.", ".x...", ".x...", ".x..x", "..xx.", "..x.."],
+    "ą": [".....", ".....", ".xxx.", "....x", ".xxxx", "x...x", ".xxxx", "....x"],
+    "ę": [".....", ".....", ".xxx.", "x...x", "xxxxx", "x....", ".xxx.", "....x"]
+  }
+  // The weekday in the phone's language, or in English where the font lacks one of its letters.
+  let dayLocal = lower(fmtTime(now, "EEEE") ?? "")
+  let fits = !any(range(len(dayLocal)), i => get(dfont, sub(dayLocal, i, i + 1), null) == null)
+  let dateText = lower(fmtTime(now, "EEEE", null, fits ? null : "en") ?? "") + "   " + (fmtTime(now, "dd.MM.yyyy") ?? "")
+  let dateChars = range(len(dateText)).map(i => sub(dateText, i, i + 1))
+  let dateGlyphs = dateChars.map(ch => get(dfont, ch, [".", ".", ".", ".", ".", ".", ".", "."]))
+  let dateWs = dateGlyphs.map(g => len(g[0]))
+  let dateX = range(len(dateWs)).map(i => sum(take(dateWs, i)))
+  let dateArtW = sum(dateWs)
+
+  let W = tileWidth ?? 412
+  let H = tileHeight ?? 900
+  let pad = 4
+  // 47 art pixels wide + 1 art pixel right shadow = 48; 9 tall + 1 bottom shadow = 10.
+  let px = min((W - pad * 2) / 48, (H - 140) / 10)
+  let clockH = 10 * px
+  let dpx = max(2, px * 0.28)
+
+  Column {
+    fill: true
+    gap: 0
+    Spacer { weight: 1 }
+    Box {
+      fill: width
+      padding: [0, 24, 0, 12]
+      ripple: false
+      onTap: {
+        haptic()
+        if alarm.app != null {
+          androidApp(alarm.app)
+        } else if clockApp != null {
+          androidApp(clockApp.key)
+        }
+      }
+      Canvas {
+        fill: width
+        height: clockH
+        let p = min((width - pad * 2) / 48, height / 10)
+        let ox = (width - 48 * p) / 2
+        let oy = (height - 10 * p) / 2
+        sprite(clockRows, ox + p, oy + p, p, palette: {
+          x: alpha(background, 0.55),
+          c: alpha(background, 0.55)
+        })
+        sprite(clockRows, ox, oy, p, palette: {
+          x: foreground,
+          c: accent
+        })
+      }
+    }
+    Box {
+      fill: width
+      padding: [0, 0, 0, 14]
+      ripple: false
+      onTap: { haptic(); calendar("open") }
+      Canvas {
+        fill: width
+        height: 8 * dpx
+        // Centered under the clock, one and a half art pixels between letters.
+        let n = len(dateGlyphs)
+        let gap = dpx * 1.5
+        let ox = (width - dateArtW * dpx - max(0, n - 1) * gap) / 2
+        for i in range(n) {
+          sprite(dateGlyphs[i], round(ox + dateX[i] * dpx + i * gap), 0, dpx, palette: {
+            x: mix(foreground, background, 0.35),
+            c: mix(accent, background, 0.2)
+          })
+        }
+      }
+    }
+    if len(barApps) > 0 {
+      Row {
+        fill: width
+        justify: center
+        align: center
+        gap: 16
+        padding: [16, 6, 16, 12]
+        for a in barApps key a.key {
+          Box {
+            size: 52
+            align: center
+            radius: 12 * corners
+            onTap: { haptic(); open(a.key) }
+            if a.hasIcon {
+              Image { src: a.icon; size: d.monochrome ? 36 : 44; tint: d.monochrome ? accent : null; label: a.label }
+            } else {
+              Text { text: a.initials; fontSize: 16; color: accent }
+            }
+          }
+        }
+      }
+    }
+    Spacer { height: screenInset }
+  }
+}

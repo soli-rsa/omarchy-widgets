@@ -1,0 +1,4 @@
+# The tile with a search typed, the tile with a phone number, then its settings.
+digits = "2"
+digits = "555123"
+screen = true; digits = ""

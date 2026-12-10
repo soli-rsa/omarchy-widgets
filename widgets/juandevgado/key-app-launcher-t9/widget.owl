@@ -1,0 +1,664 @@
+widget "key app launcher t9" {
+  // A T9 keypad for home: digits find apps and contacts by the letters on the keys (73 finds Reddit),
+  // nothing typed shows six pinned slots, and six digits or more are a phone number to dial, text,
+  // save or open in WhatsApp. Three sections: the action row, the input row and the keypad; the two
+  // bars sit above the keypad or below it, where the action row can stand in for a dock.
+  meta {
+    owl: 29
+    description: "A T9 keypad that finds apps and contacts as you type digits, with pinned slots and dial, message and WhatsApp actions for phone numbers"
+    version: "0.1.1"
+    license: "MIT"
+    category: "productivity"
+  }
+  size: 6x6
+  minSize: 4x4
+  // The sections pad themselves, so the lines between them reach the frame. No background: the
+  // launcher draws the tile's glass, blur, border and corners from settings › style.
+  padding: 0
+
+  strings {
+    en {
+      hint: "type a name or number"
+      none: "no apps or contacts match"
+      pinned: "pinned"; del: "del"; phone: "phone number"; noMatch: "no match"
+      apps: k => k == 1 ? "1 app" : "${k} apps"
+      contacts: k => k == 1 ? "1 contact" : "${k} contacts"
+      dial: "dial"; call: "call"; message: "message"; addContact: "add contact"; add: "add"; card: "contact"
+      whatsapp: "whatsapp"; getWhatsapp: "get whatsapp"
+      settings: "t9 settings"; layout: "layout"; barsAbove: "bars above keys"; barsBelow: "bars below keys"
+      labels: "labels"; labelsOn: "names under icons"; labelsOff: "icons only"
+      slots: "pinned slots"; slot: k => "slot ${k}"; auto: "auto · most used"; missing: "not found"
+      app: "app"; contact: "contact"; search: "search"; back: "back"
+      allow: "allow contacts"; allowNote: "contacts stay on the phone; the launcher asks for them once"
+      code: "country code for whatsapp"; codeNote: "added to numbers typed without 00"
+      people: "contacts"; saved: k => "now +${k}"
+      learned: "learned order"; reset: "reset"; resetNote: k => k == 1 ? "1 pick remembered" : "${k} picks remembered"
+    }
+    es {
+      hint: "escribe un nombre o número"
+      none: "sin apps ni contactos"
+      pinned: "fijados"; del: "borrar"; phone: "número de teléfono"; noMatch: "sin resultados"
+      apps: k => k == 1 ? "1 app" : "${k} apps"
+      contacts: k => k == 1 ? "1 contacto" : "${k} contactos"
+      dial: "llamar"; call: "llamar"; message: "mensaje"; addContact: "añadir contacto"; add: "añadir"; card: "contacto"
+      whatsapp: "whatsapp"; getWhatsapp: "instalar whatsapp"
+      settings: "ajustes de t9"; layout: "disposición"; barsAbove: "barras sobre el teclado"; barsBelow: "barras bajo el teclado"
+      labels: "etiquetas"; labelsOn: "nombres bajo los iconos"; labelsOff: "solo iconos"
+      slots: "accesos fijados"; slot: k => "hueco ${k}"; auto: "auto · más usadas"; missing: "no encontrado"
+      app: "app"; contact: "contacto"; search: "buscar"; back: "volver"
+      allow: "permitir contactos"; allowNote: "los contactos no salen del teléfono; el launcher los pide una vez"
+      code: "prefijo de país para whatsapp"; codeNote: "se añade a los números escritos sin 00"
+      people: "contactos"; saved: k => "ahora +${k}"
+      learned: "orden aprendido"; reset: "restablecer"; resetNote: k => k == 1 ? "1 elección recordada" : "${k} elecciones recordadas"
+    }
+  }
+
+  // Stroke icons, 24 dp grid; currentColor takes the Image's tint.
+  asset icPhone = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDRoM2wxLjUgNC41TDguNSAxMGExMSAxMSAwIDAgMCA1LjUgNS41bDEuNS0yTDIwIDE1djNhMiAyIDAgMCAxLTIgMkExNCAxNCAwIDAgMSA0IDZhMiAyIDAgMCAxIDItMnoiLz48L3N2Zz4="
+  asset icMessage = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDVoMTZ2MTFIOWwtNSA0ek04IDloOE04IDEyaDUiLz48L3N2Zz4="
+  asset icAdd = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMCA1YTMuNSAzLjUgMCAxIDAgMCA3YTMuNSAzLjUgMCAwIDAgMC03ek0zIDIwYTcgNyAwIDAgMSAxNCAwTTE5IDd2Nk0xNiAxMGg2Ii8+PC9zdmc+"
+  asset icChat = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDVoMTBhMyAzIDAgMCAxIDMgM3Y2YTMgMyAwIDAgMS0zIDNoLTVsLTQgM3YtM0g3YTMgMyAwIDAgMS0zLTNWOGEzIDMgMCAwIDEgMy0zeiIvPjxwYXRoIGQ9Ik04LjUgMTFoLjAxTTEyIDExaC4wMU0xNS41IDExaC4wMSIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+"
+  asset icPerson = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiA1YTMuNSAzLjUgMCAxIDAgMCA3YTMuNSAzLjUgMCAwIDAgMC03ek01IDIwYTcgNyAwIDAgMSAxNCAwIi8+PC9zdmc+"
+  asset icPin = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDRoMTB2MTZsLTUtNGwtNSA0eiIvPjwvc3ZnPg=="
+  asset icDel = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDZoMTF2MTJIOWwtNS02ek0xMiAxMGw0IDRNMTYgMTBsLTQgNCIvPjwvc3ZnPg=="
+  asset icTune = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDdoOU0xNyA3aDNNNCAxN2gzTTExIDE3aDlNMTUgNXY0TTkgMTV2NCIvPjwvc3ZnPg=="
+
+  // ── Data ────────────────────────────────────────────────────────────────────────────────────
+  source d = android.drawer
+  // Contacts; nothing is read until "allow contacts" in the settings screen is tapped.
+  source c = android.calls
+  // Only for fading old picks, so it can be slow.
+  source now = clock every 10m
+
+  state digits = ""
+  // The contact whose actions the row shows, an entry of c.contacts.
+  state person = null
+  // Six slots, each null (auto: a most-used app) or {kind: "app" | "contact", key, name}.
+  state pins = [null, null, null, null, null, null] persist
+  state barsBelow = false persist
+  // Names under the action row's icons; without them the row is lower and the keys get the room.
+  state labels = true persist
+  // What was picked from this widget, by item key: {n, t}, n halving every HALF seconds since t.
+  state usage = {} persist
+  // Digits put before a number typed without 00, for WhatsApp links, which need the country code.
+  state cc = "" persist
+  // The settings screen: the slot being set (-1 for none), and its picker.
+  state slot = -1
+  state pickKind = "app"
+  state pickQuery = ""
+
+  // ── Tuning ──────────────────────────────────────────────────────────────────────────────────
+  // Ranking: apps before contacts; then how well the digits name it (tier 1 the name's start, 2 a
+  // later word's start, 3 its initials, 4 a contact's number); then how likely it is, f / (f + half)
+  // of `freq`, so a much-used app overtakes a better-named one that's never opened.
+  let W = {app: 1000, tier: [40, 20, 8, 0], freq: 60, half: 3, own: 2, launcher: 1}
+  let HALF = 1209600        // 14 days, as the launcher fades its own counts
+  let PHONE = 6             // digits from which it's a phone number
+  let MAX = 15
+  let ZERO = {n: 0, t: 0}
+  // The letters on each key, as a regex class by digit. 0 is also the space between words.
+  let KEYS = ["[0 ]", "1", "[2abcàáâãäåæç]", "[3defèéêë]", "[4ghiìíîï]", "[5jkl]", "[6mnoñòóôõöø]", "[7pqrsß]", "[8tuvùúûü]", "[9wxyzýÿ]"]
+  let PAD = [
+    [{k: "1", l: ""}, {k: "2", l: "abc"}, {k: "3", l: "def"}],
+    [{k: "4", l: "ghi"}, {k: "5", l: "jkl"}, {k: "6", l: "mno"}],
+    [{k: "7", l: "pqrs"}, {k: "8", l: "tuv"}, {k: "9", l: "wxyz"}]
+  ]
+
+  // ── Matching ────────────────────────────────────────────────────────────────────────────────
+  // Every kind of thing to find is a feeder list here and one `map` into `found` below.
+  let apps = filter(d.apps ?? [], a => a.kind != "shortcut")
+  let people = c.contacts ?? []
+
+  let searching = digits != "" && len(digits) < PHONE
+  let classes = map(matchAll(digits, "[0-9]"), ch => KEYS[num(ch)])
+  let body = join(classes, "")
+  // Initials: each digit starts a word, for two to five of them.
+  let initials = len(digits) >= 2 && len(digits) <= 5 ? join(classes, "[^ ]* +") : ""
+  // Groups: what's before the hit (empty at the name's start), the hit, and the initials' reach.
+  let rx = initials == "" ? "^(|.*? )(${body})" : "^(?:(|.*? )(${body})|(${initials}))"
+
+  let appHits = searching ? filter(apps, a => match(lower(a.name), rx) != null) : []
+  let peopleHits = searching
+    ? filter(people, p => match(lower(p.name), rx) != null || (len(digits) >= 3 && contains(join(p.dial ?? [], " "), digits)))
+    : []
+  let found = flatten([
+    map(appHits, a => {kind: "app", key: a.key, name: a.name, ref: a, base: a.score ?? 0, m: match(lower(a.name), rx)}),
+    map(peopleHits, p => {kind: "contact", key: "c:${p.contact}", name: p.name, ref: p, base: p.starred ? 1 : 0, m: match(lower(p.name), rx)})
+  ])
+  let scored = map(found, x => merge(x, {
+    tier: x.m == null ? 4 : x.m[1] == "" ? 3 : x.m[0] == "" ? 1 : 2,
+    f: W.launcher * x.base + W.own * get(usage, x.key, ZERO).n * pow(0.5, max(0, (now ?? 0) - get(usage, x.key, ZERO).t) / HALF)
+  }))
+  let ranked = sortBy(scored, x => 0 - (x.kind == "app" ? W.app : 0) - W.tier[x.tier - 1] - W.freq * x.f / (x.f + W.half))
+
+  // ── Sizes ───────────────────────────────────────────────────────────────────────────────────
+  let tw = tileWidth ?? 400
+  let th = tileHeight ?? 416
+  let compact = th < 330
+  let narrow = tw < 330
+  let gap = gapsIn ?? 6
+  // The action row without its names: by choice, where the icons take the room the names left,
+  // or where the tile is too low for them, where the row is lower instead.
+  let bare = compact || !labels
+  let rowH = compact ? 54 : 84
+  let inputH = compact ? 36 : 44
+  let iconBox = compact ? 38 : labels ? 46 : 56
+  let actIcon = compact ? 20 : labels ? 24 : 30
+  let keyH = (th - rowH - inputH) / 4
+  let keyFont = clamp(keyH * 0.42, 16, 28)
+  let slots = clamp(floor(tw / 62), 3, 6)
+  let dim = alpha(foreground, 0.62)
+  let line = alpha(border, 0.8)
+  let wash = alpha(foreground, 0.05)
+
+  // ── What the row shows ──────────────────────────────────────────────────────────────────────
+  // One shape for every tile: {kind, key, name, pre, hit, rest, ref}; `hit` is the part typed.
+  let results = map(take(ranked, slots), x => {
+    kind: x.kind, key: x.key, name: x.name, ref: x.ref,
+    pre: x.tier < 3 ? sub(x.name, 0, len(x.m[0])) : "",
+    hit: x.tier < 3 ? sub(x.name, len(x.m[0]), len(x.m[0]) + len(x.m[1])) : "",
+    rest: x.tier < 3 ? sub(x.name, len(x.m[0]) + len(x.m[1])) : x.name
+  })
+  // A slot left on auto takes the most-used app that no slot names, in order.
+  let auto = take(sortBy(filter(apps, a => !any(pins, p => p != null && p.kind == "app" && p.key == a.key)), a => 0 - (a.score ?? 0)), 6)
+  let pinned = map(range(6), i => pins[i] == null
+    ? {kind: "app", ref: auto[count(take(pins, i), p => p == null)]}
+    : pins[i].kind == "app"
+      ? {kind: "app", ref: find(apps, a => a.key == pins[i].key)}
+      : {kind: "contact", ref: find(people, p => p.contact == pins[i].key)})
+  let pinnedItems = map(filter(pinned, p => p.ref != null), p => {
+    kind: p.kind, key: p.kind == "app" ? p.ref.key : "c:${p.ref.contact}", name: p.ref.name, ref: p.ref,
+    pre: "", hit: "", rest: p.ref.name
+  })
+
+  let mode = person != null ? "contact" : len(digits) >= PHONE ? "phone" : digits == "" ? "pinned" : "search"
+  let items = mode == "pinned" ? take(pinnedItems, slots) : results
+  let nApps = count(ranked, x => x.kind == "app")
+  let nPeople = len(ranked) - nApps
+  let tag = narrow && mode != "search" ? ""
+    : mode == "phone" ? str.phone
+    : mode == "contact" ? str.contact
+    : mode == "pinned" ? str.pinned
+    : len(ranked) == 0 ? str.noMatch
+    : join(filter([nApps > 0 ? str.apps(nApps) : "", nPeople > 0 ? str.contacts(nPeople) : ""], s => s != ""), " · ")
+  let shown = mode == "phone" ? join(matchAll(digits, ".{1,3}"), " ") : digits
+
+  // The number the phone actions use, and the same for wa.me: country code first, no + or 00.
+  let number = person != null ? ((person.dial ?? [])[0] ?? "") : digits
+  let intl = startsWith(number, "+") ? sub(number, 1) : startsWith(number, "00") ? sub(number, 2) : "${cc}${number}"
+  let whatsapp = find(apps, a => contains(a.key, "com.whatsapp"))
+
+  // ── Parts ───────────────────────────────────────────────────────────────────────────────────
+  component Icon(src, tint = foreground, s = 22) {
+    Image { src: src; size: s; tint: tint }
+  }
+
+  // An app's icon as the drawer draws it: a silhouette with monochrome icons, initials without one.
+  component AppIcon(a, s = 30) {
+    Box {
+      size: s
+      align: center
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.8 : s; tint: d.monochrome ? foreground : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s * 0.42; color: accent; align: center; maxLines: 1 }
+      }
+    }
+  }
+
+  // A contact: the initials of its first and last words (John Stamos is JS). A name with no
+  // letter or digit to start a word, like an emoji, gets the person icon instead.
+  component Person(name, s) {
+    let first = matchAll(name, "(?<![^ ])[\\p{L}\\p{N}]")
+    let ini = upper(join(len(first) > 2 ? [first[0], first[len(first) - 1]] : first, ""))
+    Box {
+      size: s
+      align: center
+      if ini == "" {
+        Icon { src: icPerson; tint: magenta; s: s * 0.7 }
+      } else {
+        Text { text: ini; fontSize: s * 0.36; color: magenta; letterSpacing: 0.3; align: center; maxLines: 1 }
+      }
+    }
+  }
+
+  component Frame(s) {
+    Box { size: s; border: 1; borderColor: line; background: wash; radius: 8 * corners }
+  }
+
+  // A match or a pinned slot. An app opens; a contact turns the row into its actions.
+  component Tile(it) {
+    Column {
+      weight: 1
+      fill: height
+      gap: 5
+      align: center
+      justify: center
+      onTap: {
+        // `it` follows digits and usage, so take what the later statements need first.
+        let key = it.key
+        let kind = it.kind
+        let ref = it.ref
+        let was = get(usage, key, ZERO)
+        let at = now ?? was.t
+        haptic("light")
+        usage = set(usage, key, {n: was.n * pow(0.5, max(0, at - was.t) / HALF) + 1, t: at})
+        if kind == "app" {
+          open(key)
+          digits = ""
+        } else {
+          person = ref
+        }
+      }
+      Box {
+        size: iconBox
+        align: center
+        Frame { s: iconBox }
+        if it.kind == "contact" {
+          Person { name: it.name; s: iconBox }
+        } else {
+          AppIcon { a: it.ref; s: iconBox * 0.82 }
+        }
+      }
+      if !bare {
+        Text {
+          // Empty pieces are left out: one at the start gave its neighbour's color to the whole label.
+          spans: filter([it.pre, {text: it.hit, color: accent, fontWeight: 600}, it.rest], s => s != "" && (s.text ?? "x") != "")
+          fontSize: 10
+          align: center
+          maxLines: 1
+        }
+      }
+    }
+  }
+
+  // One of the preset actions; the Box that holds it has the tap.
+  component Act(src, word, tint) {
+    Column {
+      fill: true
+      gap: 6
+      align: center
+      justify: center
+      border: 1
+      borderColor: line
+      background: wash
+      radius: 8 * corners
+      Icon { src: src; tint: tint; s: actIcon }
+      if !bare {
+        Text { text: word; fontSize: narrow ? 9 : 11; align: center; maxLines: 1 }
+      }
+    }
+  }
+
+  component Actions() {
+    Row {
+      fill: width
+      height: rowH
+      gap: gap
+      padding: [gap + 4, gap + 3]
+      if mode == "phone" || mode == "contact" {
+        Box {
+          weight: 1
+          fill: height
+          // Calls at once only where the launcher was allowed to; otherwise the dialer opens with the number.
+          onTap: { haptic(); calls("call", number) }
+          Act { src: icPhone; word: mode == "phone" ? str.dial : str.call; tint: blue }
+        }
+        Box {
+          weight: 1
+          fill: height
+          onTap: { haptic("light"); url("sms:${enc(number)}") }
+          Act { src: icMessage; word: str.message; tint: yellow }
+        }
+        Box {
+          weight: 1
+          fill: height
+          // The contacts app: this person's card, or its offer to save a number it doesn't know.
+          onTap: {
+            haptic("light")
+            if person != null { calls("contact", person) } else { calls("contact", digits) }
+          }
+          Act { src: person != null ? icPerson : icAdd; word: person != null ? str.card : narrow ? str.add : str.addContact; tint: magenta }
+        }
+        Box {
+          weight: 1
+          fill: height
+          onTap: {
+            haptic("light")
+            if whatsapp != null { url("https://wa.me/${enc(intl)}") } else { url("https://play.google.com/store/apps/details?id=com.whatsapp") }
+          }
+          Act { src: icChat; word: whatsapp != null || narrow ? str.whatsapp : str.getWhatsapp; tint: green }
+        }
+      } else if len(items) == 0 {
+        Text { text: mode == "search" ? str.none : str.hint; fontSize: 12; color: dim; align: center; weight: 1; maxLines: 2 }
+      } else {
+        for it in items key it.key {
+          Tile { it: it }
+        }
+        // Fewer matches than slots keep their size and stay at the start.
+        for i in range(slots - len(items)) {
+          Spacer { weight: 1 }
+        }
+      }
+    }
+  }
+
+  component Prompt() {
+    Row {
+      fill: width
+      height: inputH
+      gap: 8
+      align: center
+      padding: [12, 0, 4, 0]
+      Text { text: "~"; fontSize: 16; fontWeight: 600; color: blue }
+      Text { text: ">"; fontSize: 16; fontWeight: 600; color: green }
+      if mode == "contact" {
+        Text { text: person.name; fontSize: 15; color: bright_foreground; maxLines: 1 }
+      } else if digits != "" {
+        Text { text: shown; fontSize: compact ? 17 : 20; letterSpacing: 0.8; color: bright_foreground; maxLines: 1 }
+      }
+      Box { width: 10; height: 20; border: 1; borderColor: foreground; radius: 0 }
+      // What's typed keeps its room; the hint and the tag share what's left, and give way first.
+      if mode == "pinned" && !narrow {
+        Text { text: str.hint; fontSize: 11; color: dim; weight: 2; maxLines: 1 }
+      }
+      Text { text: tag; fontSize: 11; color: mode == "phone" ? accent : dim; weight: 1; align: end; maxLines: 1 }
+      Box {
+        width: 40
+        fill: height
+        align: center
+        onTap: { slot = -1; pickQuery = ""; screen() }
+        Icon { src: icTune; tint: dim; s: 18 }
+      }
+    }
+  }
+
+  component Rule() {
+    Box { fill: width; height: 1; background: line }
+  }
+
+  component Key(k, letters) {
+    Column {
+      weight: 1
+      fill: height
+      gap: 0
+      align: center
+      justify: center
+      border: 1
+      borderColor: line
+      background: wash
+      radius: 8 * corners
+      onTap: {
+        haptic("light")
+        person = null
+        digits = sub("${digits}${k}", 0, MAX)
+      }
+      Text { text: k; fontSize: keyFont; fontWeight: 300; color: bright_foreground; align: center; maxLines: 1 }
+      Text { text: upper(letters); fontSize: keyFont < 20 ? 8 : 10; letterSpacing: 2; color: cyan; align: center; maxLines: 1; minLines: 1 }
+    }
+  }
+
+  // A key that does something rather than types; the Box that holds it has the tap.
+  component KeyFace(src, word, tint) {
+    Column {
+      fill: true
+      gap: 3
+      align: center
+      justify: center
+      border: 1
+      borderColor: line
+      background: wash
+      radius: 8 * corners
+      Icon { src: src; tint: tint; s: 22 }
+      if keyH >= 56 {
+        Text { text: word; fontSize: 10; color: dim; align: center; maxLines: 1 }
+      }
+    }
+  }
+
+  component Pad() {
+    Column {
+      fill: width
+      weight: 1
+      gap: gap
+      padding: gap
+      for r in PAD {
+        Row {
+          fill: width
+          weight: 1
+          gap: gap
+          for key in r {
+            Key { k: key.k; letters: key.l }
+          }
+        }
+      }
+      Row {
+        fill: width
+        weight: 1
+        gap: gap
+        // Where a phone's keypad has the star: back to the pinned row, whatever was typed.
+        Box {
+          weight: 1
+          fill: height
+          onTap: { haptic("light"); person = null; digits = "" }
+          KeyFace { src: icPin; word: str.pinned; tint: mode == "pinned" ? accent : foreground }
+        }
+        Key { k: "0"; letters: "+" }
+        // Where it has the hash: out of a contact's actions first, then a digit at a time. No
+        // repeat while held: a hold on a tile is home's, to move and resize it; "pinned" clears all.
+        Box {
+          weight: 1
+          fill: height
+          onTap: {
+            haptic("light")
+            if person != null { person = null } else { digits = sub(digits, 0, max(len(digits) - 1, 0)) }
+          }
+          KeyFace { src: icDel; word: str.del; tint: foreground }
+        }
+      }
+    }
+  }
+
+  // ── The tile ────────────────────────────────────────────────────────────────────────────────
+  Column {
+    fill: true
+    gap: 0
+    if !barsBelow {
+      Actions {}
+      Rule {}
+      Prompt {}
+      Rule {}
+    }
+    Pad {}
+    if barsBelow {
+      Rule {}
+      Prompt {}
+      Rule {}
+      Actions {}
+    }
+  }
+
+  // ── Settings ────────────────────────────────────────────────────────────────────────────────
+  component Chip(word, on) {
+    Text {
+      text: word
+      fontSize: 13
+      padding: [12, 8]
+      color: on ? accent : foreground
+      border: 1
+      borderColor: on ? accent : line
+      background: on ? alpha(accent, 0.12) : wash
+      radius: 8 * corners
+    }
+  }
+
+  component Heading(word) {
+    Text { text: word; fontSize: 11; color: dim; padding: [0, 10, 0, 0] }
+  }
+
+  // A line of the settings list: something drawn, a name and a note under it.
+  component Line(name, note) {
+    Column {
+      weight: 1
+      gap: 1
+      Text { text: name; fontSize: 15; maxLines: 1 }
+      if note != "" {
+        Text { text: note; fontSize: 11; color: dim; maxLines: 2 }
+      }
+    }
+  }
+
+  screen {
+    title: str.settings
+    if slot < 0 {
+      Column {
+        fill: true
+        scroll: true
+        gap: 8
+        padding: 16
+
+        Heading { word: str.layout }
+        Row {
+          gap: 8
+          Row { onTap: barsBelow = false; Chip { word: str.barsAbove; on: !barsBelow } }
+          Row { onTap: barsBelow = true; Chip { word: str.barsBelow; on: barsBelow } }
+        }
+
+        Heading { word: str.labels }
+        Row {
+          gap: 8
+          Row { onTap: labels = true; Chip { word: str.labelsOn; on: labels } }
+          Row { onTap: labels = false; Chip { word: str.labelsOff; on: !labels } }
+        }
+
+        Heading { word: str.slots }
+        for i in range(6) {
+          Row {
+            fill: width
+            height: 52
+            gap: 12
+            align: center
+            padding: [10, 0]
+            border: 1
+            borderColor: line
+            background: wash
+            radius: 8 * corners
+            onTap: { pickKind = pins[i] != null && pins[i].kind == "contact" ? "contact" : "app"; pickQuery = ""; slot = i }
+            Text { text: "${i + 1}"; fontSize: 15; color: accent; width: 14; align: center }
+            Box {
+              size: 32
+              align: center
+              if pinned[i].ref == null {
+                Icon { src: icPin; tint: dim; s: 20 }
+              } else if pinned[i].kind == "contact" {
+                Person { name: pinned[i].ref.name; s: 34 }
+              } else {
+                AppIcon { a: pinned[i].ref; s: 30 }
+              }
+            }
+            Line {
+              name: pinned[i].ref != null ? pinned[i].ref.name : pins[i] != null ? pins[i].name : str.auto
+              note: pins[i] == null ? str.auto : pinned[i].ref == null ? str.missing : pins[i].kind == "contact" ? str.contact : str.app
+            }
+          }
+        }
+
+        if !(c.contactsGranted ?? false) {
+          Heading { word: str.people }
+          Row {
+            fill: width
+            gap: 12
+            align: center
+            Line { name: str.allow; note: str.allowNote }
+            Button { text: str.allow; onTap: calls("request") }
+          }
+        }
+
+        Heading { word: str.whatsapp }
+        Row {
+          fill: width
+          gap: 12
+          align: center
+          Line { name: str.code; note: cc == "" ? str.codeNote : "${str.saved(cc)} · ${str.codeNote}" }
+          // Not bound to `cc`: a field that shows what it sets loses letters typed while it catches up.
+          Input { placeholder: "34"; width: 72; onChange: cc = join(matchAll(value, "[0-9]"), "") }
+        }
+
+        Heading { word: str.learned }
+        Row {
+          fill: width
+          gap: 12
+          align: center
+          Line { name: str.learned; note: str.resetNote(len(keys(usage))) }
+          Button { text: str.reset; onTap: usage = {} }
+        }
+      }
+    } else {
+      // Picking what a slot holds.
+      Column {
+        fill: true
+        gap: 10
+        padding: 16
+        Row {
+          fill: width
+          gap: 8
+          align: center
+          Text { text: str.slot(slot + 1); style: title; weight: 1 }
+          Row { onTap: slot = -1; Chip { word: str.back; on: false } }
+        }
+        Row {
+          gap: 8
+          Row { onTap: { pickKind = "app"; pickQuery = "" }; Chip { word: str.app; on: pickKind == "app" } }
+          Row { onTap: { pickKind = "contact"; pickQuery = "" }; Chip { word: str.contact; on: pickKind == "contact" } }
+          Row { onTap: { pins = set(pins, slot, null); slot = -1 }; Chip { word: str.auto; on: pins[slot] == null } }
+        }
+        Input { placeholder: str.search; onChange: pickQuery = value }
+        if pickKind == "app" {
+          Column {
+            fill: width
+            weight: 1
+            lazy: true
+            gap: 0
+            for a in (trim(pickQuery) == "" ? apps : rank(apps, trim(pickQuery))) key a.key {
+              Row {
+                fill: width
+                height: 52
+                gap: 12
+                align: center
+                onTap: { pins = set(pins, slot, {kind: "app", key: a.key, name: a.name}); slot = -1 }
+                AppIcon { a: a; s: 34 }
+                Text { text: a.name; fontSize: 15; weight: 1; maxLines: 1 }
+              }
+            }
+          }
+        } else if !(c.contactsGranted ?? false) {
+          Row {
+            fill: width
+            gap: 12
+            align: center
+            Line { name: str.allow; note: str.allowNote }
+            Button { text: str.allow; onTap: calls("request") }
+          }
+        } else {
+          Column {
+            fill: width
+            weight: 1
+            lazy: true
+            gap: 0
+            for p in (trim(pickQuery) == "" ? people : rank(people, trim(pickQuery))) key p.contact {
+              Row {
+                fill: width
+                height: 52
+                gap: 12
+                align: center
+                onTap: { pins = set(pins, slot, {kind: "contact", key: p.contact, name: p.name}); slot = -1 }
+                Person { name: p.name; s: 38 }
+                Line { name: p.name; note: (p.numbers ?? [])[0] ?? "" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

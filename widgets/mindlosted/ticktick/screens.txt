@@ -1,3 +1,5 @@
-# The tile, then all tasks from the built-in sample data.
-wait = 0
-screen = true; demo = true
+# The tile, then calendar, quick add, and checklist detail views in demo mode.
+demo = true
+demo = true; selectedFilter = "calendar"
+demo = true; selectedFilter = "all"; adding = true
+demo = true; selectedFilter = "all"; selectedTaskId = "d3"

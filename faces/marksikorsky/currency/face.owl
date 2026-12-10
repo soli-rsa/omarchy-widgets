@@ -1,0 +1,247 @@
+face "currency" {
+  // A currency converter on the page left of the calculator: tap a currency, type its amount on the keys, and every
+  // other one follows at once. Rates from Coinbase (no key, refreshed every 5 minutes), kept for offline use.
+  page: -1
+  meta { owl: 29; version: "1.1"; license: "MIT"; category: "finance"; description: "Full-page currency converter for BRL, RUB, USD, EUR, AED, GEL, TRY and ARS: type in any row and all the others update at once" }
+
+  // Flags from flagcdn.com (public domain), embedded so the face works offline.
+  asset flag_br = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABwCAMAAACuL4swAAAAYFBMVEUAlED/ywAwJoE8oTH0xwQ+M4IZmTndwwn+//69vBBXRWhNRJKYtRrP5dyu3MJzW1dmqibOzd+R0K2AsCCaekGJg7fn8+7ktxtbuoRgWJ66ts+hncXPpR21kDBzxJZ1bqp8YzMJAAAEJUlEQVR42u1b23KEKBDVHkk6MsCAinj//7/cB2c3GQcUEy/UluctVSmn60AfT1+MogsXLly4cOHChQNxu4UdXxYnWcj0fcZxHH+GSuLHPX7i/hEufSMCJPHjK37BV2AkPpJ4guQRMH2hkZglsRWBKM7P5JgihGS5x3NI7gHTFwCJH/fYA+fJ9iOJvXCS4ti1xY4zFOeNvjIXIk0B0lSIvDybxNvXNLoUXpBOY/w6NFmy1x/vJtE9Y+xe/ys7S1taa3gAAGl7huJMtMUdHgCAaA9XnAl9OSwgP5bEibYkAhYhkgMVZ6ItZQoeSMujFGcqzS0BL5D2GNme2r4kBU+kyQFG8d23CPCG2N/jvPuWHFYg39koWmxfCatQ7mkUrbZPrAtQ7GgUrbavg5Xo9jKKdtuXkLUBpjsZRYdr7oqmlooxrpFxJqWsi4GuzJMtSLw5XHOiVY89V5wbNL1W6oaIWrO6qNxyXTrc9h+SJXNZ+JJxpU3POTdoFCpjENEojciYbAYAgOItwtb1tGw7bfkXNRqFDJlmGrlijHNE7Bki9qxHrhtKdOF3xr9WnNmSUtZNMVQVpQSAUEqroaglU4jYK85Ur7UciF+a/FZxZityh0jTqpEaUY0XUzdkUax/TeJCSZkDQMPsSlM1EjkqznSPDfU847WKs1SRCwAopDtfC8k5Ksa0qunC2+Q3irNckS+/5kghteGG9fjjoMU29X223NDwMoJVjdxwblThkyXeRnG5XRXHscd7ThIAWjPsFUP2VG/i8eilZPFqV8U+Nn/M61pxZIbX459enab7BgFOGaSNk9NKojJ8JJF4Pfy+wRFP7yCVM1wW3Gje88bnDnrp4VZJ8n3aNfaGoSSbJMlfZYYQO4nYG5Zv1kZcEurveml4y17raVOpFWf1do3YBRKffp9aAgRHujRKYbllF9bDLFA9DY8Wo0LbIhwQNzQLS3ZrzJKCvsmNO0Co5NaTgBkSc4D/vP1LlMXqouRPJbLT8rffZoa+2C5bSUJ1BaQh21v+ORLJYlb8TBAK0DjfI3/srjtk+1toJveQ2uKtdis7PQp3SZZ1kA0AJNltwrOq9UGpw9ns1vpwkPize0nYMHsFpcOsbtjzf3zOUvjWT6jq8XbWBTSUECuB2/YwLbI9V5gQAgBjwTSquVhr+zZQHJ8RxFBYRxE7zUuyeEUTvZIEAJr6uCa6bcRJ5upOd19rx1nO2kHOMBw6yPEZhb3qYDEcPAp7JzFfsvwHDxMt41gR2Dg2/IG2pb4PbSXAIttlJ14uHxHdqUsVVqPYdrlICUlF3rUh7PaEvtgTBb8a5U3iqTvBj7DX86LlDb2zFxyj8FdEZ+r7cNb6b4GvKUfBL3pH4a/KT0gM84uN0D/XiIL/4OVpFEP+ZCgK/6OrCxcuXLhw4cL/Df8AzA1J5xLwFRAAAAAASUVORK5CYII="
+  asset flag_ru = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABrBAMAAAACzpRpAAAAD1BMVEUAOabVKx7///+OMEuqveHHj55QAAAAP0lEQVRo3u3MQREAIAwDsFrAAhawgH9NmOhnRyIg2WURCoVCoVAoFApnhbcsAADwuVOWVSYUCoVCoVAoFM4KHyHsUx+AkDMLAAAAAElFTkSuQmCC"
+  asset flag_us = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABUCAMAAAAyEswQAAAAQlBMVEX///8KMWGzGULsxtDZjKFCYIURN2YdQW0sTnd2jKezobRbdZWntce+yNWFmbHl6e/K0t3W3eX29/lNaYyaqr7rxc9T6EpSAAAB7klEQVRo3u2ZzXKDMAyEpSa2oQb/Qd7/VXvAwkxLTQuDQjLakyd78I4tf2gUwIP6OFnwGgHtvF/TzMvyY83nCKhsVNO+Ro2jMlMSFa2aklR9loARumlXbFNqp5XpIFLAms9yxaFzdIMh0B26LtBl1nyOgNpgg4gGERtcLI1G1Lru4/1kLV5xp2mlu/IS7IqPxUc4W7SR6lPI5dWG1KtcaN7n8lv1OQNiCz0te8hR0ACYms8Z0Nn54jpLj2Jwbvjh6+JzBbSIqBH1BOJptfjxd58n4CFQswT00BOIgcrL9OApYM3nAXWkom+8JxC3sYC64rOAWuGQ6auMUXk5oCJQV3zOduvvoF74fAH3gprvBHeCmi/gKoi3Qc3TLAionwhqlm/xEVBzBDwEar52a2dHfTtXDwH1GaD+V0fNN/rYCWoZfbx9R82BmfcDtX7K6MOlMV+kHZObyk+7EJyZffvd550sQMhHZAIQ51RKquazBmzLl6JdBfWK/wKjD5ZmoYnlHMvZxHleXvM5ONgmYrLpgMbRygONo6s+C6h7vwZiX2qu4rOMPgakl5BBjIg44JBfbdWXf5ouH/DzoE7HjEgk2tDjdmk94OPikoASUAJuBbw8ZkQi0YbuF5eAWgJKwJcPKBKJpFmQZkECSkAJWNMXoKFkunVTetAAAAAASUVORK5CYII="
+  asset flag_eu = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABrCAMAAADHPnloAAAAP1BMVEUAM5mNh0TXtBeYjT37yQIYQookSIP/zAA/WXINO5BbaWHvwgkzUXnlvA+CgEoFNpW9pCesmjHJqyBwdlVKYGugRCH8AAAC5UlEQVQYGe3B2VLjMBQFwCNZ0rnavf3/t46TAAkPQGFHODWlbnRd13Vd919JCS+tDgNeW854aY50eCUVd0kbXhmdcFdxIj/gQR14NVQ8UB7nCRmfBG4CPskB5xnp8KAu3Cx45DjiFDaIrIaDyCp4pzkM1Hgnq8hAs4oEiz+nDK+MdnhjYwBCtHjjtOGVUTiB09yYBR9Wh41b8aEYbrTDGao3JAu+pUgaj3Os3Mz4lqYhV5xjZEnZWHzDmpwKJ5yiZgH8WPCNMnpAdMUZrMVFwjcSLqxFd1dxQEVzXuEA5dFYDRkH5IDWRlrsZjmiIbuKiKGSDX5NNopGRFaLRpThldEOv+a04VVUaCZlXizYZTHcZIeGLDcFOxWSxqKlwM2MnWZuAloauaRsPHbxJqfCEQ1VnQA/LtiljB6QXNGO9bhI2CXhwlp0Xdd9weEpLFoZ8RQTGknG4gmsSWhDccETLFR4uhpEJHMWkRX71VVEZmYRCRVPFSJvouAAibyJAU9mR15MHof4iRejxfNlkjMOm0lmNODISONxkDfMpMPzKbPUYgIOCmbBYhSeb0wAZMJBkwBIE57P48LjII8Lj67ruq84HODQnJtwwOTQWok4IBa0ppmwW6JGQ3YYiiLnoqaAXwuTKjOpyjBYNCKRN0PFr9WBN1HQjJ9ImijYRSI3k0dDlpuCnRQ3Fi0tNJEZO2VGckFLOoofjcMuzkxeokZDdvQAisIuagHgR492PK48dvG48ujuHH7kcCI74UeTxXlKxI/igvNoJvwgUeMUdlBFkXMpQ8AXwlDKTKqiBos/J5k3Q8Wdc7irA2+y4AR+4iYKHpWCRxK5mTxOYblR+ETP+ERxY3GOhYzMeOSN8XiUGckF59BR/GQc3qRZz5rUs54T3jgzeYkap/CjB7AovHOaV9rhXVkA+NnjDB5XHh+q4kZVfKi48ngRgZuA1zVTa454Wd4MtQ7R41WFgE0I6Lqu67qu+yv/ACNFGs4ewmLHAAAAAElFTkSuQmCC"
+  asset flag_ae = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABQBAMAAABsc2MHAAAAElBMVEUAhD0AAAD////IEC5UVFRVrX4kPtyFAAAARElEQVRYw+3MwQAAIBAEwBRSSCGFFPJXSeB+++tmAGbswkgIhUKhUChsFt5AGa6AUCgUCoXCbuEJlOEMCIVCoVAo/Dh8BH+Zg5lNX1IAAAAASUVORK5CYII="
+  asset flag_ge = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABrCAMAAADHPnloAAAANlBMVEX/AAD/Jyf/1tb/8PD/iYn/4uL/d3f/////v7//VFT/zMz/Cgr/m5v/qKj/Zmb/Pj7/s7P/TU0BKnLtAAAB/0lEQVR42u2b0a6DIBBEFQERQfD/f7ZcsYm9oUZlabGZeWzochRY2TA0PYWGJqGBJHQDQAACEIAAvDcg9yrIaHpAbf4ie54JOMbOFD2giq3GTEAXwwh6QBFbuUzA4dBjXpqDcXCm3Dm4RGlLALZLq9w5aA/1dQkw/slmAsapLEsATksrfRGwY2sy2AIKQQH4jCKXVms/rDsJGMBaN3Ee5+DAuZzb8e2bPAUom7GdJefxT6GLybXv32SznwT+iVMA8mRocXaIk1EMBaBJhj47xH0yiqUAtMnQ/a8BinJDzEmGmDWjk0ZpH9MM0z4sY6pVHBax1yzmQa+VkW58ppvji0Qk8mBHkwe7bR7Urz9e/JJM5b4kqt5v8UzyLZa172YK7gcPtjr0mCV21IxmR73WJJ4e0NPUJDrsgzqhS9QkOqSWjulMQBTuAAQgAAH4bUBFIZcCdCShGwiCIAiCIAiCIGhH1Vd1KNwBCEAAAvDegLrbdfTknDSJrYHod8/q1tNOVuy0s80EHPZNI98/Ly5+4i4zAaOPaa7Xs+BrdX18zD+4Hmhf9Q+aOMSTpfcP2vgGjYF/sId/8JaAN/APftgFzC7mQbZdvTX5qJ+q1on+OqMLevl9JmD1tyGqv09S/Y2ccneaiGoSbqzyhpe4FcaNV9bkzkEU7gAEIAABCMB9PQC7FzekLi5YDQAAAABJRU5ErkJggg=="
+  asset flag_tr = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABrCAMAAADHPnloAAAANlBMVEXjChf2r7TqR1H4wsXzmJ3nJjLtWmL////lFiLpNkH98PHxe4L++Pn7293vbXT60dP84uTyjZMfmHvyAAACAUlEQVR42u2ay47DIAxFwbwhDfD/PzuLiSrIowqRgr3w2Ue9Mr62wRWCYRiGYRiGYRiGYRhmIt4ECMaT1GZWrdxGlKshJg+k2/HRdDT69HFnyEBDn43uCgoSvXa/SNj6wuF0c4JghDDBJumck7ietjt1MXXW8Gt2GdMssOzkHcMFnwh4+vrw1fPTTBHLKqGz73WggsLJQ19afepHqhkcL9dO3+8+iHHIoWtsBAeE3OafoacvtQG0t7+aFmnfOjjf/kxLlBZi7wt06ySB8raDdwKXOYb2bY+DEYGd4f2UE17EkECnN3FWqjknLAcFOiuEX+XyanEqjyyyCYxJDX84SpuCZlTghn7TI22RGWmPclJ3bPtwuf1Rba8H75YbGK6CUEs/3b5bsO2giUM+3OvnzfokI2iexGJmDoqHjSSoWTNuO2yN/NCsOtiN0zAqMNb3O8nTSEzrxa2NI8VppktCivMg+Yma/p2km/nv9615t7r+Xnw7LGniC0TbtyKR5/LLSuMKxeWNHHjdQnm7Md37769HSrPihLB/QS/h+iaCdci9wuW8HPqa8RJ0t4VQJxKhoO4h9nuSkrqD9mt2Ctfgx+tQlMkG/900aexi4yvtXZ0QAgrpbeeWaWcoQg0Q5HKQB4IUZtXfOEZVLcHFhPj/1wcATW0MwzAMwzAMwzAMwzAtf3QfIgDEQEqUAAAAAElFTkSuQmCC"
+  asset flag_ar = base64"iVBORw0KGgoAAAANSUhEUgAAAKAAAABkBAMAAADzmCa8AAAAMFBMVEX///90rN/R4/TWnkfetXjhwJTYqWPozqzAeRb7+fj06+Px49PLiyj2tA3emhHuqgxjkH10AAABxElEQVRYw+3XsUsCcRQHcBcTa+pf6F840fIcAj2vTMRBTuwkAk2zHAJPIo0WG27Q86C64FyC8uJqCY4rovFUGqS55XRpuCFxdTnLsT/gRRDv+wd84PF7vPd+jkXgOBBEEEEEEUQQQQQRRPAnuAQcxz+JeOk6qLgBQVZxbm7rcF7qUdLZlX0nWMG0dEux+4U8UNHuiPREZ5lEZeVGhBGv70ifp1hSqn4YLymToVwvEPZoKgUCOmktna71DR+pHEF4588KbfCzRBmfnAIAFwg2sybYQ6vWeco9AIBXrRjRt01zUGc8qgoAlgg6KgxHA9syktwOADh/Hww0J8Jnc8L3NiAepZwIBxpTwRq/e7NUEgbMNMyhbb4bMKCoB/tNc/plTjKelysAkMmXi4I5HZtWp0zkAUBZDu5Yo6E94I2P53mIxs5VY7tvs8Y+JXQCorGd6gnVeeX5eoAjW+sQfXNBasfF/nK3S26tgkybUIsMZ41iLqSpZaAB2/b7vMGSdgc0YN2R6zaVZbhDsBUgcpKmJyoFDmwzxx/P2mxh7wJuMW/OteN7gIveId66Do4gT5E/DfjBib8ABBFEEEEEEUQQQQR/E/wGy0wUk4S9/xcAAAAASUVORK5CYII="
+
+  source fx = http("https://api.coinbase.com/v2/exchange-rates?currency=USD") every 5m json
+  source now = clock every 1m
+
+  // What a person reads, in the phone's language where there's a set, else English.
+  strings {
+    en { title: "currency converter"; rateAt: "rate at"; offline: "offline"; noRates: "no rates"; copied: "copied"; BRL: "Brazilian real"; RUB: "Russian ruble"; USD: "US dollar"; EUR: "euro"; AED: "UAE dirham"; GEL: "Georgian lari"; TRY: "Turkish lira"; ARS: "Argentine peso" }
+    ru { title: "конвертер валют"; rateAt: "курс на"; offline: "офлайн"; noRates: "нет курсов"; copied: "скопировано"; BRL: "бразильский реал"; RUB: "российский рубль"; USD: "доллар США"; EUR: "евро"; AED: "дирхам ОАЭ"; GEL: "грузинский лари"; TRY: "турецкая лира"; ARS: "аргентинский песо" }
+    uk { title: "конвертер валют"; rateAt: "курс на"; offline: "офлайн"; noRates: "немає курсів"; copied: "скопійовано"; BRL: "бразильський реал"; RUB: "російський рубль"; USD: "долар США"; EUR: "євро"; AED: "дирхам ОАЕ"; GEL: "грузинський ларі"; TRY: "турецька ліра"; ARS: "аргентинське песо" }
+    pt { title: "conversor de moedas"; rateAt: "cotação às"; offline: "offline"; noRates: "sem cotações"; copied: "copiado"; BRL: "real brasileiro"; RUB: "rublo russo"; USD: "dólar americano"; EUR: "euro"; AED: "dirham dos EAU"; GEL: "lari georgiano"; TRY: "lira turca"; ARS: "peso argentino" }
+    es { title: "conversor de divisas"; rateAt: "cambio a las"; offline: "sin conexión"; noRates: "sin cambios"; copied: "copiado"; BRL: "real brasileño"; RUB: "rublo ruso"; USD: "dólar estadounidense"; EUR: "euro"; AED: "dírham de los EAU"; GEL: "lari georgiano"; TRY: "lira turca"; ARS: "peso argentino" }
+    de { title: "Währungsrechner"; rateAt: "Kurs von"; offline: "offline"; noRates: "keine Kurse"; copied: "kopiert"; BRL: "Brasilianischer Real"; RUB: "Russischer Rubel"; USD: "US-Dollar"; EUR: "Euro"; AED: "VAE-Dirham"; GEL: "Georgischer Lari"; TRY: "Türkische Lira"; ARS: "Argentinischer Peso" }
+    fr { title: "convertisseur de devises"; rateAt: "taux à"; offline: "hors ligne"; noRates: "pas de taux"; copied: "copié"; BRL: "réal brésilien"; RUB: "rouble russe"; USD: "dollar américain"; EUR: "euro"; AED: "dirham des EAU"; GEL: "lari géorgien"; TRY: "livre turque"; ARS: "peso argentin" }
+    tr { title: "döviz çevirici"; rateAt: "kur saati"; offline: "çevrimdışı"; noRates: "kur yok"; copied: "kopyalandı"; BRL: "Brezilya reali"; RUB: "Rus rublesi"; USD: "ABD doları"; EUR: "euro"; AED: "BAE dirhemi"; GEL: "Gürcistan larisi"; TRY: "Türk lirası"; ARS: "Arjantin pesosu" }
+  }
+
+  state active = "RUB" persist
+  // The amount typed into the active currency, with "." as the decimal point.
+  state amount = "1000" persist
+  // The last rates that came in, per US dollar, so the converter works offline.
+  state saved = null persist
+  state savedAt = 0 persist
+  state copied = ""
+  // Just tapped: the shown amount is selected, and the next key types over it.
+  state fresh = false
+
+  let curs = [
+    {c: "BRL", f: flag_br, n: str.BRL},
+    {c: "RUB", f: flag_ru, n: str.RUB},
+    {c: "USD", f: flag_us, n: str.USD},
+    {c: "EUR", f: flag_eu, n: str.EUR},
+    {c: "AED", f: flag_ae, n: str.AED},
+    {c: "GEL", f: flag_ge, n: str.GEL},
+    {c: "TRY", f: flag_tr, n: str.TRY},
+    {c: "ARS", f: flag_ar, n: str.ARS}
+  ]
+
+  on fx {
+    if fx.data.rates != null {
+      saved = fx.data.rates
+      savedAt = now
+    }
+  }
+
+  let live = fx.data.rates != null
+  let rates = live ? fx.data.rates : saved
+  // The phone's own decimal separator.
+  let dec = sub(fmtNum(1.5, 1), 1, 2)
+  let base = num(endsWith(amount, ".") ? amount + "0" : (amount == "" ? "0" : amount)) ?? 0
+  let usd = rates == null ? null : base / num(get(rates, active, 1))
+
+  // Every currency's amount, shown with two decimals, four for small ones, none for huge.
+  let vals = curs.map(cu => usd == null ? null : usd * num(get(rates, cu.c, 1)))
+  let shown = vals.map(v => v == null ? "—" : abs(v) >= 1000000000 ? fmtNum(v) : abs(v) > 0 && abs(v) < 1 ? fmtNum(v, 4) : fmtNum(v, 2))
+  // What's typed, as typed, with the phone's separators.
+  let typedText = amount == "" ? "0" : fmtNum(num(split(amount, ".")[0] || "0")) + (contains(amount, ".") ? dec + (split(amount, ".")[1] ?? "") : "")
+
+  let H = tileHeight ?? 800
+  let rowH = clamp(H * 0.06, 46, 62)
+  let keyH = clamp(H * 0.068, 44, 66)
+  let kr = 10 + 8 * corners
+  let glass = alpha(background, max(tileOpacity, 0.8))
+
+  padding: 0
+
+  component Line(cur) {
+    Row {
+      fill: width
+      height: rowH
+      align: center
+      gap: 12
+      padding: [14, 0]
+      radius: kr
+      background: active == cur.c ? alpha(accent, 0.16) : transparent
+      onTap: {
+        haptic("light")
+        copied = ""
+        if active != cur.c {
+          // Keep the amounts: the tapped currency starts from what it shows now.
+          let v = usd == null ? 0 : usd * num(get(rates, cur.c, 1))
+          active = cur.c
+          amount = v == 0 ? "" : str(round(v, 2))
+        }
+        fresh = true
+      }
+      onLongPress: {
+        haptic("medium")
+        let v = usd == null ? 0 : usd * num(get(rates, cur.c, 1))
+        copy(str(round(v, 2)))
+        copied = cur.c
+      }
+      Box {
+        width: 48
+        height: 34
+        radius: 6 * corners
+        clip: true
+        align: center
+        Image { src: cur.f; fit: cover; fill: true; label: cur.c }
+      }
+      Column {
+        gap: 0
+        Text { text: cur.c; fontSize: 22; fontWeight: 500; color: active == cur.c ? accent : foreground }
+        Text { text: copied == cur.c ? str.copied : cur.n; style: label; color: copied == cur.c ? green : muted; maxLines: 1 }
+      }
+      Spacer { weight: 1 }
+      if active == cur.c {
+        Text {
+          text: typedText
+          fontSize: len(typedText) > 14 ? 20 : 26
+          fontWeight: 500
+          color: accent
+          maxLines: 1
+          padding: [6, 2]
+          radius: 6 * corners
+          background: alpha(accent, fresh ? 0.35 : 0.18)
+        }
+      } else {
+        Text {
+          text: shown[indexOf(curs.map(x => x.c), cur.c)]
+          fontSize: 22
+          color: foreground
+          maxLines: 1
+        }
+      }
+    }
+  }
+
+  component Key(k, label, tone = "num") {
+    Box {
+      height: keyH
+      fill: width
+      align: center
+      radius: kr
+      background: tone == "dim" ? alpha(red, 0.14) : tone == "op" ? alpha(accent, 0.16) : alpha(foreground, 0.07)
+      onLongPress: { if k == "⌫" { haptic("strong"); amount = "" } }
+      onTap: {
+        haptic("light")
+        copied = ""
+        let over = fresh && k != "⟳"
+        if k != "⟳" { fresh = false }
+        if over && k != "⌫" && k != "C" {
+          amount = k == "." ? "0." : k == "00" ? "0" : k
+        } else if k == "C" || (over && k == "⌫") {
+          amount = ""
+        } else if k == "⟳" {
+          refresh()
+        } else if k == "⌫" {
+          amount = sub(amount, 0, max(len(amount) - 1, 0))
+        } else if k == "." {
+          if !contains(amount, ".") { amount = (amount == "" ? "0" : amount) + "." }
+        } else if contains(amount, ".") && len(split(amount, ".")[1]) >= 2 {
+          // Two decimals is enough for money.
+        } else if len(replace(amount, ".", "")) < 13 {
+          amount = (amount == "" || amount == "0") ? (k == "00" ? "0" : k) : amount + k
+        }
+      }
+      Text {
+        text: label
+        fontSize: 28
+        align: center
+        fill: width
+        color: tone == "dim" ? red : tone == "op" ? accent : foreground
+        maxLines: 1
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    padding: [14, 8]
+    Column {
+      gap: 10
+      fill: true
+      padding: [10, 12]
+      radius: 14 + 10 * corners
+      border: borderWidth
+      borderColor: border
+      background: glass
+      frost: tileFrost
+      Row {
+        align: center
+        padding: [8, 4]
+        Text { text: str.title; fontSize: 18; color: foreground; weight: 1 }
+        Text {
+          text: rates == null ? str.noRates : live ? str.rateAt + " " + fmtTime(now, "HH:mm") : str.offline + " · " + fmtTime(savedAt, "d MMM")
+          style: label
+          color: rates == null ? red : muted
+        }
+      }
+      Column {
+        gap: 2
+        weight: 1
+        fill: width
+        scroll: true
+        for cur in curs key cur.c {
+          Line { cur: cur }
+        }
+      }
+      Column {
+        gap: 8
+        Row {
+          gap: 8
+          Key { k: "C"; label: "C"; tone: "dim"; weight: 1 }
+          Key { k: "7"; label: "7"; weight: 1 }
+          Key { k: "8"; label: "8"; weight: 1 }
+          Key { k: "9"; label: "9"; weight: 1 }
+        }
+        Row {
+          gap: 8
+          Key { k: "⟳"; label: "⟳"; tone: "op"; weight: 1 }
+          Key { k: "4"; label: "4"; weight: 1 }
+          Key { k: "5"; label: "5"; weight: 1 }
+          Key { k: "6"; label: "6"; weight: 1 }
+        }
+        Row {
+          gap: 8
+          Key { k: "00"; label: "00"; weight: 1 }
+          Key { k: "1"; label: "1"; weight: 1 }
+          Key { k: "2"; label: "2"; weight: 1 }
+          Key { k: "3"; label: "3"; weight: 1 }
+        }
+        Row {
+          gap: 8
+          Key { k: "0"; label: "0"; weight: 2 }
+          Key { k: "."; label: dec; weight: 1 }
+          Key { k: "⌫"; label: "⌫"; tone: "op"; weight: 1 }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+}

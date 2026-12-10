@@ -1,0 +1,4 @@
+# The tile playing its demo (made-up queries, no Pi-hole needed), then the full screen and its results.
+demo = true; wait = 0
+wait = 5; screen = true; tab = "game"
+tab = "results"

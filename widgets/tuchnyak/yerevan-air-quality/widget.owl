@@ -1,0 +1,186 @@
+// Yerevan's air quality: an 8-bit pixel light in the US EPA AQI's color, with the number on its glass.
+// Data: airquality.am (open API, https://airquality.am/en/open-data/api), every 10 minutes.
+// A tap opens the screen: all of Yerevan or one district.
+widget "yerevan air quality" {
+  size: 1x1
+  minSize: 1x1
+  meta { owl: 16; description: "Yerevan's air quality from airquality.am as a pixel light in the AQI's color. Tap it for PM2.5, PM10 and a district of the city"; version: "1.0.1"; license: "MIT"; category: "world" }
+  padding: 0
+  background: transparent
+
+  strings {
+    en {
+      title: "Yerevan air quality"
+      location: "District"
+      levels: ["good", "moderate", "unhealthy for sensitive groups", "unhealthy", "very unhealthy", "hazardous"]
+      noData: "no data"
+      temperature: "Temperature"
+      humidity: "Humidity"
+      stations: "Stations"
+      updated: "Updated"
+      updatedAt: (t, ago) => "${t} (${ago == "now" ? "just now" : ago + " ago"})"
+      refresh: "Refresh"
+      note: "Data: airquality.am · updates every 10 minutes"
+      places: {"yerevan": "All of Yerevan", "ajapnyak": "Ajapnyak", "arabkir": "Arabkir", "avan": "Avan", "davtashen": "Davtashen", "erebuni": "Erebuni", "kanaker-zeytun": "Kanaker-Zeytun", "kentron": "Kentron", "malatia-sebastia": "Malatia-Sebastia", "nor-nork": "Nor Nork", "nork-marash": "Nork-Marash", "shengavit": "Shengavit"}
+    }
+    ru {
+      title: "Качество воздуха в Ереване"
+      location: "Район"
+      levels: ["хорошее", "умеренное", "вредное для чувствительных групп", "вредное", "очень вредное", "опасное"]
+      noData: "нет данных"
+      temperature: "Температура"
+      humidity: "Влажность"
+      stations: "Станции"
+      updated: "Обновлено"
+      updatedAt: (t, ago) => "${t} (${ago == "now" ? "только что" : ago + " назад"})"
+      refresh: "Обновить"
+      note: "Данные: airquality.am · обновляются каждые 10 минут"
+      places: {"yerevan": "Весь Ереван", "ajapnyak": "Аджапняк", "arabkir": "Арабкир", "avan": "Аван", "davtashen": "Давташен", "erebuni": "Эребуни", "kanaker-zeytun": "Канакер-Зейтун", "kentron": "Кентрон", "malatia-sebastia": "Малатия-Себастия", "nor-nork": "Нор-Норк", "nork-marash": "Норк-Мараш", "shengavit": "Шенгавит"}
+    }
+  }
+
+  state region = "yerevan" persist
+  state menu = false
+
+  let REGIONS = ["yerevan", "ajapnyak", "arabkir", "avan", "davtashen", "erebuni", "kanaker-zeytun", "kentron",
+                 "malatia-sebastia", "nor-nork", "nork-marash", "shengavit"].map(s => {slug: s, name: get(str.places, s, s)})
+  let api = "https://airquality.am/en/air-quality-app/v1/region"
+  source aq = http("${api}/${enc(region)}.json", {"User-Agent": "omalauncher-air-bulb"}) every 10m json
+  source now = clock every 1m
+
+  let place = find(REGIONS, r => r.slug == region) ?? REGIONS[0]
+  let v = aq.aqi
+  // US EPA: 0–50 good, 51–100 moderate, 101–150 unhealthy for sensitive groups, 151–200 unhealthy, 201–300 very unhealthy, 301+ hazardous
+  let lvl = v == null ? -1 : v <= 50 ? 0 : v <= 100 ? 1 : v <= 150 ? 2 : v <= 200 ? 3 : v <= 300 ? 4 : 5
+  let GLASS = [#00e436, #ffec27, #ffa300, #ff004d, #a14fd6, #7e2553]
+  let glass = lvl < 0 ? #5f574f : GLASS[lvl]
+  let ink = lvl >= 0 && lvl <= 2 ? #1a1c2c : #fff1e8
+  let digits = v == null ? "---" : str(min(int(v), 999))
+  let updated = aq.measurement_time == null ? null : parseTime(aq.measurement_time)
+
+  // the 20×20 light: o the outline, g the light, h/w the highlight, s the shade, l the glow around it
+  let ORB = [
+    "....................",
+    "......llllllll......",
+    "....llooooooooll....",
+    "...llooggggggooll...",
+    "..llohhhggggggsoll..",
+    "..lohwwhhggggggsol..",
+    ".loohhwhhggggggsool.",
+    ".logghhhgggggggssol.",
+    ".loggggggggggggssol.",
+    ".loggggggggggggssol.",
+    ".loggggggggggggssol.",
+    ".loggggggggggggssol.",
+    ".logggggggggggsssol.",
+    ".loogggggggggsssool.",
+    "..losgggggggssssol..",
+    "..llossssssssssoll..",
+    "...lloossssssooll...",
+    "....llooooooooll....",
+    "......llllllll......",
+    "...................."
+  ]
+  // a 3×5 pixel font
+  let FONT = {"0": ["aaa", "a.a", "a.a", "a.a", "aaa"], "1": [".a.", "aa.", ".a.", ".a.", "aaa"], "2": ["aaa", "..a", "aaa", "a..", "aaa"], "3": ["aaa", "..a", "aaa", "..a", "aaa"], "4": ["a.a", "a.a", "aaa", "..a", "..a"], "5": ["aaa", "a..", "aaa", "..a", "aaa"], "6": ["aaa", "a..", "aaa", "a.a", "aaa"], "7": ["aaa", "..a", "..a", "..a", "..a"], "8": ["aaa", "a.a", "aaa", "a.a", "aaa"], "9": ["aaa", "a.a", "aaa", "..a", "aaa"], "-": ["...", "...", "aaa", "...", "..."]}
+
+  onTap: screen()
+
+  component PixelLight(fg, ink, digits) {
+    Canvas {
+      let p = min(width, height) / 20
+      let x0 = (width - 20 * p) / 2
+      let y0 = (height - 20 * p) / 2
+      let n = len(digits)
+      let dx = floor((20 - (n * 4 - 1)) / 2)
+      sprite(ORB, x0, y0, p, palette: {o: #1a1c2c, g: fg, h: mix(fg, #ffffff, 0.45), w: mix(fg, #ffffff, 0.85), s: mix(fg, #000000, 0.3), l: alpha(fg, 0.3)})
+      for i in range(n) {
+        sprite(get(FONT, sub(digits, i, i + 1), FONT["-"]), x0 + (dx + i * 4) * p, y0 + 8 * p, p, palette: {a: ink})
+      }
+    }
+  }
+
+  // a see-through background; the wallpaper under the tile is slightly blurred
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+    PixelLight { fg: glass; ink: ink; digits: digits }
+  }
+
+  screen {
+    title: str.title
+    Column {
+      scroll: true
+      padding: 16
+      gap: 16
+
+      Column {
+        gap: 6
+        Text { text: str.location; style: muted }
+        Box {
+          Row {
+            fill: width
+            align: center
+            padding: [14, 12]
+            border: 1
+            borderColor: menu ? accent : border
+            onTap: menu = !menu
+            Text { text: place.name; weight: 1 }
+            Text { text: menu ? "▴" : "▾"; color: muted }
+          }
+          Popup {
+            visible: menu
+            onDismiss: menu = false
+            width: 280
+            gap: 2
+            Column {
+              gap: 0
+              for r in REGIONS key r.slug {
+                Row {
+                  fill: width
+                  padding: [14, 10]
+                  background: r.slug == region ? alpha(accent, 0.18) : transparent
+                  onTap: { region = r.slug; menu = false }
+                  Text { text: r.name; weight: 1; color: r.slug == region ? accent : foreground; bold: r.slug == region }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      Row {
+        align: center
+        gap: 16
+        PixelLight { fg: glass; ink: ink; digits: digits; width: 120; height: 120 }
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: "AQI ${v ?? "—"}"; style: title; color: lvl < 0 ? muted : mix(glass, foreground, 0.35) }
+          Text { text: lvl < 0 ? str.noData : str.levels[lvl] }
+          Text { text: place.name; style: muted }
+        }
+      }
+
+      Grid {
+        columns: 2
+        gap: 10
+        Column { gap: 0; Text { text: "PM2.5"; style: muted }  Text { text: aq["pm2.5"] == null ? "—" : "${fixed(aq["pm2.5"], 1)} µg/m³" } }
+        Column { gap: 0; Text { text: "PM10"; style: muted }  Text { text: aq.pm10 == null ? "—" : "${fixed(aq.pm10, 1)} µg/m³" } }
+        Column { gap: 0; Text { text: str.temperature; style: muted }  Text { text: aq.temperature == null ? "—" : "${round(aq.temperature)}°C" } }
+        Column { gap: 0; Text { text: str.humidity; style: muted }  Text { text: aq.humidity == null ? "—" : "${round(aq.humidity)}%" } }
+        Column { gap: 0; Text { text: str.stations; style: muted }  Text { text: "${aq.station_count ?? "—"}" } }
+        Column { gap: 0; Text { text: str.updated; style: muted }  Text { text: updated == null ? "—" : str.updatedAt(fmtTime(updated, "HH:mm"), fmtAgo(updated, now)) } }
+      }
+
+      Row {
+        gap: 8
+        Button { text: str.refresh; onTap: refresh() }
+        Button { text: "airquality.am"; onTap: url("https://airquality.am/en/") }
+      }
+      Text { text: str.note; style: small; color: muted }
+    }
+  }
+}

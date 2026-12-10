@@ -1,0 +1,326 @@
+widget "feed gate" {
+  // The door to Instagram. It never blocks: it counts opens (10 a day is fine), times each session,
+  // nudges every 10 minutes with what the time could have been, and offers something better instead.
+  page: 1
+  order: 3
+  size: 3x4
+  minSize: 3x3
+  meta { owl: 19; description: "Open Instagram only through this: 10 opens a day, a nudge every 10 minutes with the time it costs, better things to do, and a pixel buddy that cheers once you delete the app"; version: "3.0.1"; license: "MIT"; category: "productivity" }
+
+  source now = clock every 5s
+
+  // Change these to tune it.
+  let limit = 10         // opens a day that are fine
+  let every = 600        // seconds between nudges while a session runs
+  let maxSession = 3600  // after this long with no "done", the session ends and counts as this long
+
+  state day = "" persist
+  state opens = 0 persist
+  state minutesToday = 0 persist
+  state sessionStart = 0 persist
+  state nudgeAt = 0 persist
+  state alt = 0 persist
+
+  // What else the time could be, one at a time; tap the card for another.
+  let alts = [
+    "read 10 pages of a book", "walk 10 minutes outside", "do 20 push-ups", "reply to a friend who matters",
+    "drink water and stretch", "write 3 lines about your day", "learn one thing for your work",
+    "plan tomorrow's top 3", "tidy one small spot", "call your family", "ship one small task"
+  ]
+  // What each 10 minutes cost, said as a loss: it lands about twice as hard as a gain.
+  // What the feed does to me, said plainly, one at a time on the tile and in each nudge.
+  let truths = [
+    "scrolling is hacking my mind.",
+    "this feed is controlling me.",
+    "watching this, i can't think.",
+    "every scroll makes me weaker.",
+    "this app is built to steal focus.",
+    "my attention is their product.",
+    "they win when i lose control.",
+    "this isn't rest. it's mind drain.",
+    "strong people choose. i scroll.",
+    "i'm trading my future for a feed."
+  ]
+  let costs = [
+    "10 minutes gone: that was 10 pages of a book.",
+    "20 minutes gone: that was a 2 km walk.",
+    "30 minutes gone: half an hour you won't get back.",
+    "40 minutes gone: that was a full workout.",
+    "50 minutes gone: that was an hour of deep work, almost.",
+    "an hour gone. close it now."
+  ]
+
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let inSession = sessionStart > 0
+  let elapsedMin = inSession ? floor((now - sessionStart) / 60) : 0
+  let totalMin = minutesToday + elapsedMin
+  let yearHours = round(totalMin * 365 / 60)
+  let over = opens >= limit
+  let tone = over || totalMin >= 60 ? red : totalMin >= 30 ? yellow : accent
+
+  when today != day { day = today; opens = 0; minutesToday = 0 }
+
+  at nudgeAt {
+    let spent = nudgeAt - sessionStart
+    let n = floor(spent / every)
+    let total = minutesToday + floor(spent / 60)
+    notify(costs[min(n, len(costs)) - 1], "${upper(truths[n % len(truths)])} ${total} min today ≈ ${round(total * 365 / 60)} h a year. instead: ${alts[alt % len(alts)]}")
+    alt = alt + 1
+    if spent >= maxSession {
+      minutesToday = minutesToday + floor(maxSession / 60)
+      sessionStart = 0
+      nudgeAt = 0
+    } else {
+      nudgeAt = nudgeAt + every
+    }
+  }
+
+  // Is Instagram on the phone at all? Deleted, the tile celebrates and counts the days free; installed
+  // again, the gate turns back on by itself. Before the app list loads, nothing changes.
+  source apps = android.apps
+  state goneSince = 0 persist
+  state bestDays = 0 persist
+  let known = apps != null
+  let installed = !known || (apps.find(a => a.package == "com.instagram.android" && a.profile == null) != null)
+  let freeDays = goneSince > 0 ? floor((now - goneSince) / 86400) : 0
+  let wins = [
+    "my mind is mine again.",
+    "no feed controls me now.",
+    "i choose what i think about.",
+    "clear head. strong focus.",
+    "they lost. i won.",
+    "never installing that mess again."
+  ]
+
+  when known && !installed {
+    if goneSince == 0 { goneSince = now }
+    if sessionStart > 0 { minutesToday = minutesToday + floor((now - sessionStart) / 60); sessionStart = 0 }
+    nudgeAt = 0
+  }
+  when known && installed && goneSince > 0 {
+    bestDays = max(bestDays, floor((now - goneSince) / 86400))
+    goneSince = 0
+    notify("instagram is back on your phone", "the gate is on again. you deleted it for a reason: remember why.")
+  }
+
+  // 60 minutes a day is the budget the bar measures against.
+  let budget = 60
+  let mood = known && !installed ? "happy" : over || totalMin >= 60 ? "bad" : totalMin >= 30 || inSession ? "worried" : "calm"
+
+  fps: 10
+
+  // The little pixel creature: it cheers when Instagram is gone, smiles while use is light, sweats as
+  // minutes pile up, and goes dizzy past the hour or the limit. 20x16 art pixels.
+  component Critter(mood, tint, px = 4) {
+    Canvas {
+      width: 20 * px + 4
+      height: 16 * px + 10
+      let happy = mood == "happy"
+      let bad = mood == "bad"
+      let worried = mood == "worried"
+      let blink = !bad && (time % 3.7) < 0.15
+      let bob = happy ? floor(abs(sin(time * 3)) * 3) * px / 2 : floor((sin(time * 2) + 1) * 0.6) * px / 2
+      let shake = bad ? floor(sin(time * 18) * 1.5) * px / 2 : 0
+      let ox = 2 + shake
+      let oy = 8 - bob
+      // Body, outline and highlight.
+      sprite([
+        "....................",
+        ".....oooooo.........",
+        "...oobbbbbboo.......",
+        "..obllbbbbbbbo......",
+        "..oblbbbbbbbbo......",
+        ".obbbbbbbbbbbbo.....",
+        ".obbbbbbbbbbbbo.....",
+        ".obbbbbbbbbbbbo.....",
+        ".obbbbbbbbbbbbo.....",
+        ".obbbbbbbbbbbbo.....",
+        ".obbbbbbbbbbbbo.....",
+        "..obbbbbbbbbbo......",
+        "..obbbbbbbbbbo......",
+        "...oobbbbbboo.......",
+        "....oo....oo........",
+        "...................."
+      ], ox, oy, px, palette: {o: mix(tint, background, 0.55), b: tint, l: mix(tint, foreground, 0.3)})
+      // Eyes.
+      if happy {
+        sprite(["", "", "", "", "", ".....k....k.........", "....k.k..k.k........"], ox, oy, px, palette: {k: background})
+      } else if bad {
+        sprite(["", "", "", "", "", "....k.k..k.k........", ".....k....k.........", "....k.k..k.k........"], ox, oy, px, palette: {k: background})
+      } else if blink {
+        sprite(["", "", "", "", "", "", "....kk....kk........"], ox, oy, px, palette: {k: background})
+      } else {
+        sprite(["", "", "", "", "", "....ww....ww........", "....wk....wk........"], ox, oy, px, palette: {w: foreground, k: background})
+      }
+      // Mouth, cheeks and sweat.
+      if happy {
+        sprite(["", "", "", "", "", "", "", "", "...p........p.......", ".....kkkkkk.........", ".....kmmmmk.........", "......kkkk.........."], ox, oy, px, palette: {k: background, m: red, p: alpha(red, 0.6)})
+      } else if bad {
+        sprite(["", "", "", "", "", "", "", "", "", "", ".....k.kk.k.........", "......k..k.........."], ox, oy, px, palette: {k: background})
+      } else if worried {
+        sprite(["", "", "", "", "", "", "", "", "", "", "......kkkk.........."], ox, oy, px, palette: {k: background})
+        sprite(["", "", "...............s....", "..............sss...", "..............sss..."], ox, oy + floor((time * 2) % 2) * px / 2, px, palette: {s: cyan})
+      } else {
+        sprite(["", "", "", "", "", "", "", "", "", "....k......k........", ".....kkkkkk........."], ox, oy, px, palette: {k: background})
+      }
+      // A thumbs up that pumps, and sparkles, when it's deleted.
+      if happy {
+        let pump = floor(abs(sin(time * 5)) * 2) * px / 2
+        sprite(["..h..", "..h..", ".hhhh", "hhhhh", "hhhhh", ".hhhh"], ox + 15 * px, oy + 4 * px - pump, px, palette: {h: mix(tint, foreground, 0.35)})
+        for i in range(4) {
+          let on = sin(time * 4 + i * 1.7) > 0.3
+          if on {
+            let spot = [[16, 0], [0, 1], [18, 10], [12, 0]][i]
+            sprite([".s.", "sss", ".s."], 2 + spot[0] * px, spot[1] * px, px / 2, palette: {s: yellow})
+          }
+        }
+      }
+    }
+  }
+
+  // A rounded line from the creature, like a speech bubble.
+  component Bubble(line, tint) {
+    Box {
+      fill: width
+      padding: [10, 6]
+      radius: 10
+      background: alpha(tint, 0.14)
+      Text { text: "“${line}”"; font: sans; fontSize: 11; fontWeight: 600; color: tint; maxLines: 2; align: center }
+    }
+  }
+
+  if known && !installed {
+    // Deleted: a happy tile, the days free, and what to do with the time.
+    Column {
+      gap: 6
+      fill: true
+      Row {
+        gap: 8
+        align: center
+        Text { text: "instagram"; font: sans; fontWeight: 600; color: muted }
+        Spacer { weight: 1 }
+        Text { text: "deleted ✓"; font: sans; fontWeight: 700; color: green }
+      }
+      Box { fill: width; height: 4; radius: 2; background: green }
+      Row {
+        gap: 6
+        align: center
+        Critter { mood: "happy"; tint: green }
+        Column {
+          gap: 0
+          weight: 1
+          align: center
+          Text { text: "${freeDays}"; font: sans; fontSize: 34; fontWeight: 800; color: green; align: center }
+          Text { text: freeDays == 1 ? "day free" : "days free"; font: sans; fontSize: 10; color: muted; align: center }
+          Text { text: bestDays > freeDays ? "best ${bestDays}" : freeDays > 0 ? "new record" : "day one"; font: sans; fontSize: 10; fontWeight: 700; color: green; align: center }
+        }
+      }
+      Bubble { line: wins[floor(now / 8) % len(wins)]; tint: green }
+      Spacer { weight: 1 }
+      Column {
+        fill: width
+        gap: 1
+        padding: [10, 5]
+        radius: 10
+        align: center
+        background: alpha(foreground, 0.06)
+        onTap: alt = alt + 1
+        Text { text: "use the time ↻"; font: sans; fontSize: 10; color: muted; align: center }
+        Text { text: alts[alt % len(alts)]; font: sans; fontSize: 12; fontWeight: 500; maxLines: 2; align: center }
+      }
+      Box {
+        fill: width
+        height: 40
+        radius: 20
+        align: center
+        background: green
+        Text { text: "the mess is gone"; font: sans; fontWeight: 800; color: background; align: center }
+      }
+    }
+  } else {
+    Column {
+      gap: 6
+      fill: true
+
+      // Header: the app, and today's opens as bars.
+      Row {
+        gap: 8
+        align: center
+        Text { text: "instagram"; font: sans; fontWeight: 600; color: muted }
+        Spacer { weight: 1 }
+        Text { text: "${opens}/${limit}"; font: sans; fontWeight: 700; color: over ? red : muted }
+      }
+      Row {
+        gap: 3
+        for i in range(limit) {
+          Box { weight: 1; height: 4; radius: 2; background: i < opens ? (over ? red : tone) : alpha(muted, 0.25) }
+        }
+      }
+
+      // The creature, and the day's minutes beside it.
+      Row {
+        gap: 6
+        align: center
+        Critter { mood: mood; tint: tone }
+        Column {
+          gap: 1
+          weight: 1
+          Row {
+            gap: 3
+            align: bottom
+            Text { text: "${totalMin}"; font: sans; fontSize: 32; fontWeight: 800; color: tone }
+            Text { text: "min"; font: sans; fontSize: 11; fontWeight: 600; color: muted; padding: [0, 0, 0, 6] }
+          }
+          Progress { value: min(totalMin, budget); max: budget; color: tone; track: alpha(muted, 0.2) }
+          Text { text: "≈ ${yearHours} h a year"; font: sans; fontSize: 10; fontWeight: 600; color: muted }
+        }
+      }
+
+      // What the feed is doing, in the creature's words.
+      Bubble { line: truths[floor(now / 8) % len(truths)]; tint: tone }
+      Spacer { weight: 1 }
+
+      // The better thing to do instead; tap for another.
+      Column {
+        fill: width
+        gap: 1
+        padding: [10, 5]
+        radius: 10
+        align: center
+        background: alpha(foreground, 0.06)
+        onTap: alt = alt + 1
+        Text { text: inSession ? "do this instead ↻" : "before you scroll ↻"; font: sans; fontSize: 10; color: muted; align: center }
+        Text { text: alts[alt % len(alts)]; font: sans; fontSize: 12; fontWeight: 500; maxLines: 2; align: center }
+      }
+
+      // The one action: open, or end the session.
+      Box {
+        fill: width
+        height: 40
+        radius: 20
+        align: center
+        background: inSession ? tone : alpha(tone, 0.18)
+        onTap: {
+          if inSession {
+            minutesToday = minutesToday + elapsedMin
+            sessionStart = 0
+            nudgeAt = 0
+            alt = alt + 1
+          } else {
+            opens = opens + 1
+            sessionStart = now
+            nudgeAt = now + every
+            androidApp("com.instagram.android")
+          }
+        }
+        Text {
+          text: inSession ? "i'm done · ${elapsedMin} min" : over ? "open · over ${limit}" : "open · ${limit - opens} left"
+          font: sans
+          fontWeight: 800
+          color: inSession ? background : tone
+          align: center
+        }
+      }
+    }
+  }
+}

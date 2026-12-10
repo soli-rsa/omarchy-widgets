@@ -1,0 +1,241 @@
+widget "kopilka" {
+  size: 6x5
+  minSize: 4x4
+
+  meta { description: "A piggy bank clicker styled as a card: money drips in every second at an hourly rate, start and stop, a daily top-up, a goal and your real balance"; version: "1.1.1"; license: "MIT"; category: "fun"; owl: 29 }
+
+  // Баланс и настройки переживают перезапуск, как настоящий счёт.
+  state balance = 0 persist
+  state running = false persist
+  state lastTick = 0 persist
+  state rateText = "500" persist
+  state dailyText = "100" persist
+  state goalText = "10000" persist
+  state lastDaily = "" persist
+  state settings = false
+
+  source now = clock every 1s
+
+  let rate = max(1, num(rateText, 500))
+  let daily = max(0, num(dailyText, 100))
+  let goal = max(1, num(goalText, 10000))
+  let perSec = rate / 3600
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let dailyReady = now > 0 && lastDaily != today
+
+  let balanceShown = fmtNum(balance, 2)
+  let secondShown = fmtNum(perSec, 2)
+  let rateShown = fmtNum(rate, 0)
+  let dailyShown = fmtNum(daily, 0)
+  let goalShown = fmtNum(goal, 0)
+  let percent = round(100 * min(balance, goal) / goal, 0)
+  let sizeShown = "${balanceShown} ₽"
+  let numSize = clamp(36 - max(0, len(sizeShown) - 9) * 2, 24, 36)
+
+  // Каждую секунду добавляем натикавшее — в том числе пока виджет был в фоне.
+  // Так ставка в час остаётся честной: 500 ₽/час = 0,14 ₽/сек.
+  on now {
+    if lastTick == 0 {
+      lastTick = now
+    } else if running && now > lastTick {
+      balance = balance + (now - lastTick) * perSec
+      lastTick = now
+    } else if !running {
+      lastTick = now
+    }
+  }
+
+  Box {
+    fill: true
+
+    Column {
+      padding: 8
+      gap: 8
+
+      // Карта в цветах темы, своя и «не банк».
+      Box {
+        weight: 1
+        fill: width
+        padding: 14
+        radius: 26 * corners
+        clip: true
+        background: linear(0, 0, 1, 1, [mix(accent, #000000, 0.6), mix(accent, #000000, 0.42), mix(accent, #000000, 0.22)])
+
+        // Круги на карте, как у банковской карточки.
+        Box { size: 190; radius: 95; background: alpha(#FFFFFF, 0.05); align: topEnd; offset: [55, -90] }
+        Box { size: 120; radius: 60; background: alpha(#FFFFFF, 0.05); align: bottomEnd; offset: [45, 55] }
+
+        Column {
+          fill: height
+          justify: spaceBetween
+          gap: 6
+
+          Row {
+            gap: 8
+            Text { text: "МОЯ КОПИЛКА"; fontSize: 11; fontWeight: 800; letterSpacing: 1.6; color: alpha(#FFFFFF, 0.72); weight: 1 }
+            Text { text: "НЕ БАНК"; fontSize: 9; fontWeight: 800; letterSpacing: 1.2; color: alpha(#FFFFFF, 0.55) }
+            Box {
+              size: 28
+              radius: 14
+              background: alpha(#FFFFFF, 0.16)
+              align: center
+              Text { text: "₽"; fontSize: 15; fontWeight: 800; color: #FFFFFF }
+            }
+          }
+
+          // Деньги в секунду сверху, рядом старт и стоп.
+          Row {
+            gap: 10
+            Column {
+              weight: 1
+              gap: 2
+              Text { text: "+${secondShown} ₽/сек"; fontSize: 24; fontWeight: 800; letterSpacing: -0.4; color: #FFFFFF; maxLines: 1 }
+              Text { text: "${rateShown} ₽/час · ${running ? "идёт" : "пауза"}"; style: label; color: alpha(#FFFFFF, 0.72); maxLines: 1 }
+            }
+            Box {
+              padding: [16, 10]
+              radius: 22
+              background: running ? alpha(#FFFFFF, 0.18) : #FFFFFF
+              border: running ? 1 : 0
+              borderColor: alpha(#FFFFFF, 0.5)
+              onTap: {
+                if running {
+                  if lastTick > 0 && now > lastTick {
+                    balance = balance + (now - lastTick) * perSec
+                  }
+                  running = false
+                  lastTick = now
+                } else {
+                  lastTick = now
+                  running = true
+                }
+                haptic("medium")
+              }
+              Row {
+                gap: 6
+                Text { text: running ? "■" : "▶"; fontSize: 11; color: running ? #FFFFFF : mix(accent, #000000, 0.6) }
+                Text { text: running ? "Стоп" : "Старт"; fontSize: 14; fontWeight: 800; color: running ? #FFFFFF : mix(accent, #000000, 0.6) }
+              }
+            }
+          }
+
+          Column {
+            gap: 0
+            Text { text: "Баланс"; style: label; color: alpha(#FFFFFF, 0.72) }
+            Text { text: sizeShown; fontSize: numSize; fontWeight: 800; letterSpacing: -0.4; color: #FFFFFF; maxLines: 1 }
+          }
+
+          Column {
+            gap: 6
+            Progress { value: min(balance, goal); max: goal; color: #FFFFFF; track: alpha(#FFFFFF, 0.18) }
+            Row {
+              Text { text: "Цель ${goalShown} ₽"; style: label; color: alpha(#FFFFFF, 0.72); weight: 1; maxLines: 1 }
+              Text { text: "${percent}%"; style: label; color: alpha(#FFFFFF, 0.92) }
+            }
+          }
+        }
+      }
+
+      // Кнопки-кружки, как на главной у банка.
+      Row {
+        gap: 8
+        Column {
+          weight: 1
+          gap: 5
+          align: center
+          onTap: {
+            if dailyReady {
+              balance = balance + daily
+              lastDaily = today
+              haptic("medium")
+            }
+          }
+          Box {
+            size: 44
+            radius: 22
+            background: dailyReady ? mix(accent, #000000, 0.35) : alpha(surface, 0.9)
+            border: dailyReady ? 0 : 1
+            borderColor: alpha(border, 0.8)
+            align: center
+            Text { text: dailyReady ? "+" : "✓"; fontSize: 22; fontWeight: 800; color: dailyReady ? #FFFFFF : muted }
+          }
+          Text { text: dailyReady ? "Пополнить" : "Получено"; style: label; fontWeight: 700; color: dailyReady ? foreground : muted; maxLines: 1 }
+          Text { text: dailyReady ? "+${dailyShown} ₽" : "завтра"; style: small; color: muted; maxLines: 1 }
+        }
+        Column {
+          weight: 1
+          gap: 5
+          align: center
+          onTap: settings = true
+          Box {
+            size: 44
+            radius: 22
+            background: alpha(surface, 0.9)
+            border: 1
+            borderColor: alpha(border, 0.8)
+            align: center
+            Text { text: "⚙"; fontSize: 20; color: foreground }
+          }
+          Text { text: "Настройки"; style: label; fontWeight: 700; maxLines: 1 }
+          Text { text: "${rateShown} ₽/час"; style: small; color: muted; maxLines: 1 }
+        }
+      }
+
+    }
+
+    // Настройки поверх карты: ставка, дневная сумма, цель и реальный баланс.
+    Popup {
+      visible: settings
+      onDismiss: settings = false
+      Column {
+        width: 300
+        gap: 8
+        padding: 14
+        radius: 18 * corners
+        background: alpha(surface, 0.98)
+        border: 1
+        borderColor: border
+        Text { text: "Настройки копилки"; fontWeight: 800; fontSize: 16 }
+        Row {
+          gap: 8
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: "Ставка, ₽/час"; style: label; color: muted }
+            Input { text: rateText; placeholder: "500"; onSubmit: rateText = trim(value) }
+          }
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: "В день, ₽"; style: label; color: muted }
+            Input { text: dailyText; placeholder: "100"; onSubmit: dailyText = trim(value) }
+          }
+        }
+        Row {
+          gap: 8
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: "Цель, ₽"; style: label; color: muted }
+            Input { text: goalText; placeholder: "10000"; onSubmit: goalText = trim(value) }
+          }
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: "Мой счёт, ₽"; style: label; color: muted }
+            Input { placeholder: "${balanceShown} сейчас"; clear: true; onSubmit: balance = max(0, num(value, balance)) }
+          }
+        }
+        Text { text: "«Мой счёт» ставит баланс на сейчас"; style: small; color: muted; maxLines: 1 }
+        Box {
+          padding: [12, 8]
+          radius: 12 * corners
+          background: mix(accent, #000000, 0.35)
+          align: center
+          onTap: settings = false
+          Text { text: "Готово"; fontWeight: 800; color: #FFFFFF }
+        }
+      }
+    }
+  }
+}

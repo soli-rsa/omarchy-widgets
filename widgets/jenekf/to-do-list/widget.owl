@@ -1,0 +1,93 @@
+widget "to-do list" {
+  size: 3x4
+  minSize: 2x3
+  padding: 10
+
+  meta {
+    owl: 18
+    version: "1.0.1"
+    license: "MIT"
+    category: "productivity"
+    description: "A to-do list: type tasks straight on the tile, check off what's done and remove the rest"
+  }
+
+  // Список живёт в лаунчере и переживает перезапуск: [{id, text, done}]
+  state todos = [] persist
+
+  let left = len(todos.filter(t => !t.done))
+
+  Column {
+    fill: true
+    gap: 6
+
+    Row {
+      align: center
+      Text { text: "ДЕЛА"; style: muted; weight: 1 }
+      if len(todos) > 0 {
+        Text {
+          text: left == 0 ? "всё сделано" : "${left} из ${len(todos)}"
+          style: small
+          color: left == 0 ? green : muted
+          maxLines: 1
+        }
+      }
+    }
+
+    if len(todos) == 0 {
+      Spacer { weight: 1 }
+      Text { text: "Список пуст"; style: body; align: center; maxLines: 1 }
+      Spacer { weight: 1 }
+    } else {
+      Column {
+        weight: 1
+        scroll: true
+        gap: 2
+        for t in todos key t.id {
+          Row {
+            gap: 6
+            align: center
+            padding: [2, 4]
+            onTap: todos = todos.map(x => x.id == t.id ? merge(x, {done: !x.done}) : x)
+
+            if t.done {
+              Text { text: "󰄬"; font: icon; color: accent; fontSize: 14; width: 16; align: center }
+            } else {
+              Text { text: "○"; color: muted; fontSize: 13; width: 16; align: center }
+            }
+
+            Text {
+              text: t.text
+              fontSize: 13
+              color: t.done ? muted : foreground
+              weight: 1
+            }
+
+            Text { text: "󰅖"; font: icon; color: muted; fontSize: 13; padding: [4, 2]; onTap: todos = todos.filter(x => x.id != t.id) }
+          }
+        }
+      }
+    }
+
+    Row {
+      gap: 6
+      align: center
+      padding: [8, 5]
+      background: surface
+      radius: 8 * corners
+      Text { text: "+"; color: accent; fontSize: 16; bold: true }
+      Input {
+        weight: 1
+        fontSize: 13
+        placeholder: "новая задача"
+        underline: false
+        lines: 2
+        clear: true
+        onSubmit: {
+          if trim(value) != "" {
+            todos = todos + [{id: random(1000000000), text: trim(value), done: false}]
+          }
+        }
+      }
+    }
+  }
+}

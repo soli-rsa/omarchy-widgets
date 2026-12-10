@@ -120,6 +120,14 @@
         "description": "Pixel-terminal daily smoke tracker with animated ember sprite, smoke-free timer, 7/14-day pixel chart, and daily timestamp log"
       }
     },
+    "alexrodving/news": {
+      "name": "新闻",
+      "description": "来自俄罗斯 RSS 订阅的头条：磁贴显示最新标题，全屏列表可切换订阅源",
+      "source": {
+        "name": "news",
+        "description": "Headlines from Russian RSS feeds: a tile with the latest titles and a full-screen list with feed switching"
+      }
+    },
     "allapknoafk/arch-wiki": {
       "name": "arch wiki",
       "description": "随身离线的 Arch Wiki。浏览主题或搜索本地副本。",
@@ -170,10 +178,10 @@
     },
     "aniksander/clock": {
       "name": "时钟",
-      "description": "点阵时钟：点阵网格上的黑、白、红三色圆点数字，并显示日期和下一个闹钟。",
+      "description": "点阵时钟：主题配色的圆形点阵数字，铺在点阵网格上，附带日期和下一个闹钟。点按时间设置闹钟，点按日期打开日历。",
       "source": {
         "name": "clock",
-        "description": "A dot-matrix clock: round dot-matrix numerals in black, white and red on a dot grid, with the date and next alarm."
+        "description": "A dot-matrix clock: round dot-matrix numerals in the theme's colours, on a dot grid, with the date and next alarm. Tap the time to set an alarm, the date to open the calendar."
       }
     },
     "arbadacarbayk/nostr-apps": {
@@ -376,6 +384,14 @@
         "description": "Now playing with synchronized lyrics from lrclib.net: cover art, track, artist, progress, controls, the line being sung, and a full-screen player."
       }
     },
+    "brunozer0/cinearchive-recently-watched": {
+      "name": "CineArchive — 最近观看",
+      "description": "你在 Letterboxd 上记录的最近三部电影，来自其公开 RSS 订阅。",
+      "source": {
+        "name": "CineArchive — Recently Watched",
+        "description": "Your last three films logged on Letterboxd, from its public RSS feed."
+      }
+    },
     "bryanperdana/retro-amp": {
       "name": "retro amp",
       "description": "90 年代末风格的音乐播放器，显示手机正在播放的内容：频谱、滚动标题、封面和歌曲历史，经典配色或主题配色。",
@@ -464,6 +480,14 @@
         "description": "A little clicker game: tap the dial for points, buy more per tap and bots, and rebirth for a permanent +1x multiplier each time."
       }
     },
+    "dadof0/thirsty-plants": {
+      "name": "口渴的植物",
+      "description": "Plant Bud 中今天需要浇水的植物，还有一株缺水时会打蔫的龟背竹。轻点植物即可记录浇水。",
+      "source": {
+        "name": "thirsty plants",
+        "description": "Your Plant Bud plants that need water today, and a monstera that wilts as they get thirsty. Tap a plant to log its watering."
+      }
+    },
     "dadofsambonzuki/kagi": {
       "name": "kagi",
       "description": "Kagi 搜索栏：点击并输入查询，结果在浏览器中打开，支持 Kagi 实时搜索建议。",
@@ -482,10 +506,10 @@
     },
     "daileng/omarcharium": {
       "name": "omarcharium",
-      "description": "把 Omarcharium 的终端珊瑚礁搬上主屏幕：八种 ASCII 热带鱼、海带、珊瑚和气泡。点击沉浸观看",
+      "description": "Omarcharium 的终端珊瑚礁搬到主屏幕：八种精细的 ASCII 热带鱼、七种配色、海带、珊瑚、贝壳和气泡。点按即可沉浸",
       "source": {
         "name": "omarcharium",
-        "description": "Omarcharium's terminal reef on your home screen: eight ASCII tropical species, kelp, coral and bubbles. Tap to immerse"
+        "description": "Omarcharium's terminal reef on your home screen: eight detailed ASCII tropical species, seven palettes, kelp, coral, shells and bubbles. Tap to immerse"
       }
     },
     "darkjarod/futbol": {
@@ -502,6 +526,14 @@
       "source": {
         "name": "f1",
         "description": "F1 calendar: next race countdown, results, driver and team standings"
+      }
+    },
+    "defiraider/phone-thermal": {
+      "name": "手机温度",
+      "description": "来自 Android 的手机电量和温度，38 °C 起显示琥珀色，42 °C 起显示红色，发热一目了然。",
+      "source": {
+        "name": "phone-thermal",
+        "description": "The phone's battery level and temperature from Android, amber from 38°C and red from 42°C so a hot run shows."
       }
     },
     "dekanbro/cacademo": {
@@ -648,12 +680,68 @@
         "description": "The NIV verse of the day. Tap for the full verse with copy and share. Needs no packages and keeps the last verse when offline."
       }
     },
+    "erickwendel/vpn-shield": {
+      "name": "vpn 护盾",
+      "description": "一眼看清 NordVPN 应用的 VPN 状态：是否受保护、公网 IP 和位置、快速连接以及你的 NordVPN 快捷方式",
+      "source": {
+        "name": "vpn shield",
+        "description": "VPN status for the NordVPN app at a glance: protected or not, public IP and location, quick connect and your NordVPN shortcuts"
+      }
+    },
+    "erickwendel/world-clock": {
+      "name": "世界时钟",
+      "description": "显示你所在地和所选城市的模拟时钟，附当前天气和一周预报",
+      "source": {
+        "name": "world clock",
+        "description": "Analog clocks for where you are and the cities you pick, with the weather now and a week's forecast"
+      }
+    },
+    "erzkanzler2k/subq-media": {
+      "name": "subq media",
+      "description": "终端风格的正在播放：标题、艺人和应用，一条细细的进度线和纯文字控制",
+      "source": {
+        "name": "subq media",
+        "description": "A terminal-style now playing: title, artist and app, a hairline progress and plain-text controls"
+      }
+    },
     "farzadhayat/fizzy": {
       "name": "fizzy",
       "description": "按看板和列显示你未关闭的 Fizzy 卡片：golden 和 stalled 视图、搜索、可撤销的关闭、快速添加，还有可先试用的演示",
       "source": {
         "name": "fizzy",
         "description": "Your open Fizzy cards by board and column: golden and stalled views, search, close with undo, quick add, and a demo to try it first"
+      }
+    },
+    "farzadhayat/week": {
+      "name": "一周",
+      "description": "你的一周：周条、贴合的当日时间轴、当前与下一项，以及日程列表。使用手机日历；登录 Google 可查看 Tasks 和过去的事件。",
+      "source": {
+        "name": "week",
+        "description": "Your week: a week strip, the day as a fitted timeline, now and next, and an agenda. Works from the phone's calendars; sign in to Google for Tasks and past events."
+      }
+    },
+    "flaviojmendes/caffeine": {
+      "name": "咖啡因",
+      "description": "咖啡因追踪：按性别、身高、体重和年龄个性化半衰期，快速记录咖啡和能量饮料，实时代谢曲线。",
+      "source": {
+        "name": "caffeine",
+        "description": "Caffeine tracker with personalized half-life based on gender, height, weight and age, quick coffee & energy drink logging, and live decay curve."
+      }
+    },
+    "flaviojmendes/stocks": {
+      "name": "股票",
+      "description": "你所选代码的价格（股票、ETF、加密货币如 BTC-USD），以列表、热力图或一张大图表显示。",
+      "source": {
+        "name": "stocks",
+        "description": "Prices for the tickers you pick (stocks, ETFs, crypto as BTC-USD), as a list, a heatmap or one big chart."
+      }
+    },
+    "fortrest-jr/music-remote": {
+      "name": "音乐遥控器",
+      "description": "Yandex Music 的遥控器（非官方）：播放/暂停、上一首、下一首、点赞，以及封面上的当前曲目。无需账户或令牌。",
+      "source": {
+        "name": "music remote",
+        "description": "A remote for Yandex Music (unofficial): play/pause, previous, next, like and the current track over its cover. No account or token."
       }
     },
     "fresh3nough/adult-swim": {
@@ -760,12 +848,36 @@
         "description": "YouTube volleyball full matches (NCAA, FIVB, VNL, beach). Cycles thumbnails about once a minute; tap opens the video"
       }
     },
+    "futtawuh/dns-invaders": {
+      "name": "dns invaders",
+      "description": "把 Pi-hole 变成像素射击游戏：每个被拦截的查询化作入侵者落下，反复被拦截的域名召唤首领，全屏可玩街机对战。Pi-hole v6",
+      "source": {
+        "name": "dns invaders",
+        "description": "Your Pi-hole as a pixel shooter: every blocked query comes down as an invader, a domain blocked again and again calls a boss, and full screen you play arcade matches. Pi-hole v6"
+      }
+    },
     "futtawuh/pihole": {
       "name": "pihole",
       "description": "Pi-hole v6 监控：今日拦截数与查询数、拦截比例、客户端、系统状态、热门域名，可暂停拦截、查看更新、打开管理面板及重启",
       "source": {
         "name": "pihole",
         "description": "Pi-hole v6 monitor: blocked and queries today, % blocked, clients, system stats, top domains, pause blocking, updates, admin panel and reboot"
+      }
+    },
+    "gagelov/simple-folder": {
+      "name": "简易文件夹",
+      "description": "像主屏幕自带的文件夹：2×2 应用图标，轻点在小部件下方展开应用；拖动排序，✕ 移除，长按空位添加",
+      "source": {
+        "name": "simple-folder",
+        "description": "A folder like home's own: a 2×2 grid of app icons, a tap opens a panel of the apps under the tile; drag icons to reorder, ✕ to remove, hold an empty spot to add"
+      }
+    },
+    "gamecrysis/net-ifaces": {
+      "name": "网络接口",
+      "description": "显示网络接口及其 IPv4 地址，并可快速进行 ping/TCP 检测",
+      "source": {
+        "name": "net ifaces",
+        "description": "Shows network interfaces and their IPv4 addresses, with a quick ping/TCP check"
       }
     },
     "gbenselum/dns": {
@@ -838,6 +950,14 @@
       "source": {
         "name": "widget-drain-optimized",
         "description": "Battery drain per widget, optimized: shared command cost counted once, no-op recalculations skipped. Tap to inspect the model and benchmark commands"
+      }
+    },
+    "gitlorcan/fullscan": {
+      "name": "Fullscan",
+      "description": "实时 3D 地球，按威胁等级显示全球新闻、冲突和灾害，附机密信息流、直播频道、每日简报、警报和 AI 分析师（TypeSafe，需自备密钥）。",
+      "source": {
+        "name": "Fullscan",
+        "description": "A live 3D globe of world news, conflicts and disasters, scored by threat level, with a classified feed, live channels, a daily brief, alerts and an AI analyst (TypeSafe, with your own key)."
       }
     },
     "goroh88-ai/battery-temperature": {
@@ -1064,6 +1184,22 @@
         "description": "CNN Business's Fear & Greed Index for the US stock market, with its history, the seven indicators behind it and a notification when its zone changes"
       }
     },
+    "idamaprexx-sys/cpu-jarum": {
+      "name": "cpu jarum",
+      "description": "每个 CPU 核心显示为一个指针仪表，每秒更新",
+      "source": {
+        "name": "cpu jarum",
+        "description": "Each CPU core as a needle gauge, updated every second"
+      }
+    },
+    "idamaprexx-sys/cpu-monitor": {
+      "name": "CPU 监视器",
+      "description": "以竖条显示每个核心的 CPU 负载，每核一条，各自独立变化",
+      "source": {
+        "name": "CPU monitor",
+        "description": "Per-core CPU load as vertical bars, one per core, each moving on its own"
+      }
+    },
     "idamaprexx-sys/kipas-angin": {
       "name": "风扇",
       "description": "一个旋转的 1x1 风扇：设备越热，转得越快。",
@@ -1192,6 +1328,14 @@
         "description": "A pop-up home screen behind one 1×1 button: your apps in a 4×5 grid over a dock, folders, tabs and search as you type, keeping your pages clean"
       }
     },
+    "jano-creator-wibe/pda": {
+      "name": "pda",
+      "description": "来自禁区的 PDA：两条像素均衡器显示移动信号和 Wi-Fi 流量，一行蓝牙状态，以及手机电量和温度，暗橄榄底上的琥珀色",
+      "source": {
+        "name": "pda",
+        "description": "A PDA panel from the Zone: two pixel equalizer traces for mobile signal and Wi-Fi traffic, a Bluetooth status line, and the phone's charge and temperature, in amber on dark olive"
+      }
+    },
     "jaquesbody/brave-search": {
       "name": "brave",
       "description": "主屏上的 Brave 搜索栏：输入后回车，结果在浏览器中打开，另有 Leo AI 按钮。",
@@ -1238,6 +1382,54 @@
       "source": {
         "name": "spacex",
         "description": "Upcoming SpaceX launches, booster landings, dockings and splashdowns, with the webcast when one is on."
+      }
+    },
+    "jeboaa/magic-globe": {
+      "name": "魔法地球仪",
+      "description": "你的应用排列在一个可用手指转动的 3D 球上。松手后最前面的应用会移到中央；3 秒内点按即可打开。",
+      "source": {
+        "name": "magic globe",
+        "description": "Your apps on a 3D globe you spin with a finger. Let go and the front app comes to the middle; tap within 3 seconds to open it."
+      }
+    },
+    "jeboaa/pomodoro": {
+      "name": "番茄钟",
+      "description": "带滴答节拍器的像素风番茄钟：用箭头设置时间，运行时滴答作响，时间到时敲响铜锣",
+      "source": {
+        "name": "pomodoro",
+        "description": "Pixel-art pomodoro with a ticking metronome: set the time with the arrows, it ticks while it runs and rings a gong when the time is up"
+      }
+    },
+    "jeboaa/schumann": {
+      "name": "舒曼",
+      "description": "以彩色像素图显示 3 天的地磁活动（NOAA Kp）、它对舒曼共振可能意味着什么，并在 Kp 超过 4 或 5 时提醒",
+      "source": {
+        "name": "schumann",
+        "description": "Geomagnetic activity (NOAA Kp) over 3 days as a colorful pixel graph, what it may mean for the Schumann resonance, and a note when Kp crosses 4 or 5"
+      }
+    },
+    "jenekf/clock": {
+      "name": "像素时钟",
+      "description": "像素风时钟：HH:mm，可选显示秒、日期行，并可选择文字颜色",
+      "source": {
+        "name": "pixel clock",
+        "description": "Pixel-style clock: HH:mm with optional seconds, a date line, and a text-color choice"
+      }
+    },
+    "jenekf/shift-calendar": {
+      "name": "排班日历",
+      "description": "显示循环工作班次的月历：设置周期，标记上班日和班次时间",
+      "source": {
+        "name": "shift calendar",
+        "description": "A month calendar of repeating work shifts: set the cycle, mark the working days and the shift's hours"
+      }
+    },
+    "jenekf/to-do-list": {
+      "name": "待办清单",
+      "description": "待办清单：直接在小组件上输入任务，勾选已完成的，删除其余的",
+      "source": {
+        "name": "to-do list",
+        "description": "A to-do list: type tasks straight on the tile, check off what's done and remove the rest"
       }
     },
     "jenskock/minimal-server-stats": {
@@ -1328,6 +1520,14 @@
         "description": "Latest posts from only the X accounts you choose, no login or API key, with a notification when they post. A feed without the timeline"
       }
     },
+    "juandevgado/key-app-launcher-t9": {
+      "name": "t9 应用启动器",
+      "description": "输入数字即可查找应用和联系人的 T9 键盘，带固定位置，并可对电话号码拨号、发短信或用 WhatsApp 联系",
+      "source": {
+        "name": "key app launcher t9",
+        "description": "A T9 keypad that finds apps and contacts as you type digits, with pinned slots and dial, message and WhatsApp actions for phone numbers"
+      }
+    },
     "jubudge/duolingo": {
       "name": "duolingo",
       "description": "一只像素 Duo，催你保持 Duolingo 连胜，一天越接近结束它越着急",
@@ -1368,6 +1568,14 @@
         "description": "Turn ideas into Android apps with Claude Code, Codex or OpenCode. Build on your phone, review changes, sync with GitHub and prepare Google Play releases."
       }
     },
+    "kkoder-cyclone/oddlist-todo": {
+      "name": "oddlist-todo",
+      "description": "ODDFRAME 风格的清单：分区作为筛选标签，点一行即可勾掉，× 删除，新条目从输入框添加。全部保存在小组件里，不用文件。",
+      "source": {
+        "name": "oddlist-todo",
+        "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
+      }
+    },
     "landonthegr8/cymatics": {
       "name": "音流学",
       "description": "3D 克拉尼板：数百颗颗粒顺坡游走，最终停在真实方板振型的节线上，每首曲目都有新图案",
@@ -1384,12 +1592,36 @@
         "description": "Recent apps on a faceted ball you roll with your finger, tapping the facet turned toward you to open that app"
       }
     },
+    "leprosmoar/owl-manager": {
+      "name": "owl 管理器",
+      "description": "开启和关闭你的 OWL 小组件、应用、主屏和面板",
+      "source": {
+        "name": "owl manager",
+        "description": "Turns your OWL widgets, apps, faces and panels on and off"
+      }
+    },
     "lev333-loh/live-visualizer": {
       "name": "live-visualizer",
-      "description": "60fps 实时频谱可视化（柱状与点阵，普通与镜像）；需要从 GitHub releases 获取单独的 VisBridge Android 应用来采集音频",
+      "description": "60 fps 实时频谱可视化（Hi-Fi 与 16 位像素模式、5 种样式、峰值保持、配色、录音棚机架与曲目信息）；需要从 GitHub Releases 安装 VisBridge 安卓应用。",
       "source": {
         "name": "live-visualizer",
-        "description": "60fps real-time spectrum visualizer (bars & dot-matrix, normal & mirrored); needs the separate VisBridge Android app, from its GitHub releases, to capture the audio"
+        "description": "Real-time 60fps spectrum visualizer (Hi-Fi & 16-bit Pixel modes, 5 styles, peak hold, palettes, studio rack & track HUD); needs the VisBridge Android app from GitHub releases."
+      }
+    },
+    "lev333-loh/receipt-printer": {
+      "name": "小票打印机",
+      "description": "有手感的热敏小票打印机，用于通知和快速笔记：向下拉或横向撕下，带振动和可选的打印机声音。撕下通知的小票会将其清除。",
+      "source": {
+        "name": "receipt-printer",
+        "description": "Tactile thermal receipt printer for notifications and quick notes: pull down or rip sideways with haptic feedback and optional printer sounds. Tearing off a notification dismisses it."
+      }
+    },
+    "lev333-loh/reel-deck": {
+      "name": "开盘录音机",
+      "description": "开盘录音机，带 Hi-Fi 和 12 FPS 像素模式、环形拖动、双 VU 表和可选的 VisBridge 频谱。",
+      "source": {
+        "name": "reel-deck",
+        "description": "Reel-to-reel deck with Hi-Fi and 12 FPS Pixel modes, circular scrubbing, dual VU meters, and optional VisBridge spectrum."
       }
     },
     "linienfox/opencode-go-limit": {
@@ -1432,6 +1664,22 @@
         "description": "Live, recent and upcoming Hololive streams from Holodex, with talent oshi marks."
       }
     },
+    "luhdrowsey/facts": {
+      "name": "趣闻",
+      "description": "每 60 秒显示一条随机趣闻，带倒计时条、收藏和最近趣闻记录。",
+      "source": {
+        "name": "facts",
+        "description": "Shows a random fact every 60 seconds, with a live countdown bar, bookmarks, and recent fact history."
+      }
+    },
+    "luhdrowsey/sports": {
+      "name": "体育",
+      "description": "NBA、NFL、NHL、MLB、EPL、UCL 等联赛的实时比分。点联赛筛选，点比赛查看技术统计、分节比分、领先球员和比赛事件。",
+      "source": {
+        "name": "sports",
+        "description": "Live sports scores across NBA, NFL, NHL, MLB, EPL, UCL and more. Tap a league to filter or tap any game for box scores, period linescores, leaders and match events."
+      }
+    },
     "lukedca/btclock": {
       "name": "btclock",
       "description": "以 BTClock 风格电子墨水面板显示比特币网络实时数据：区块高度、价格、Moscow time、手续费、减半和供应量",
@@ -1450,10 +1698,10 @@
     },
     "madhermit/black-mage": {
       "name": "black mage",
-      "description": "像素黑魔导士守护着风之水晶洞穴：与游荡的怪物战斗、探索地下城。水晶显示手机日历中的下一个日程；天气来自 wttr.in，邮件来自通知。",
+      "description": "主屏幕上的像素风角色扮演游戏（RPG）：法师、弓箭手、德鲁伊或骑士在世界地图上冒险，闯地牢、战首领。家园会随你的天气、音乐、邮件和日历变化。",
       "source": {
         "name": "black mage",
-        "description": "A pixel black mage keeps a wind-crystal cave: fight wandering monsters and explore dungeons. The crystal shows the next event in the phone's calendars; weather from wttr.in, mail from notifications."
+        "description": "A pixel-art role-playing game (RPG) for your home screen: a mage, archer, druid or knight walks a world map, raids dungeons and fights bosses. Home reacts to your weather, music, mail and calendar."
       }
     },
     "madmasx/dino": {
@@ -1560,6 +1808,14 @@
         "description": "A pixel otter floating on its back in a pond, holding its favourite stone. Pet, tickle, scritch and feed it, splash the water; it naps at night and shelters from the rain (weather from wttr.in)"
       }
     },
+    "merzeria/distro-news": {
+      "name": "发行版新闻",
+      "description": "DistroWatch 首页的最新文章，每篇都链接到相关发行版。点按查看摘要和最新发布",
+      "source": {
+        "name": "distro news",
+        "description": "The newest posts on DistroWatch's front page, each linked to the distribution it's about. Tap it for summaries and the latest releases"
+      }
+    },
     "mhmdaqrammarzuki/quran-verse": {
       "name": "古兰经每日经文",
       "description": "每日一节古兰经经文，阿拉伯原文配你的语言译文",
@@ -1574,6 +1830,14 @@
       "source": {
         "name": "cricket",
         "description": "Live cricket scores from Cricbuzz: every match at a glance, live ones first. Tap a match for the scorecard - batsmen, bowlers, rates, recent balls - or the tile for the full board"
+      }
+    },
+    "mikijikipiki/kopilka": {
+      "name": "存钱罐",
+      "description": "卡片风格的存钱罐点击游戏：按每小时的费率每秒入账，开始和停止，每日充值，目标和你的真实余额",
+      "source": {
+        "name": "kopilka",
+        "description": "A piggy bank clicker styled as a card: money drips in every second at an hourly rate, start and stop, a daily top-up, a goal and your real balance"
       }
     },
     "mind-in-chaos/lcd-desk": {
@@ -1594,10 +1858,18 @@
     },
     "mindlosted/ticktick": {
       "name": "ticktick",
-      "description": "主屏上的 TickTick 任务：按日期分组、筛选标签、快速添加、轻点完成，并可在 TickTick 应用中打开任意任务。",
+      "description": "主屏幕上的 TickTick 任务：按清单和日期筛选、日历视图、实时搜索、滑动完成并可撤销、检查清单、直接编辑和快速添加。",
       "source": {
         "name": "ticktick",
-        "description": "TickTick tasks on your home screen: grouped by date, filter chips, quick add, complete with a tap, and open any task in the TickTick app."
+        "description": "TickTick tasks on your home screen: list & date filters, calendar view, live search, swipe-to-complete with undo, checklists, inline editing, and quick add."
+      }
+    },
+    "misikovich/earbuds": {
+      "name": "耳机",
+      "description": "AirPods 的电量、聆听模式和正在播放，并可切换模式",
+      "source": {
+        "name": "earbuds",
+        "description": "Battery, listening mode and now playing for AirPods, with mode controls"
       }
     },
     "missingpackage/2048": {
@@ -1640,6 +1912,38 @@
         "description": "How much room this phone really has left, from the kernel: available RAM over the last ten minutes, swap, reclaimable cache, and the biggest process. Tap for the top ten and a stop button."
       }
     },
+    "mola-maker/aurora-moon": {
+      "name": "极光月亮",
+      "description": "鲜活的像素风极光月亮：本机上有 Kimi 会话工作时极光流动更快，空闲时归于平静。点按打开",
+      "source": {
+        "name": "aurora moon",
+        "description": "Living pixel-art aurora moon that flows faster while a Kimi session works on this machine and calms when idle. Tap to open"
+      }
+    },
+    "mola-maker/code-profile": {
+      "name": "代码档案",
+      "description": "像素风 GitHub 个人资料卡，含实时统计、热门仓库和用户名切换",
+      "source": {
+        "name": "code profile",
+        "description": "Pixel-styled GitHub profile card with live stats, top repositories and username switcher"
+      }
+    },
+    "mola-maker/contribution-snake": {
+      "name": "贡献贪吃蛇",
+      "description": "在你的 GitHub 贡献格子上玩贪吃蛇：吃掉提交格子，滑动转向，刷新最高分。格子获取脚本改编自 satwikgawand/github-contributions。",
+      "source": {
+        "name": "contribution snake",
+        "description": "Play Snake on your GitHub contribution grid — eat your commit cells, swipe to steer, and beat your high score. Grid fetch script adapted from satwikgawand/github-contributions."
+      }
+    },
+    "mola-maker/orca-hub": {
+      "name": "orca hub",
+      "description": "像素风多编程代理指挥中心，基于 Orca × LayerFS-Arrow，配有原创海洋小队吉祥物",
+      "source": {
+        "name": "orca hub",
+        "description": "Pixel-art Orca × LayerFS-Arrow multi-agent command center with original ocean-squad mascots"
+      }
+    },
     "moustaphawaguihh-hue/lights-out": {
       "name": "关灯",
       "description": "关灯谜题。点击一盏灯，翻转它和相邻的灯，直到所有灯都熄灭",
@@ -1654,6 +1958,14 @@
       "source": {
         "name": "script-launcher",
         "description": "A launcher widget for shell scripts"
+      }
+    },
+    "mrx-arafat/feed-gate": {
+      "name": "信息流之门",
+      "description": "只能通过这里打开 Instagram：每天 10 次，每 10 分钟提醒一次花掉的时间，推荐更好的事情，删掉应用后像素伙伴会为你欢呼",
+      "source": {
+        "name": "feed gate",
+        "description": "Open Instagram only through this: 10 opens a day, a nudge every 10 minutes with the time it costs, better things to do, and a pixel buddy that cheers once you delete the app"
       }
     },
     "mtolhuys/amp": {
@@ -1832,6 +2144,30 @@
         "description": "Spotify player with a compact home tile and a full-screen local favorites list."
       }
     },
+    "paelsam/manga-stats": {
+      "name": "漫画统计",
+      "description": "来自 Mihon 备份 (.tachibk) 的漫画阅读统计：已读章节、阅读时长、14 天活跃度、连续天数、最近阅读和热门作品",
+      "source": {
+        "name": "manga stats",
+        "description": "Manga reading stats from Mihon backups (.tachibk): chapters read, reading time, 14-day activity, streaks, recent reads, and top series"
+      }
+    },
+    "pahtinovmn/hourly-frame": {
+      "name": "每小时画框",
+      "description": "每小时从你选择的合集中展示一幅新插画。点按小部件即可浏览七个主题，从深海生物到霓虹街道。",
+      "source": {
+        "name": "Hourly Frame",
+        "description": "Hourly Frame shows a new illustration from your chosen collection every hour. Tap the widget to explore seven themes, from deep-sea creatures to neon city streets."
+      }
+    },
+    "palvenok/app-folder": {
+      "name": "应用文件夹",
+      "description": "把选中的应用放进主屏幕上可自定义、可搜索的文件夹。",
+      "source": {
+        "name": "app folder",
+        "description": "Organize selected apps in a customizable, searchable home-screen folder."
+      }
+    },
     "paradagon768/super-lig": {
       "name": "süper lig",
       "description": "Trendyol Süper Lig 积分榜、实时比分和赛程；轻点查看完整积分榜和本周比赛。",
@@ -1848,12 +2184,36 @@
         "description": "Forest companions. Tap or swipe to launch the ball. Open the gear to choose pets."
       }
     },
+    "pedroeliascs/chats": {
+      "name": "对话",
+      "description": "你与 Claude Code、Codex 和 opencode 的对话：置顶常用的，隐藏其余的，并选择主题。点按即可在终端中继续对话。",
+      "source": {
+        "name": "chats",
+        "description": "Your chats with Claude Code, Codex and opencode: pin the ones you keep coming back to, hide the rest, and pick a theme. A tap resumes a chat in a terminal."
+      }
+    },
+    "pedroeliascs/terminals": {
+      "name": "终端",
+      "description": "由 tmux 保持运行的终端会话：点按即可回到上次离开的地方，程序仍在运行。显示每个会话在运行什么、位于何处。",
+      "source": {
+        "name": "terminals",
+        "description": "Your terminal sessions, kept alive by tmux: a tap reopens one where you left it, with its program still running. Shows what each one is running and where."
+      }
+    },
     "petllama/gestures": {
       "name": "手势",
       "description": "滑动面板：向 8 个方向中的任意一个滑动，即可打开分配给该方向的应用。",
       "source": {
         "name": "gestures",
         "description": "A swipe pad: swipe in any of 8 directions to open the app assigned to it."
+      }
+    },
+    "petrzpav/snow": {
+      "name": "雪况",
+      "description": "任意滑雪场或你所在位置的降雪预报：山顶和山脚的积雪深度、一周内每天的新雪、每天的逐小时详情，以及根据雪、日照和风评出的最佳日",
+      "source": {
+        "name": "snow",
+        "description": "Ski snow forecast for any resort or your location: snow depth at top and base, new snow per day for a week, an hour-by-hour detail of each day, and a best-day rating from snow, sun and wind"
       }
     },
     "petrzpav/wallswap": {
@@ -1896,12 +2256,36 @@
         "description": "Live weather drawn as intricate ASCII art that follows the latitude: alpine lakes, deserts, tropics, arctic nights, skylines and forests. Tap the tile for settings, forecasts and a few secrets."
       }
     },
+    "qqq1ew/asf-control": {
+      "name": "ASF Control",
+      "description": "非官方 ArchiSteamFarm 控制器：机器人、挂卡、Steam 令牌码、游戏、物品和网页界面",
+      "source": {
+        "name": "ASF Control",
+        "description": "Unofficial ArchiSteamFarm controller: bots, farming, Steam Guard codes, games, items and the web interface"
+      }
+    },
+    "qqq1ew/mail": {
+      "name": "邮件",
+      "description": "阅读、搜索、回复和发送 IMAP 或 Microsoft 365 账户的邮件，凭据加密保存在本机",
+      "source": {
+        "name": "Mail",
+        "description": "Read, search, reply to and send mail from IMAP or Microsoft 365 accounts with encrypted local credentials"
+      }
+    },
     "qqq1ew/omagram": {
       "name": "OmaGram Widget",
       "description": "使用你自己 API 密钥的非官方 Telegram 客户端：文件夹、聊天、频道动态、媒体、表情回应、代理、扫码登录",
       "source": {
         "name": "OmaGram Widget",
         "description": "Unofficial Telegram client with your own API keys: folders, chats, channel feed, media, reactions, proxy, QR login"
+      }
+    },
+    "qqq1ew/server-control": {
+      "name": "服务器控制",
+      "description": "Server Control：在手机上管理游戏服务器，查看 TPS、玩家、内存、世界和控制台",
+      "source": {
+        "name": "server-control",
+        "description": "Server Control — game server from your phone: TPS, players, memory, worlds and console"
       }
     },
     "qqq1ew/web-chats": {
@@ -1950,6 +2334,14 @@
       "source": {
         "name": "notes",
         "description": "Tasks, notes and meeting notes kept as text files, with optional two-way Google Drive sync"
+      }
+    },
+    "raskariaka/cloud-credit": {
+      "name": "云端额度",
+      "description": "Ollama Cloud 剩余额度、本期花费、重置时间以及你用过的模型",
+      "source": {
+        "name": "cloud credit",
+        "description": "Remaining Ollama Cloud credit, this period's spend, when it resets, and the models you used"
       }
     },
     "rat0sh1/private-space": {
@@ -2040,6 +2432,14 @@
         "description": "A treemap of your Linux folders and what fills them, phone storage free and used, and caches that are safe to clean, per item or all at once."
       }
     },
+    "rene007ry/neon-radio": {
+      "name": "霓虹电台",
+      "description": "霓虹日落风格的音乐播放器，像 80 年代电台：专辑封面、曲目信息、进度和播放控制",
+      "source": {
+        "name": "neon radio",
+        "description": "A music player in a neon sunset style, like an 80s radio station: album art, track info, progress and playback controls"
+      }
+    },
     "reymarch995/cava-visualizer": {
       "name": "android-cava-visualizer",
       "description": "通过 WiFi Audio Streaming 应用的 HTTP 流，用 CAVA 可视化 Android 内部音频",
@@ -2128,12 +2528,12 @@
         "description": "LCARS moon phase and a heliocentric orrery of the solar system, computed from the clock."
       }
     },
-    "rystedtcreative/ipod": {
-      "name": "ipod",
-      "description": "以 iPod 呈现正在播放的内容：屏幕显示专辑封面，点按转盘可切歌、播放和暂停，转动可调节音量。机身颜色取自专辑封面",
+    "rystedtcreative/click-wheel": {
+      "name": "click wheel",
+      "description": "正在播放的内容，显示在口袋播放器上：点击转盘控制播放和音量，MENU 打开音乐应用、播放历史、控制、扬声器和设置，外壳随专辑封面变色",
       "source": {
-        "name": "ipod",
-        "description": "What's playing, as an iPod: album art on the screen, a click wheel that skips, plays and pauses, and turns to set the volume. The body takes its color from the album art"
+        "name": "click wheel",
+        "description": "What's playing, on a pocket player: a click wheel for playback and volume, MENU for music apps, listening history, controls, speakers and settings, and a shell that takes the album art's color"
       }
     },
     "sadrec/moscow-air-alert": {
@@ -2784,12 +3184,28 @@
         "description": "Live football scores, standings and fixtures for your favourite clubs and national teams — matchday browsing, rivals, Europe tabs, Top-5 leagues and match reminders (ESPN)."
       }
     },
+    "thaf-cgn/country-radio": {
+      "name": "乡村电台",
+      "description": "Heartland Public Radio：经典乡村、圣诞和蓝草福音音乐流，显示当前歌曲，可在后台播放",
+      "source": {
+        "name": "country radio",
+        "description": "Heartland Public Radio: classic country, Christmas and bluegrass gospel streams with the current song, in the background"
+      }
+    },
     "thamaago/astroquest": {
       "name": "AstroQuest",
       "description": "离线肉眼天文观测工具：实时头顶星图、方位角/高度角查找、24 小时可见性规划、日月历和观测日志",
       "source": {
         "name": "AstroQuest",
         "description": "Offline naked-eye astronomy instrument: real-time overhead sky chart, azimuth/altitude finder, 24h observability planner, Sun/Moon almanac, and observation logbook"
+      }
+    },
+    "thamaago/radio": {
+      "name": "电台",
+      "description": "独立的世界电台工作室：按国家和类型收录 40,000+ 电台，FM 调谐盘，实时 ICY 曲目，自定义预设，以及渐强的电台闹钟",
+      "source": {
+        "name": "radio",
+        "description": "Standalone world radio studio with 40,000+ stations by country & genre, FM tuner dial, live ICY tracks, custom presets, and fade-in Radio Alarm"
       }
     },
     "thedavidcoen/cursor-plan": {
@@ -2822,6 +3238,14 @@
       "source": {
         "name": "xai",
         "description": "xAI subscription name, Cursor plan, X verification, and weekly usage from the local Grok and Cursor logins"
+      }
+    },
+    "tim-dev-py/flipclock": {
+      "name": "翻页时钟",
+      "description": "显示当前天气和逐小时预报的翻页时钟",
+      "source": {
+        "name": "flipclock",
+        "description": "Flip clock with the current weather and an hourly forecast"
       }
     },
     "tim-dev-py/spider": {
@@ -2920,12 +3344,108 @@
         "description": "Your contact details as a QR code, to share on the fly. Tap for a full-screen code, or edit the details in place."
       }
     },
+    "tuchnyak/claude-rings": {
+      "name": "claude 圆环",
+      "description": "以像素圆环显示 Claude Code 的 5 小时和每周用量限额，并显示 5 小时限额的重置时间。使用手机 Linux 中的 Claude Code 登录",
+      "source": {
+        "name": "claude rings",
+        "description": "Claude Code's 5-hour and weekly usage limits as pixel rings, with the 5-hour reset time. Uses the Claude Code login on this phone's Linux"
+      }
+    },
+    "tuchnyak/currency-rate": {
+      "name": "汇率",
+      "description": "来自 Google Finance 的货币对汇率，附一天、一周或一个月的走势图",
+      "source": {
+        "name": "currency rate",
+        "description": "Exchange rate of a currency pair from Google Finance, with a chart for a day, a week or a month"
+      }
+    },
+    "tuchnyak/disk-bars": {
+      "name": "磁盘条",
+      "description": "手机存储按 Android 和 Linux 划分，并显示剩余空间，以适应磁贴形状的像素条或圆环呈现",
+      "source": {
+        "name": "disk bars",
+        "description": "Phone storage split into Android and Linux, with what is free, as pixel-art bars or rings that fit the tile's shape"
+      }
+    },
+    "tuchnyak/folder": {
+      "name": "文件夹",
+      "description": "8 位风格应用文件夹：带应用图标的像素文件夹；点按打开网格，可启动、重命名、排序和编辑；[+] 新建文件夹",
+      "source": {
+        "name": "folder",
+        "description": "An 8-bit app folder: a pixel folder with its apps' icons; tap opens a grid to launch, rename, sort and edit them; [+] adds another folder"
+      }
+    },
     "tuchnyak/globe": {
       "name": "地球",
       "description": "一个 8-bit 地球，带实时昼夜、城市灯光、云层和星空。随机事件：极光、小行星、UFO、火箭、国际空间站、和平鸽，以及新年时的严寒老人。",
       "source": {
         "name": "globe",
         "description": "An 8-bit Earth with live day and night, city lights, clouds and stars. Random events: aurora, asteroids, UFO, rocket, ISS, a dove of peace, and Ded Moroz at New Year."
+      }
+    },
+    "tuchnyak/panelka": {
+      "name": "Panelka",
+      "description": "像素风的苏联板式楼，来自圣彼得堡库普奇诺：昼夜、四季、亮灯的窗户和可以捕捉的随机街头事件",
+      "source": {
+        "name": "Panelka",
+        "description": "A pixel Soviet panel house from Kupchino, St Petersburg: day and night, seasons, lit windows and random street events to catch"
+      }
+    },
+    "tuchnyak/pixel-books": {
+      "name": "像素书架",
+      "description": "打开 Yandex Books 的 8 位书架：1x1 时是一本打开的书，更大时是放着一本黄色书的书架",
+      "source": {
+        "name": "pixel books",
+        "description": "An 8-bit bookshelf that opens Yandex Books: an open book at 1x1, bookshelves with one yellow book when bigger"
+      }
+    },
+    "tuchnyak/pixel-crystal": {
+      "name": "像素水晶",
+      "description": "一颗打开 Obsidian 的 8 位水晶，每种磁贴尺寸构图不同，有空间时显示 NOTES 铭牌",
+      "source": {
+        "name": "pixel crystal",
+        "description": "An 8-bit crystal that opens Obsidian, composed differently at every tile size, with a NOTES plate when there's room"
+      }
+    },
+    "tuchnyak/pixel-pin": {
+      "name": "像素图钉",
+      "description": "打开 Yandex Maps 的 8 位地图图钉：1x1 时是红色图钉，更大时图钉落在像素夜景地图上",
+      "source": {
+        "name": "pixel pin",
+        "description": "An 8-bit map pin that opens Yandex Maps: the red pin at 1x1, the pin on a pixel night map when bigger"
+      }
+    },
+    "tuchnyak/pixel-taxi": {
+      "name": "像素出租车",
+      "description": "打开 Yandex Go 的 8 位出租车：1x1 时是车顶灯，更大时是随时间变化的城市街道上的出租车",
+      "source": {
+        "name": "pixel taxi",
+        "description": "An 8-bit taxi that opens Yandex Go: a roof light at 1x1, a taxi on a city street that follows the time of day when bigger"
+      }
+    },
+    "tuchnyak/pixel-vinyl": {
+      "name": "像素黑胶",
+      "description": "Yandex Music 的 8 位唱机：播放时唱片旋转，更大时显示曲目、均衡器和控制按钮",
+      "source": {
+        "name": "pixel vinyl",
+        "description": "An 8-bit record player for Yandex Music: a vinyl that spins while it plays, with the track, an equalizer and controls when bigger"
+      }
+    },
+    "tuchnyak/restart-skull": {
+      "name": "重启骷髅",
+      "description": "点两下就能重启卡住的 Omalauncher 的像素骷髅。所有 Linux 终端、服务器和代理都会随之关闭。",
+      "source": {
+        "name": "restart skull",
+        "description": "A pixel skull that restarts a hung Omalauncher on two taps. Every Linux terminal, server and agent closes with it."
+      }
+    },
+    "tuchnyak/yerevan-air-quality": {
+      "name": "埃里温空气质量",
+      "description": "来自 airquality.am 的埃里温空气质量，以 AQI 颜色的像素灯显示。点按查看 PM2.5、PM10 和城区",
+      "source": {
+        "name": "yerevan air quality",
+        "description": "Yerevan's air quality from airquality.am as a pixel light in the AQI's color. Tap it for PM2.5, PM10 and a district of the city"
       }
     },
     "tusshar2000/ppt-maker": {
@@ -3128,6 +3648,14 @@
         "description": "A native tty-clock: big block digits in terminal green, live seconds, a full-screen clock, settings, and minutes over hours in portrait"
       }
     },
+    "yoshkin-code/lexicon": {
+      "name": "lexicon",
+      "description": "你正在学的词：在小部件上输入或口述添加，查看 AI 助手使用它们的次数，打开可查看完整列表、解释并编辑。",
+      "source": {
+        "name": "lexicon",
+        "description": "Words you're learning: add them by typing or dictating on the tile, see how often your AI assistant uses them, and open it for the full list, explanations and editing."
+      }
+    },
     "zachatrocity/herdr-control": {
       "name": "herdr control",
       "description": "监控已命名的远程 Herdr 智能体，并可直接在终端中打开",
@@ -3142,6 +3670,14 @@
       "source": {
         "name": "obsidian",
         "description": "A quiet Obsidian companion: browse Markdown notes, preview one, and append a quick thought."
+      }
+    },
+    "zeddex31/todo": {
+      "name": "待办",
+      "description": "快速记录想法和任务：点按小组件用键盘写下一条，完成后勾选，或用 ✕ 删除",
+      "source": {
+        "name": "todo",
+        "description": "Quick ideas and tasks: tap the tile to write one with the keyboard, tick it off, or delete it with ✕"
       }
     },
     "zenodefault/offline-quran": {
@@ -3166,6 +3702,22 @@
       "source": {
         "name": "netz7 by z7shadow",
         "description": "Local and public IP, network name, gateway, DNS and live upload/download speed. Tap an IP to copy it; open the screen for every detail and to name your Wi-Fi network."
+      }
+    },
+    "zukirugraphic/hiragana": {
+      "name": "平假名",
+      "description": "带罗马字的ひらがな五十音图；点按查看浊音和拗音",
+      "source": {
+        "name": "hiragana",
+        "description": "ひらがな gojūon chart with romaji; tap for voiced kana and yōon"
+      }
+    },
+    "zukirugraphic/katakana": {
+      "name": "片假名",
+      "description": "带罗马字的カタカナ五十音图；点按查看浊音和拗音",
+      "source": {
+        "name": "katakana",
+        "description": "カタカナ gojūon chart with romaji; tap for voiced kana and yōon"
       }
     },
     "zyanmd/currency": {
@@ -3194,6 +3746,14 @@
     }
   },
   "apps": {
+    "abdurahmanovabdumanan01-bot/playtime-tracker": {
+      "name": "游戏时长追踪",
+      "description": "适用于 Steam：你的游戏库和个人资料、带价格的游戏搜索，以及你关注的游戏的游玩时长。",
+      "source": {
+        "name": "playtime tracker",
+        "description": "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."
+      }
+    },
     "aikudev/block-rush": {
       "name": "block rush",
       "description": "8x8 方块拼图，光泽斜面方块、连击、多行消除奖励和程序生成音效",
@@ -3216,6 +3776,14 @@
       "source": {
         "name": "Miami · Night Call",
         "description": "A top-down shooter with a single motel level, neon and configurable auto-fire. Its code and map are made to be edited, so anyone can change it. Needs Python and Pygame. In Spanish"
+      }
+    },
+    "avilbopalia/2048-merge": {
+      "name": "2048 merge",
+      "description": "2048：滑动移动方块，合并相同的方块，只要棋盘还有空位就能继续",
+      "source": {
+        "name": "2048 merge",
+        "description": "2048: swipe to slide the tiles, merge equal ones, and keep going as long as the board has room"
       }
     },
     "bashln/mahjong": {
@@ -3242,6 +3810,14 @@
         "description": "A falling-sand terrarium: pour gravel, charcoal, perlite and soil, rake it level, water it and grow humidity-loving plants by a window with a day and night"
       }
     },
+    "brunozer0/cinearchive": {
+      "name": "CineArchive",
+      "description": "来自你公开 Letterboxd RSS 订阅的个人电影库：最近观看、片单、双片连映、观影日记和统计。",
+      "source": {
+        "name": "CineArchive",
+        "description": "Your personal film library from your public Letterboxd RSS feed: recent films, shelves, double features, diary and stats."
+      }
+    },
     "cuggewii2-88/kosakata": {
       "name": "Kosakata",
       "description": "印尼语界面的生词本：保存单词及其释义、例句和标签，再用闪卡记忆",
@@ -3264,6 +3840,14 @@
       "source": {
         "name": "Color Relay",
         "description": "A beach-themed solo card game. Find the one color or number match in ten hands, with a relaxed soundtrack or three timed challenges."
+      }
+    },
+    "dgtwt/orbit-pulse": {
+      "name": "Orbit Pulse",
+      "description": "随着你自己的音乐节拍闪避。穿过旋转的墙壁，收集火花为护盾充能。竞技场随 OmaLauncher Linux 应用播放的音乐律动。",
+      "source": {
+        "name": "Orbit Pulse",
+        "description": "Dodge to the beat of your own music. Slip through rotating walls and grab sparks to charge your shield. The arena pulses to music played in OmaLauncher Linux apps."
       }
     },
     "dgtwt/peg-pop-color-blindness-test": {
@@ -3296,6 +3880,14 @@
       "source": {
         "name": "drawer settings",
         "description": "Sort the app drawer, set its background transparency and manage the folders that group its apps; needs the app drawer face from the same author"
+      }
+    },
+    "ghostonthe3rdfloor/local-widgets": {
+      "name": "本地小组件",
+      "description": "预览并恢复主屏幕小组件，包括已移到 .removed 的自定义文件",
+      "source": {
+        "name": "local widgets",
+        "description": "Preview and restore home-screen widgets, including customized files moved to .removed"
       }
     },
     "ghostonthe3rdfloor/ollama": {
@@ -3338,12 +3930,52 @@
         "description": "Touch Tetris with theme colors, ghost pieces, seven-bag randomizer and saved best score"
       }
     },
+    "jeboaa/widget-control-center": {
+      "name": "小部件控制中心",
+      "description": "从主屏幕移除的小部件和应用在这里等待，点按一下即可回到任意页面。也可以从这里添加启动器的示例，并永久删除不需要的。",
+      "source": {
+        "name": "widget control center",
+        "description": "Widgets and apps taken off home wait here and go back to any page with one tap. Add the launcher's examples from here too, and delete what you don't want for good."
+      }
+    },
+    "kkoder-cyclone/dispatcher": {
+      "name": "进程调度",
+      "description": "启动器里的 Linux 进程，按内存或 CPU 排序，带名称筛选、高 CPU 占用提醒、结束进程按钮和询问智能体按钮。",
+      "source": {
+        "name": "dispatcher",
+        "description": "The Linux processes in the launcher, by memory or CPU, with a name filter, a CPU hog warning, kill buttons and an ask-the-agent button."
+      }
+    },
+    "kkoder-cyclone/oddframe-notes": {
+      "name": "oddframe 笔记",
+      "description": "ODDFRAME 风格、带实时关系图的笔记：共同标签、提及和 [[链接]] 把笔记连在一起；也能打开你所选文件夹里的 .md 文件。",
+      "source": {
+        "name": "oddframe notes",
+        "description": "Notes with a live graph in the ODDFRAME style: shared tags, mentions and [[links]] pull notes together; also opens the .md files of a folder you pick."
+      }
+    },
+    "liapunartem/agy-chat": {
+      "name": "Agy Chat",
+      "description": "通过 ACP 使用 Antigravity CLI（agy）的图形聊天：工具审批、项目、并行会话、模型与思考级别、配额和附件。",
+      "source": {
+        "name": "Agy Chat",
+        "description": "Interactive GUI chat for Antigravity CLI (agy) via ACP with live tool approvals, projects, parallel sessions, model and thinking controls, quotas, and attachments."
+      }
+    },
     "madness807/libre": {
       "name": "Libre",
       "description": "记录你正在戒除的习惯（电子烟、吸烟、饮酒……）：戒断时长、健康里程碑、徽章、省下的钱、抵抗住的渴望次数，以及呼吸引导",
       "source": {
         "name": "Libre",
         "description": "Track what you're quitting (vape, smoking, alcohol…): time free, health milestones, badges, money saved, cravings resisted and guided breathing"
+      }
+    },
+    "nikitaseroun-ux/now-playing": {
+      "name": "正在播放",
+      "description": "全屏显示正在播放的内容：封面、曲目、进度条和来自通知的播放器按钮。为 Yandex Music 打造，适用于任何播放器。",
+      "source": {
+        "name": "now playing",
+        "description": "What's playing, full screen: cover art, the track, a seek bar and the player's own buttons from its notification. Made for Yandex Music, works with any player."
       }
     },
     "perminder-klair/pocket-blocks": {
@@ -3658,6 +4290,14 @@
         "description": "Pixel art pinball on four tables in space: bumpers, slingshots, lanes, targets, a black hole that warps you to the next table, light shows and a dot-matrix score"
       }
     },
+    "simonschubert/pixel-quest": {
+      "name": "pixel quest",
+      "description": "为触屏打造的暗黑奇幻像素 RPG：用拇指操控女巫猎人，战斗、施法、升级；七位村民提供任务、装备和商店，还有哥布林首领与一条巨龙",
+      "source": {
+        "name": "pixel quest",
+        "description": "A dark-fantasy pixel art RPG made for touch: steer a witch hunter with your thumb, fight, cast and level up; seven villagers with quests, gear and a shop, a goblin chief and a wyrm"
+      }
+    },
     "simonschubert/pocket-links": {
       "name": "pocket links",
       "description": "像素风迷你高尔夫：九个球洞，有墙壁、斜角反弹、缓冲器、沙坑、斜坡和水障；向后拖动瞄准，松手推杆，刷新你的最佳成绩",
@@ -3680,6 +4320,14 @@
       "source": {
         "name": "runeclash",
         "description": "A collectible card game in pixel art: summon minions, cast spells, beat eight foes on the ladder, open packs and build your deck; single player and offline"
+      }
+    },
+    "simonschubert/sandfall": {
+      "name": "sandfall",
+      "description": "落沙解谜：画出坡道，把彩色沙子倒进需要它的罐子，让沙子穿过彩色玻璃来改变颜色",
+      "source": {
+        "name": "sandfall",
+        "description": "A falling-sand puzzle: draw ramps to pour coloured sand into the jars that want it, and run it through tinted glass to change its colour"
       }
     },
     "simonschubert/sky-raid": {
@@ -3794,6 +4442,14 @@
         "description": "A Readeck client for a server or an export: lists, labels, search, a reader with pictures, notes and bulk changes. Summary and tidy-up use Claude Code, which sends the text to Anthropic"
       }
     },
+    "tuchnyak/disk-usage": {
+      "name": "磁盘用量",
+      "description": "查看是什么占满了存储：Linux 以及与其共享的手机文件夹的矩形树图和文件夹列表",
+      "source": {
+        "name": "disk usage",
+        "description": "See what fills the storage: a treemap and a list of folders, for Linux and for the phone folders shared with it"
+      }
+    },
     "vanyapoker/corsair": {
       "name": "corsair",
       "description": "海盗题材的类幸存者游戏：升级你的船，航行五个生态区，夺取四件圣物，击败海王。",
@@ -3834,6 +4490,14 @@
       "source": {
         "name": "islamic",
         "description": "Islamic home screen face with multi-tab prayer times, prayer habit tracker, verse of the day, hadith of the day, weather, notifications, pinnable apps, and full localization"
+      }
+    },
+    "allapknoafk/glass-system": {
+      "name": "glass system",
+      "description": "通过 ADB 的玻璃控制中心，root 可选：实时显示联网的应用及其更改的设置，另有终端、防火墙、日志和设置。",
+      "source": {
+        "name": "glass system",
+        "description": "Glass control center over ADB, root optional: a live feed of apps going online and settings they change, a terminal, firewall, log, settings."
       }
     },
     "codercat346/hex-nest": {
@@ -3940,12 +4604,28 @@
         "description": "Full-screen Pomodoro face with dial, Zen mode, task tracking, 7-day stats, 4-4-4-4 breathing guide, and media controls. The end-of-round chime is downloaded from Google (actions.google.com)."
       }
     },
+    "hemendrasinghshekhawat/quick-draw": {
+      "name": "快速启动",
+      "description": "受 KISS 启发的启动器界面：历史优先搜索、行内计算器、系统开关、应用快捷方式、可编辑标签和跨来源搜索",
+      "source": {
+        "name": "quick draw",
+        "description": "A KISS-inspired launcher face with history-first search, inline calculator, system toggles, app shortcuts, editable tags and cross-source search"
+      }
+    },
     "hermes-os/arcade": {
       "name": "arcade",
       "description": "主屏上的街机厅：你的游戏呈现在主题配色的 16 位演示画面上，带铜条、正弦滚动字幕和棋盘格地板。",
       "source": {
         "name": "arcade",
         "description": "An arcade on your home screen: your games on a 16-bit demo screen in the theme's colours, with copper bars, a sine scroller and a checkerboard floor."
+      }
+    },
+    "hermes-os/atelier": {
+      "name": "atelier",
+      "description": "整个主屏幕在一张纸上：轻点一个标记，它就变成那一页：AI、今天、你的一天、回复、行程、专注、开关或工作台。",
+      "source": {
+        "name": "atelier",
+        "description": "Your whole home on one sheet of paper: tap a mark and it turns into that page, the AI you talk to, today, your day, replies, journeys, focus, switches or a workbench."
       }
     },
     "hermes-os/console": {
@@ -3962,6 +4642,14 @@
       "source": {
         "name": "glasshaus",
         "description": "Frosted glass in your Omarchy theme's colours, three pages where every key does something: Linux, Claude Code and Codex sessions and limits; music, notifications, apps; battery, network, switches"
+      }
+    },
+    "hermes-os/riso": {
+      "name": "riso",
+      "description": "把主屏幕做成孔版印刷小志：新闻纸上的粉、蓝、黄三色油墨。封面有你的一天、天气和头条，每日一问、新闻和 Basecamp。",
+      "source": {
+        "name": "riso",
+        "description": "Home as a risograph zine: pink, blue and yellow ink on newsprint. A cover with your day, the weather and headlines, a question a day, the news and Basecamp."
       }
     },
     "hermes-os/t9": {
@@ -4092,6 +4780,30 @@
         "description": "A Christmas snow globe: a lit little town under glass. Shake the phone to whirl the snow, tap the tree, the houses and the snowman, and watch the sky follow the real time."
       }
     },
+    "marksikorsky/currency": {
+      "name": "汇率",
+      "description": "整页货币换算器，支持 BRL、RUB、USD、EUR、AED、GEL、TRY 和 ARS：在任意一行输入，其他行立即更新",
+      "source": {
+        "name": "currency",
+        "description": "Full-page currency converter for BRL, RUB, USD, EUR, AED, GEL, TRY and ARS: type in any row and all the others update at once"
+      }
+    },
+    "monoidxs/ronin": {
+      "name": "RONIN",
+      "description": "可自定义的时钟、天气、壁纸和应用快捷方式，附带可配置的菜单按钮。",
+      "source": {
+        "name": "RONIN",
+        "description": "Customizable clock, weather, wallpaper and app shortcuts with a configurable menu button."
+      }
+    },
+    "omm687/agent-workspace": {
+      "name": "智能体工作区",
+      "description": "一个 opencode 工作区：服务、会话、插件、智能体、技能、模型、用量和配置文件，支持插件和技能管理、默认模型、一键会话以及结束它的停止按钮",
+      "source": {
+        "name": "agent-workspace",
+        "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with plugin and skill management, a default model, a session one tap away, and a stop that ends it"
+      }
+    },
     "omnium8/voice-full": {
       "name": "全屏语音",
       "description": "整页用于与你的智能体对话：点击任意处打开内置语音界面",
@@ -4100,12 +4812,44 @@
         "description": "A whole home page to talk to your agent: tap anywhere to open the built-in voice screen"
       }
     },
+    "pasqone/pixel-clock": {
+      "name": "像素时钟",
+      "description": "底部的大号像素时钟 (HH:mm:ss)，小像素字体显示星期和日期，还有电话、短信、相机和浏览器。轻点时钟打开闹钟，轻点日期打开日历。",
+      "source": {
+        "name": "pixel-clock",
+        "description": "A big pixel-art clock (HH:mm:ss) along the bottom, the weekday and date in a small pixel font, and phone, messages, camera and browser. Tap the clock for alarms, the date for the calendar."
+      }
+    },
+    "paulohfs/leitor": {
+      "name": "leitor",
+      "description": "PDF 和 EPUB 技术书阅读器：即时翻页、可缩放的内嵌图表、可调字体和主题（自动、深色、棕褐、浅色），并按书保存进度",
+      "source": {
+        "name": "leitor",
+        "description": "An e-reader for technical books in PDF and EPUB: instant page turns, inline diagrams with zoom, adjustable font and theme (auto, dark, sepia, light) and progress saved per book"
+      }
+    },
+    "pedroeliascs/ai-hub": {
+      "name": "ai 中心",
+      "description": "为你的编程智能体准备的主页：今天消耗的 token、带收藏和长按菜单的对话、等待重新打开的 tmux 终端，以及默认跟随启动器的主题。",
+      "source": {
+        "name": "ai hub",
+        "description": "A home page for your coding agents: tokens spent today, your chats with favorites and a long-press menu, the tmux terminals waiting to be reopened, and a theme that follows the launcher by default."
+      }
+    },
     "petrzpav/snow-globe": {
       "name": "水晶雪球",
       "description": "随着你筹备圣诞而逐渐充实的像素风水晶雪球：买好的礼物落在树下，完成的任务挂在树上。摇一摇看看还剩什么",
       "source": {
         "name": "snow globe",
         "description": "A pixel-art snow globe that fills up as you get ready for Christmas: gifts bought land under the tree, tasks done hang on it. Shake it to see what's left"
+      }
+    },
+    "pir0c0pter0/gh-terminal": {
+      "name": "gh terminal",
+      "description": "把你的 GitHub 显示成终端会话：贡献、最新提交和仓库，来自 gh CLI",
+      "source": {
+        "name": "gh terminal",
+        "description": "Your GitHub as a terminal session: contributions, latest commits and repositories, from the gh CLI"
       }
     },
     "rat0sh1/tty0": {
@@ -4138,6 +4882,14 @@
       "source": {
         "name": "rules",
         "description": "The rules and reminders you live by, filling a whole page. Hold anywhere to add, reorder and trim them."
+      }
+    },
+    "scarsface0/game-deals": {
+      "name": "游戏特惠",
+      "description": "Steam 精选折扣，附封面、本地价格和一键切换地区。",
+      "source": {
+        "name": "Game Deals",
+        "description": "Steam's top featured discounts with cover art, local prices and a one-tap region switcher."
       }
     },
     "schwartztps/meine-apps": {
@@ -4284,6 +5036,14 @@
         "description": "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
       }
     },
+    "tuchnyak/pixel-dialer": {
+      "name": "像素拨号",
+      "description": "8 位风格拨号器：置顶联系人带通话和短信按钮，一点即开通讯录和电话应用，带键盘，可把新号码存为联系人",
+      "source": {
+        "name": "pixel dialer",
+        "description": "An 8-bit dialer: a pinned contact with call and SMS buttons, the contacts and dialer apps a tap away, a keypad, and saving a new number as a contact"
+      }
+    },
     "virrann/daily-learning": {
       "name": "每日学习",
       "description": "每日一词，以及每日精选、注明出处的大学数学题",
@@ -4322,6 +5082,104 @@
       "source": {
         "name": "nexus",
         "description": "An elegant, minimalist Arch Linux dashboard with precision typography, day progress, system vitals, online quotes, and app launcher"
+      }
+    }
+  },
+  "panels": {
+    "dep/logical": {
+      "name": "logical",
+      "description": "上滑查看最常用的应用、最近使用的应用，再按字母查看所有应用，收藏的应用就在栏上方",
+      "source": {
+        "name": "logical",
+        "description": "Swipe up for most-used apps, recent ones, then every app by letter, with favs in reach above the bar"
+      }
+    },
+    "simonschubert/bloom": {
+      "name": "绽放",
+      "description": "一个图标随使用而长大的应用抽屉：最常打开的应用最大，从不打开的小小地排在最后。它跟着你现在的使用习惯走",
+      "source": {
+        "name": "bloom",
+        "description": "An app drawer where icons grow with use: the apps you open most are the biggest, the ones you never open sit small at the end. It follows what you use now"
+      }
+    },
+    "simonschubert/day-ahead": {
+      "name": "今日",
+      "description": "下滑查看你的一天：时间、下一个闹钟、今天和明天的日程，以及按应用分组的通知",
+      "source": {
+        "name": "day ahead",
+        "description": "Swipe down for your day: the time, the next alarm, today's and tomorrow's events, and notifications grouped by app"
+      }
+    },
+    "simonschubert/fan": {
+      "name": "扇形",
+      "description": "为单手拇指设计的应用抽屉：应用排在拇指所在角落周围的弧线上，字母在外圈。沿着字母滑动，转动弧线看更多；左手右手都行",
+      "source": {
+        "name": "fan",
+        "description": "An app drawer for one thumb: apps on arcs around the corner your thumb rests in, letters on the outer ring. Slide along the letters, swing the arcs for more; left or right hand"
+      }
+    },
+    "simonschubert/hive": {
+      "name": "蜂巢",
+      "description": "你的应用排在放大镜下的蜂巢上：最常用的大大地在中间，其余的往边缘缩小。拖动来浏览，双指张开看全部",
+      "source": {
+        "name": "hive",
+        "description": "Your apps on a honeycomb under a lens: the most used ones big in the middle, the rest shrinking toward the edges. Drag to roam it, pinch out to see them all"
+      }
+    },
+    "simonschubert/letters": {
+      "name": "字母",
+      "description": "按首字母排列的应用抽屉：点一个字母查看它的应用，最近用过的在顶部，输入即可搜索",
+      "source": {
+        "name": "letters",
+        "description": "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"
+      }
+    },
+    "simonschubert/riffle": {
+      "name": "翻阅",
+      "description": "你的应用排成安静的一列名字：拇指沿边缘的字母滑动，字母朝它鼓起，列表随之跳到那里。星标应用在顶部，输入即搜索",
+      "source": {
+        "name": "riffle",
+        "description": "Your apps as one quiet column of names: run a thumb down the letters on the edge and they swell toward it, jumping the list there. Starred apps on top, search as you type"
+      }
+    },
+    "simonschubert/sorted": {
+      "name": "自动整理",
+      "description": "会自己整理的应用抽屉：按应用类型分文件夹，最常用的排在前面，顶部是建议和新安装的应用；一个应用可以同时在几个文件夹里",
+      "source": {
+        "name": "sorted",
+        "description": "An app drawer that sorts itself into folders by kind of app, the busiest first, with suggestions and new apps on top; an app can sit in several"
+      }
+    },
+    "simonschubert/spectrum": {
+      "name": "色谱",
+      "description": "按图标颜色排列你的应用，让抽屉看起来像一道彩虹：从红到紫，再从白到黑。用拇指沿边上的色带滑动，跳到某个颜色",
+      "source": {
+        "name": "spectrum",
+        "description": "Your apps sorted by the colour of their icons, so the drawer reads as a rainbow: red to violet, then white to black. Run a thumb down the colour strip on the edge to jump to a colour"
+      }
+    },
+    "thefifedawg/reclight-deck": {
+      "name": "reclight deck",
+      "description": "磁带机窗口：转动的卷轴、正在播放、磁带进度线、按键、开关",
+      "source": {
+        "name": "reclight deck",
+        "description": "Cassette deck window: turning reel, now playing, tape line, keys, switches"
+      }
+    },
+    "thefifedawg/reclight-index": {
+      "name": "reclight index",
+      "description": "磁带索引卡式的应用抽屉：编号曲目、字母块、字母导航条、搜索",
+      "source": {
+        "name": "reclight index",
+        "description": "An app drawer as a tape index card: numbered tracks, letter blocks, a letter rail, search"
+      }
+    },
+    "thefifedawg/reclight-transport": {
+      "name": "reclight transport",
+      "description": "磁带机面板：时钟、VU 表、推子、按键",
+      "source": {
+        "name": "reclight transport",
+        "description": "Cassette deck faceplate: clock, VU meters, fader, keys"
       }
     }
   }

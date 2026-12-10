@@ -1,0 +1,3110 @@
+face "leitor" {
+  page: -1
+  edge: true
+  padding: 0
+
+  meta {
+    owl: 23
+    description: "An e-reader for technical books in PDF and EPUB: instant page turns, inline diagrams with zoom, adjustable font and theme (auto, dark, sepia, light) and progress saved per book"
+    version: "2.2.1"
+    license: "MIT"
+    category: "productivity"
+  }
+
+  requires { pacman: ["poppler", "python", "ttf-crimson-pro-variable"] }
+
+  // Estado persistente: livro aberto, página de cada livro, marcadores e preferências estilo Kindle.
+  state currentBook = "" persist
+  state progress = {} persist
+  state bookmarks = {} persist
+  state readMode = "auto" persist       // "auto" (segue Android) | "dark" | "sepia" | "light"
+  state readStyle = "kindle" persist    // "kindle" (texto fluído) | "pdf" (página original)
+  state fontSize = 18 persist           // 14..26
+  state fontChoice = "serif" persist    // "serif" | "sans"
+  state zoom = 1.0 persist              // zoom no modo Página PDF
+  state cropMargins = true persist      // recorte de margens no modo Página PDF
+  state rotate90 = false persist        // deitado 90° no modo Página PDF
+
+  // Estado de sessão da interface.
+  state view = "reader"                 // "reader" | "library" | "bookmarks"
+  state hud = false                     // leitura limpa estilo Kindle
+  state aaOpen = false                  // painel Aa (fonte, tema, modo)
+  state jumpOpen = false                // barra "Ir para página"
+  state jumpInput = ""
+  state searchQ = ""
+  state searchOpen = false
+  state pdfPanX = 0.0
+  state pdfPanY = 9999.0
+  state touchState = null
+  state lastBatch = null
+  state lastPdfPage = null
+  state picked = null
+  state statusMsg = ""
+
+  // Lightbox dedicado para dar zoom em diagramas/figuras inline.
+  state zoomFig = null                  // { img, w, h, caption } ou null
+  state figZoom = 1.0
+  state figPanX = 0.0
+  state figPanY = 0.0
+  state figRot90 = false
+  state figOrigColor = false
+  state figTouch = null
+
+  // Script Python para listar PDFs e EPUBs (~/books, ~/Downloads, /sdcard/Download, /sdcard/Documents)
+  // com metadados e capa em cache.
+  let pyScan = """
+import os, sys, json, hashlib, subprocess, re, zipfile, posixpath
+import xml.etree.ElementTree as ET
+from urllib.parse import unquote
+
+roots = [
+    os.path.expanduser("~/books"),
+    os.path.expanduser("~/Downloads"),
+    "/sdcard/Download",
+    "/sdcard/Documents",
+]
+cache_root = os.path.expanduser("~/.cache/omalauncher-pdf")
+os.makedirs(os.path.expanduser("~/books"), exist_ok=True)
+os.makedirs(cache_root, exist_ok=True)
+
+def _local(tag):
+    return tag.split("}")[-1].lower()
+
+def find_epub_meta(full, bdir):
+    title = ""
+    cover_file = ""
+    pages = 1
+    try:
+        with zipfile.ZipFile(full, "r") as z:
+            names = set(z.namelist())
+            opf_path = ""
+            if "META-INF/container.xml" in names:
+                croot = ET.fromstring(z.read("META-INF/container.xml"))
+                for el in croot.iter():
+                    if _local(el.tag) == "rootfile" and el.attrib.get("full-path"):
+                        opf_path = el.attrib["full-path"]
+                        break
+            if not opf_path:
+                for n in names:
+                    if n.lower().endswith(".opf"):
+                        opf_path = n
+                        break
+            if opf_path and opf_path in names:
+                opf_dir = posixpath.dirname(opf_path)
+                oroot = ET.fromstring(z.read(opf_path))
+                for el in oroot.iter():
+                    if _local(el.tag) == "title" and el.text and el.text.strip():
+                        title = " ".join(el.text.split()).strip()
+                        break
+                manifest = {}
+                cover_id = ""
+                for el in oroot.iter():
+                    if _local(el.tag) == "meta" and el.attrib.get("name", "").lower() == "cover":
+                        cover_id = el.attrib.get("content", "")
+                cover_href = ""
+                for el in oroot.iter():
+                    if _local(el.tag) == "item":
+                        iid = el.attrib.get("id", "")
+                        href = unquote(el.attrib.get("href", ""))
+                        mt = el.attrib.get("media-type", "")
+                        props = el.attrib.get("properties", "")
+                        manifest[iid] = (href, mt)
+                        if "cover-image" in props.split():
+                            cover_href = href
+                if not cover_href and cover_id and cover_id in manifest:
+                    cover_href = manifest[cover_id][0]
+                if not cover_href:
+                    for iid, (href, mt) in manifest.items():
+                        if mt.startswith("image/") and ("cover" in iid.lower() or "cover" in href.lower()):
+                            cover_href = href
+                            break
+                if cover_href:
+                    zpath = posixpath.normpath(posixpath.join(opf_dir, cover_href))
+                    if zpath in names:
+                        ext = os.path.splitext(zpath)[1].lower()
+                        if ext not in (".png", ".jpg", ".jpeg", ".webp"):
+                            ext = ".jpg"
+                        cov_out = os.path.join(bdir, "cover" + ext)
+                        with open(cov_out, "wb") as cf:
+                            cf.write(z.read(zpath))
+                        cover_file = cov_out
+                spine_bytes = 0
+                spine_cnt = 0
+                for el in oroot.iter():
+                    if _local(el.tag) == "itemref":
+                        ref = el.attrib.get("idref", "")
+                        if ref in manifest:
+                            sp = posixpath.normpath(posixpath.join(opf_dir, manifest[ref][0]))
+                            if sp in names:
+                                spine_cnt += 1
+                                spine_bytes += z.getinfo(sp).file_size
+                pages = max(spine_cnt, int(spine_bytes / 3800) + 1, 1)
+    except Exception:
+        pass
+    return pages, title, cover_file
+
+seen = set()
+books_found = []
+for r in roots:
+    if not os.path.isdir(r):
+        continue
+    base_depth = r.rstrip(os.sep).count(os.sep)
+    for cur, dirs, files in os.walk(r):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        if cur.rstrip(os.sep).count(os.sep) - base_depth >= 3:
+            dirs[:] = []
+        for fn in files:
+            low = fn.lower()
+            if fn.startswith(".") or not (low.endswith(".pdf") or low.endswith(".epub")):
+                continue
+            full = os.path.join(cur, fn)
+            try:
+                real = os.path.realpath(full)
+                st = os.stat(full)
+            except OSError:
+                continue
+            if real in seen or st.st_size < 100:
+                continue
+            seen.add(real)
+            fmt = "epub" if low.endswith(".epub") else "pdf"
+            books_found.append((full, fn, fmt, st.st_mtime, st.st_size))
+
+out = []
+for full, fn, fmt, mtime, size in sorted(books_found, key=lambda x: -x[3])[:200]:
+    bid = hashlib.sha1(full.encode("utf-8", "surrogateescape")).hexdigest()[:12]
+    bdir = os.path.join(cache_root, bid)
+    os.makedirs(bdir, exist_ok=True)
+    meta_path = os.path.join(bdir, "meta.json")
+    meta = None
+    if os.path.exists(meta_path):
+        try:
+            with open(meta_path, "r", encoding="utf-8") as f:
+                m = json.load(f)
+            if m.get("mtime") == int(mtime) and m.get("size") == int(size) and m.get("fmt") == fmt:
+                meta = m
+        except Exception:
+            meta = None
+
+    if meta is None:
+        pages = 0
+        title = ""
+        cover_file = ""
+        if fmt == "epub":
+            pages, title, cover_file = find_epub_meta(full, bdir)
+        else:
+            cover_path = os.path.join(bdir, "cover.png")
+            try:
+                info = subprocess.check_output(
+                    ["pdfinfo", full], stderr=subprocess.DEVNULL, text=True, timeout=5
+                )
+                for line in info.splitlines():
+                    if line.startswith("Pages:"):
+                        pages = int(line.split(":", 1)[1].strip())
+                    elif line.startswith("Title:"):
+                        title = line.split(":", 1)[1].strip()
+            except Exception:
+                pass
+            if not os.path.exists(cover_path) or os.path.getmtime(cover_path) < mtime:
+                tmp = os.path.join(bdir, "cover_tmp")
+                try:
+                    subprocess.run(
+                        ["pdftoppm", "-png", "-scale-to-x", "220", "-scale-to-y", "-1", "-f", "1", "-l", "1", "-singlefile", full, tmp],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=8
+                    )
+                    if os.path.exists(tmp + ".png"):
+                        os.replace(tmp + ".png", cover_path)
+                except Exception:
+                    pass
+            if os.path.exists(cover_path):
+                cover_file = cover_path
+        meta = {
+            "fmt": fmt,
+            "mtime": int(mtime),
+            "size": int(size),
+            "pages": pages,
+            "title": title,
+            "cover": cover_file,
+        }
+        try:
+            with open(meta_path, "w", encoding="utf-8") as f:
+                json.dump(meta, f, ensure_ascii=False)
+        except Exception:
+            pass
+
+    clean = re.sub(r"\.(pdf|epub)$", "", fn, flags=re.IGNORECASE)
+    clean = re.sub(r"[_]+", " ", clean)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    display_name = meta.get("title") if (fmt == "epub" and meta.get("title")) else (clean or fn)
+    cov = meta.get("cover", "")
+    if cov and not os.path.exists(cov):
+        cov = ""
+    out.append({
+        "id": bid,
+        "fmt": fmt,
+        "path": full,
+        "name": display_name,
+        "folder": os.path.basename(os.path.dirname(full)),
+        "pages": meta.get("pages", 0),
+        "size": int(size),
+        "mtime": int(mtime),
+        "cover": cov,
+    })
+
+print(json.dumps(out, ensure_ascii=False))
+"""
+
+  // Script Python em LOTE (20 páginas por vez): suporta PDF e EPUB com virada instantânea!
+  // Extrai texto estruturado estilo Kindle + imagens/diagramas inline com zoom em tela cheia.
+  let pyBatch = """
+import os, sys, json, hashlib, subprocess, struct, re, zipfile, posixpath
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from urllib.parse import unquote
+
+path = sys.argv[1] if len(sys.argv) > 1 else ""
+p_start = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+p_end = int(sys.argv[3]) if len(sys.argv) > 3 else 20
+prewarm = (sys.argv[4] == "1") if len(sys.argv) > 4 else False
+
+if not path or not os.path.isfile(path):
+    print(json.dumps({"ok": False}))
+    sys.exit(0)
+
+cache_root = os.path.expanduser("~/.cache/omalauncher-pdf")
+bid = hashlib.sha1(path.encode("utf-8", "surrogateescape")).hexdigest()[:12]
+bdir = os.path.join(cache_root, bid)
+os.makedirs(bdir, exist_ok=True)
+st = os.stat(path)
+mtime = int(st.st_mtime)
+size = int(st.st_size)
+meta_path = os.path.join(bdir, "meta.json")
+
+def img_dims(img_path):
+    try:
+        with open(img_path, "rb") as f:
+            hdr = f.read(65536)
+        if len(hdr) >= 24 and hdr[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", hdr[16:24])
+        if len(hdr) >= 10 and hdr[:6] in (b"GIF87a", b"GIF89a"):
+            return struct.unpack("<HH", hdr[6:10])
+        if len(hdr) >= 30 and hdr[:4] == b"RIFF" and hdr[8:12] == b"WEBP":
+            chunk = hdr[12:16]
+            if chunk == b"VP8X" and len(hdr) >= 30:
+                w = int.from_bytes(hdr[24:27], "little") + 1
+                h = int.from_bytes(hdr[27:30], "little") + 1
+                return w, h
+            if chunk == b"VP8 " and len(hdr) >= 30:
+                w, h = struct.unpack("<HH", hdr[26:30])
+                return w & 0x3fff, h & 0x3fff
+            if chunk == b"VP8L" and len(hdr) >= 25:
+                b0, b1, b2, b3 = hdr[21:25]
+                w = 1 + (((b1 & 0x3f) << 8) | b0)
+                h = 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6))
+                return w, h
+        if len(hdr) >= 4 and hdr[:2] == b"\xff\xd8":
+            i = 2
+            n = len(hdr)
+            while i + 9 < n:
+                if hdr[i] != 0xff:
+                    i += 1
+                    continue
+                while i < n and hdr[i] == 0xff:
+                    i += 1
+                if i >= n:
+                    break
+                m = hdr[i]
+                i += 1
+                if m in (0xd8, 0xd9, 0x01) or (0xd0 <= m <= 0xd7):
+                    continue
+                if i + 2 > n:
+                    break
+                seglen = struct.unpack(">H", hdr[i:i+2])[0]
+                if m in (0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf) and i + 7 <= n:
+                    h, w = struct.unpack(">HH", hdr[i+3:i+7])
+                    return w, h
+                i += max(seglen, 2)
+    except Exception:
+        pass
+    return 1000, 700
+
+# ─── Caminho nativo para arquivos EPUB ───
+if path.lower().endswith(".epub"):
+    def _local(tag):
+        return tag.split("}")[-1].lower()
+
+    epub_cache = os.path.join(bdir, "epub_v2.json")
+    all_pages = None
+    if os.path.exists(epub_cache) and os.path.getmtime(epub_cache) >= st.st_mtime:
+        try:
+            with open(epub_cache, "r", encoding="utf-8") as f:
+                ec = json.load(f)
+            if ec.get("mtime") == mtime and ec.get("size") == size and ec.get("pages"):
+                all_pages = ec["pages"]
+        except Exception:
+            all_pages = None
+
+    if all_pages is None:
+        img_dir = os.path.join(bdir, "img")
+        os.makedirs(img_dir, exist_ok=True)
+        all_pages = []
+        try:
+            with zipfile.ZipFile(path, "r") as z:
+                names = set(z.namelist())
+                opf_path = ""
+                if "META-INF/container.xml" in names:
+                    croot = ET.fromstring(z.read("META-INF/container.xml"))
+                    for el in croot.iter():
+                        if _local(el.tag) == "rootfile" and el.attrib.get("full-path"):
+                            opf_path = el.attrib["full-path"]
+                            break
+                if not opf_path:
+                    for n in names:
+                        if n.lower().endswith(".opf"):
+                            opf_path = n
+                            break
+                opf_dir = posixpath.dirname(opf_path) if opf_path else ""
+                spine_files = []
+                if opf_path and opf_path in names:
+                    oroot = ET.fromstring(z.read(opf_path))
+                    manifest = {}
+                    for el in oroot.iter():
+                        if _local(el.tag) == "item":
+                            manifest[el.attrib.get("id", "")] = (
+                                unquote(el.attrib.get("href", "")),
+                                el.attrib.get("media-type", ""),
+                                el.attrib.get("properties", ""),
+                            )
+                    for el in oroot.iter():
+                        if _local(el.tag) == "itemref":
+                            ref = el.attrib.get("idref", "")
+                            if ref in manifest:
+                                href, mt, props = manifest[ref]
+                                if "nav" in props.split():
+                                    continue
+                                zp = posixpath.normpath(posixpath.join(opf_dir, href))
+                                if zp in names:
+                                    spine_files.append(zp)
+                if not spine_files:
+                    spine_files = sorted([n for n in names if n.lower().endswith((".xhtml", ".html", ".htm"))])
+
+                def extract_epub_img(base_dir, raw_src):
+                    if not raw_src:
+                        return None
+                    src = unquote(raw_src.split("#", 1)[0].split("?", 1)[0]).strip()
+                    if not src or src.startswith(("http://", "https://", "data:")):
+                        return None
+                    zp = posixpath.normpath(posixpath.join(base_dir, src))
+                    if zp not in names:
+                        return None
+                    ext = os.path.splitext(zp)[1].lower()
+                    if ext not in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
+                        return None
+                    ihash = hashlib.sha1(zp.encode("utf-8", "surrogateescape")).hexdigest()[:12]
+                    out_p = os.path.join(img_dir, f"{ihash}{ext}")
+                    if not os.path.exists(out_p):
+                        try:
+                            with open(out_p, "wb") as of:
+                                of.write(z.read(zp))
+                        except Exception:
+                            return None
+                    w, h = img_dims(out_p)
+                    if w < 80 or h < 50:
+                        return None
+                    return {"img": out_p, "w": w, "h": h}
+
+                class EpubHtmlParser(HTMLParser):
+                    def __init__(self, base_dir):
+                        super().__init__()
+                        self.base_dir = base_dir
+                        self.blocks = []
+                        self.skip = 0
+                        self.in_pre = 0
+                        self.kind = None
+                        self.buf = []
+                        self.in_caption = False
+                        self.cap_buf = []
+
+                    def flush(self):
+                        if self.kind is None:
+                            self.buf = []
+                            return
+                        raw = "".join(self.buf)
+                        self.buf = []
+                        k = self.kind
+                        self.kind = None
+                        if k == "code":
+                            txt = raw.strip("\n")
+                            if txt.strip():
+                                self.blocks.append({"kind": "code", "text": txt[:2500]})
+                        else:
+                            txt = " ".join(raw.split()).strip()
+                            if txt:
+                                if k == "h1" and re.match(r"^(CHAPTER|PART|CAP[ÍI]TULO|PARTE)\s+\w+$", txt, re.I):
+                                    k = "chapter"
+                                self.blocks.append({"kind": k, "text": txt})
+
+                    def handle_starttag(self, tag, attrs):
+                        t = tag.lower().split(":")[-1]
+                        ad = {k.lower().split(":")[-1]: (v or "") for k, v in attrs}
+                        if t in ("script", "style", "head", "nav"):
+                            self.skip += 1
+                            return
+                        if self.skip > 0:
+                            return
+                        if t in ("img", "image"):
+                            self.flush()
+                            src = ad.get("src") or ad.get("href") or ""
+                            info = extract_epub_img(self.base_dir, src)
+                            if info:
+                                self.blocks.append({
+                                    "kind": "figure",
+                                    "img": info["img"],
+                                    "w": info["w"],
+                                    "h": info["h"],
+                                    "text": ad.get("alt", "").strip(),
+                                })
+                            return
+                        if t == "figcaption":
+                            self.flush()
+                            self.in_caption = True
+                            self.cap_buf = []
+                            return
+                        if t == "pre":
+                            self.flush()
+                            self.in_pre += 1
+                            self.kind = "code"
+                            return
+                        if t == "br":
+                            if self.in_pre > 0:
+                                self.buf.append("\n")
+                            else:
+                                self.buf.append(" ")
+                            return
+                        if t == "h1":
+                            self.flush(); self.kind = "h1"
+                        elif t in ("h2", "h3", "h4"):
+                            self.flush(); self.kind = "h2"
+                        elif t == "li":
+                            self.flush(); self.kind = "bullet"
+                        elif t in ("p", "blockquote", "dt", "dd"):
+                            self.flush(); self.kind = "p"
+
+                    def handle_endtag(self, tag):
+                        t = tag.lower().split(":")[-1]
+                        if t in ("script", "style", "head", "nav"):
+                            self.skip = max(0, self.skip - 1)
+                            return
+                        if self.skip > 0:
+                            return
+                        if t == "figcaption":
+                            self.in_caption = False
+                            cap = " ".join("".join(self.cap_buf).split()).strip()
+                            self.cap_buf = []
+                            if cap:
+                                if self.blocks and self.blocks[-1]["kind"] == "figure":
+                                    self.blocks[-1]["text"] = cap
+                                else:
+                                    self.blocks.append({"kind": "caption", "text": cap})
+                            return
+                        if t == "pre":
+                            self.in_pre = max(0, self.in_pre - 1)
+                            self.flush()
+                            return
+                        if t in ("h1", "h2", "h3", "h4", "li", "p", "blockquote", "dt", "dd", "div"):
+                            self.flush()
+
+                    def handle_data(self, data):
+                        if self.skip > 0:
+                            return
+                        if self.in_caption:
+                            self.cap_buf.append(data)
+                            return
+                        if self.kind is None:
+                            if data.strip():
+                                self.kind = "code" if self.in_pre > 0 else "p"
+                            else:
+                                return
+                        self.buf.append(data)
+
+                # Converte cada capítulo do spine em páginas virtuais confortáveis (~2000 caracteres).
+                for sf in spine_files:
+                    try:
+                        html_txt = z.read(sf).decode("utf-8", "ignore")
+                    except Exception:
+                        continue
+                    parser = EpubHtmlParser(posixpath.dirname(sf))
+                    try:
+                        parser.feed(html_txt)
+                        parser.flush()
+                    except Exception:
+                        pass
+                    if not parser.blocks:
+                        continue
+                    cur_blks = []
+                    cur_len = 0
+                    for b in parser.blocks:
+                        blen = len(b.get("text", "")) + (450 if b["kind"] == "figure" else 0)
+                        if cur_blks and (cur_len + blen > 2100 or len(cur_blks) >= 22):
+                            all_pages.append(cur_blks)
+                            cur_blks = []
+                            cur_len = 0
+                        cur_blks.append(b)
+                        cur_len += blen
+                    if cur_blks:
+                        all_pages.append(cur_blks)
+        except Exception:
+            all_pages = []
+
+        if not all_pages:
+            all_pages = [[{"kind": "p", "text": "Não foi possível ler o conteúdo deste EPUB."}]]
+
+        try:
+            tmp_e = epub_cache + f".{os.getpid()}"
+            with open(tmp_e, "w", encoding="utf-8") as f:
+                json.dump({"mtime": mtime, "size": size, "pages": all_pages}, f, ensure_ascii=False)
+            os.replace(tmp_e, epub_cache)
+            # Atualiza o total exato de páginas virtuais em meta.json para a biblioteca ficar sincronizada.
+            if os.path.exists(meta_path):
+                with open(meta_path, "r", encoding="utf-8") as mf:
+                    mm = json.load(mf)
+                mm["pages"] = len(all_pages)
+                with open(meta_path, "w", encoding="utf-8") as mf:
+                    json.dump(mm, mf, ensure_ascii=False)
+        except Exception:
+            pass
+
+    total_pages = max(1, len(all_pages))
+    p_start = max(1, min(p_start, total_pages))
+    p_end = max(p_start, min(p_end, total_pages))
+    pages_map = {}
+    for pg_num in range(p_start, p_end + 1):
+        blks = []
+        snippet = ""
+        has_fig = False
+        for idx, b in enumerate(all_pages[pg_num - 1]):
+            nb = dict(b)
+            nb["id"] = idx
+            if nb["kind"] == "figure":
+                has_fig = True
+            if not snippet and len(nb.get("text", "")) >= 4:
+                snippet = nb["text"].replace("\n", " ")[:56]
+            blks.append(nb)
+        pages_map[str(pg_num)] = {
+            "page": pg_num,
+            "blocks": blks,
+            "hasText": True,
+            "hasFigure": has_fig,
+            "hasInlineFig": has_fig,
+            "snippet": snippet,
+            "img": "",
+            "w": 1200,
+            "h": 1553,
+        }
+
+    print(json.dumps({
+        "ok": True,
+        "book": path,
+        "start": p_start,
+        "end": p_end,
+        "total": total_pages,
+        "pages": pages_map,
+    }, ensure_ascii=False))
+    sys.exit(0)
+
+total_pages = 0
+if os.path.exists(meta_path):
+    try:
+        with open(meta_path, "r", encoding="utf-8") as f:
+            m = json.load(f)
+        if m.get("mtime") == mtime and m.get("size") == size:
+            total_pages = int(m.get("pages", 0))
+    except Exception:
+        total_pages = 0
+
+if total_pages <= 0:
+    try:
+        info = subprocess.check_output(["pdfinfo", path], stderr=subprocess.DEVNULL, text=True, timeout=5)
+        for line in info.splitlines():
+            if line.startswith("Pages:"):
+                total_pages = int(line.split(":", 1)[1].strip())
+                break
+    except Exception:
+        total_pages = 1
+    total_pages = max(1, total_pages)
+    try:
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump({"mtime": mtime, "size": size, "pages": total_pages, "title": ""}, f)
+    except Exception:
+        pass
+
+p_start = max(1, min(p_start, total_pages))
+p_end = max(p_start, min(p_end, total_pages))
+batch_file = os.path.join(bdir, f"batch_{p_start}_{p_end}_v4.json")
+
+def png_dims(png_path):
+    try:
+        with open(png_path, "rb") as f:
+            hdr = f.read(24)
+        if len(hdr) >= 24 and hdr[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", hdr[16:24])
+    except Exception:
+        pass
+    return 1200, 800
+
+def crop_figure(pg_num, fig_idx, pw, ph, y_top, y_bot):
+    out_png = os.path.join(bdir, f"fig_p{pg_num}_{fig_idx}.png")
+    if not os.path.exists(out_png) or os.path.getmtime(out_png) < st.st_mtime:
+        dpi = 220
+        sc = dpi / 72.0
+        rx = int(max(0, pw * 0.05) * sc)
+        ry = int(max(0, y_top) * sc)
+        rw = int(max(40, pw * 0.90) * sc)
+        rh = int(max(30, y_bot - y_top) * sc)
+        tmp = os.path.join(bdir, f"ftmp_{os.getpid()}_{pg_num}_{fig_idx}")
+        try:
+            r = subprocess.run(
+                ["pdftoppm", "-png", "-r", str(dpi), "-x", str(rx), "-y", str(ry), "-W", str(rw), "-H", str(rh),
+                 "-f", str(pg_num), "-l", str(pg_num), "-singlefile", path, tmp],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10
+            )
+            if r.returncode == 0 and os.path.exists(tmp + ".png"):
+                os.replace(tmp + ".png", out_png)
+        except Exception:
+            return None
+    if not os.path.exists(out_png):
+        return None
+    w, h = png_dims(out_png)
+    return {"img": out_png, "w": w, "h": h}
+
+def render_full_page(pg_num):
+    out_png = os.path.join(bdir, f"p{pg_num}_w1200.png")
+    if not os.path.exists(out_png) or os.path.getmtime(out_png) < st.st_mtime:
+        tmp = os.path.join(bdir, f"ptmp_{os.getpid()}_{pg_num}")
+        try:
+            r = subprocess.run(
+                ["pdftoppm", "-png", "-scale-to-x", "1200", "-scale-to-y", "-1",
+                 "-f", str(pg_num), "-l", str(pg_num), "-singlefile", path, tmp],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=12
+            )
+            if r.returncode == 0 and os.path.exists(tmp + ".png"):
+                os.replace(tmp + ".png", out_png)
+        except Exception:
+            return "", 1200, 1553
+    if not os.path.exists(out_png):
+        return "", 1200, 1553
+    w, h = png_dims(out_png)
+    return out_png, w, h
+
+result = None
+if os.path.exists(batch_file) and os.path.getmtime(batch_file) >= st.st_mtime:
+    try:
+        with open(batch_file, "r", encoding="utf-8") as f:
+            cached = json.load(f)
+        if cached.get("ok") and cached.get("total") == total_pages:
+            result = cached
+    except Exception:
+        result = None
+
+if result is None:
+    # Descobre quais páginas do lote possuem imagens embutidas (1 chamada rápida para todo o lote).
+    pages_with_imgs = set()
+    try:
+        im = subprocess.check_output(
+            ["pdfimages", "-list", "-f", str(p_start), "-l", str(p_end), path],
+            stderr=subprocess.DEVNULL, text=True, timeout=6
+        )
+        for ln in im.splitlines()[2:]:
+            parts = ln.split()
+            if len(parts) >= 5 and parts[0].isdigit():
+                iw, ih = int(parts[3]), int(parts[4])
+                if iw >= 500 or ih >= 500:
+                    pages_with_imgs.add(int(parts[0]))
+    except Exception:
+        pass
+
+    pages_map = {}
+    pg_elems = []
+    try:
+        xml = subprocess.check_output(
+            ["pdftotext", "-bbox-layout", "-f", str(p_start), "-l", str(p_end), path, "-"],
+            stderr=subprocess.DEVNULL, text=True, timeout=15
+        )
+        xml = re.sub(r' xmlns="[^"]+"', "", xml)
+        root = ET.fromstring(xml)
+        pg_elems = root.findall(".//page")
+    except Exception:
+        pg_elems = []
+
+    for offset, pg in enumerate(pg_elems):
+        pg_num = p_start + offset
+        pw = float(pg.attrib.get("width", 612))
+        ph = float(pg.attrib.get("height", 792))
+        raw_lines = []
+        for line in pg.findall(".//line"):
+            words = [w.text for w in line.findall("word") if w.text]
+            if not words:
+                continue
+            txt = " ".join(words).strip()
+            x0 = float(line.attrib["xMin"])
+            y0 = float(line.attrib["yMin"])
+            x1 = float(line.attrib["xMax"])
+            y1 = float(line.attrib["yMax"])
+            h = max(y1 - y0, 1.0)
+            raw_lines.append({"x0": x0, "y0": y0, "x1": x1, "y1": y1, "h": h, "txt": txt})
+
+        blocks = []
+        has_fig = pg_num in pages_with_imgs
+        fig_count = 0
+
+        if raw_lines:
+            long_hs = sorted([l["h"] for l in raw_lines if len(l["txt"]) >= 25])
+            body_h = long_hs[len(long_hs) // 2] if long_hs else sorted([l["h"] for l in raw_lines])[len(raw_lines) // 2]
+
+            lines = []
+            for l in raw_lines:
+                if l["y0"] > ph * 0.915 or l["y1"] < ph * 0.055:
+                    continue
+                if l["y0"] > ph * 0.86 and re.match(r"^([ivxlcdm]+|\d+)(\s*\|\s*.*)?$", l["txt"], re.I):
+                    continue
+                lines.append(l)
+
+            if lines:
+                lefts = sorted([l["x0"] for l in lines if len(l["txt"]) >= 25])
+                base_x = lefts[min(len(lefts) // 4, len(lefts) - 1)] if lefts else min(l["x0"] for l in lines)
+                rights = sorted([l["x1"] for l in lines if len(l["txt"]) >= 25])
+                base_r = rights[int(len(rights) * 0.8)] if rights else max(l["x1"] for l in lines)
+                col_w = max(base_r - base_x, pw * 0.5)
+
+                def is_code_line(l):
+                    t = l["txt"]
+                    if re.match(r"^(SELECT |FROM |JOIN |LEFT JOIN |INNER JOIN |WHERE |ORDER BY |GROUP BY |INSERT |UPDATE |DELETE |CREATE |ALTER |def |class |function |async |await |import |from .+ import |const |let |var |return |public |private |func |package |#include |#!/|\$ |>>> )", t):
+                        return True
+                    if re.search(r"(\{\s*$|\}\s*;?$|=>|->|:=|==|!=|&&|\|\||;\s*$|</[a-zA-Z]+>)", t) and (l["x0"] > base_x + 8 or len(t) < 68):
+                        return True
+                    return False
+
+                def join_text(a, b):
+                    if a and a[-1] in ("-", "\u2010", "\u00ad") and len(a) >= 2 and a[-2].isalpha() and b and b[0].islower():
+                        return a[:-1] + b
+                    return a + " " + b
+
+                cur = None
+                prev = None
+                prev_y1 = ph * 0.06
+
+                for l in lines:
+                    t = l["txt"]
+                    if re.match(r"^(Figure|Fig\.|Figura|Table|Tabela|Listing)\s+\d", t):
+                        has_fig = True
+                        if cur:
+                            blocks.append(cur)
+                            cur = None
+                        fig_gap = l["y0"] - prev_y1
+                        fig_img = None
+                        if fig_gap >= 32:
+                            fig_img = crop_figure(pg_num, fig_count, pw, ph, prev_y1 + 1, l["y0"] - 2)
+                            if fig_img is not None:
+                                fig_count += 1
+                        if fig_img is not None:
+                            cur = {
+                                "kind": "figure",
+                                "img": fig_img["img"],
+                                "w": fig_img["w"],
+                                "h": fig_img["h"],
+                                "text": t,
+                            }
+                        else:
+                            cur = {"kind": "caption", "text": t}
+                        prev = l
+                        prev_y1 = max(prev_y1, l["y1"])
+                        continue
+
+                    if re.match(r"^(CHAPTER|PART|CAP[ÍI]TULO|PARTE|APPENDIX|AP[ÊE]NDICE)\s+\w+$", t, re.I):
+                        kind = "chapter"
+                    elif l["h"] >= body_h * 1.38:
+                        kind = "h1"
+                    elif l["h"] >= body_h * 1.14 and len(t) < 82:
+                        kind = "h2"
+                    elif re.match(r"^[•◦▪▫]\s+", t):
+                        kind = "bullet"
+                        t = re.sub(r"^[•◦▪▫]\s+", "", t)
+                    elif re.match(r"^\d+\.\s+[A-ZÁÉÍÓÚÂÊÔÃÕ]", t) and l["x0"] <= base_x + 24:
+                        kind = "bullet"
+                    elif is_code_line(l):
+                        kind = "code"
+                    else:
+                        kind = "p"
+
+                    gap = (l["y0"] - prev["y1"]) if prev else 999
+                    new_para = False
+                    if cur is None:
+                        new_para = True
+                    elif kind in ("chapter", "bullet"):
+                        new_para = True
+                    elif kind == "code":
+                        if cur["kind"] != "code" or gap > body_h * 1.6:
+                            new_para = True
+                    elif cur["kind"] in ("caption", "figure"):
+                        if (
+                            gap > body_h * 0.48
+                            or l["h"] > body_h * 1.04
+                            or (prev and prev["txt"][-1:] in '.!?' and prev["x1"] < base_r - col_w * 0.12)
+                            or len(cur["text"]) > 220
+                        ):
+                            new_para = True
+                    elif cur["kind"] == "bullet":
+                        if kind != "p" or gap > body_h * 0.72:
+                            new_para = True
+                    elif cur["kind"] != kind:
+                        new_para = True
+                    else:
+                        if gap > body_h * 0.72:
+                            new_para = True
+                        elif kind == "p" and prev and (prev["x1"] < base_r - col_w * 0.22) and prev["txt"][-1:] in '.!?:”"':
+                            new_para = True
+                        elif kind == "p" and (l["x0"] > base_x + 12) and prev and (prev["x0"] <= base_x + 6):
+                            new_para = True
+
+                    if new_para:
+                        if cur:
+                            blocks.append(cur)
+                        cur = {"kind": kind, "text": t}
+                    else:
+                        if cur["kind"] == "code":
+                            cur["text"] = cur["text"] + "\n" + t
+                        else:
+                            cur["text"] = join_text(cur["text"], t)
+                    prev = l
+                    prev_y1 = max(prev_y1, l["y1"])
+
+                if cur:
+                    blocks.append(cur)
+
+        snippet = ""
+        for idx, b in enumerate(blocks):
+            b["id"] = idx
+            if not snippet and len(b.get("text", "")) >= 4:
+                snippet = b["text"].replace("\n", " ")[:56]
+
+        total_chars = sum(len(b.get("text", "")) for b in blocks)
+        has_text = total_chars >= 40
+        img_path, iw, ih = ("", 1200, 1553)
+        if not has_text:
+            img_path, iw, ih = render_full_page(pg_num)
+
+        pages_map[str(pg_num)] = {
+            "page": pg_num,
+            "blocks": blocks[:120],
+            "hasText": has_text,
+            "hasFigure": has_fig,
+            "hasInlineFig": fig_count > 0,
+            "snippet": snippet,
+            "img": img_path,
+            "w": iw,
+            "h": ih,
+        }
+
+    result = {
+        "ok": True,
+        "book": path,
+        "start": p_start,
+        "end": p_end,
+        "total": total_pages,
+        "pages": pages_map,
+    }
+    try:
+        tmp_b = batch_file + f".{os.getpid()}"
+        with open(tmp_b, "w", encoding="utf-8") as f:
+            json.dump(result, f, ensure_ascii=False)
+        os.replace(tmp_b, batch_file)
+    except Exception:
+        pass
+
+# Pré-aquece o próximo lote de 20 páginas em segundo plano para nunca travar na virada de bloco!
+if not prewarm and p_end < total_pages:
+    ns = p_end + 1
+    ne = min(total_pages, ns + 19)
+    next_file = os.path.join(bdir, f"batch_{ns}_{ne}_v4.json")
+    if not os.path.exists(next_file) or os.path.getmtime(next_file) < st.st_mtime:
+        try:
+            subprocess.Popen(
+                ["python3", "-c", sys.argv[0] if False else open("/proc/self/cmdline", "rb").read().split(b"\x00")[2].decode("utf-8"), path, str(ns), str(ne), "1"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True
+            )
+        except Exception:
+            pass
+
+print(json.dumps(result, ensure_ascii=False))
+"""
+
+  // Renderizador sob demanda SOMENTE para o modo "Página PDF Original" (não roda no modo Kindle!).
+  let pyPdfPage = """
+import os, sys, json, hashlib, subprocess, struct, glob
+
+path = sys.argv[1] if len(sys.argv) > 1 else ""
+req_page = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+req_w = int(sys.argv[3]) if len(sys.argv) > 3 else 1200
+
+if not path or not os.path.isfile(path):
+    print(json.dumps({"ok": False}))
+    sys.exit(0)
+
+cache_root = os.path.expanduser("~/.cache/omalauncher-pdf")
+bid = hashlib.sha1(path.encode("utf-8", "surrogateescape")).hexdigest()[:12]
+bdir = os.path.join(cache_root, bid)
+os.makedirs(bdir, exist_ok=True)
+st = os.stat(path)
+
+out_png = os.path.join(bdir, f"p{req_page}_w{req_w}.png")
+if not os.path.exists(out_png) or os.path.getmtime(out_png) < st.st_mtime:
+    tmp_prefix = os.path.join(bdir, f"tmp_{os.getpid()}_{req_page}")
+    r = subprocess.run(
+        ["pdftoppm", "-png", "-scale-to-x", str(req_w), "-scale-to-y", "-1",
+         "-f", str(req_page), "-l", str(req_page), "-singlefile", path, tmp_prefix],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15
+    )
+    if r.returncode != 0 or not os.path.exists(tmp_prefix + ".png"):
+        print(json.dumps({"ok": False}))
+        sys.exit(0)
+    os.replace(tmp_prefix + ".png", out_png)
+    cached = sorted(glob.glob(os.path.join(bdir, "p*_w*.png")), key=os.path.getmtime, reverse=True)
+    for old in cached[24:]:
+        try:
+            os.remove(old)
+        except OSError:
+            pass
+
+w, h = 1200, 1553
+try:
+    with open(out_png, "rb") as f:
+        hdr = f.read(24)
+    if len(hdr) >= 24 and hdr[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", hdr[16:24])
+except Exception:
+    pass
+
+crop_path = os.path.join(bdir, f"c{req_page}.json")
+crop = [0.0, 0.0, 1.0, 1.0]
+if os.path.exists(crop_path) and os.path.getmtime(crop_path) >= st.st_mtime:
+    try:
+        with open(crop_path, "r", encoding="utf-8") as f:
+            c = json.load(f)
+        if isinstance(c, list) and len(c) == 4:
+            crop = c
+    except Exception:
+        pass
+else:
+    try:
+        data = subprocess.check_output(
+            ["pdftoppm", "-gray", "-scale-to-x", "160", "-scale-to-y", "-1",
+             "-f", str(req_page), "-l", str(req_page), path],
+            stderr=subprocess.DEVNULL, timeout=5
+        )
+        i = 0
+        toks = []
+        while len(toks) < 4:
+            while data[i] in b" \t\r\n":
+                i += 1
+            if data[i] == ord("#"):
+                i = data.index(b"\n", i) + 1
+                continue
+            j = i
+            while data[j] not in b" \t\r\n":
+                j += 1
+            toks.append(data[i:j])
+            i = j
+        i += 1
+        gw, gh = int(toks[1]), int(toks[2])
+        pix = data[i:i + gw * gh]
+        min_x, min_y, max_x, max_y = gw, gh, -1, -1
+        for y in range(gh):
+            row = pix[y * gw:(y + 1) * gw]
+            if min(row) >= 242:
+                continue
+            if y < min_y: min_y = y
+            if y > max_y: max_y = y
+            for x, v in enumerate(row):
+                if v < 242:
+                    if x < min_x: min_x = x
+                    break
+            for x in range(gw - 1, -1, -1):
+                if row[x] < 242:
+                    if x > max_x: max_x = x
+                    break
+        if max_x > min_x and max_y > min_y:
+            px = max(3, int(gw * 0.025))
+            py = max(3, int(gh * 0.02))
+            l = max(0, min_x - px) / gw
+            t = max(0, min_y - py) / gh
+            r = min(gw, max_x + 1 + px) / gw
+            b = min(gh, max_y + 1 + py) / gh
+            if r - l < 0.62:
+                cx = (l + r) * 0.5
+                l = max(0.0, cx - 0.31)
+                r = min(1.0, cx + 0.31)
+            if b - t < 0.52:
+                cy = (t + b) * 0.5
+                t = max(0.0, cy - 0.26)
+                b = min(1.0, cy + 0.26)
+            crop = [round(l, 4), round(t, 4), round(r, 4), round(b, 4)]
+        with open(crop_path, "w", encoding="utf-8") as f:
+            json.dump(crop, f)
+    except Exception:
+        pass
+
+print(json.dumps({
+    "ok": True,
+    "book": path,
+    "page": req_page,
+    "img": out_png,
+    "w": w,
+    "h": h,
+    "crop": crop,
+}, ensure_ascii=False))
+"""
+
+  source now = clock every 1m
+  source modes = android.modes
+  source books = cmd("python3 -c ${sh(pyScan)}") every 30m json timeout 20s
+
+  let bookList = books ?? []
+  let activeBook = currentBook != "" ? bookList.find(b => b.path == currentBook) : null
+  let hasBook = activeBook != null
+  let isEpub = hasBook && (activeBook.fmt == "epub" || endsWith(lower(activeBook.path), ".epub"))
+
+  let savedEntry = hasBook ? get(progress, currentBook, null) : null
+  let curPage = max(1, int(savedEntry.page ?? 1))
+  let totalPages = max(1, int(lastBatch != null && lastBatch.book == currentBook ? lastBatch.total : (activeBook.pages ?? savedEntry.total ?? 1)))
+
+  let screenW = max(tileWidth ?? 412, 1)
+  let screenH = max(tileHeight ?? 915, 1)
+  let wide = screenW > screenH
+  let effRot90 = !isEpub && readStyle == "pdf" && rotate90 && !wide
+  let renderW = 1800
+
+  // Lote de 20 páginas: só executa cmd() quando muda de bloco (1..20, 21..40, ...) -> virada de página INSTANTÂNEA!
+  let chunkIdx = floor((curPage - 1) / 20)
+  let chunkStart = chunkIdx * 20 + 1
+  let chunkEnd = min(totalPages, chunkStart + 19)
+
+  source batch = cmd("python3 -c ${sh(pyBatch)} ${sh(hasBook ? currentBook : "")} ${int(chunkStart)} ${int(chunkEnd)}") every 1h json timeout 30s
+  source pdfPage = cmd("python3 -c ${sh(pyPdfPage)} ${sh(hasBook && !isEpub && readStyle == "pdf" ? currentBook : "")} ${int(curPage)} ${int(renderW)}") every 1h json timeout 20s
+
+  on batch first {
+    if value != null && value.ok {
+      lastBatch = value
+      let prev = get(progress, value.book, null)
+      if prev == null || prev.total != value.total {
+        progress = set(progress, value.book, {
+          page: clamp(int(prev.page ?? 1), 1, value.total),
+          total: value.total,
+          ts: now ?? (prev.ts ?? 0)
+        })
+      }
+    }
+  }
+
+  on pdfPage first {
+    if value != null && value.ok {
+      lastPdfPage = value
+    }
+  }
+
+  on picked {
+    if value != null && trim(value) != "" {
+      refresh()
+      let arr = parseJson(value)
+      if arr != null && len(arr) > 0 {
+        let book = arr.find(p => endsWith(lower(p), ".pdf") || endsWith(lower(p), ".epub"))
+        if book != null {
+          let prev = get(progress, book, null)
+          let startP = max(1, int(prev.page ?? 1))
+          currentBook = book
+          progress = set(progress, book, { page: startP, total: prev.total ?? 0, ts: now ?? 0 })
+          pdfPanX = 0.0; pdfPanY = 9999.0; touchState = null
+          view = "reader"; hud = false; aaOpen = false; jumpOpen = false; zoomFig = null
+          statusMsg = ""
+          refresh()
+        } else {
+          statusMsg = "Selecione um arquivo .pdf ou .epub"
+        }
+      }
+    }
+  }
+
+  let activeBatch = batch != null && batch.ok && batch.book == currentBook ? batch : (lastBatch != null && lastBatch.book == currentBook ? lastBatch : null)
+  let pageData = activeBatch != null ? get(activeBatch.pages, str(curPage), null) : null
+  let pdfImgData = pdfPage != null && pdfPage.ok && pdfPage.book == currentBook ? pdfPage : (lastPdfPage != null && lastPdfPage.book == currentBook ? lastPdfPage : null)
+
+  let effectiveView = !hasBook ? "library" : view
+  let showPdfMode = !isEpub && (readStyle == "pdf" || (pageData != null && pageData.hasText == false && (pageData.img ?? "") != ""))
+  let loadingPage = hasBook && (showPdfMode ? ((readStyle == "pdf" ? (pdfImgData == null || pdfImgData.page != curPage) : pageData == null)) : pageData == null)
+  let immersive = effectiveView == "reader" && hasBook && (!hud || zoomFig != null)
+
+  statusBar: !immersive
+
+  // Paleta Kindle: "auto" segue o tema claro/escuro do Android em tempo real (modes.dark).
+  let effMode = readMode == "auto" ? ((modes.dark ?? true) ? "dark" : "light") : readMode
+  let pageBg = effMode == "light" ? #faf9f6 : effMode == "sepia" ? #f4ecd8 : background
+  let pageFg = effMode == "light" ? #1f1f23 : effMode == "sepia" ? #3b2e1e : foreground
+  let pageMuted = effMode == "light" ? #6b6b73 : effMode == "sepia" ? #7d6a52 : muted
+  let pageCard = effMode == "light" ? #efede8 : effMode == "sepia" ? #eae0c7 : surface
+  let pageAccent = effMode == "light" ? #2a6f68 : effMode == "sepia" ? #8a5628 : accent
+  let modeInt = effMode == "light" ? 0 : effMode == "sepia" ? 1 : 2
+
+  let bookMarks = hasBook ? (get(bookmarks, currentBook, null) ?? []) : []
+  let isMarked = any(bookMarks, m => m.page == curPage)
+  let pct = totalPages > 0 ? clamp(round(curPage / totalPages * 100), 0, 100) : 0
+
+  let sortedBooks = bookList.sortBy(b => -((get(progress, b.path, null).ts ?? 0) > 0 ? get(progress, b.path, null).ts + 10000000000 : b.mtime))
+  let filteredBooks = trim(searchQ) == "" ? sortedBooks : rank(sortedBooks, trim(searchQ))
+
+  // Cálculos do modo Página PDF (quando usado para página inteira ou capa).
+  let pdfSrcImg = readStyle == "pdf" ? (pdfImgData.img ?? "") : (pageData.img ?? "")
+  let imgW = max(readStyle == "pdf" ? (pdfImgData.w ?? 1200) : (pageData.w ?? 1200), 1)
+  let imgH = max(readStyle == "pdf" ? (pdfImgData.h ?? 1553) : (pageData.h ?? 1553), 1)
+  let activeCrop = cropMargins && readStyle == "pdf" && pdfImgData != null && pdfImgData.crop != null ? pdfImgData.crop : [0.0, 0.0, 1.0, 1.0]
+  let cropW = max((activeCrop[2] ?? 1.0) - (activeCrop[0] ?? 0.0), 0.1)
+  let cropH = max((activeCrop[3] ?? 1.0) - (activeCrop[1] ?? 0.0), 0.1)
+  let cw = imgW * cropW
+  let ch = imgH * cropH
+
+  let topClearPx = hud ? (wide ? screenTop + 48 : screenTop + 54) : (immersive ? 8 : screenTop + 8)
+  let botClearPx = hud ? (screenInset + (aaOpen ? 236 : jumpOpen ? 160 : 110)) : (screenInset + 38)
+  let topFrac = topClearPx / screenH
+  let botFrac = botClearPx / screenH
+  let padXFrac = hud ? 0.015 : 0.008
+
+  let vW = effRot90 ? screenH : screenW
+  let vH = effRot90 ? screenW : screenH
+  let vLeftX = effRot90 ? topClearPx : (screenW * padXFrac)
+  let vTopY = effRot90 ? (screenW * 0.02) : topClearPx
+  let availW_dp = effRot90 ? max(vW - topClearPx - botClearPx, 1) : max(vW * (1.0 - padXFrac * 2.0), 1)
+  let availH_dp = effRot90 ? max(vH * 0.88, 1) : max(vH - topClearPx - botClearPx, 1)
+  let vCenterX = vLeftX + availW_dp * 0.5
+  let vCenterY = vTopY + availH_dp * 0.5
+
+  let baseScale_dp = availW_dp / cw
+  let dh_base = ch * baseScale_dp
+  let dw_dp = availW_dp * zoom
+  let dh_dp = dh_base * zoom
+  let maxPanX = max((dw_dp - availW_dp) * 0.5, 0)
+  let maxPanY = max((dh_dp - availH_dp) * 0.5, 0)
+  let clampedPanX = clamp(pdfPanX, -maxPanX, maxPanX)
+  let clampedPanY = clamp(pdfPanY, -maxPanY, maxPanY)
+  let pdfPanFracX = clampedPanX / availW_dp
+  let pdfPanFracY = clampedPanY / availH_dp
+
+  let sidePad = wide ? 56 : 24
+  let contentW = max(screenW - sidePad * 2, 160)
+  let serifFont = "/usr/share/fonts/TTF/CrimsonPro[wght].ttf"
+  let serifItalicFont = "/usr/share/fonts/TTF/CrimsonPro-Italic[wght].ttf"
+  let activeFont = fontChoice == "serif" ? serifFont : "sans"
+  let activeItalicFont = fontChoice == "serif" ? serifItalicFont : "sans"
+  let effFontSize = fontChoice == "serif" ? fontSize + 2 : fontSize
+
+  background: effectiveView == "reader" && hasBook ? pageBg : background
+
+  // ═══════════════════════════════════════════════════════════════
+  // 1. MODO LEITURA (KINDLE TEXTO FLUÍDO + DIAGRAMAS INLINE + PDF)
+  // ═══════════════════════════════════════════════════════════════
+  if effectiveView == "reader" && hasBook {
+    Box {
+      fill: true
+
+      // ───────────────────────────────────────────────────────────
+      // 1A. MODO KINDLE (TEXTO FLUÍDO COM VIRADA INSTANTÂNEA)
+      // ───────────────────────────────────────────────────────────
+      if !showPdfMode {
+        Column {
+          fill: true
+          gap: 0
+
+          // Cabeçalho discreto estilo Kindle.
+          Row {
+            fill: width
+            align: center
+            padding: [screenLeft + sidePad, (immersive ? 12 : screenTop + 10), screenRight + sidePad, 4]
+            Text {
+              text: activeBook.name
+              fontSize: 11
+              color: alpha(pageMuted, 0.72)
+              maxLines: 1
+              weight: 1
+            }
+            if isMarked {
+              Text { text: "★"; fontSize: 12; color: yellow }
+            }
+          }
+
+          // `for pg in [curPage] key pg` garante que ao virar de página a rolagem volte automaticamente ao topo!
+          for pg in [curPage] key pg {
+            Column {
+              scroll: true
+              weight: 1
+              fill: width
+              gap: round(fontSize * 0.62)
+              padding: [screenLeft + sidePad, 14, screenRight + sidePad, 28]
+              ripple: false
+              onTap: {
+                if aaOpen || jumpOpen {
+                  aaOpen = false
+                  jumpOpen = false
+                } else if hud {
+                  hud = false
+                } else if x < screenW * 0.22 {
+                  if curPage > 1 {
+                    let np = curPage - 1
+                    progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                    haptic("light")
+                  }
+                } else if x > screenW * 0.78 {
+                  if curPage < totalPages {
+                    let np = curPage + 1
+                    progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                    haptic("light")
+                  }
+                } else {
+                  hud = true
+                }
+              }
+
+              if pageData == null {
+                Column {
+                  fill: width
+                  padding: [0, 80]
+                  align: center
+                  gap: 8
+                  Text { text: "Carregando páginas ${chunkStart}–${chunkEnd}…"; style: body; color: pageMuted; align: center }
+                }
+              } else {
+                for b in (pageData.blocks ?? []) key b.id {
+                  if b.kind == "chapter" {
+                    Text {
+                      text: upper(b.text)
+                      fontSize: max(11, fontSize - 5)
+                      bold: true
+                      letterSpacing: 2.5
+                      color: pageAccent
+                      padding: [0, 8, 0, 0]
+                    }
+                  } else if b.kind == "h1" {
+                    Text {
+                      text: b.text
+                      font: activeFont
+                      fontSize: effFontSize + 7
+                      bold: true
+                      color: pageFg
+                      padding: [0, 4, 0, 6]
+                    }
+                  } else if b.kind == "h2" {
+                    Text {
+                      text: b.text
+                      font: activeFont
+                      fontSize: effFontSize + 3
+                      bold: true
+                      color: pageFg
+                      padding: [0, 8, 0, 2]
+                    }
+                  } else if b.kind == "bullet" {
+                    Row {
+                      fill: width
+                      gap: 10
+                      align: top
+                      padding: [4, 0, 0, 0]
+                      Text { text: "•"; fontSize: effFontSize; bold: true; color: pageAccent }
+                      Text { text: b.text; font: activeFont; fontSize: effFontSize; color: pageFg; weight: 1 }
+                    }
+                  } else if b.kind == "code" {
+                    Text {
+                      text: b.text
+                      font: mono
+                      fontSize: max(12, fontSize - 3)
+                      color: pageFg
+                      fill: width
+                      padding: [12, 10]
+                      background: pageCard
+                      radius: 8 * corners
+                    }
+                  } else if b.kind == "figure" {
+                    // Diagrama/figura inline no meio do texto — toque para abrir o visualizador com zoom até 4.5x!
+                    let fw = max(b.w ?? 1200, 1)
+                    let fh = max(b.h ?? 700, 1)
+                    let figBoxH = clamp(round(contentW * fh / fw), 120, 340)
+                    let isJpg = endsWith(lower(b.img ?? ""), ".jpg") || endsWith(lower(b.img ?? ""), ".jpeg")
+                    Column {
+                      fill: width
+                      gap: 8
+                      padding: 10
+                      background: pageCard
+                      border: borderWidth
+                      borderColor: alpha(pageMuted, 0.25)
+                      radius: 12 * corners
+                      onTap: {
+                        zoomFig = b
+                        figZoom = 1.0
+                        figPanX = 0.0
+                        figPanY = 0.0
+                        figRot90 = false
+                        figOrigColor = isJpg
+                        figTouch = null
+                        hud = false
+                        aaOpen = false
+                        haptic("light")
+                      }
+
+                      Box {
+                        fill: width
+                        height: figBoxH
+                        radius: 8 * corners
+                        clip: true
+                        Shader {
+                          fill: true
+                          fallback: pageCard
+                          uniforms: {
+                            figImg: b.img,
+                            figSize: [fw, fh],
+                            mode: isJpg ? 0 : modeInt,
+                            bgCol: pageCard,
+                            fgCol: pageFg
+                          }
+                          code: """
+                            uniform shader figImg;
+                            uniform float2 figSize;
+                            uniform float mode;
+                            uniform half4 bgCol;
+                            uniform half4 fgCol;
+
+                            half4 main(float2 p) {
+                              float iw = max(figSize.x, 1.0);
+                              float ih = max(figSize.y, 1.0);
+                              float sc = min(size.x / iw, size.y / ih);
+                              float dw = iw * sc;
+                              float dh = ih * sc;
+                              float2 orig = float2((size.x - dw) * 0.5, (size.y - dh) * 0.5);
+                              float2 uv = (p - orig) / float2(dw, dh);
+                              if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+                                return half4(bgCol.rgb, 1.0);
+                              }
+                              half4 c = figImg.eval(uv);
+                              if (c.a < 0.01) {
+                                return half4(bgCol.rgb, 1.0);
+                              }
+                              half3 rgb = c.rgb;
+                              if (mode > 1.5) {
+                                float lum = dot(rgb, half3(0.299, 0.587, 0.114));
+                                float invLum = 1.0 - lum;
+                                half3 shifted = clamp(rgb + half3(invLum - lum), 0.0, 1.0);
+                                rgb = mix(bgCol.rgb, fgCol.rgb, shifted);
+                              } else if (mode > 0.5) {
+                                rgb = half3(rgb.r * 0.96, rgb.g * 0.92, rgb.b * 0.84);
+                              }
+                              return half4(rgb, 1.0);
+                            }
+                          """
+                        }
+                      }
+
+                      Text {
+                        text: b.text
+                        font: activeItalicFont
+                        fontSize: max(13, effFontSize - 3)
+                        italic: true
+                        color: pageMuted
+                      }
+
+                      Row {
+                        fill: width
+                        align: center
+                        Text { text: "Toque na figura para dar zoom"; style: label; color: pageAccent; bold: true; weight: 1 }
+                        Text { text: "Ampliar ⤢"; style: label; color: pageAccent; bold: true }
+                      }
+                    }
+                  } else if b.kind == "caption" {
+                    Column {
+                      fill: width
+                      gap: 6
+                      padding: [12, 10]
+                      background: pageCard
+                      radius: 10 * corners
+                      onTap: {
+                        readStyle = "pdf"
+                        pdfPanX = 0.0; pdfPanY = 9999.0; hud = false; haptic("light")
+                      }
+                      Text { text: b.text; font: activeItalicFont; fontSize: max(13, effFontSize - 3); italic: true; color: pageMuted }
+                      Text { text: "Ver figura na página original ›"; style: label; bold: true; color: pageAccent }
+                    }
+                  } else {
+                    Text {
+                      text: b.text
+                      font: activeFont
+                      fontSize: effFontSize
+                      color: pageFg
+                    }
+                  }
+                }
+
+                // Caso a página tenha imagem embutida sem legenda "Figure X-Y", oferece acesso rápido ao PDF original.
+                if pageData.hasFigure && !pageData.hasInlineFig {
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    padding: [12, 10]
+                    background: pageCard
+                    radius: 10 * corners
+                    onTap: {
+                      readStyle = "pdf"
+                      pdfPanX = 0.0; pdfPanY = 9999.0; hud = false; haptic("light")
+                    }
+                    Text { text: "Esta página tem figura ou diagrama"; style: small; color: pageMuted; weight: 1 }
+                    Text { text: "Ver PDF ›"; style: small; bold: true; color: pageAccent }
+                  }
+                }
+
+                // Navegação suave ao final da página.
+                Spacer { height: 10 }
+                Row {
+                  fill: width
+                  align: center
+                  justify: spaceBetween
+                  if curPage > 1 {
+                    Text {
+                      text: "‹ Anterior"
+                      style: small
+                      color: alpha(pageMuted, 0.85)
+                      padding: [12, 8]
+                      background: alpha(pageCard, 0.7)
+                      radius: 10 * corners
+                      onTap: {
+                        let np = curPage - 1
+                        progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                        haptic("light")
+                      }
+                    }
+                  } else {
+                    Spacer { width: 1 }
+                  }
+                  if curPage < totalPages {
+                    Text {
+                      text: "Próxima página ›"
+                      style: small
+                      bold: true
+                      color: pageAccent
+                      padding: [14, 8]
+                      background: alpha(pageCard, 0.85)
+                      radius: 10 * corners
+                      onTap: {
+                        let np = curPage + 1
+                        progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                        haptic("light")
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // Rodapé calmo estilo Kindle.
+          if !hud && zoomFig == null {
+            Column {
+              fill: width
+              gap: 4
+              padding: [screenLeft + sidePad, 4, screenRight + sidePad, screenInset + 6]
+              Row {
+                fill: width
+                align: center
+                Row {
+                  align: center
+                  gap: 8
+                  padding: [0, 4]
+                  onTap: {
+                    if curPage > 1 {
+                      let np = curPage - 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      haptic("light")
+                    }
+                  }
+                  Text { text: "‹"; fontSize: 15; color: curPage > 1 ? alpha(pageMuted, 0.8) : alpha(pageMuted, 0.25) }
+                  Text { text: "Pág. ${curPage} de ${totalPages}"; fontSize: 11; color: alpha(pageMuted, 0.78) }
+                }
+                Spacer { weight: 1 }
+                Row {
+                  align: center
+                  gap: 8
+                  padding: [0, 4]
+                  onTap: {
+                    if curPage < totalPages {
+                      let np = curPage + 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      haptic("light")
+                    }
+                  }
+                  Text { text: "${pct}%"; fontSize: 11; color: alpha(pageMuted, 0.78) }
+                  Text { text: "›"; fontSize: 15; color: curPage < totalPages ? alpha(pageMuted, 0.8) : alpha(pageMuted, 0.25) }
+                }
+              }
+              Progress {
+                value: curPage
+                max: totalPages
+                fill: width
+                height: 2
+                color: alpha(pageAccent, 0.55)
+                track: alpha(pageMuted, 0.14)
+              }
+            }
+          }
+        }
+
+      // ───────────────────────────────────────────────────────────
+      // 1B. MODO PÁGINA PDF ORIGINAL (PARA CAPAS, TABELAS E DIAGRAMAS)
+      // ───────────────────────────────────────────────────────────
+      } else {
+        Box {
+          fill: true
+
+          if pdfSrcImg != "" {
+            Shader {
+              fill: true
+              fallback: pageBg
+              uniforms: {
+                pageImg: pdfSrcImg,
+                imgSize: [imgW, imgH],
+                cropRect: activeCrop,
+                zoom: zoom,
+                panFrac: [pdfPanFracX, pdfPanFracY],
+                topFrac: topFrac,
+                botFrac: botFrac,
+                padXFrac: padXFrac,
+                rot90: effRot90 ? 1.0 : 0.0,
+                mode: modeInt,
+                bgCol: pageBg,
+                fgCol: pageFg,
+                edgeCol: border
+              }
+              code: """
+                uniform shader pageImg;
+                uniform float2 imgSize;
+                uniform float4 cropRect;
+                uniform float zoom;
+                uniform float2 panFrac;
+                uniform float topFrac;
+                uniform float botFrac;
+                uniform float padXFrac;
+                uniform float rot90;
+                uniform float mode;
+                uniform half4 bgCol;
+                uniform half4 fgCol;
+                uniform half4 edgeCol;
+
+                half4 main(float2 p) {
+                  float2 vp = p;
+                  float vw = size.x;
+                  float vh = size.y;
+                  float leftX = 0.0;
+                  float topY = 0.0;
+                  float availW = 1.0;
+                  float availH = 1.0;
+
+                  if (rot90 > 0.5) {
+                    vp = float2(p.y, size.x - p.x);
+                    vw = size.y;
+                    vh = size.x;
+                    leftX = vw * topFrac;
+                    float rightPad = vw * botFrac;
+                    availW = max(vw - leftX - rightPad, 1.0);
+                    topY = vh * 0.02;
+                    availH = max(vh * 0.88, 1.0);
+                  } else {
+                    float padX = vw * padXFrac;
+                    leftX = padX;
+                    topY = vh * topFrac;
+                    float botY = vh * botFrac;
+                    availW = max(vw - padX * 2.0, 1.0);
+                    availH = max(vh - topY - botY, 1.0);
+                  }
+
+                  float cw = max(imgSize.x * max(cropRect.z - cropRect.x, 0.1), 1.0);
+                  float ch = max(imgSize.y * max(cropRect.w - cropRect.y, 0.1), 1.0);
+
+                  float sc = (availW / cw) * zoom;
+                  float dw = cw * sc;
+                  float dh = ch * sc;
+
+                  float pageCx = leftX + availW * 0.5 + panFrac.x * availW;
+                  float pageCy = topY + availH * 0.5 + panFrac.y * availH;
+                  float originX = pageCx - dw * 0.5;
+                  float originY = pageCy - dh * 0.5;
+
+                  if (vp.y < topY || vp.y > topY + availH) {
+                    return half4(bgCol.rgb, 1.0);
+                  }
+
+                  float2 uv = (vp - float2(originX, originY)) / float2(dw, dh);
+                  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+                    return half4(bgCol.rgb, 1.0);
+                  }
+
+                  float2 fullUv = float2(
+                    mix(cropRect.x, cropRect.z, uv.x),
+                    mix(cropRect.y, cropRect.w, uv.y)
+                  );
+                  half4 c = pageImg.eval(fullUv);
+                  if (c.a < 0.01) {
+                    return half4(bgCol.rgb, 1.0);
+                  }
+                  half3 rgb = c.rgb;
+
+                  if (mode > 1.5) {
+                    float lum = dot(rgb, half3(0.299, 0.587, 0.114));
+                    float invLum = 1.0 - lum;
+                    half3 shifted = clamp(rgb + half3(invLum - lum), 0.0, 1.0);
+                    rgb = mix(bgCol.rgb, fgCol.rgb, shifted);
+                  } else if (mode > 0.5) {
+                    rgb = half3(rgb.r * 0.96, rgb.g * 0.92, rgb.b * 0.84);
+                  }
+
+                  float bx = min(vp.x - originX, originX + dw - vp.x);
+                  float by = min(vp.y - originY, originY + dh - vp.y);
+                  if (min(bx, by) < 1.5) {
+                    rgb = mix(rgb, edgeCol.rgb, 0.18);
+                  }
+
+                  return half4(rgb, 1.0);
+                }
+              """
+            }
+          } else {
+            Column {
+              fill: true
+              align: center
+              justify: center
+              Text { text: "Carregando página ${curPage}…"; style: body; color: pageMuted; align: center }
+            }
+          }
+
+          // Pinça com 2 dedos direto a partir de 1.0x (zoom focado no ponto entre os dedos até 4.0x) + arraste 1:1 + toque nas bordas.
+          Box {
+            fill: true
+            onTouch: {
+              if len(touches) == 0 {
+                if touchState != null && touchState.mode == "one" && !touchState.moved {
+                  let frac = effRot90 ? (touchState.y / screenH) : (touchState.x / screenW)
+                  if aaOpen || jumpOpen {
+                    aaOpen = false; jumpOpen = false
+                  } else if hud {
+                    hud = false
+                  } else if frac < 0.20 {
+                    if curPage > 1 {
+                      let np = curPage - 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  } else if frac > 0.80 {
+                    if curPage < totalPages {
+                      let np = curPage + 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  } else {
+                    hud = true
+                  }
+                }
+                touchState = null
+              } else if len(touches) == 1 {
+                let f = touches[0]
+                if touchState != null && touchState.mode == "pinch" {
+                  // Soltou um dos dedos após a pinça: continua arraste suave sem pulo nem toque acidental.
+                  touchState = { mode: "one", id: f.id, x: f.x, y: f.y, moved: true }
+                } else if touchState == null || touchState.mode != "one" || touchState.id != f.id {
+                  touchState = { mode: "one", id: f.id, x: f.x, y: f.y, moved: false }
+                } else {
+                  let ddx = f.x - touchState.x
+                  let ddy = f.y - touchState.y
+                  let movedDist = abs(f.x - f.startX) + abs(f.y - f.startY)
+                  if movedDist > 8 || touchState.moved {
+                    let vdx = effRot90 ? ddy : ddx
+                    let vdy = effRot90 ? -ddx : ddy
+                    pdfPanX = clamp(clampedPanX + vdx, -maxPanX, maxPanX)
+                    pdfPanY = clamp(clampedPanY + vdy, -maxPanY, maxPanY)
+                  }
+                  touchState = { mode: "one", id: f.id, x: f.x, y: f.y, moved: touchState.moved || movedDist > 8 }
+                }
+              } else {
+                // Pinça contínua com ponto focal entre os dois dedos (funciona em pé e deitado!).
+                let a = touches[0]; let b = touches[1]
+                let ax = effRot90 ? a.y : a.x
+                let ay = effRot90 ? (screenW - a.x) : a.y
+                let bx = effRot90 ? b.y : b.x
+                let by = effRot90 ? (screenW - b.x) : b.y
+                let mx = (ax + bx) * 0.5
+                let my = (ay + by) * 0.5
+                let d = max(sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)), 12)
+                if touchState != null && touchState.mode == "pinch" {
+                  let ratio = d / max(touchState.d, 12)
+                  let oldZ = zoom
+                  let newZ = clamp(oldZ * ratio, 1.0, 4.0)
+                  let k = newZ / max(oldZ, 0.1)
+                  let dmx = mx - touchState.mx
+                  let dmy = my - touchState.my
+                  let fx = mx - vCenterX
+                  let fy = my - vCenterY
+                  let newMaxX = max((availW_dp * newZ - availW_dp) * 0.5, 0)
+                  let newMaxY = max((dh_base * newZ - availH_dp) * 0.5, 0)
+                  pdfPanX = clamp(fx + (clampedPanX - fx) * k + dmx, -newMaxX, newMaxX)
+                  pdfPanY = clamp(fy + (clampedPanY - fy) * k + dmy, -newMaxY, newMaxY)
+                  zoom = newZ
+                  touchState = { mode: "pinch", d: d, mx: mx, my: my, moved: true }
+                } else {
+                  touchState = { mode: "pinch", d: d, mx: mx, my: my, moved: true }
+                }
+              }
+            }
+          }
+
+          if !hud && !effRot90 {
+            Column {
+              fill: true
+              justify: end
+              gap: 4
+              padding: [screenLeft + 14, 0, screenRight + 14, screenInset + 6]
+              Row {
+                fill: width
+                align: center
+                justify: spaceBetween
+                Text {
+                  text: "‹"
+                  fontSize: 18
+                  color: curPage > 1 ? alpha(pageFg, 0.75) : alpha(pageMuted, 0.25)
+                  padding: [12, 4]
+                  onTap: {
+                    if curPage > 1 {
+                      let np = curPage - 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                }
+                if pageData != null && pageData.hasText != false {
+                  Text {
+                    text: "Voltar ao texto fluído"
+                    style: label
+                    bold: true
+                    color: pageAccent
+                    padding: [12, 5]
+                    background: alpha(pageCard, 0.88)
+                    radius: 10 * corners
+                    onTap: { readStyle = "kindle"; rotate90 = false; haptic("light") }
+                  }
+                } else {
+                  Text {
+                    text: "Pág. ${curPage} / ${totalPages}"
+                    style: label
+                    color: alpha(pageMuted, 0.8)
+                    onTap: { hud = true; haptic("light") }
+                  }
+                }
+                Text {
+                  text: "›"
+                  fontSize: 18
+                  color: curPage < totalPages ? alpha(pageFg, 0.75) : alpha(pageMuted, 0.25)
+                  padding: [12, 4]
+                  onTap: {
+                    if curPage < totalPages {
+                      let np = curPage + 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                }
+              }
+              Progress {
+                value: curPage
+                max: totalPages
+                fill: width
+                height: 2
+                color: alpha(pageAccent, 0.55)
+                track: alpha(pageMuted, 0.14)
+              }
+            }
+          }
+
+          if !hud && effRot90 {
+            Box {
+              fill: true
+              align: topStart
+              Column {
+                width: 38
+                fill: height
+                justify: spaceBetween
+                align: center
+                padding: [4, screenTop + 12, 0, screenInset + 12]
+                Box {
+                  width: 32; height: 44; align: center
+                  background: alpha(surface, 0.55); radius: 10 * corners
+                  onTap: {
+                    if curPage > 1 {
+                      let np = curPage - 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                  Text { text: "‹"; fontSize: 20; bold: true; rotation: 90; align: center; color: curPage > 1 ? alpha(foreground, 0.85) : alpha(muted, 0.28) }
+                }
+                Box {
+                  width: 32; height: 54; align: center
+                  background: alpha(surface, 0.45); radius: 8 * corners
+                  onTap: { hud = true; haptic("light") }
+                  Text { text: "${curPage}"; style: label; rotation: 90; align: center; color: alpha(muted, 0.9) }
+                }
+                Box {
+                  width: 32; height: 44; align: center
+                  background: alpha(surface, 0.55); radius: 10 * corners
+                  onTap: {
+                    if curPage < totalPages {
+                      let np = curPage + 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                  Text { text: "›"; fontSize: 20; bold: true; rotation: 90; align: center; color: curPage < totalPages ? alpha(foreground, 0.85) : alpha(muted, 0.28) }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ───────────────────────────────────────────────────────────
+      // 1C. VISUALIZADOR DE DIAGRAMA EM TELA CHEIA (ZOOM ATÉ 4.5x + GIRO 90°)
+      // ───────────────────────────────────────────────────────────
+      if zoomFig != null {
+        let zfw = max(zoomFig.w ?? 1200, 1)
+        let zfh = max(zoomFig.h ?? 700, 1)
+        let zBg = figOrigColor ? #f8f8fa : pageBg
+        let zMode = figOrigColor ? 0 : modeInt
+        let zTopPx = screenTop + 56
+        let zBotPx = screenInset + 106
+        let zTopFrac = zTopPx / screenH
+        let zBotFrac = zBotPx / screenH
+
+        Box {
+          fill: true
+          background: zBg
+
+          // Shader interativo do diagrama com zoom até 4.5x, pan suave e giro 90°!
+          Shader {
+            fill: true
+            fallback: zBg
+            uniforms: {
+              figImg: zoomFig.img,
+              figSize: [zfw, zfh],
+              zoom: figZoom,
+              pan: [figPanX, figPanY],
+              rot90: figRot90 ? 1.0 : 0.0,
+              topFrac: zTopFrac,
+              botFrac: zBotFrac,
+              mode: zMode,
+              bgCol: zBg,
+              fgCol: pageFg
+            }
+            code: """
+              uniform shader figImg;
+              uniform float2 figSize;
+              uniform float zoom;
+              uniform float2 pan;
+              uniform float rot90;
+              uniform float topFrac;
+              uniform float botFrac;
+              uniform float mode;
+              uniform half4 bgCol;
+              uniform half4 fgCol;
+
+              half4 main(float2 p) {
+                float topY = size.y * topFrac;
+                float botY = size.y * botFrac;
+                float availW = max(size.x * 0.96, 1.0);
+                float availH = max(size.y - topY - botY, 1.0);
+                float cx = size.x * 0.5 + pan.x * size.x;
+                float cy = topY + availH * 0.5 + pan.y * size.y;
+
+                // Desloca para o centro e aplica giro de 90° se ativado (para diagramas largos!).
+                float2 rel = p - float2(cx, cy);
+                float vw = availW;
+                float vh = availH;
+                if (rot90 > 0.5) {
+                  rel = float2(rel.y, -rel.x);
+                  vw = availH;
+                  vh = availW;
+                }
+
+                float iw = max(figSize.x, 1.0);
+                float ih = max(figSize.y, 1.0);
+                float sc = min(vw / iw, vh / ih) * zoom;
+                float dw = iw * sc;
+                float dh = ih * sc;
+
+                float2 uv = (rel + float2(dw * 0.5, dh * 0.5)) / float2(dw, dh);
+                if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+                  return half4(bgCol.rgb, 1.0);
+                }
+
+                half4 c = figImg.eval(uv);
+                if (c.a < 0.01) {
+                  return half4(bgCol.rgb, 1.0);
+                }
+                half3 rgb = c.rgb;
+                if (mode > 1.5) {
+                  float lum = dot(rgb, half3(0.299, 0.587, 0.114));
+                  float invLum = 1.0 - lum;
+                  half3 shifted = clamp(rgb + half3(invLum - lum), 0.0, 1.0);
+                  rgb = mix(bgCol.rgb, fgCol.rgb, shifted);
+                } else if (mode > 0.5) {
+                  rgb = half3(rgb.r * 0.96, rgb.g * 0.92, rgb.b * 0.84);
+                }
+                return half4(rgb, 1.0);
+              }
+            """
+          }
+
+          // Gestos de 1 dedo (arrastar) + 2 dedos (pinça com ponto focal até 4.5x) na figura inteira.
+          Box {
+            fill: true
+            onTouch: {
+              if len(touches) == 0 {
+                figTouch = null
+              } else if len(touches) == 1 {
+                let f = touches[0]
+                if figTouch != null && figTouch.mode == "pinch" {
+                  figTouch = { mode: "one", id: f.id, x: f.x, y: f.y }
+                } else if figTouch == null || figTouch.mode != "one" || figTouch.id != f.id {
+                  figTouch = { mode: "one", id: f.id, x: f.x, y: f.y }
+                } else {
+                  let ddx = f.x - figTouch.x
+                  let ddy = f.y - figTouch.y
+                  let lim = max(0.2, (figZoom - 0.8) * 0.65)
+                  figPanX = clamp(figPanX + ddx / screenW, -lim, lim)
+                  figPanY = clamp(figPanY + ddy / screenH, -lim, lim)
+                  figTouch = { mode: "one", id: f.id, x: f.x, y: f.y }
+                }
+              } else {
+                let a = touches[0]; let b = touches[1]
+                let mx = (a.x + b.x) * 0.5
+                let my = (a.y + b.y) * 0.5
+                let d = max(sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)), 12)
+                if figTouch != null && figTouch.mode == "pinch" {
+                  let ratio = d / max(figTouch.d, 12)
+                  let oldZ = figZoom
+                  let nz = clamp(oldZ * ratio, 1.0, 4.5)
+                  let k = nz / max(oldZ, 0.1)
+                  let fcx = screenW * 0.5
+                  let fcy = zTopPx + max(screenH - zTopPx - zBotPx, 1) * 0.5
+                  let fx = (mx - fcx) / screenW
+                  let fy = (my - fcy) / screenH
+                  let dmx = (mx - figTouch.mx) / screenW
+                  let dmy = (my - figTouch.my) / screenH
+                  let lim = max(0.0, (nz - 0.9) * 0.65)
+                  figPanX = nz <= 1.03 ? 0.0 : clamp(fx + (figPanX - fx) * k + dmx, -lim, lim)
+                  figPanY = nz <= 1.03 ? 0.0 : clamp(fy + (figPanY - fy) * k + dmy, -lim, lim)
+                  figZoom = nz
+                  figTouch = { mode: "pinch", d: d, mx: mx, my: my }
+                } else {
+                  figTouch = { mode: "pinch", d: d, mx: mx, my: my }
+                }
+              }
+            }
+          }
+
+          // Controles limpos do lightbox (topo: legenda + Fechar; rodapé: zoom + girar + cor).
+          Column {
+            fill: true
+            justify: spaceBetween
+
+            Row {
+              fill: width
+              align: center
+              gap: 10
+              padding: [screenLeft + 14, screenTop + 10, screenRight + 14, 10]
+              background: mix(background, surface, 0.55)
+              Text {
+                text: zoomFig.text ?? "Figura"
+                style: small
+                color: foreground
+                maxLines: 1
+                weight: 1
+              }
+              Text {
+                text: "✕ Fechar"
+                style: small
+                bold: true
+                color: background
+                padding: [12, 6]
+                background: accent
+                radius: 10 * corners
+                onTap: {
+                  zoomFig = null
+                  figTouch = null
+                  haptic("light")
+                }
+              }
+            }
+
+            Column {
+              fill: width
+              gap: 8
+              padding: [screenLeft + 14, 10, screenRight + 14, screenInset + 12]
+              background: mix(background, surface, 0.55)
+
+              if (zoomFig.text ?? "") != "" {
+                Text {
+                  text: zoomFig.text
+                  style: label
+                  color: muted
+                  maxLines: 2
+                }
+              }
+
+              Row {
+                fill: width
+                align: center
+                gap: 6
+
+                // Controles de zoom rápidos (1x · 2x · 3x · +/−).
+                Row {
+                  align: center
+                  gap: 2
+                  background: alpha(background, 0.75)
+                  radius: 10 * corners
+                  padding: [2, 2]
+                  Text {
+                    text: "−"
+                    style: small
+                    bold: true
+                    color: figZoom > 1.05 ? foreground : alpha(muted, 0.35)
+                    padding: [10, 5]
+                    onTap: {
+                      let nz = figZoom > 3.2 ? 2.5 : figZoom > 2.1 ? 1.6 : 1.0
+                      figZoom = nz
+                      if nz <= 1.05 { figPanX = 0.0; figPanY = 0.0 }
+                      haptic("light")
+                    }
+                  }
+                  Text {
+                    text: "${fixed(figZoom, 1)}x"
+                    style: small
+                    bold: true
+                    color: figZoom > 1.05 ? accent : foreground
+                    padding: [6, 5]
+                    onTap: {
+                      figZoom = figZoom < 1.8 ? 2.2 : 1.0
+                      figPanX = 0.0; figPanY = 0.0
+                      haptic("light")
+                    }
+                  }
+                  Text {
+                    text: "+"
+                    style: small
+                    bold: true
+                    color: figZoom < 4.4 ? foreground : alpha(muted, 0.35)
+                    padding: [10, 5]
+                    onTap: {
+                      figZoom = figZoom < 1.5 ? 1.8 : figZoom < 2.4 ? 2.8 : 4.0
+                      haptic("light")
+                    }
+                  }
+                }
+
+                Spacer { weight: 1 }
+
+                // Girar 90° (excelente para diagramas largos!).
+                Text {
+                  text: figRot90 ? "↻ Em pé" : "↻ Girar"
+                  style: small
+                  color: figRot90 ? accent : foreground
+                  padding: [10, 6]
+                  background: figRot90 ? alpha(accent, 0.16) : alpha(background, 0.75)
+                  radius: 10 * corners
+                  onTap: {
+                    figRot90 = !figRot90
+                    figPanX = 0.0; figPanY = 0.0
+                    haptic("light")
+                  }
+                }
+
+                // Alternar cor original vs tema noturno.
+                Text {
+                  text: figOrigColor ? "Tema" : "Original"
+                  style: small
+                  color: figOrigColor ? accent : foreground
+                  padding: [10, 6]
+                  background: figOrigColor ? alpha(accent, 0.16) : alpha(background, 0.75)
+                  radius: 10 * corners
+                  onTap: {
+                    figOrigColor = !figOrigColor
+                    haptic("light")
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Indicador discreto apenas quando cruza um bloco novo de 20 páginas.
+      if loadingPage && zoomFig == null {
+        Row {
+          fill: width
+          justify: end
+          padding: [0, (hud ? screenTop + 60 : screenTop + 10), screenRight + 16, 0]
+          Text {
+            text: "p. ${curPage}…"
+            style: label
+            color: pageAccent
+            padding: [10, 4]
+            background: alpha(pageCard, 0.92)
+            radius: 10 * corners
+          }
+        }
+      }
+
+      // ───────────────────────────────────────────────────────────
+      // 1D. MENU CALMO ESTILO KINDLE (TOQUE NO CENTRO PARA ABRIR/FECHAR)
+      // ───────────────────────────────────────────────────────────
+      if hud && zoomFig == null {
+        Column {
+          fill: true
+          justify: spaceBetween
+
+          Column {
+            fill: width
+            gap: 0
+            background: mix(background, surface, 0.55)
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              padding: [screenLeft + 12, screenTop + (wide ? 6 : 10), screenRight + 12, wide ? 6 : 10]
+
+              Text {
+                text: "‹ Biblioteca"
+                style: small
+                bold: true
+                color: accent
+                padding: [10, 6]
+                background: alpha(accent, 0.14)
+                radius: 10 * corners
+                onTap: {
+                  progress = set(progress, currentBook, { page: curPage, total: totalPages, ts: now ?? 0 })
+                  aaOpen = false; jumpOpen = false; view = "library"; haptic("light")
+                }
+              }
+
+              Text {
+                text: activeBook.name
+                style: small
+                color: muted
+                maxLines: 1
+                weight: 1
+                align: center
+              }
+
+              Text {
+                text: "Aa"
+                style: body
+                bold: true
+                color: aaOpen ? background : foreground
+                padding: [11, 5]
+                background: aaOpen ? accent : alpha(background, 0.65)
+                radius: 10 * corners
+                onTap: { aaOpen = !aaOpen; jumpOpen = false; haptic("light") }
+              }
+
+              Text {
+                text: isMarked ? "★" : "☆"
+                fontSize: 18
+                color: isMarked ? yellow : muted
+                padding: [9, 5]
+                background: alpha(background, 0.65)
+                radius: 10 * corners
+                onTap: {
+                  if isMarked {
+                    let kept = bookMarks.filter(m => m.page != curPage)
+                    bookmarks = set(bookmarks, currentBook, kept)
+                  } else {
+                    let entry = { page: curPage, note: pageData.snippet ?? "" }
+                    let nextList = (bookMarks + [entry]).sortBy(m => m.page)
+                    bookmarks = set(bookmarks, currentBook, nextList)
+                  }
+                  haptic("light")
+                }
+                onLongPress: { aaOpen = false; view = "bookmarks"; haptic("light") }
+              }
+
+              if showPdfMode {
+                Text {
+                  text: "⌂"
+                  fontSize: 17
+                  color: muted
+                  padding: [8, 5]
+                  background: alpha(background, 0.65)
+                  radius: 10 * corners
+                  onTap: { launcher("page:1"); haptic("light") }
+                }
+              }
+            }
+            Box { fill: width; height: 1; background: alpha(border, 0.45) }
+          }
+
+          Column {
+            fill: width
+            gap: 0
+            background: mix(background, surface, 0.55)
+            Box { fill: width; height: 1; background: alpha(border, 0.45) }
+
+            if aaOpen {
+              Column {
+                fill: width
+                gap: 12
+                padding: [screenLeft + 16, 14, screenRight + 16, 12]
+
+                if !isEpub {
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    Text { text: "Leitura"; style: label; color: muted; width: 54 }
+                    Text {
+                      text: "Texto fluído"
+                      style: small
+                      bold: readStyle == "kindle"
+                      color: readStyle == "kindle" ? background : foreground
+                      align: center
+                      weight: 1
+                      padding: [10, 7]
+                      background: readStyle == "kindle" ? accent : alpha(background, 0.7)
+                      radius: 10 * corners
+                      onTap: { readStyle = "kindle"; rotate90 = false; haptic("light") }
+                    }
+                    Text {
+                      text: "Página PDF"
+                      style: small
+                      bold: readStyle == "pdf"
+                      color: readStyle == "pdf" ? background : foreground
+                      align: center
+                      weight: 1
+                      padding: [10, 7]
+                      background: readStyle == "pdf" ? accent : alpha(background, 0.7)
+                      radius: 10 * corners
+                      onTap: { readStyle = "pdf"; pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light") }
+                    }
+                  }
+                }
+
+                Row {
+                  fill: width
+                  align: center
+                  gap: 6
+                  Text { text: "Tema"; style: label; color: muted; width: 54 }
+                  Text {
+                    text: "Auto"
+                    style: label
+                    bold: readMode == "auto"
+                    color: readMode == "auto" ? background : foreground
+                    align: center
+                    weight: 1
+                    padding: [4, 7]
+                    background: readMode == "auto" ? accent : alpha(background, 0.7)
+                    border: readMode == "auto" ? 2 : 1
+                    borderColor: readMode == "auto" ? accent : alpha(border, 0.5)
+                    radius: 10 * corners
+                    onTap: { readMode = "auto"; haptic("light") }
+                  }
+                  Text {
+                    text: "Escuro"
+                    style: label
+                    bold: readMode == "dark"
+                    color: #e5e0d5
+                    align: center
+                    weight: 1
+                    padding: [4, 7]
+                    background: #1b1d1e
+                    border: readMode == "dark" ? 2 : 1
+                    borderColor: readMode == "dark" ? accent : alpha(border, 0.5)
+                    radius: 10 * corners
+                    onTap: { readMode = "dark"; haptic("light") }
+                  }
+                  Text {
+                    text: "Sépia"
+                    style: label
+                    bold: readMode == "sepia"
+                    color: #3b2e1e
+                    align: center
+                    weight: 1
+                    padding: [4, 7]
+                    background: #f4ecd8
+                    border: readMode == "sepia" ? 2 : 1
+                    borderColor: readMode == "sepia" ? accent : alpha(border, 0.5)
+                    radius: 10 * corners
+                    onTap: { readMode = "sepia"; haptic("light") }
+                  }
+                  Text {
+                    text: "Claro"
+                    style: label
+                    bold: readMode == "light"
+                    color: #1f1f23
+                    align: center
+                    weight: 1
+                    padding: [4, 7]
+                    background: #faf9f6
+                    border: readMode == "light" ? 2 : 1
+                    borderColor: readMode == "light" ? accent : alpha(border, 0.5)
+                    radius: 10 * corners
+                    onTap: { readMode = "light"; haptic("light") }
+                  }
+                }
+
+                if isEpub || readStyle == "kindle" {
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    Text { text: "Letra"; style: label; color: muted; width: 54 }
+                    Row {
+                      weight: 1
+                      align: center
+                      gap: 4
+                      background: alpha(background, 0.7)
+                      radius: 10 * corners
+                      padding: [4, 3]
+                      Text {
+                        text: "A−"
+                        style: small
+                        bold: true
+                        align: center
+                        weight: 1
+                        color: fontSize > 14 ? foreground : alpha(muted, 0.35)
+                        padding: [8, 5]
+                        onTap: { fontSize = max(14, fontSize - 1); haptic("light") }
+                      }
+                      Text { text: "${fontSize}"; style: small; bold: true; color: accent; padding: [6, 4] }
+                      Text {
+                        text: "A+"
+                        style: body
+                        bold: true
+                        align: center
+                        weight: 1
+                        color: fontSize < 26 ? foreground : alpha(muted, 0.35)
+                        padding: [8, 3]
+                        onTap: { fontSize = min(26, fontSize + 1); haptic("light") }
+                      }
+                    }
+                    Text {
+                      text: fontChoice == "serif" ? "Serifada" : "Sem serifa"
+                      font: activeFont
+                      style: small
+                      color: foreground
+                      padding: [12, 7]
+                      background: alpha(background, 0.7)
+                      radius: 10 * corners
+                      onTap: { fontChoice = fontChoice == "serif" ? "sans" : "serif"; haptic("light") }
+                    }
+                  }
+                } else {
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    Text { text: "PDF"; style: label; color: muted; width: 54 }
+                    Row {
+                      align: center
+                      gap: 2
+                      background: alpha(background, 0.7)
+                      radius: 10 * corners
+                      padding: [2, 2]
+                      Text {
+                        text: "−"
+                        style: small
+                        bold: true
+                        color: zoom > 1.04 ? foreground : alpha(muted, 0.35)
+                        padding: [9, 5]
+                        onTap: {
+                          let nz = zoom > 3.1 ? 2.5 : zoom > 2.2 ? 1.85 : zoom > 1.65 ? 1.5 : zoom > 1.35 ? 1.25 : 1.0
+                          zoom = nz
+                          if nz <= 1.04 { pdfPanX = 0.0 }
+                          haptic("light")
+                        }
+                      }
+                      Text {
+                        text: "${fixed(zoom, 1)}x"
+                        style: label
+                        color: zoom > 1.04 ? accent : muted
+                        padding: [4, 5]
+                        onTap: { zoom = 1.0; pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light") }
+                      }
+                      Text {
+                        text: "+"
+                        style: small
+                        bold: true
+                        color: zoom < 3.9 ? foreground : alpha(muted, 0.35)
+                        padding: [9, 5]
+                        onTap: {
+                          zoom = zoom < 1.15 ? 1.35 : zoom < 1.5 ? 1.7 : zoom < 2.0 ? 2.2 : zoom < 2.8 ? 3.0 : 4.0
+                          haptic("light")
+                        }
+                      }
+                    }
+                    Text {
+                      text: cropMargins ? "Corte ✓" : "Original"
+                      style: small
+                      color: cropMargins ? accent : muted
+                      align: center
+                      weight: 1
+                      padding: [8, 6]
+                      background: cropMargins ? alpha(accent, 0.16) : alpha(background, 0.7)
+                      radius: 10 * corners
+                      onTap: { cropMargins = !cropMargins; pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light") }
+                    }
+                    if !wide {
+                      Text {
+                        text: rotate90 ? "Em pé" : "↻ Deitado"
+                        style: small
+                        color: rotate90 ? accent : foreground
+                        align: center
+                        weight: 1
+                        padding: [8, 6]
+                        background: rotate90 ? alpha(accent, 0.16) : alpha(background, 0.7)
+                        radius: 10 * corners
+                        onTap: { rotate90 = !rotate90; pdfPanX = 0.0; pdfPanY = 9999.0; touchState = null; haptic("light") }
+                      }
+                    }
+                  }
+                }
+                Box { fill: width; height: 1; background: alpha(border, 0.35) }
+              }
+            }
+
+            Column {
+              fill: width
+              gap: 8
+              padding: [screenLeft + 16, 10, screenRight + 16, screenInset + 10]
+
+              if jumpOpen {
+                Row {
+                  fill: width
+                  align: center
+                  gap: 6
+                  Text {
+                    text: "−10"
+                    style: small
+                    color: foreground
+                    padding: [9, 6]
+                    background: alpha(background, 0.7)
+                    radius: 8 * corners
+                    onTap: {
+                      let np = clamp(curPage - 10, 1, totalPages)
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                  Input {
+                    weight: 1
+                    text: jumpInput
+                    placeholder: "Ir para página (1–${totalPages})"
+                    clear: true
+                    underline: false
+                    padding: [10, 6]
+                    background: alpha(background, 0.85)
+                    radius: 8 * corners
+                    onChange: jumpInput = value
+                    onSubmit: {
+                      let n = int(num(trim(value), 0))
+                      if n >= 1 && n <= totalPages {
+                        progress = set(progress, currentBook, { page: n, total: totalPages, ts: now ?? 0 })
+                        pdfPanX = 0.0; pdfPanY = 9999.0; jumpOpen = false; jumpInput = ""; haptic("light")
+                      }
+                    }
+                  }
+                  Text {
+                    text: "+10"
+                    style: small
+                    color: foreground
+                    padding: [9, 6]
+                    background: alpha(background, 0.7)
+                    radius: 8 * corners
+                    onTap: {
+                      let np = clamp(curPage + 10, 1, totalPages)
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                  Text { text: "✕"; style: small; color: muted; padding: [8, 6]; onTap: jumpOpen = false }
+                }
+              }
+
+              if totalPages > 1 {
+                Slider {
+                  value: curPage
+                  min: 1
+                  max: totalPages
+                  step: 1
+                  fill: width
+                  height: 24
+                  color: accent
+                  track: alpha(muted, 0.25)
+                  onChange: {
+                    let np = clamp(round(value), 1, totalPages)
+                    if np != curPage {
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0
+                    }
+                  }
+                }
+              }
+
+              Row {
+                fill: width
+                align: center
+                gap: 8
+
+                Text {
+                  text: "‹"
+                  fontSize: 20
+                  bold: true
+                  color: curPage > 1 ? foreground : alpha(muted, 0.35)
+                  padding: [12, 4]
+                  background: alpha(background, 0.7)
+                  radius: 10 * corners
+                  onTap: {
+                    if curPage > 1 {
+                      let np = curPage - 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                }
+
+                Text {
+                  text: "Pág. ${curPage} de ${totalPages}  ·  ${pct}%"
+                  style: small
+                  color: jumpOpen ? accent : foreground
+                  padding: [10, 6]
+                  background: jumpOpen ? alpha(accent, 0.16) : alpha(background, 0.7)
+                  radius: 10 * corners
+                  onTap: { jumpOpen = !jumpOpen; aaOpen = false; jumpInput = ""; haptic("light") }
+                }
+
+                Spacer { weight: 1 }
+
+                Text {
+                  text: len(bookMarks) > 0 ? "★ ${len(bookMarks)}" : "Marcadores"
+                  style: label
+                  color: len(bookMarks) > 0 ? yellow : muted
+                  padding: [9, 6]
+                  background: alpha(background, 0.7)
+                  radius: 10 * corners
+                  onTap: { aaOpen = false; jumpOpen = false; view = "bookmarks"; haptic("light") }
+                }
+
+                Text {
+                  text: "›"
+                  fontSize: 20
+                  bold: true
+                  color: curPage < totalPages ? foreground : alpha(muted, 0.35)
+                  padding: [12, 4]
+                  background: alpha(background, 0.7)
+                  radius: 10 * corners
+                  onTap: {
+                    if curPage < totalPages {
+                      let np = curPage + 1
+                      progress = set(progress, currentBook, { page: np, total: totalPages, ts: now ?? 0 })
+                      pdfPanX = 0.0; pdfPanY = 9999.0; haptic("light")
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+  // ═══════════════════════════════════════════════════════════════
+  // 2. MARCADORES DO LIVRO ATUAL
+  // ═══════════════════════════════════════════════════════════════
+  } else if effectiveView == "bookmarks" && hasBook {
+    Column {
+      fill: true
+      gap: 12
+      padding: [screenLeft + 16, screenTop + 12, screenRight + 16, screenInset + 12]
+
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        Text {
+          text: "‹ Voltar"
+          style: small
+          bold: true
+          color: accent
+          padding: [10, 7]
+          background: alpha(accent, 0.14)
+          radius: 10 * corners
+          onTap: { view = "reader"; hud = false; haptic("light") }
+        }
+        Column {
+          weight: 1
+          gap: 1
+          Text { text: "Marcadores"; style: title; maxLines: 1 }
+          Text { text: activeBook.name; style: label; color: muted; maxLines: 1 }
+        }
+      }
+
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        padding: 12
+        background: alpha(surface, 0.85)
+        border: borderWidth
+        borderColor: alpha(accent, 0.45)
+        radius: 14 * corners
+        onTap: {
+          if isMarked {
+            let kept = bookMarks.filter(m => m.page != curPage)
+            bookmarks = set(bookmarks, currentBook, kept)
+          } else {
+            let entry = { page: curPage, note: pageData.snippet ?? "" }
+            let nextList = (bookMarks + [entry]).sortBy(m => m.page)
+            bookmarks = set(bookmarks, currentBook, nextList)
+          }
+          haptic("light")
+        }
+        Text { text: isMarked ? "★" : "☆"; fontSize: 20; color: yellow }
+        Column {
+          weight: 1
+          gap: 2
+          Text {
+            text: isMarked ? "Remover marcador da página ${curPage}" : "Marcar página atual (${curPage})"
+            style: body
+            bold: true
+          }
+          if (pageData.snippet ?? "") != "" {
+            Text { text: pageData.snippet; style: small; color: muted; maxLines: 1 }
+          }
+        }
+      }
+
+      if len(bookMarks) == 0 {
+        Column {
+          weight: 1
+          fill: width
+          align: center
+          justify: center
+          gap: 6
+          Text { text: "Nenhum marcador salvo neste livro"; style: body; color: muted; align: center }
+          Text { text: "Toque no centro da página e depois na estrela para marcar capítulos importantes."; style: small; color: muted; align: center; padding: [24, 0] }
+        }
+      } else {
+        Column {
+          lazy: true
+          weight: 1
+          fill: width
+          gap: 8
+          for m in bookMarks key m.page {
+            Row {
+              fill: width
+              align: center
+              gap: 12
+              padding: 12
+              background: alpha(surface, 0.85)
+              border: borderWidth
+              borderColor: m.page == curPage ? accent : alpha(border, 0.5)
+              radius: 12 * corners
+              onTap: {
+                progress = set(progress, currentBook, { page: m.page, total: totalPages, ts: now ?? 0 })
+                pdfPanX = 0.0; pdfPanY = 9999.0; view = "reader"; hud = false; haptic("light")
+              }
+              Text {
+                text: "p. ${m.page}"
+                style: small
+                bold: true
+                color: accent
+                padding: [8, 4]
+                background: alpha(accent, 0.14)
+                radius: 8 * corners
+              }
+              Column {
+                weight: 1
+                gap: 2
+                Text { text: (m.note ?? "") != "" ? m.note : "Página ${m.page}"; style: body; maxLines: 2 }
+                Text { text: "${round(m.page / totalPages * 100)}% do livro"; style: label; color: muted }
+              }
+              Text {
+                text: "✕"
+                style: small
+                color: muted
+                padding: [8, 6]
+                onTap: {
+                  let kept = bookMarks.filter(x => x.page != m.page)
+                  bookmarks = set(bookmarks, currentBook, kept)
+                  haptic("light")
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+  // ═══════════════════════════════════════════════════════════════
+  // 3. BIBLIOTECA DE LIVROS
+  // ═══════════════════════════════════════════════════════════════
+  } else {
+    Column {
+      fill: true
+      gap: 12
+      padding: [screenLeft + 16, screenTop + 12, screenRight + 16, screenInset + 12]
+
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: "Biblioteca"; style: title; maxLines: 1 }
+          Text {
+            text: len(bookList) == 0 ? "Livros em PDF e EPUB" : (len(bookList) == 1 ? "1 livro · progresso salvo" : "${len(bookList)} livros · progresso salvo")
+            style: label
+            color: muted
+            maxLines: 1
+          }
+        }
+        if len(bookList) > 3 {
+          Text {
+            text: searchOpen ? "✕" : "⌕"
+            style: small
+            bold: true
+            color: searchOpen ? accent : muted
+            padding: [10, 7]
+            background: searchOpen ? alpha(accent, 0.16) : alpha(surface, 0.9)
+            border: borderWidth
+            borderColor: searchOpen ? alpha(accent, 0.5) : alpha(border, 0.6)
+            radius: 10 * corners
+            onTap: {
+              if searchOpen {
+                searchOpen = false
+                searchQ = ""
+              } else {
+                searchOpen = true
+              }
+              haptic("light")
+            }
+          }
+        }
+        if hasBook {
+          Text {
+            text: "Ler ›"
+            style: small
+            bold: true
+            color: foreground
+            padding: [11, 7]
+            background: alpha(surface, 0.9)
+            border: borderWidth
+            borderColor: alpha(border, 0.6)
+            radius: 10 * corners
+            onTap: { searchOpen = false; searchQ = ""; view = "reader"; hud = false; haptic("light") }
+          }
+        }
+        Text {
+          text: "+ Livro"
+          style: small
+          bold: true
+          color: background
+          padding: [12, 7]
+          background: accent
+          radius: 10 * corners
+          onTap: {
+            statusMsg = ""
+            picked = run("mkdir -p ~/books && omalauncher pick ~/books")
+            haptic("light")
+          }
+        }
+      }
+
+      if statusMsg != "" {
+        Text {
+          text: statusMsg
+          style: small
+          color: yellow
+          padding: [10, 6]
+          background: alpha(yellow, 0.12)
+          radius: 8 * corners
+        }
+      }
+
+      if hasBook {
+        Row {
+          fill: width
+          align: center
+          gap: 14
+          padding: 14
+          background: linear(0, 0, 1, 1, [alpha(accent, 0.18), alpha(surface, 0.92)])
+          border: borderWidth
+          borderColor: alpha(accent, 0.55)
+          radius: 16 * corners
+          onTap: { view = "reader"; hud = false; haptic("light") }
+
+          if activeBook.cover != "" {
+            Image {
+              src: activeBook.cover
+              width: 56
+              height: 76
+              fit: cover
+              radius: 6 * corners
+              clip: true
+              border: 1
+              borderColor: alpha(border, 0.5)
+            }
+          } else {
+            Box {
+              width: 56
+              height: 76
+              align: center
+              background: alpha(background, 0.7)
+              radius: 6 * corners
+              border: 1
+              borderColor: alpha(border, 0.5)
+              Text { text: isEpub ? "EPUB" : "PDF"; style: label; color: accent; bold: true }
+            }
+          }
+
+          Column {
+            weight: 1
+            gap: 5
+            Text { text: "CONTINUAR LENDO"; style: label; color: accent; bold: true; letterSpacing: 1 }
+            Text { text: activeBook.name; style: body; bold: true; maxLines: 2 }
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Text { text: "Pág. ${curPage} de ${totalPages}"; style: small; color: muted }
+              Spacer { weight: 1 }
+              Text { text: "${pct}%"; style: small; bold: true; color: accent }
+            }
+            Progress {
+              value: curPage
+              max: totalPages
+              fill: width
+              height: 5
+              color: accent
+              track: alpha(foreground, 0.14)
+            }
+          }
+        }
+      }
+
+      if searchOpen && len(bookList) > 3 {
+        Row {
+          fill: width
+          align: center
+          gap: 8
+          padding: [12, 8]
+          background: alpha(surface, 0.85)
+          border: borderWidth
+          borderColor: alpha(border, 0.5)
+          radius: 12 * corners
+          Input {
+            weight: 1
+            text: searchQ
+            placeholder: "Filtrar livros…"
+            underline: false
+            onChange: searchQ = value
+          }
+          Text {
+            text: "✕"
+            style: small
+            color: muted
+            padding: [4, 2]
+            onTap: { searchQ = ""; searchOpen = false }
+          }
+        }
+      }
+
+      if len(bookList) == 0 {
+        Column {
+          weight: 1
+          fill: width
+          align: center
+          justify: center
+          gap: 14
+          padding: [12, 20]
+
+          Column {
+            fill: width
+            align: center
+            gap: 12
+            padding: 24
+            background: alpha(surface, 0.88)
+            border: borderWidth
+            borderColor: alpha(border, 0.55)
+            radius: 18 * corners
+
+            Text { text: "PDF · EPUB"; fontSize: 24; bold: true; color: accent; letterSpacing: 3; align: center }
+            Text { text: "Sua estante técnica está vazia"; style: title; align: center; maxLines: 2 }
+            Text {
+              text: "Importe seus livros em PDF ou EPUB para ler com texto fluído, diagramas ampliáveis e progresso salvo por livro."
+              style: small
+              color: muted
+              align: center
+            }
+            Spacer { height: 4 }
+            Text {
+              text: "+ Escolher PDF ou EPUB"
+              style: body
+              bold: true
+              color: background
+              align: center
+              fill: width
+              padding: [16, 12]
+              background: accent
+              radius: 12 * corners
+              onTap: {
+                statusMsg = ""
+                picked = run("mkdir -p ~/books && omalauncher pick ~/books")
+                haptic("light")
+              }
+            }
+            Text {
+              text: "Dica: você também pode compartilhar qualquer PDF ou EPUB para o Linux ou salvar em ~/books."
+              style: label
+              color: muted
+              align: center
+            }
+            Text {
+              text: "↻ Atualizar biblioteca"
+              style: small
+              color: accent
+              align: center
+              padding: [12, 6]
+              onTap: { refresh(); haptic("light") }
+            }
+          }
+        }
+      } else {
+        Column {
+          lazy: true
+          weight: 1
+          fill: width
+          gap: 8
+          onPull: refresh()
+
+          for b in filteredBooks key b.path {
+            let pr = get(progress, b.path, null)
+            let bPage = max(1, int(pr.page ?? 1))
+            let bTotal = max(1, int(b.pages > 0 ? b.pages : (pr.total ?? 1)))
+            let bStarted = pr != null
+            let bDone = bStarted && bPage >= bTotal && bTotal > 1
+            let bPct = bStarted ? clamp(round(bPage / bTotal * 100), 0, 100) : 0
+            let bMarks = len(get(bookmarks, b.path, null) ?? [])
+            let isCurrent = b.path == currentBook
+
+            Row {
+              fill: width
+              align: center
+              gap: 12
+              padding: 10
+              background: isCurrent ? alpha(accent, 0.1) : alpha(surface, 0.85)
+              border: borderWidth
+              borderColor: isCurrent ? alpha(accent, 0.6) : alpha(border, 0.45)
+              radius: 14 * corners
+              onTap: {
+                if hasBook && currentBook != b.path {
+                  progress = set(progress, currentBook, { page: curPage, total: totalPages, ts: now ?? 0 })
+                }
+                let targetPage = max(1, int(pr.page ?? 1))
+                currentBook = b.path
+                progress = set(progress, b.path, { page: targetPage, total: bTotal, ts: now ?? 0 })
+                pdfPanX = 0.0; pdfPanY = 9999.0; touchState = null
+                aaOpen = false; jumpOpen = false; zoomFig = null; searchOpen = false; searchQ = ""
+                view = "reader"; hud = false
+                haptic("light")
+              }
+
+              if b.cover != "" {
+                Image {
+                  src: b.cover
+                  width: 44
+                  height: 60
+                  fit: cover
+                  radius: 5 * corners
+                  clip: true
+                  border: 1
+                  borderColor: alpha(border, 0.45)
+                }
+              } else {
+                Box {
+                  width: 44
+                  height: 60
+                  align: center
+                  background: alpha(background, 0.7)
+                  radius: 5 * corners
+                  border: 1
+                  borderColor: alpha(border, 0.45)
+                  Text { text: b.fmt == "epub" ? "EPUB" : "PDF"; style: label; color: muted }
+                }
+              }
+
+              Column {
+                weight: 1
+                gap: 4
+                Text { text: b.name; style: body; bold: isCurrent; maxLines: 2 }
+                Row {
+                  fill: width
+                  align: center
+                  gap: 6
+                  Text {
+                    text: upper(b.fmt ?? "pdf")
+                    fontSize: 9
+                    bold: true
+                    color: b.fmt == "epub" ? green : muted
+                    padding: [5, 1]
+                    background: alpha(background, 0.7)
+                    radius: 4 * corners
+                  }
+                  Text {
+                    text: bDone ? "Concluído · ${bTotal} págs" : (bStarted ? "Pág. ${bPage}/${bTotal} · ${bPct}%" : "Novo · ${bTotal} págs")
+                    style: label
+                    color: bDone ? green : (bStarted ? accent : muted)
+                    maxLines: 1
+                  }
+                  if bMarks > 0 {
+                    Text { text: "★${bMarks}"; style: label; color: yellow }
+                  }
+                  Spacer { weight: 1 }
+                  if pr != null && (pr.ts ?? 0) > 0 {
+                    Text { text: fmtAgo(pr.ts, now); style: label; color: muted }
+                  } else {
+                    Text { text: fmtBytes(b.size); style: label; color: muted }
+                  }
+                }
+                if bStarted {
+                  Progress {
+                    value: bPage
+                    max: bTotal
+                    fill: width
+                    height: 3
+                    color: bDone ? green : accent
+                    track: alpha(foreground, 0.12)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

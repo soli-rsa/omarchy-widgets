@@ -1,0 +1,224 @@
+app "local widgets" {
+  meta { description: "Preview and restore home-screen widgets, including customized files moved to .removed"; version: "1.0.1"; license: "MIT"; category: "system"; owl: 11 }
+  requires { pacman: ["python"] }
+  title: "local widgets"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1A1B26"/>
+    <rect x="48" y="60" width="160" height="136" rx="14" fill="#24283B" stroke="currentColor" stroke-width="10"/>
+    <path d="M48 92h160" stroke="currentColor" stroke-width="10"/>
+    <circle cx="72" cy="76" r="6" fill="#F0C674"/>
+    <circle cx="92" cy="76" r="6" fill="#9AA5CE"/>
+    <rect x="72" y="116" width="112" height="12" rx="6" fill="currentColor" opacity="0.6"/>
+    <rect x="72" y="140" width="80" height="12" rx="6" fill="currentColor" opacity="0.4"/>
+    <rect x="72" y="164" width="96" height="12" rx="6" fill="currentColor" opacity="0.4"/>
+  </svg>"""
+
+  state selected = ""
+  state restoreFile = ""
+  state message = ""
+
+  source boot = cmd("""
+    d="$HOME/.cache/local-widgets"
+    mkdir -p "$d"
+    cat > "$d/local_widgets.py.tmp" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path.home() / ".config/omalauncher/widgets"
+REMOVED = ROOT / ".removed"
+PREVIEWS = ROOT / ".preview"
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]*\.owl$")
+
+def kind_and_title(text, fallback):
+    match = re.search(r'^\s*(widget|face|app|panel)\s+"([^"]+)"\s*\{', text, re.M)
+    if match:
+        return match.group(1), match.group(2)
+    return "?", fallback
+
+def list_widgets():
+    items = []
+    if REMOVED.is_dir():
+        for path in sorted(REMOVED.glob("*.owl"), key=lambda p: p.name.lower()):
+            if not NAME.fullmatch(path.name) or not path.is_file():
+                continue
+            try:
+                text = path.read_text(errors="replace")
+            except OSError:
+                continue
+            kind, title = kind_and_title(text, path.stem)
+            if kind != "widget":
+                continue
+            description = re.search(r'\bdescription\s*:\s*"([^"]*)"', text)
+            image = PREVIEWS / (path.name + ".png")
+            preview = str(image) if image.is_file() and image.stat().st_mtime >= path.stat().st_mtime else ""
+            snippet = "\n".join(line[:120] for line in text.splitlines()[:12])
+            items.append({
+                "file": path.name,
+                "title": title,
+                "description": description.group(1) if description else "No description in this widget.",
+                "preview": preview,
+                "snippet": snippet,
+            })
+    print(json.dumps(items, ensure_ascii=False))
+
+def restore(name):
+    if not NAME.fullmatch(name):
+        raise ValueError("Invalid widget filename.")
+    source = REMOVED / name
+    target = ROOT / name
+    if source.parent != REMOVED or not source.is_file() or source.is_symlink():
+        raise ValueError("That removed widget is no longer available.")
+    text = source.read_text(errors="replace")
+    kind, _ = kind_and_title(text, source.stem)
+    if kind != "widget":
+        raise ValueError("Only home-screen widgets can be placed from this picker.")
+    if target.exists():
+        raise ValueError("A widget with that filename is already active.")
+    source.rename(target)
+    print(json.dumps({"ok": True, "file": name}))
+
+def main():
+    try:
+        if len(sys.argv) == 2 and sys.argv[1] == "list":
+            list_widgets()
+        elif len(sys.argv) == 3 and sys.argv[1] == "restore":
+            restore(sys.argv[2])
+        else:
+            raise ValueError("Unknown request.")
+    except Exception as error:
+        print(json.dumps({"ok": False, "error": str(error)}))
+
+if __name__ == "__main__":
+    main()
+PY
+    mv "$d/local_widgets.py.tmp" "$d/local_widgets.py"
+    echo ready
+  """) every 1h
+  source catalog = cmd("python3 ~/.cache/local-widgets/local_widgets.py list 2>/dev/null || echo '[]'") every 30s json timeout 10s
+  source restoreResult = cmd(restoreFile == "" ? "echo null" : "python3 ~/.cache/local-widgets/local_widgets.py restore ${sh(restoreFile)}") json timeout 10s
+  let picked = (catalog ?? []).filter(w => w.file == selected)
+  let current = len(picked) > 0 ? picked[0] : null
+
+  on restoreResult {
+    if value != null {
+      if value.ok {
+        message = "Restored ${value.file}; the launcher is adding it to home."
+        selected = ""
+        restoreFile = ""
+      } else {
+        message = value.error
+        restoreFile = ""
+      }
+    }
+  }
+
+  Column {
+    fill: true
+    scroll: true
+    padding: [16, 0]
+    gap: 12
+
+    Row {
+      fill: width
+      align: center
+      gap: 8
+      Box { width: 3; height: 26; radius: 2; background: accent }
+      Text { text: "local widgets"; fontSize: 24; color: accent; weight: 1 }
+    }
+      Text { text: "Browse removed widgets, preview them, and put one back on your home screen."; style: small; color: muted; maxLines: 3 }
+
+      Column {
+        fill: width
+        gap: 8
+        padding: 14
+        background: surface
+        radius: 10 * corners
+        Text { text: "removed widgets (${len(catalog ?? [])})"; style: label; color: accent }
+        Text { text: "Choose a widget to preview it. Placing it restores its file and the launcher adds it to home."; style: small; color: muted; maxLines: 3 }
+        if len(catalog ?? []) == 0 {
+          Text { text: boot == "ready" ? "No removed home-screen widgets found." : "Loading removed widgets…"; style: small; color: muted }
+        } else {
+          for w in catalog ?? [] key w.file {
+            Box {
+              fill: width
+              padding: 10
+              radius: 8 * corners
+              background: selected == w.file ? alpha(accent, 0.16) : alpha(background, 0.55)
+              border: selected == w.file ? 1 : 0
+              borderColor: accent
+              onTap: { selected = w.file; message = "" }
+              Row {
+                align: center
+                gap: 10
+                Column {
+                  weight: 1
+                  gap: 2
+                  Text { text: w.title; maxLines: 1 }
+                  Text { text: w.file; style: small; color: muted; maxLines: 1 }
+                }
+                Text { text: selected == w.file ? "selected" : "preview"; style: small; color: accent }
+              }
+            }
+            if selected == w.file && current != null {
+              Column {
+                fill: width
+                gap: 8
+                padding: 12
+                background: alpha(surface, 0.65)
+                radius: 8 * corners
+                Text { text: current.title; style: title }
+                Text { text: current.description; style: small; color: muted; maxLines: 4 }
+                if current.preview != "" {
+                  Image { src: current.preview; fit: contain; fill: width; height: 190; radius: 6 * corners }
+                  Text { text: "Last saved live preview"; style: small; color: muted }
+                } else {
+                  Text { text: "No saved tile image; here’s the widget’s opening code instead."; style: small; color: muted; maxLines: 2 }
+                  Text { text: current.snippet; style: small; color: foreground; maxLines: 12 }
+                }
+                Box {
+                  fill: width
+                  height: 44
+                  radius: 8 * corners
+                  background: accent
+                  align: center
+                  onTap: { message = "Restoring ${current.file}…"; restoreFile = current.file }
+                  Text { text: restoreFile == current.file ? "placing…" : "restore & place on home"; color: background; weight: 1 }
+                }
+              }
+            }
+          }
+        }
+        if message != "" { Text { text: message; style: small; color: message == "No removed home-screen widgets found." ? muted : accent; maxLines: 2 } }
+      }
+
+      Column {
+      fill: width
+      gap: 8
+      padding: 14
+      background: surface
+      radius: 10 * corners
+      Text { text: "browse"; style: label; color: accent }
+        Text { text: "Open the widgets folder to edit or copy active widgets."; style: small; color: muted; maxLines: 3 }
+      Box {
+        fill: width
+        height: 44
+        radius: 8 * corners
+        background: accent
+        align: center
+        onTap: { haptic(); run('omarchy-files "$HOME/.config/omalauncher/widgets"') }
+        Text { text: "open widgets folder"; color: background; weight: 1 }
+      }
+      Box {
+        fill: width
+        height: 44
+        radius: 8 * corners
+        background: background
+        align: center
+        onTap: { haptic(); run('omarchy-files "$HOME/.config/omalauncher/widgets/.removed"') }
+        Text { text: "open .removed/"; color: accent; weight: 1 }
+      }
+    }
+  }
+}

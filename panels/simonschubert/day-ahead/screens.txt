@@ -1,0 +1,3 @@
+# The day with each app's newest notification, then one app's all of them (scripts/store-previews.sh).
+wait = 0
+opened = "msg"

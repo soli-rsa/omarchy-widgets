@@ -4,7 +4,7 @@ widget "Fusion 4096" {
   meta {
     owl: 21
     description: "Merge matching tiles and reach 4096."
-    version: "1.1.1"
+    version: "1.2.1"
     license: "MIT"
     category: "games"
   }
@@ -19,7 +19,7 @@ widget "Fusion 4096" {
       noMoves: "No moves"
       goal: "Goal reached!"
       record: "BEST"
-      celebration: "4096 REACHED!"
+      celebration: "{tile} REACHED!"
       undo: "Undo"
       restart: "Restart"
       settings: "Settings"
@@ -30,10 +30,10 @@ widget "Fusion 4096" {
       enabled: "On"
       disabled: "Off"
       classic: "Classic"
-      forest: "Forest"
+      forest: "8-bit Dark"
       sunset: "Sunset"
-      paper: "Paper"
-      polar: "Polar"
+      paper: "8-bit Light"
+      ascii: "ASCII"
       lavender: "Lavender"
     }
     es {
@@ -44,7 +44,7 @@ widget "Fusion 4096" {
       noMoves: "Sin jugadas"
       goal: "¡Meta lograda!"
       record: "RÉCORD"
-      celebration: "¡ALCANZASTE 4096!"
+      celebration: "¡ALCANZASTE {tile}!"
       undo: "Deshacer"
       restart: "Reiniciar"
       settings: "Ajustes"
@@ -55,10 +55,10 @@ widget "Fusion 4096" {
       enabled: "Sí"
       disabled: "No"
       classic: "Clásico"
-      forest: "Bosque"
+      forest: "8-bit Oscuro"
       sunset: "Atardecer"
-      paper: "Papel"
-      polar: "Polar"
+      paper: "8-bit Claro"
+      ascii: "ASCII"
       lavender: "Lavanda"
     }
   }
@@ -77,26 +77,48 @@ widget "Fusion 4096" {
 
   let themes = [
     {base: #121020, control: #2c2249, edge: #8064bd, accent: #91f7da, title: #ffdb76, dim: #9387aa, line: #d3b4ff,
-      tiles: [#211a33, #304d85, #206c71, #3c5ca1, #674f96, #913d75, #a74562, #a34e42, #8a632e, #746526, #46713f, #287e74]},
-    {base: #101d19, control: #213c30, edge: #63967a, accent: #b0efbf, title: #e9dd9b, dim: #9aac9e, line: #bbebc7,
-      tiles: [#1c3029, #315a4b, #3f6952, #416536, #616c34, #847231, #8d5b39, #865349, #714963, #555779, #32697d, #287e74]},
+      tiles: [#211a33, #304d85, #206c71, #3c5ca1, #674f96, #913d75, #a74562, #a34e42, #8a632e, #746526, #46713f, #287e74,
+        #886027, #683d9b, #9e3555, #235c9d, #375924, #583842]},
+    {base: #10112e, control: #242654, edge: #7164ef, accent: #70fff0, title: #ffea63, dim: #aaa5d4, line: #b6a8ff,
+      tiles: [#1b1b42, #243e9e, #005778, #006747, #5341a0, #86266d, #a12c50, #a83b19, #855400, #536600, #216a64, #6745b4,
+        #9b3b06, #8b286f, #184d9e, #8a4c23, #326820, #7841a2]},
     {base: #241621, control: #48263b, edge: #b96f8b, accent: #ffb2c8, title: #ffd58d, dim: #c6a1b1, line: #ffc1c9,
-      tiles: [#382333, #623f66, #75456c, #874668, #9b495e, #a64c4b, #9c572f, #936225, #826c2e, #6a713d, #496e58, #3a746e]},
-    {base: #f1e7cf, control: #e1cba1, edge: #8d6847, accent: #493522, title: #6d3027, dim: #665647, line: #694527, ink: #34241a,
-      tiles: [#e5d8bb, #f6e3a3, #efc680, #e9ad6f, #de9b76, #e59388, #d3a596, #d6b889, #b9b78a, #a9bf9c, #a9bfd0, #bfb1d3]},
-    {base: #e4f5fa, control: #c3e3ed, edge: #527b94, accent: #143d5e, title: #203371, dim: #465f71, line: #345f81, ink: #102d46,
-      tiles: [#d3eaf2, #c4edf3, #ace3f1, #9ed6ef, #9ec9ef, #a7bcea, #b9b6ed, #ccc3f0, #aabedb, #92cbc8, #9bd9c6, #b6e6d2]},
+      tiles: [#382333, #623f66, #75456c, #874668, #9b495e, #a64c4b, #9c572f, #936225, #826c2e, #6a713d, #496e58, #3a746e,
+        #a14c22, #67488e, #992d5c, #86631e, #3b5185, #73393c]},
+    {base: #fff3d4, control: #ffd26b, edge: #65408d, accent: #173c59, title: #542750, dim: #655269, line: #49356e, ink: #211638,
+      tiles: [#ebdcba, #ffe779, #a7e9f4, #ffab84, #c8b7ff, #98e3ac, #ffa1c5, #9cbafb, #ffca60, #badb79, #81d8d1, #e6aef3,
+        #ff9a79, #adb0ef, #f8acde, #82cec8, #e8cc68, #a9de98]},
+    {base: #0c1511, control: #13271c, edge: #4b9b6b, accent: #8dffad, title: #d3ffd6, dim: #699679, line: #68bb83, ink: #d9ffdb,
+      tiles: [#101e17, #13291e, #162e22, #183125, #1a3327, #1c3629, #1d392b, #1f3b2d, #213e2f, #224031, #244233, #264535,
+        #284737, #294a39, #2b4c3b, #2d4f3d, #2f513f, #315440]},
     {base: #f2e8f7, control: #e6d1ed, edge: #886598, accent: #472856, title: #692859, dim: #68526e, line: #70457d, ink: #382040,
-      tiles: [#e9dcf0, #f2e4ad, #d8b7ed, #ade0da, #efa6bb, #aec8f4, #efba89, #b6d593, #d9a9d5, #9fd7ef, #dbbd90, #a5c0b0]}
+      tiles: [#e9dcf0, #f2e4ad, #d8b7ed, #ade0da, #efa6bb, #aec8f4, #efba89, #b6d593, #d9a9d5, #9fd7ef, #dbbd90, #a5c0b0,
+        #b8a0ed, #e698af, #8fc9e0, #edca74, #a5d095, #e5aa80]}
   ]
   let palette = themes[themeChoice] ?? themes[0]
+  let eightBit = themeChoice == 1 || themeChoice == 3
+  let arcadeFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Regular.ttf"
+  let asciiTheme = themeChoice == 4
+  let gameFont = asciiTheme ? "mono" : eightBit ? arcadeFont : pixel
+  let controlBorder = eightBit ? 2 : 1
   let cells = range(16)
   state tiles = range(16).map(i => i == 5 || i == 10 ? 2 : 0) persist
   state score = 0 persist
   state bestScore = 0 persist
-  state goalCelebrated = false persist
+  state highestCelebrated = 0 persist
+  state celebrationTile = 0
   state celebrationTime = 0
-  let celebrationDuration = 1.6
+  let milestoneValues = range(43).map(i => pow(2, 10 + i))
+  let celebrationTier = len(milestoneValues.filter(value => value <= celebrationTile))
+  let celebrationIntensity = min(7, celebrationTier)
+  let celebrationDuration = 1.35 + celebrationIntensity * 0.21
+  let confettiPieces = range(96).map(i => {
+    x: cos(i * 2.4), y: sin(i * 2.4), reach: 0.4 + (i % 7) * 0.09,
+    angle: i * 19, color: i % 4
+  })
+  let celebrationProgress = max(0, 1 - celebrationTime / celebrationDuration)
+  let shakeEnvelope = max(0, 1 - celebrationProgress * 2.7)
+  let shake = animationsEnabled ? (2 + celebrationIntensity * 1.5) * shakeEnvelope : 0
   state previous = null
   state reset = false
   state motion = null
@@ -105,6 +127,7 @@ widget "Fusion 4096" {
 
   let slideDuration = 0.13
   let popDuration = 0.16
+  let flashDuration = 0.26
   // One shared cooldown keeps rapid taps from restarting or overlapping clips.
   let audioInterval = 0.30
   every frame {
@@ -113,7 +136,8 @@ widget "Fusion 4096" {
     if audioWait > 0 { audioWait = max(0, audioWait - dt) }
     if motion != null {
       elapsed = elapsed + dt
-      if elapsed >= (motion.slides ? slideDuration : 0) + popDuration { motion = null }
+      let settleDuration = len(motion.merges ?? []) > 0 ? flashDuration : popDuration
+      if elapsed >= (motion.slides ? slideDuration : 0) + settleDuration { motion = null }
     }
   }
 
@@ -130,6 +154,10 @@ widget "Fusion 4096" {
   ])))
   let stuck = !contains(tiles, 0) && !any(neighbors, pair => tiles[pair.a] == tiles[pair.b])
   let colors = palette.tiles
+  let colorThresholds = range(len(colors) - 1).map(i => pow(2, i + 1))
+  let tileColorIndices = tiles.map(tile => len(colorThresholds.filter(threshold => tile >= threshold)))
+  let settledPieces = cells.filter(i => tiles[i] > 0).map(i => {from: i, to: i, value: tiles[i], colorIndex: tileColorIndices[i]})
+  let sparkDirections = range(8).map(i => {x: cos(i * 0.7854), y: sin(i * 0.7854), accent: i % 2 == 0})
 
   let groupedTurns = orders.map(order => chunk(order, 4).map(line =>
     reduce(line.filter(i => tiles[i] > 0), (row, i) =>
@@ -146,10 +174,23 @@ widget "Fusion 4096" {
       height: 30
       align: center
       background: palette.control
-      border: 1
+      border: controlBorder
       borderColor: palette.edge
       radius: 0
-      Text { text: glyph; color: palette.accent; font: pixel; fontSize: 13; align: center; fill: width }
+      if eightBit {
+        Canvas {
+          size: 18
+          let arrows = [
+            ["...#...", "..##...", ".######", "#######", ".######", "..##...", "...#..."],
+            ["...#...", "...##..", "######.", "#######", "######.", "...##..", "...#..."],
+            ["...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###.."],
+            ["..###..", "..###..", "..###..", "#######", ".#####.", "..###..", "...#..."]
+          ]
+          sprite(arrows[dir], 2, 2, 2, fill: palette.accent)
+        }
+      } else {
+        Text { text: asciiTheme ? ["<", ">", "^", "v"][dir] : glyph; color: palette.accent; font: gameFont; fontSize: 13; align: center; fill: width }
+      }
       onTap: {
         let direction = dir
         let groups = turns[direction]
@@ -161,16 +202,18 @@ widget "Fusion 4096" {
           let spawn = gaps[random(len(gaps))]
           previous = {tiles: tiles, score: score}
           if animationsEnabled {
-            let moves = flatten(cells.map(i => (groups[i].from ?? []).map(j => {from: j, to: i, value: tiles[j]})))
-            motion = {moves: moves, pops: flatten([merged, [spawn]]), slides: true}
+            let moves = flatten(cells.map(i => (groups[i].from ?? []).map(j => {from: j, to: i, value: tiles[j], colorIndex: tileColorIndices[j]})))
+            motion = {moves: moves, pops: flatten([merged, [spawn]]), merges: merged, slides: true}
             elapsed = 0
           }
           tiles = set(shifted, spawn, random(10) == 0 ? 4 : 2)
           let nextScore = score + sum(merged.map(i => shifted[i]))
           bestScore = max(bestScore, score, nextScore)
           score = nextScore
-          if !goalCelebrated && any(merged, i => shifted[i] == 4096) {
-            goalCelebrated = true
+          let peak = max(shifted)
+          if peak >= 1024 && peak > max(highestCelebrated, max(previous.tiles)) {
+            highestCelebrated = peak
+            celebrationTile = peak
             celebrationTime = celebrationDuration
           }
         }
@@ -187,39 +230,43 @@ widget "Fusion 4096" {
     Row {
       align: center
       height: 24
-      Text { text: str.heading; font: pixel; fontSize: 9; color: palette.title; weight: 1; maxLines: 1 }
+      Text { text: str.heading; font: gameFont; fontSize: 9; color: palette.title; weight: 1; maxLines: 1 }
       Column {
         gap: 3
         align: end
-        Text { text: fmtNum(score); font: pixel; fontSize: 8; color: palette.accent; maxLines: 1 }
-        Text { text: str.record + " " + fmtNum(max(bestScore, score)); font: pixel; fontSize: 6; color: palette.title; maxLines: 1 }
+        Text { text: fmtNum(score); font: gameFont; fontSize: 8; color: palette.accent; maxLines: 1 }
+        Text { text: str.record + " " + fmtNum(max(bestScore, score)); font: gameFont; fontSize: 6; color: palette.title; maxLines: 1 }
       }
       Box {
         size: 24
         align: center
         background: palette.control
-        border: 1
+        border: controlBorder
         borderColor: palette.edge
         radius: 0
         onTap: settingsOpen = !settingsOpen
-        Canvas {
-          size: 16
-          sprite([
-            "......##......",
-            "..##..##..##..",
-            ".############.",
-            "..##########..",
-            "..###....###..",
-            "..##......##..",
-            "####......####",
-            "####......####",
-            "..##......##..",
-            "..###....###..",
-            "..##########..",
-            ".############.",
-            "..##..##..##..",
-            "......##......"
-          ], 1, 1, 1, fill: palette.accent)
+        if asciiTheme {
+          Text { text: "[+]"; font: gameFont; fontSize: 9; color: palette.accent; align: center; fill: width }
+        } else {
+          Canvas {
+            size: 16
+            sprite([
+              "......##......",
+              "..##..##..##..",
+              ".############.",
+              "..##########..",
+              "..###....###..",
+              "..##......##..",
+              "####......####",
+              "####......####",
+              "..##......##..",
+              "..###....###..",
+              "..##########..",
+              ".############.",
+              "..##..##..##..",
+              "......##......"
+            ], 1, 1, 1, fill: palette.accent)
+          }
         }
       }
     }
@@ -230,12 +277,17 @@ widget "Fusion 4096" {
         gap: 7
         padding: 8
         background: palette.tiles[0]
-        Text { text: str.settings; font: pixel; fontSize: 10; color: palette.title }
+        border: eightBit ? 2 : 0
+        borderColor: palette.edge
+        radius: 0
+        Text { text: str.settings; font: gameFont; fontSize: 10; color: palette.title }
         Row {
           align: center
-          Text { text: str.animations; weight: 1; color: palette.accent }
+          Text { text: str.animations; font: eightBit ? arcadeFont : "mono"; weight: 1; color: palette.accent }
           Button {
             text: animationsEnabled ? str.enabled : str.disabled
+            color: palette.accent
+            radius: eightBit ? 0 : 4
             onTap: {
               animationsEnabled = !animationsEnabled
               motion = null
@@ -244,9 +296,11 @@ widget "Fusion 4096" {
         }
         Row {
           align: center
-          Text { text: str.sounds; weight: 1; color: palette.accent }
+          Text { text: str.sounds; font: eightBit ? arcadeFont : "mono"; weight: 1; color: palette.accent }
           Button {
             text: soundsEnabled ? str.enabled : str.disabled
+            color: palette.accent
+            radius: eightBit ? 0 : 4
             onTap: {
               soundsEnabled = !soundsEnabled
               if soundsEnabled && audioWait <= 0 {
@@ -258,9 +312,11 @@ widget "Fusion 4096" {
         }
         Row {
           align: center
-          Text { text: str.gestures; weight: 1; color: palette.accent }
+          Text { text: str.gestures; font: eightBit ? arcadeFont : "mono"; weight: 1; color: palette.accent }
           Button {
             text: gesturesEnabled ? str.enabled : str.disabled
+            color: palette.accent
+            radius: eightBit ? 0 : 4
             onTap: {
               gesturesEnabled = !gesturesEnabled
               swipeX = 0
@@ -268,7 +324,7 @@ widget "Fusion 4096" {
             }
           }
         }
-        Text { text: str.theme; color: palette.accent }
+        Text { text: str.theme; font: eightBit ? arcadeFont : "mono"; color: palette.accent }
         for options in chunk(range(len(themes)), 3) {
           Row {
             fill: width
@@ -283,9 +339,10 @@ widget "Fusion 4096" {
                 borderColor: themeChoice == option ? themes[option].accent : themes[option].edge
                 onTap: themeChoice = option
                 Text {
-                  text: [str.classic, str.forest, str.sunset, str.paper, str.polar, str.lavender][option]
+                  text: [str.classic, str.forest, str.sunset, str.paper, str.ascii, str.lavender][option]
                   color: themes[option].title
-                  fontSize: 11
+                  font: option == 1 || option == 3 ? arcadeFont : "mono"
+                  fontSize: option == 1 || option == 3 ? 7.5 : 11
                   fill: width
                   align: center
                   maxLines: 1
@@ -301,31 +358,100 @@ widget "Fusion 4096" {
         fill: width
         Canvas {
           fill: true
-          let tileWidth = (width - 9) / 4
-          let tileHeight = (height - 9) / 4
-          let stepX = tileWidth + 3
-          let stepY = tileHeight + 3
+          let gutter = eightBit ? 5 : 3
+          let tileWidth = (width - 3 * gutter) / 4
+          let tileHeight = (height - 3 * gutter) / 4
+          let stepX = tileWidth + gutter
+          let stepY = tileHeight + gutter
           let sliding = motion != null && motion.slides && elapsed < slideDuration
-          let progress = 1 - pow(1 - min(1, elapsed / slideDuration), 3)
-          let pop = min(1, max(0, (elapsed - (motion.slides ? slideDuration : 0)) / popDuration))
-          let pieces = sliding ? motion.moves : cells.filter(i => tiles[i] > 0).map(i => {from: i, to: i, value: tiles[i]})
-          for i in cells {
-            rect(i % 4 * stepX, floor(i / 4) * stepY, tileWidth, tileHeight,
-              fill: colors[0], stroke: mix(colors[0], palette.line, 0.14), width: 1)
+          let remaining = sliding ? 1 - elapsed / slideDuration : 0
+          let progress = 1 - remaining * remaining * remaining
+          let settledFor = max(0, elapsed - (motion.slides ? slideDuration : 0))
+          let pop = min(1, settledFor / popDuration)
+          let flash = min(1, settledFor / flashDuration)
+          let pieces = sliding ? motion.moves : settledPieces
+          let merges = motion.merges ?? []
+          let fading = 1 - flash
+          let spread = 1 - fading * fading * fading
+          let sparkDistance = 0.20 + 0.22 * spread
+          let asciiTextSize = min(20, tileWidth / 3.2, tileHeight / 2.5)
+          let frameSize = min(15, asciiTextSize)
+          let inset = frameSize / 2
+          let colWidth = (width - 2 * inset) / 4
+          let rowHeight = (height - 2 * inset) / 4
+          if asciiTheme {
+            for row in range(5) {
+              let y = inset + row * rowHeight
+              for col in range(5) {
+                let x = inset + col * colWidth
+                text("+", x, y, size: frameSize, align: center, font: gameFont, color: palette.line)
+                if col < 4 {
+                  for dash in range(3) {
+                    text("-", x + colWidth * (dash + 1) / 4, y,
+                      size: frameSize, align: center, font: gameFont, color: palette.dim)
+                  }
+                }
+                if row < 4 {
+                  text("|", x, y + rowHeight / 2, size: frameSize,
+                    align: center, font: gameFont, color: palette.dim)
+                }
+              }
+            }
+            if !sliding {
+              for i in cells.filter(i => tiles[i] == 0) {
+                text(".", inset + (i % 4 + 0.5) * colWidth, inset + (floor(i / 4) + 0.5) * rowHeight,
+                  size: asciiTextSize, align: center, font: gameFont, color: palette.dim)
+              }
+            }
+          } else {
+            for i in cells {
+              rect(i % 4 * stepX, floor(i / 4) * stepY, tileWidth, tileHeight,
+                fill: colors[0], stroke: mix(colors[0], palette.line, eightBit ? 0.46 : 0.14), width: controlBorder)
+            }
           }
           for piece in pieces {
             let tile = piece.value
             let x = (piece.from % 4 + (piece.to % 4 - piece.from % 4) * progress) * stepX
             let y = (floor(piece.from / 4) + (floor(piece.to / 4) - floor(piece.from / 4)) * progress) * stepY
-            let tint = colors[len(range(11).filter(i => tile >= pow(2, i + 1)))]
+            let tint = colors[piece.colorIndex]
             let bump = !sliding && motion != null && contains(motion.pops, piece.to) ? 1 - 0.24 * (1 - pop) + 0.50 * pop * (1 - pop) : 1
-            scale(bump, bump, x + tileWidth / 2, y + tileHeight / 2) {
-              rect(x, y, tileWidth, tileHeight, fill: tint, stroke: mix(tint, palette.line, 0.45), width: 1)
-              rect(x + 2, y + 2, tileWidth - 4, 2, fill: alpha(#ffffff, 0.20))
-              rect(x + 2, y + 4, 2, tileHeight - 7, fill: alpha(#ffffff, 0.12))
-              rect(x + 2, y + tileHeight - 4, tileWidth - 4, 2, fill: alpha(#000000, 0.28))
-              text(str(tile), x + tileWidth / 2, y + tileHeight / 2,
-                size: tile >= 1000 ? 8 : 11, align: center, font: pixel, color: palette.ink ?? #fff4d9)
+            let centerX = asciiTheme ? inset + (x / stepX + 0.5) * colWidth : x + tileWidth / 2
+            let centerY = asciiTheme ? inset + (y / stepY + 0.5) * rowHeight : y + tileHeight / 2
+            scale(bump, bump, centerX, centerY) {
+              if !asciiTheme {
+                rect(x, y, tileWidth, tileHeight, fill: tint,
+                  stroke: mix(tint, palette.line, eightBit ? 0.72 : 0.45), width: controlBorder)
+              }
+              if eightBit {
+                rect(x + 3, y + 3, tileWidth - 6, 4, fill: mix(tint, #ffffff, 0.55))
+                rect(x + 3, y + 7, 4, tileHeight - 14, fill: mix(tint, #ffffff, 0.32))
+                rect(x + 3, y + tileHeight - 7, tileWidth - 6, 4, fill: mix(tint, #000000, 0.42))
+                rect(x + tileWidth - 7, y + 7, 4, tileHeight - 14, fill: mix(tint, #000000, 0.28))
+              } else if !asciiTheme {
+                rect(x + 2, y + 2, tileWidth - 4, 2, fill: alpha(#ffffff, 0.20))
+                rect(x + 2, y + 4, 2, tileHeight - 7, fill: alpha(#ffffff, 0.12))
+                rect(x + 2, y + tileHeight - 4, tileWidth - 4, 2, fill: alpha(#000000, 0.28))
+              }
+              if !sliding && flash < 1 && contains(merges, piece.to) {
+                // Inspired by the flash, expanding ring and sparks in pixelfx's Collect burst.
+                let glow = mix(tint, #ffffff, 0.78)
+                let unit = min(tileWidth, tileHeight)
+                let rim = unit * (0.32 - 0.27 * spread)
+                let spark = eightBit ? 2 + 2 * fading : max(1, floor(unit * (0.085 - 0.055 * flash)))
+                rect(x, y, tileWidth, tileHeight, fill: alpha(glow, 0.38 * (1 - spread)))
+                rect(x + rim, y + rim, tileWidth - 2 * rim, tileHeight - 2 * rim,
+                  stroke: alpha(glow, 0.92 * fading * fading), width: max(1, unit * 0.04))
+                for direction in sparkDirections {
+                  let sparkX = x + tileWidth * (0.5 + direction.x * sparkDistance)
+                  let sparkY = y + tileHeight * (0.5 + direction.y * sparkDistance)
+                  rect(sparkX - spark / 2, sparkY - spark / 2, spark, spark,
+                    fill: alpha(eightBit && direction.accent ? palette.title : glow, fading * (direction.accent ? 1 : 0.72)))
+                }
+              }
+              let digits = str(tile)
+              text(digits, centerX, centerY,
+                size: asciiTheme ? min(asciiTextSize, colWidth / (0.74 * len(digits))) : eightBit ? (tile >= 10000 ? 9 : tile >= 1000 ? 11 : 15) : (tile >= 1000 ? 8 : 11),
+                align: center, font: gameFont, color: asciiTheme ? mix(palette.accent, palette.title, min(1, piece.colorIndex / 12)) : (palette.ink ?? #fff4d9))
             }
           }
         }
@@ -336,26 +462,39 @@ widget "Fusion 4096" {
             if animationsEnabled {
               Canvas {
                 fill: true
-                let progress = 1 - celebrationTime / celebrationDuration
+                let progress = celebrationProgress
+                let travel = 1 - pow(1 - progress, 3)
                 let confetti = [palette.title, palette.accent, palette.edge, palette.line]
-                for i in range(24) {
-                  let spread = 0.4 + (i % 5) * 0.15
-                  let angle = i * 0.262
-                  let px = width / 2 + cos(angle) * width * 0.43 * progress * spread
-                  let py = height / 2 + sin(angle) * height * 0.43 * progress * spread
-                  rotate(i * 19 + progress * 180, px, py) {
-                    rect(px - 2, py - 3, 4, 6, fill: alpha(confetti[i % 4], min(1, 3 * (1 - progress))))
+                let size = 2 + celebrationIntensity * 0.65
+                let fade = min(1, 3 * (1 - progress))
+                for i in range(12 + 12 * celebrationIntensity) {
+                  let piece = confettiPieces[i]
+                  let px = width / 2 + piece.x * width * 0.47 * travel * piece.reach
+                  let py = height / 2 + piece.y * height * 0.47 * travel * piece.reach + height * 0.10 * progress * progress
+                  rotate(piece.angle + progress * 180, px, py) {
+                    rect(px - size / 2, py - size * 0.75, size, size * 1.5,
+                      fill: alpha(confetti[piece.color], fade))
                   }
                 }
               }
             }
             Box {
-              padding: [12, 8]
+              width: 184
+              padding: [8, 8]
+              offset: [sin(celebrationProgress * 91) * shake, cos(celebrationProgress * 73) * shake * 0.48]
               background: palette.control
-              border: 2
+              border: 1 + min(4, celebrationIntensity)
               borderColor: palette.title
               radius: 0
-              Text { text: str.celebration; font: pixel; fontSize: 8; color: palette.title; fill: width; align: center; maxLines: 1 }
+              Text {
+                text: replace(str.celebration, "{tile}", str(celebrationTile))
+                font: gameFont
+                fontSize: celebrationTile >= 100000 ? 7 : 8
+                color: palette.title
+                fill: width
+                align: center
+                maxLines: 1
+              }
             }
           }
         }
@@ -382,16 +521,18 @@ widget "Fusion 4096" {
                   let spawn = gaps[random(len(gaps))]
                   previous = {tiles: tiles, score: score}
                   if animationsEnabled {
-                    let moves = flatten(cells.map(i => (groups[i].from ?? []).map(j => {from: j, to: i, value: tiles[j]})))
-                    motion = {moves: moves, pops: flatten([merged, [spawn]]), slides: true}
+                    let moves = flatten(cells.map(i => (groups[i].from ?? []).map(j => {from: j, to: i, value: tiles[j], colorIndex: tileColorIndices[j]})))
+                    motion = {moves: moves, pops: flatten([merged, [spawn]]), merges: merged, slides: true}
                     elapsed = 0
                   }
                   tiles = set(shifted, spawn, random(10) == 0 ? 4 : 2)
                   let nextScore = score + sum(merged.map(i => shifted[i]))
                   bestScore = max(bestScore, score, nextScore)
                   score = nextScore
-                  if !goalCelebrated && any(merged, i => shifted[i] == 4096) {
-                    goalCelebrated = true
+                  let peak = max(shifted)
+                  if peak >= 1024 && peak > max(highestCelebrated, max(previous.tiles)) {
+                    highestCelebrated = peak
+                    celebrationTile = peak
                     celebrationTime = celebrationDuration
                   }
                 }
@@ -407,7 +548,7 @@ widget "Fusion 4096" {
       if reset {
         Row {
           align: center
-          Text { text: str.confirmReset; font: pixel; fontSize: 7; color: palette.title; weight: 1 }
+          Text { text: str.confirmReset; font: gameFont; fontSize: 7; color: palette.title; weight: 1 }
           Button {
             text: str.yes
             onTap: {
@@ -416,6 +557,7 @@ widget "Fusion 4096" {
               motion = animationsEnabled ? {pops: [picks[0], picks[1]], slides: false} : null
               elapsed = 0
               previous = null
+              highestCelebrated = 0
               bestScore = max(bestScore, score)
               celebrationTime = 0
               score = 0
@@ -427,7 +569,7 @@ widget "Fusion 4096" {
       } else {
         Row {
           align: center
-          Text { text: stuck ? str.noMoves : max(tiles) >= 4096 ? str.goal : str.undo; font: pixel; fontSize: 7; weight: 1; color: previous == null ? palette.dim : palette.accent; onTap: {
+          Text { text: stuck ? str.noMoves : max(tiles) >= 4096 ? str.goal : str.undo; font: gameFont; fontSize: 7; weight: 1; color: previous == null ? palette.dim : palette.accent; onTap: {
             if previous != null {
               motion = null
               celebrationTime = 0
@@ -436,7 +578,7 @@ widget "Fusion 4096" {
               previous = null
             }
           } }
-          Text { text: str.restart; font: pixel; fontSize: 7; color: palette.title; onTap: reset = true }
+          Text { text: str.restart; font: gameFont; fontSize: 7; color: palette.title; onTap: reset = true }
         }
       }
       if !gesturesEnabled {

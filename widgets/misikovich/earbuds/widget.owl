@@ -1,0 +1,258 @@
+widget "earbuds" {
+  page: 1
+  order: 30
+  size: 6x3
+  minSize: 5x3
+
+  meta { owl: 23; description: "Battery, listening mode and now playing for AirPods, with mode controls"; version: "1.0.1"; license: "MIT"; author: "misikovich.dev"; category: "system" }
+
+  // No Linux commands: everything comes from the phone, so no packages are required.
+  source a = android.airpods
+  source m = android.media
+
+  // Last known batteries, shown faded while a bud is in the shut case or the pair is away.
+  state lastLeft = null persist
+  state lastRight = null persist
+  state lastCase = null persist
+  state lastName = null persist
+  on a first {
+    if value.connected {
+      if value.left != null { lastLeft = value.left }
+      if value.right != null { lastRight = value.right }
+      if value.case != null { lastCase = value.case }
+      lastName = value.model ?? value.name
+    }
+  }
+
+  // Passthrough while the adaptive chip is being dragged (0..100, more = more sound let in); null otherwise.
+  state pass = null
+  let chipW = 80
+  let chipH = 24
+  let passLevel = pass ?? (100 - (a.adaptiveLevel ?? 50))
+
+  // The mode lit on the buttons: only one the AirPods have confirmed. A tap sets `want`; modes they report on the
+  // way are ignored. `want` holds until 2-3 s after the last tap, since the AirPods' late answers to earlier fast taps
+  // arrive after the tapped mode was already reported; then the buttons follow what they report again.
+  state want = null
+  state wantTicks = 0
+  state shown = null
+  on a.mode {
+    if want == null || value == want {
+      shown = value
+    }
+  }
+  every 1s {
+    if want != null {
+      wantTicks = wantTicks + 1
+      if wantTicks >= 3 {
+        want = null
+        shown = a.mode
+      }
+    }
+  }
+  let shownMode = shown ?? a.mode
+
+  let on = a.connected == true
+  let leftBat = a.left ?? lastLeft
+  let rightBat = a.right ?? lastRight
+  let caseBat = a.case ?? lastCase
+  let dim = alpha(foreground, 0.65)
+  let modeShort = {off: "Off", anc: "ANC", transparency: "TCY", adaptive: "Adaptive"}
+  // Each mode its own color: coral red, sky blue, mint green.
+  let modeColor = {off: foreground, anc: #ff6b6b, transparency: #5eb4ff, adaptive: #6bb894}
+  let away = !a.supported ? "needs android 17" : (!a.granted ? "tap to allow bluetooth" : "not connected")
+  let hasMedia = m != null && m.title != null
+  let mediaOk = m == null || m.available != false
+  let dur = num(m.duration, 0)
+  let pos = dur > 0 ? clamp(num(m.position, 0), 0, dur) : 0
+
+  onTap: {
+    if a.supported && !a.granted {
+      airpods("request")
+    } else if !mediaOk {
+      media("open")
+    } else {
+      // Not the player: a quick second tap on play/pause can land on the tile. The title opens the player.
+      if !on { screen() }
+    }
+  }
+
+  // A battery: label and state, big percent, bar. Faded when it's a remembered value.
+  component Cell(name, b, doing, gone) {
+    Column {
+      gap: 1
+      opacity: gone ? 0.4 : 1
+      Text { text: doing == "" ? name : "${name} · ${doing}"; style: small; color: dim; maxLines: 1 }
+      Text { text: b == null ? "--" : "${b.level}%"; fontSize: 22; color: b == null ? dim : (b.charging && !gone ? green : foreground); maxLines: 1 }
+      Progress { value: b.level ?? 0; color: b == null ? alpha(foreground, 0.15) : (b.charging && !gone ? green : (b.level <= 20 ? red : foreground)); track: alpha(foreground, 0.15); fill: width; height: 3 }
+    }
+  }
+
+  // Player buttons: plain icons, evenly sized; play/pause shows pause while
+  // something plays, like a mode that's on.
+  component Control(kind, big = false) {
+    Box {
+      width: 38
+      height: chipH + 6
+      radius: 3 * corners
+      onTap: { media(kind); haptic("light") }
+      Canvas {
+        let ink = foreground
+        let cx = width / 2
+        let cy = height / 2
+        let d = min(width, height) * 1.15
+        if kind == "toggle" {
+          if m.playing == true {
+            rect(cx - d * 0.17, cy - d * 0.2, d * 0.12, d * 0.4, radius: d * 0.03, fill: ink)
+            rect(cx + d * 0.05, cy - d * 0.2, d * 0.12, d * 0.4, radius: d * 0.03, fill: ink)
+          } else {
+            path([[cx - d * 0.14, cy - d * 0.22], [cx + d * 0.22, cy], [cx - d * 0.14, cy + d * 0.22]], closed: true, fill: ink)
+          }
+        } else {
+          let dir = kind == "next" ? 1 : -1
+          path([[cx - d * 0.19 * dir, cy - d * 0.2], [cx + d * 0.1 * dir, cy], [cx - d * 0.19 * dir, cy + d * 0.2]], closed: true, fill: ink)
+          rect(dir > 0 ? cx + d * 0.1 : cx - d * 0.18, cy - d * 0.2, d * 0.08, d * 0.4, radius: d * 0.03, fill: ink)
+        }
+      }
+    }
+  }
+
+  Column {
+    fill: true
+    gap: 8
+    justify: spaceBetween
+
+    // Header: model, and the listening modes as chips (tap one to switch).
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Text { text: a.model ?? a.name ?? lastName ?? "AirPods"; style: body; bold: true; maxLines: 1; weight: 1; opacity: on ? 1 : 0.5 }
+      if a.speaking == true { Text { text: "speaking"; style: small; color: yellow } }
+      if on && len(a.modes) == 0 {
+        // Case open: the AirPods answer over their own link, but sound isn't connected to them yet. Open
+        // Android's output switcher sheet, where one tap on the AirPods connects them, no trip to Bluetooth settings.
+        // It leaves the widget's own link to the AirPods alone.
+        Row {
+          height: chipH
+          align: center
+          padding: [12, 0]
+          radius: 3 * corners
+          background: #5eb4ff
+          onTap: { haptic("light"); settings("output") }
+          Text { text: "Connect"; style: small; bold: true; color: #141414 }
+        }
+      } else if on && len(a.modes) > 0 {
+        for md in a.modes {
+          if md == "adaptive" {
+            // Same chip, but also a slider: drag sideways (or tap a spot while adaptive) to set how much sound
+            // passes through, left less, right more. A faint fill behind the word shows the level.
+            Box {
+              width: chipW
+              height: chipH
+              align: center
+              radius: 3 * corners
+              clip: true
+              background: shownMode == md || pass != null ? alpha(modeColor.adaptive, 0.45) : alpha(modeColor.adaptive, 0.25)
+              drag: horizontal
+              // A light tick each time the level crosses a 5% step, like a dial clicking.
+              onDrag: {
+                if pass != null && clamp(round(x / chipW * 100 / 5) * 5, 0, 100) != pass { haptic("light") }
+                pass = clamp(round(x / chipW * 100 / 5) * 5, 0, 100)
+              }
+              onDragEnd: { haptic("light"); if a.mode != "adaptive" { want = "adaptive"; wantTicks = 0; airpods("adaptive") }; airpods("adaptiveLevel", 100 - pass); pass = null }
+              onTap: {
+                haptic("light")
+                if a.mode == "adaptive" { airpods("adaptiveLevel", 100 - clamp(round(x / chipW * 100 / 5) * 5, 0, 100)) } else { want = "adaptive"; wantTicks = 0; airpods("adaptive") }
+              }
+              if shownMode == md || pass != null {
+                Row {
+                  width: chipW
+                  height: chipH
+                  Box { width: chipW * passLevel / 100; height: chipH; background: modeColor.adaptive }
+                }
+              }
+              Text { text: pass != null ? "${pass}%" : "Adaptive"; style: small; align: center; width: chipW; color: shownMode == md || pass != null ? #141414 : foreground; bold: shownMode == md }
+            }
+          } else {
+            Row {
+              height: chipH
+              align: center
+              padding: [8, 0]
+              radius: 3 * corners
+              background: shownMode == md ? get(modeColor, md, foreground) : alpha(get(modeColor, md, foreground), 0.25)
+              onTap: { haptic("light"); want = md; wantTicks = 0; airpods(md) }
+              Text { text: get(modeShort, md, md); style: small; color: shownMode == md ? #141414 : foreground; bold: shownMode == md }
+            }
+          }
+        }
+      } else if !on {
+        Text { text: away; style: small; color: a.supported && !a.granted ? accent : dim; maxLines: 1 }
+      }
+    }
+
+    // Batteries.
+    Row {
+      fill: width
+      gap: 14
+      opacity: on ? 1 : 0.5
+      if a.headset != null {
+        Cell { name: "battery"; b: a.headset; doing: a.headset.charging ? "charging" : ""; gone: false; weight: 1 }
+      } else {
+        Cell { name: "left"; b: leftBat; doing: a.left == null ? "" : (a.left.charging ? "charging" : (a.left.inEar ? "in ear" : (a.left.inCase ? "in case" : "out"))); gone: on && a.left == null; weight: 1 }
+        Cell { name: "right"; b: rightBat; doing: a.right == null ? "" : (a.right.charging ? "charging" : (a.right.inEar ? "in ear" : (a.right.inCase ? "in case" : "out"))); gone: on && a.right == null; weight: 1 }
+        Cell { name: "case"; b: caseBat; doing: a.case != null && a.case.charging ? "charging" : ""; gone: on && a.case == null; weight: 1 }
+      }
+    }
+
+    // Now playing.
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      if !mediaOk {
+        Text { text: "allow notification access to see what's playing (tap)"; style: small; color: dim; maxLines: 2; weight: 1 }
+      } else if !hasMedia {
+        Text { text: "nothing playing"; style: small; color: dim; weight: 1 }
+      } else {
+        // The cover, only when the track has one; without it the title and artist take its place.
+        if m.art != null {
+          Box {
+            size: 40
+            radius: 3 * corners
+            clip: true
+            background: surface
+            Image { src: m.art; fit: cover; fill: true }
+          }
+        }
+        Column {
+          onTap: media("open")
+          weight: 1
+          gap: 2
+          Text { text: m.title; style: small; bold: true; maxLines: 1 }
+          Text { text: m.artist ?? ""; style: small; color: dim; maxLines: 1 }
+          if dur > 0 { Progress { value: pos; max: dur; color: foreground; track: alpha(foreground, 0.15); height: 2; fill: width; animate value: tween(900ms, "linear") } }
+        }
+        Control { kind: "previous" }
+        Control { kind: "toggle"; big: true }
+        Control { kind: "next" }
+      }
+    }
+  }
+
+  screen {
+    title: "airpods"
+    Column {
+      fill: true
+      gap: 12
+      padding: 16
+      Text { text: !a.supported ? "This phone can't reach AirPods directly: it needs Android 17, or 16 QPR3 on a Pixel." : (a.granted ? "AirPods not connected. Connect them in Bluetooth settings." : "The launcher may not use Bluetooth yet."); color: dim }
+      Row {
+        gap: 8
+        if a.supported && !a.granted { Button { text: "allow"; onTap: airpods("request") } }
+        if a.supported && a.granted { Button { text: "try again"; onTap: airpods("connect") } }
+        Button { text: "bluetooth settings"; color: dim; onTap: settings("bluetooth") }
+      }
+    }
+  }
+}

@@ -1,0 +1,757 @@
+widget "flipclock" {
+  page: 1
+  order: 0
+  size: 6x3
+  minSize: 3x2
+  requires { pacman: [] }
+  meta { owl: 21; description: "Flip clock with the current weather and an hourly forecast"; version: "1.0.1"; license: "MIT"; category: "time" }
+  strings {
+    en {
+      tapHint: "Tap for forecast / settings"
+      loadingWeather: "Loading weather…"
+      weatherError: "Weather error (check key/city)"
+      cityNotFound: "City not found (check spelling)"
+      feelsLike: t => "Feels like ${t}°"
+      weather: "Weather"
+      forecast: "Forecast"
+      settings: "Settings"
+      provider: "Weather source"
+      openMeteo: "Open-Meteo (no key)"
+      owm: "OpenWeatherMap (key required)"
+      owmKeyLabel: "OpenWeatherMap API key (secret)"
+      owmKeyPlaceholder: "paste API key"
+      owmKeySet: "key set (enter to change)"
+      city: "City"
+      cityPlaceholder: "e.g. London"
+      cityHint: "You can add a country code or not: \"London\" or \"London,GB\". Spelling must match the name."
+      keyDelay: "New keys may take a while to activate."
+      anim: "Weather animation"
+      on: "On"
+      off: "Off"
+      animHint: "Animates the weather icon on the tile and in the forecast screen."
+      saver: "Battery saving"
+      saverAuto: "Auto"
+      saverOn: "On"
+      saverOff: "Off"
+      saverHintAuto: "Auto: follows the phone's saver; On: always save; Off: never save."
+      saverHintOn: "On: power saving is always active."
+      saverHintOff: "Off: full animation always, even with phone saver."
+      saverStatusAutoOn: "Auto: phone saver is on — mode is active."
+      saverStatusAutoOff: "Auto: phone saver is off — full animation."
+      saverStatusDetail: "In saver mode: 20 fps on screen, shorter on tile and only on weather update."
+      opacity: "Background opacity"
+      opacityHint: "100% — solid background, 25% — most transparent (launcher glass remains). Clock stays opaque."
+      setupOwm: "Enter API key and city in settings (⚙)."
+      setupCity: "Enter city in settings (⚙)."
+      loadingCurrent: "Loading current weather…"
+      cityNotFoundOm: "City not found. Open-Meteo searches by spelling: \"London\" or \"London,GB\", you can add a country code."
+      loadError: "Couldn't load weather. Check key/city/network."
+      humidity: v => "Humidity: ${v}%"
+      wind: v => "Wind: ${v} m/s"
+      pressure: v => "Pressure: ${v} mmHg"
+      dataAt: "Data as of "
+      loadedAt: "Loaded at "
+      loadingForecast: "Loading forecast…"
+      forecastError: code => "Forecast error. (Code: ${code})"
+      precipChance: "% — chance of precipitation"
+      today: "Today"
+      close: "Close"
+      wmo: c => c == 0 ? "Clear sky" : c == 1 ? "Mainly clear" : c == 2 ? "Partly cloudy" : c == 3 ? "Overcast" : c == 45 ? "Fog" : c == 48 ? "Rime fog" : c == 51 ? "Light drizzle" : c == 53 ? "Drizzle" : c == 55 ? "Dense drizzle" : c == 56 ? "Freezing drizzle" : c == 57 ? "Freezing drizzle" : c == 61 ? "Slight rain" : c == 63 ? "Rain" : c == 65 ? "Heavy rain" : c == 66 ? "Freezing rain" : c == 67 ? "Freezing rain" : c == 71 ? "Slight snow" : c == 73 ? "Snow" : c == 75 ? "Heavy snow" : c == 77 ? "Snow grains" : c == 80 ? "Slight rain showers" : c == 81 ? "Rain showers" : c == 82 ? "Heavy rain showers" : c == 85 ? "Slight snow showers" : c == 86 ? "Heavy snow showers" : c == 95 ? "Thunderstorm" : c == 96 ? "Thunderstorm with hail" : c == 99 ? "Thunderstorm with heavy hail" : "Clear sky"
+    }
+    ru {
+      tapHint: "Нажмите для прогноза / настроек"
+      loadingWeather: "Погода…"
+      weatherError: "Ошибка погоды (проверьте ключ/город)"
+      cityNotFound: "Город не найден (проверьте написание)"
+      feelsLike: t => "Ощущается как ${t}°"
+      weather: "Погода"
+      forecast: "Прогноз"
+      settings: "Настройки"
+      provider: "Источник погоды"
+      openMeteo: "Open-Meteo (без ключа)"
+      owm: "OpenWeatherMap (нужен ключ)"
+      owmKeyLabel: "API-ключ OpenWeatherMap (секрет)"
+      owmKeyPlaceholder: "вставьте API-ключ"
+      owmKeySet: "ключ задан (введите, чтобы изменить)"
+      city: "Город"
+      cityPlaceholder: "например London"
+      cityHint: "Город можно указать с кодом страны или без: \"London\" или \"London,GB\". Написание должно совпадать с названием."
+      keyDelay: "Новые ключи могут активироваться некоторое время."
+      anim: "Анимация погоды"
+      on: "Вкл"
+      off: "Выкл"
+      animHint: "Анимирует иконку погоды на плитке и в экране прогноза."
+      saver: "Экономия заряда"
+      saverAuto: "Авто"
+      saverOn: "Вкл"
+      saverOff: "Выкл"
+      saverHintAuto: "Авто — как в телефоне; Вкл — экономить всегда; Выкл — не экономить никогда."
+      saverHintOn: "Вкл: режим экономии активен всегда."
+      saverHintOff: "Выкл: полная анимация всегда, даже при экономии телефона."
+      saverStatusAutoOn: "Авто: экономия телефона включена — режим активен."
+      saverStatusAutoOff: "Авто: экономия телефона выключена — полная анимация."
+      saverStatusDetail: "В экономии: на экране 20 fps, на плитке — короче и только при обновлении."
+      opacity: "Непрозрачность подложки"
+      opacityHint: "100% — плотный фон, 25% — самый прозрачный (дальше — стекло лаунчера). Часы непрозрачны."
+      setupOwm: "Укажите API-ключ и город в настройках (⚙)."
+      setupCity: "Укажите город в настройках (⚙)."
+      loadingCurrent: "Загрузка текущей погоды…"
+      cityNotFoundOm: "Город не найден. Open-Meteo ищет по написанию: \"Лондон\" или \"London,GB\", можно с кодом страны."
+      loadError: "Ошибка загрузки погоды. Проверьте ключ/город/сеть."
+      humidity: v => "Влажность: ${v}%"
+      wind: v => "Ветер: ${v} м/с"
+      pressure: v => "Давление: ${v} мм рт. ст."
+      dataAt: "Данные на "
+      loadedAt: "Загружено в "
+      loadingForecast: "Загрузка прогноза…"
+      forecastError: code => "Ошибка прогноза. (Код: ${code})"
+      precipChance: "% — вероятность осадков"
+      today: "Сегодня"
+      close: "Закрыть"
+      wmo: c => c == 0 ? "Ясно" : c == 1 ? "Преимущественно ясно" : c == 2 ? "Переменная облачность" : c == 3 ? "Пасмурно" : c == 45 ? "Туман" : c == 48 ? "Изморозь, туман" : c == 51 ? "Слабая морось" : c == 53 ? "Морось" : c == 55 ? "Сильная морось" : c == 56 ? "Ледяная морось" : c == 57 ? "Ледяная морось" : c == 61 ? "Небольшой дождь" : c == 63 ? "Дождь" : c == 65 ? "Сильный дождь" : c == 66 ? "Ледяной дождь" : c == 67 ? "Ледяной дождь" : c == 71 ? "Небольшой снег" : c == 73 ? "Снег" : c == 75 ? "Сильный снег" : c == 77 ? "Снежная крупа" : c == 80 ? "Небольшой ливень" : c == 81 ? "Ливень" : c == 82 ? "Сильный ливень" : c == 85 ? "Небольшой снегопад" : c == 86 ? "Сильный снегопад" : c == 95 ? "Гроза" : c == 96 ? "Гроза с градом" : c == 99 ? "Сильная гроза с градом" : "Ясно"
+    }
+  }
+  padding: 0
+
+  source now = clock every 1s
+  source a = android.alarm
+  source modes = android.modes
+  source apps = android.apps
+  // When no alarm names its app, a tap on the time opens the first clock app installed.
+  let clockApp = find(apps ?? [], p => contains(lower(p.package), "clock"))
+
+  state owmKey = null secret
+  state city = "" persist
+  state wxProvider = "" persist   // "" = auto, "om" = Open-Meteo, "owm" = OpenWeatherMap
+  state bgPct = 100 persist      // background opacity, %: 100, 75, 50 or 25
+  state wxAnim = true persist    // weather icon animation
+  state wxSaver = "auto" persist // animation saving: "auto", "on", "off"
+
+  let hasKey = owmKey != null && owmKey != ""
+  let useOwm = wxProvider == "owm" || (wxProvider != "om" && hasKey)
+  // 0% убрано: при стекле лаунчера оно не прозрачнее 25%, старые сохранённые 0 считаем как 25.
+  let bgPctSel = max(bgPct, 25)
+  let bgOpacity = clamp(bgPctSel / 100, 0.25, 1)
+  let sysSaver = modes != null && modes.saver == true
+  // Старое значение было логическим: true — всегда экономить, false — как раньше, т.е. авто.
+  let saverMode = wxSaver == "on" || wxSaver == true ? "on" : (wxSaver == "off" ? "off" : "auto")
+  let saver = saverMode == "on" || (saverMode == "auto" && sysSaver)
+  let tileWindow = saver ? 2 : 4
+  let screenFps = saver ? 20 : 30
+
+  let hn = num(fmtTime(now, "H"))
+  let mn = num(fmtTime(now, "m"))
+
+  // OpenWeatherMap
+  let wxLang = lang()
+  source owmNow = http(useOwm && owmKey != null && city != "" ? "https://api.openweathermap.org/data/2.5/weather?q=${enc(city)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : null) every 30m json timeout 15s status
+  source owmFc = http(useOwm && owmKey != null && city != "" ? "https://api.openweathermap.org/data/2.5/forecast?q=${enc(city)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : null) every 30m json timeout 15s status
+
+  let nowOk = owmNow != null && owmNow.ok == true
+  let nowData = nowOk ? owmNow.out : null
+  let fcOk = owmFc != null && owmFc.ok == true
+  let fcData = fcOk ? owmFc.out : null
+
+  let owmTemp = nowData != null && nowData.main != null ? num(nowData.main.temp) : null
+  let owmFeels = nowData != null && nowData.main != null ? num(nowData.main.feels_like) : null
+  let owmDesc = nowData != null && nowData.weather != null && len(nowData.weather) > 0 ? nowData.weather[0].description : null
+  let owmWId = nowData != null && nowData.weather != null && len(nowData.weather) > 0 ? num(nowData.weather[0].id) : null
+  let owmCityName = nowData != null ? nowData.name : (city != "" ? city : null)
+
+  // Open-Meteo: геокодер по названию города, затем прогноз по координатам
+  source geo = http(!useOwm && city != "" ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(city)}&count=1&language=${enc(wxLang)}" : null) every 1h json timeout 15s status
+
+  let geoOk = geo != null && geo.ok == true
+  let geoRes = geoOk && geo.out != null && geo.out.results != null && len(geo.out.results) > 0 ? geo.out.results[0] : null
+  let geoFail = geo != null && (geo.ok == false || (geo.out != null && (geo.out.results == null || len(geo.out.results) == 0)))
+  let lat = geoRes != null ? geoRes.latitude : null
+  let lon = geoRes != null ? geoRes.longitude : null
+  let omCity = geoRes != null ? geoRes.name : (city != "" ? city : null)
+  let omTz = geoRes != null ? geoRes.timezone : null
+
+  source om = http(!useOwm && lat != null && lon != null ? "https://api.open-meteo.com/v1/forecast?latitude=${enc(lat)}&longitude=${enc(lon)}&timezone=auto&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,wind_speed_10m,weather_code&daily=sunrise,sunset&hourly=temperature_2m,precipitation_probability,weather_code" : null) every 30m json timeout 15s status
+
+  let omOk = om != null && om.ok == true
+  let omData = omOk ? om.out : null
+  let omCur = omData != null ? omData.current : null
+  let omHourly = omData != null ? omData.hourly : null
+  let omDaily = omData != null ? omData.daily : null
+  let omZone = omData != null && omData.timezone != null ? omData.timezone : omTz
+
+  // WMO weather_code -> OpenWeatherMap-like id/description
+  let wmo = [
+    {code: 0, id: 800},
+    {code: 1, id: 801},
+    {code: 2, id: 802},
+    {code: 3, id: 804},
+    {code: 45, id: 741},
+    {code: 48, id: 741},
+    {code: 51, id: 300},
+    {code: 53, id: 301},
+    {code: 55, id: 302},
+    {code: 56, id: 511},
+    {code: 57, id: 511},
+    {code: 61, id: 500},
+    {code: 63, id: 501},
+    {code: 65, id: 502},
+    {code: 66, id: 511},
+    {code: 67, id: 511},
+    {code: 71, id: 600},
+    {code: 73, id: 601},
+    {code: 75, id: 602},
+    {code: 77, id: 600},
+    {code: 80, id: 520},
+    {code: 81, id: 521},
+    {code: 82, id: 522},
+    {code: 85, id: 620},
+    {code: 86, id: 622},
+    {code: 95, id: 200},
+    {code: 96, id: 201},
+    {code: 99, id: 202}
+  ]
+
+  let omWc = omCur != null ? num(omCur.weather_code) : null
+  let omNowW = omWc != null ? find(wmo, m => m.code == omWc) : null
+  let omTemp = omCur != null ? num(omCur.temperature_2m) : null
+  let omFeels = omCur != null ? num(omCur.apparent_temperature) : null
+  let omDesc = omWc != null ? str.wmo(omWc) : null
+  let omWId = omNowW != null ? omNowW.id : null
+  let omHum = omCur != null && omCur.relative_humidity_2m != null ? round(num(omCur.relative_humidity_2m)) : null
+  let omWind = omCur != null ? num(omCur.wind_speed_10m) : null
+  let omPres = omCur != null && omCur.surface_pressure != null ? round(num(omCur.surface_pressure) * 0.75006) : null
+  let omSunrise = omDaily != null && omDaily.sunrise != null && len(omDaily.sunrise) > 0 ? parseTime(omDaily.sunrise[0], null, omZone) : null
+  let omSunset = omDaily != null && omDaily.sunset != null && len(omDaily.sunset) > 0 ? parseTime(omDaily.sunset[0], null, omZone) : null
+
+  // почасовой ряд Open-Meteo → прогноз с шагом 3 часа, как list у OpenWeatherMap
+  let omTimes = omHourly != null && omHourly.time != null ? omHourly.time : []
+  let omTemps = omHourly != null && omHourly.temperature_2m != null ? omHourly.temperature_2m : []
+  let omPops = omHourly != null && omHourly.precipitation_probability != null ? omHourly.precipitation_probability : []
+  let omCodes = omHourly != null && omHourly.weather_code != null ? omHourly.weather_code : []
+  let omCodesN = map(range(len(omCodes)), i => num(omCodes[i]))
+  let omInfo = map(omCodesN, c => ({id: (find(wmo, m => m.code == c) ?? {id: 800}).id, desc: str.wmo(c)}))
+  let omRows = map(range(len(omTimes)), i => ({
+    dt: parseTime(omTimes[i], null, omZone),
+    h: num(split(split(omTimes[i], "T")[1], ":")[0]),
+    main: {temp: num(omTemps[i]), temp_max: num(omTemps[i]), temp_min: num(omTemps[i])},
+    weather: [{id: omInfo[i].id, description: omInfo[i].desc}],
+    pop: num(omPops[i]) / 100
+  }))
+  let omFuture = filter(omRows, r => r.dt != null && r.h != null && r.h % 3 == 0 && r.dt >= now - 1800)
+  let omFc = take(omFuture, 40)
+
+  // одно и то же для обоих источников
+  let night = hn == null ? false : (hn < 6 || hn >= 21)
+  let temp = useOwm ? owmTemp : omTemp
+  let feels = useOwm ? owmFeels : omFeels
+  let desc = useOwm ? owmDesc : omDesc
+  let wId = useOwm ? owmWId : omWId
+  let cityName = useOwm ? owmCityName : omCity
+  let sky = wId == null ? accent : (wId >= 200 && wId < 300 ? blue : (wId >= 300 && wId < 600 ? blue : (wId >= 600 && wId < 700 ? cyan : (wId >= 700 && wId < 800 ? cyan : (wId == 800 ? (night ? yellow : orange) : blue)))))
+  let wxIcon = wId == null ? null : weatherIcon((wId >= 200 && wId < 300 ? 200 : (wId >= 300 && wId < 400 ? 266 : (wId >= 500 && wId < 600 ? (wId == 500 || wId == 520 ? 353 : (wId >= 502 ? 308 : 296)) : (wId >= 600 && wId < 700 ? (wId < 602 ? 326 : 332) : (wId >= 700 && wId < 800 ? 143 : (wId == 800 ? 113 : (wId == 801 ? 116 : (wId == 802 ? 116 : 122)))))))), night)
+
+  let fcList = useOwm ? (fcData != null && fcData.list != null ? fcData.list : []) : omFc
+  let nextFc = take(fcList, 3)
+  let fc24 = take(fcList, 8)
+  let hi24 = len(fc24) > 0 ? max(map(fc24, f => num(f.main.temp_max))) : null
+  let lo24 = len(fc24) > 0 ? min(map(fc24, f => num(f.main.temp_min))) : null
+
+  let hum = useOwm ? (nowData != null && nowData.main != null && nowData.main.humidity != null ? nowData.main.humidity : null) : omHum
+  let wind = useOwm ? (nowData != null && nowData.wind != null && nowData.wind.speed != null ? num(nowData.wind.speed) : null) : omWind
+  let pres = useOwm ? (nowData != null && nowData.main != null && nowData.main.pressure != null ? round(num(nowData.main.pressure) * 0.75006) : null) : omPres
+  let sr = useOwm ? (nowData != null && nowData.sys != null && nowData.sys.sunrise != null ? num(nowData.sys.sunrise) : null) : omSunrise
+  let ss = useOwm ? (nowData != null && nowData.sys != null && nowData.sys.sunset != null ? num(nowData.sys.sunset) : null) : omSunset
+
+  let needSetup = city == "" || (useOwm && !hasKey)
+  let geoMissing = geo != null && geo.ok == true && (geo.out == null || geo.out.results == null || len(geo.out.results) == 0)
+  let wxLoading = useOwm ? owmNow == null : (geo == null || (!geoFail && om == null))
+  let wxFailed = useOwm ? nowOk == false : (geoFail || (om != null && om.ok == false))
+  let fcLoading = useOwm ? owmFc == null : (geo == null || (!geoFail && om == null))
+  let fcFailed = useOwm ? fcOk == false : (geoFail || (om != null && om.ok == false))
+  let fcCode = useOwm ? (owmFc != null ? owmFc.code : null) : (geoFail && geo != null ? geo.code : (om != null ? om.code : null))
+  // Время самих данных, а не последней загрузки: у http со status поля `at` нет.
+  // OWM отдаёт его в dt, Open-Meteo — в current.time с шагом 15 минут, поэтому
+  // ручное обновление не меняет эту строку, пока не обновится сам источник.
+  let updatedAt = useOwm ? (nowData != null && nowData.dt != null ? num(nowData.dt) : null) : (omCur != null && omCur.time != null ? parseTime(omCur.time, null, omZone) : null)
+
+  state animH = 1
+  state animM = 1
+  state prevH = hn
+  state prevM = mn
+  state wxT = 4
+  state lastT = 0
+  state screenUp = false
+  // Время последней загрузки, а не самих данных: ставится при нажатии ↻
+  // и когда источник принёс новое время данных.
+  state loadedAt = 0
+
+  on hn { prevH = old; animH = 0 }
+  on mn { prevM = old; animM = 0 }
+  when wId != null { wxT = 0 }
+  on wId { wxT = 0 }
+  on updatedAt first { wxT = 0; loadedAt = now }
+  // Включили анимацию обратно или сменили режим экономии — короткий показ
+  // начинается заново, чтобы настройка была видна сразу.
+  on wxAnim { wxT = 0 }
+  on saver { wxT = 0 }
+
+  every frame {
+    // Пока плитка не видна (открыт экран прогноза или панель, погашен экран),
+    // кадров нет, а `time` продолжает идти от своих часов: скачок времени
+    // значит, что плитка снова на виду. В режиме экономии не запускаем
+    // анимацию из-за перелистывания страниц/возврата с экрана — только
+    // при обновлении погоды или смене кода.
+    let jump = time - lastT
+    if (wxAnim && !saver && abs(jump) > 0.5) { wxT = 0 }
+    // Положительный скачок — плитка вернулась со экрана прогноза.
+    if (jump > 0.5) { screenUp = false }
+    lastT = time
+    if (animH < 1) { animH = min(1, animH + dt / 0.55) }
+    if (animM < 1) { animM = min(1, animM + dt / 0.55) }
+    if (wxAnim && wxT < tileWindow) { wxT = min(tileWindow, wxT + dt) }
+  }
+
+  // 45 кадров — только на перекидывание цифр; 30/20 — пока открыт экран
+  // прогноза (в экономии 20); 15 — короткая анимация иконки погоды на
+  // плитке; 6 — обычное состояние, как раньше. Цифры под открытым экраном
+  // не видны, поэтому там кадры не разгоняются ради них.
+  fps: screenUp ? (wxAnim ? screenFps : 6) : (animH < 1 || animM < 1 ? 45 : (wxAnim && wxT < tileWindow ? 15 : 6))
+
+  let oldH = animH < 1 && prevH != null ? prevH : hn
+  let oldM = animM < 1 && prevM != null ? prevM : mn
+
+  Column {
+    fill: true
+    padding: 0
+    gap: 0
+    radius: 16 * corners
+    background: alpha(background, bgOpacity)
+    frost: bgOpacity < 1 ? tileFrost * bgOpacity : 0
+
+    Box {
+      weight: 1
+      onTap: { if a.app != null { androidApp(a.app) } else if clockApp != null { androidApp(clockApp.key) } else { calendar("open") } }
+      Canvas {
+        fill: true
+
+        let pad = max(8, width * 0.03)
+        let cardZone = height
+        let gap = max(5, width * 0.035)
+        let cardW = (width - pad * 2 - gap) / 2
+        let cardH = min(cardZone - pad * 2, cardW * 0.8)
+        let cardY = pad + max(0, (cardZone - pad * 2 - cardH) / 2)
+        let cx0s = [pad, pad + cardW + gap]
+        let centers = [pad + cardW / 2, pad + cardW + gap + cardW / 2]
+        let split = cardY + cardH / 2
+        let r = 8 * corners
+        let fs = min(cardH * 0.72, cardW * 0.62)
+        let olds = [oldH, oldM]
+        let news = [hn, mn]
+        let oldTxts = [pad(olds[0], 2, "0"), pad(olds[1], 2, "0")]
+        let newTxts = [pad(news[0], 2, "0"), pad(news[1], 2, "0")]
+        let progs = [animH, animM]
+        let cardColor = mix(background, foreground, 0.1)
+        let ink = foreground
+
+        for i in range(2) {
+          let x0 = cx0s[i]
+          let cx = centers[i]
+          let aProg = progs[i]
+
+          rect(x0 + 2, cardY + 4, cardW, cardH, radius: r, fill: alpha(black, 0.18))
+          rect(x0, cardY, cardW, cardH, radius: r, fill: cardColor, stroke: border, width: 1)
+          rect(x0 + 1, cardY + 1, cardW - 2, cardH * 0.5, radius: r, fill: alpha(white, 0.06))
+          rect(x0, split - 1, cardW, 2, fill: alpha(black, 0.12))
+
+          clip(x0 + 1, cardY + 1, cardW - 2, cardH / 2 - 1) {
+            text(newTxts[i], cx, cardY + cardH / 2, size: fs, align: center, bold: true, color: ink)
+          }
+          clip(x0 + 1, split, cardW - 2, cardH / 2 - 1) {
+            text(oldTxts[i], cx, cardY + cardH / 2, size: fs, align: center, bold: true, color: ink)
+          }
+
+          if (aProg < 1) {
+            if (aProg < 0.5) {
+              clip(x0 + 1, cardY + 1, cardW - 2, cardH / 2 - 1) {
+                layer(0.82) {
+                  scale(1, 1 - aProg * 2, cx, split) {
+                    text(oldTxts[i], cx, cardY + cardH / 2, size: fs, align: center, bold: true, color: ink)
+                  }
+                }
+              }
+            } else {
+              clip(x0 + 1, split, cardW - 2, cardH / 2 - 1) {
+                layer(0.82) {
+                  scale(1, aProg * 2 - 1, cx, split) {
+                    text(newTxts[i], cx, cardY + cardH / 2, size: fs, align: center, bold: true, color: ink)
+                  }
+                }
+              }
+            }
+          }
+
+          rect(x0, split - 1, cardW, 2, fill: alpha(ink, 0.22))
+          rect(x0 + 6, split, cardW - 12, 1, fill: alpha(background, 0.45))
+        }
+
+        let dotR = max(2, fs * 0.035)
+        let dotX = pad + cardW + gap / 2
+        circle(dotX, split - fs * 0.16, dotR, fill: ink)
+        circle(dotX, split + fs * 0.16, dotR, fill: ink)
+        if a.set {
+          let ax = dotX
+          let ay = split + fs * 0.50
+          let ar = clamp(fs * 0.10, 4.5, 8)
+          let sw = max(1, ar * 0.17)
+          circle(ax, ay, ar, stroke: foreground, width: sw)
+          circle(ax - ar * 0.72, ay - ar * 0.98, ar * 0.28, stroke: foreground, width: sw)
+          circle(ax + ar * 0.72, ay - ar * 0.98, ar * 0.28, stroke: foreground, width: sw)
+          line(ax, ay - ar * 0.10, ax, ay + ar * 0.24, stroke: foreground, width: sw, cap: round)
+          line(ax, ay + ar * 0.24, ax + ar * 0.38, ay + ar * 0.48, stroke: foreground, width: sw, cap: round)
+        }
+      }
+    }
+
+    Box {
+      height: 78
+      padding: [10, 6, 10, 6]
+      Column {
+        gap: 2
+        fill: true
+        Text { text: capitalize(fmtTime(now, "EEEE, d MMMM")); style: small; color: muted; onTap: calendar("open") }
+        Box {
+          fill: true
+          onTap: { if (!saver) { wxT = 0 }; screenUp = true; screen() }
+          Column {
+            gap: 2
+            fill: true
+            if needSetup {
+              Text { text: str.tapHint; style: small; color: muted }
+            } else if wxLoading {
+              Text { text: str.loadingWeather; style: title; color: muted }
+            } else if wxFailed {
+              Text { text: !useOwm && geoMissing ? str.cityNotFound : str.weatherError; style: small; color: red }
+            } else {
+              Row {
+                gap: 8
+                align: center
+                Text { text: (round(temp) >= 0 ? "+" : "") + "${round(temp)}°C"; style: title; color: foreground }
+                Text { text: desc != null ? capitalize(desc) : "—"; style: small; color: muted; weight: 1 }
+                if wxIcon != null {
+                  Canvas {
+                    width: 36
+                    height: 36
+                    let cx = width / 2
+                    let cy = height / 2
+                    let animating = wxAnim && wxT < tileWindow
+                    let t = animating ? time : 0
+                    let rain = wId != null && ((wId >= 200 && wId < 300) || (wId >= 300 && wId < 600))
+                    let snow = wId != null && wId >= 600 && wId < 700
+                    let fog = wId != null && wId >= 700 && wId < 800
+                    let cloud = wId != null && wId >= 802 && wId < 805
+                    let sunny = (wId == 800 || wId == 801) && !night
+                    let bob = animating && cloud ? sin(t * 1.4) * 1.2 : 0
+
+                    if sunny {
+                      let glow = animating ? 0.38 + 0.12 * sin(t * 1.8) : 0.38
+                      rotate(animating ? t * 8 : 0, cx, cy) {
+                        for i in range(8) {
+                          rotate(i * 45, cx, cy) {
+                            line(cx, cy - 16.7, cx, cy - 14.6, stroke: alpha(sky, glow), width: 1, cap: round)
+                          }
+                        }
+                      }
+                    }
+                    if night && (wId == 800 || wId == 801) {
+                      for i in range(3) {
+                        let sx = cx - 10.8 + i * 10.8
+                        let sy = cy - 10.8 + (i % 2) * 6.3
+                        let tw = animating ? 0.32 + 0.28 * sin(t * 2.2 + i * 1.6) : 0.5
+                        circle(sx, sy, 1, fill: alpha(sky, tw))
+                      }
+                    }
+                    if animating && rain {
+                      for i in range(4) {
+                        let ph = (t * 0.9 + i * 0.25) % 1
+                        let rx = cx - 10.8 + i * 7.2
+                        let ry = cy + 1.8 + ph * 11.7
+                        line(rx, ry, rx - 1.3, ry + 4.1, stroke: alpha(sky, 0.6), width: 1, cap: round)
+                      }
+                    }
+                    if animating && snow {
+                      for i in range(4) {
+                        let ph = (t * 0.45 + i * 0.25) % 1
+                        let sx = cx - 10.8 + i * 7.2 + sin(t * 1.1 + i) * 1.6
+                        let sy = cy + 0.9 + ph * 13.5
+                        circle(sx, sy, 1.1, fill: alpha(sky, 0.85))
+                      }
+                    }
+                    if animating && fog {
+                      for i in range(2) {
+                        let dx = sin(t * 0.8 + i * 1.4) * 2.7
+                        line(cx - 11.7 + dx, cy + 7.2 + i * 4.5, cx + 4.5 + dx, cy + 7.2 + i * 4.5, stroke: alpha(sky, 0.32), width: 1, cap: round)
+                      }
+                    }
+                    translate(0, bob) {
+                      text(wxIcon, cx, cy, size: 36, align: center, font: "icon", color: sky)
+                    }
+                  }
+                } else {
+                  Text { text: "—"; style: small; color: muted }
+                }
+              }
+              let feelsText = feels != null ? str.feelsLike((round(feels) >= 0 ? "+" : "") + "${round(feels)}") : ""
+              let hlText = hi24 != null && lo24 != null ? "H: ${round(hi24)}°  L: ${round(lo24)}°" : ""
+              let cityText = cityName != null ? cityName : ""
+              let line2 = cityText != "" ? (feelsText != "" ? (cityText + " • " + feelsText + " • " + hlText) : (cityText + (hlText != "" ? (" • " + hlText) : ""))) : (feelsText != "" ? (feelsText + (hlText != "" ? (" • " + hlText) : "")) : hlText)
+              if line2 != "" {
+                Text { text: line2; style: small; color: muted; maxLines: 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  state showSettings = false persist
+  screen {
+    title: str.weather
+    Column {
+      padding: 12
+      gap: 10
+      scroll: true
+
+      Row {
+        gap: 8
+        align: center
+        Text { text: "↻"; style: title; onTap: { loadedAt = now; refresh() } }
+        Text { text: str.forecast; style: title; weight: 1 }
+        Text { text: "⚙"; style: title; onTap: showSettings = !showSettings }
+      }
+
+      if showSettings {
+        Text { text: str.settings; style: title }
+        Text { text: str.provider; style: label }
+        Column {
+          gap: 6
+          Box {
+            padding: [10, 8, 10, 8]
+            radius: 10 * corners
+            background: !useOwm ? alpha(accent, 0.18) : alpha(black, 0.22)
+            border: !useOwm ? 1 : 0
+            borderColor: accent
+            onTap: wxProvider = "om"
+            Row {
+              gap: 8
+              align: center
+              Text { text: !useOwm ? "●" : "○"; color: !useOwm ? accent : muted }
+              Text { text: str.openMeteo; weight: 1; color: !useOwm ? foreground : muted }
+            }
+          }
+          Box {
+            padding: [10, 8, 10, 8]
+            radius: 10 * corners
+            background: useOwm ? alpha(accent, 0.18) : alpha(black, 0.22)
+            border: useOwm ? 1 : 0
+            borderColor: accent
+            onTap: wxProvider = "owm"
+            Row {
+              gap: 8
+              align: center
+              Text { text: useOwm ? "●" : "○"; color: useOwm ? accent : muted }
+              Text { text: str.owm; weight: 1; color: useOwm ? foreground : muted }
+            }
+          }
+        }
+        if useOwm {
+          Text { text: str.owmKeyLabel; style: label }
+          Input { placeholder: owmKey == null ? str.owmKeyPlaceholder : str.owmKeySet; password: true; onSubmit: owmKey = value }
+        }
+        Text { text: str.city; style: label }
+        Input { placeholder: city != "" ? city : str.cityPlaceholder; onSubmit: city = value }
+        Text { text: str.cityHint; style: small; color: muted }
+        if useOwm {
+          Text { text: str.keyDelay; style: small; color: muted }
+        }
+        Text { text: str.anim; style: label }
+        Row {
+          gap: 6
+          for opt in [{v: true, label: str.on}, {v: false, label: str.off}] {
+            Text {
+              text: opt.label
+              style: small
+              weight: 1
+              align: center
+              padding: [4, 6]
+              radius: 8 * corners
+              background: wxAnim == opt.v ? alpha(accent, 0.22) : alpha(black, 0.22)
+              border: wxAnim == opt.v ? 1 : 0
+              borderColor: accent
+              color: wxAnim == opt.v ? foreground : muted
+              onTap: wxAnim = opt.v
+            }
+          }
+        }
+        Text { text: str.animHint; style: small; color: muted }
+
+        Text { text: str.saver; style: label }
+        Row {
+          gap: 6
+          for opt in [{v: "auto", label: str.saverAuto}, {v: "on", label: str.saverOn}, {v: "off", label: str.saverOff}] {
+            Text {
+              text: opt.label
+              style: small
+              weight: 1
+              align: center
+              padding: [4, 6]
+              radius: 8 * corners
+              background: saverMode == opt.v ? alpha(accent, 0.22) : alpha(black, 0.22)
+              border: saverMode == opt.v ? 1 : 0
+              borderColor: accent
+              color: saverMode == opt.v ? foreground : muted
+              onTap: wxSaver = opt.v
+            }
+          }
+        }
+        let saverHint = saverMode == "auto" ? str.saverHintAuto : (saverMode == "on" ? str.saverHintOn : str.saverHintOff)
+        let saverStatus = saverMode == "auto" ? (sysSaver ? str.saverStatusAutoOn : str.saverStatusAutoOff) : str.saverStatusDetail
+        Text { text: saverHint; style: small; color: muted }
+        Text { text: saverStatus; style: small; color: muted }
+
+        Text { text: str.opacity; style: label }
+        Row {
+          gap: 6
+          for opt in [100, 75, 50, 25] {
+            Text {
+              text: "${opt}%"
+              style: small
+              weight: 1
+              align: center
+              padding: [4, 6]
+              radius: 8 * corners
+              background: bgPctSel == opt ? alpha(accent, 0.22) : alpha(black, 0.22)
+              border: bgPctSel == opt ? 1 : 0
+              borderColor: accent
+              color: bgPctSel == opt ? foreground : muted
+              onTap: bgPct = opt
+            }
+          }
+        }
+        Text { text: str.opacityHint; style: small; color: muted }
+        Spacer { size: 8 }
+      }
+
+      if needSetup {
+        Text { text: needSetup ? (useOwm ? str.setupOwm : str.setupCity) : ""; style: muted }
+      } else if wxLoading {
+        Text { text: str.loadingCurrent; style: muted }
+      } else if wxFailed {
+        Text { text: !useOwm && geoMissing ? str.cityNotFoundOm : str.loadError; style: muted; color: red }
+      } else {
+        Box {
+          padding: 12
+          radius: 12 * corners
+          background: alpha(black, 0.28)
+          frost: 6
+          Column {
+            gap: 6
+            Row {
+              gap: 10
+              align: center
+              if wId != null {
+                // Экран прогноза живёт своей жизнью: его часы кадров идут, только
+                // пока он открыт, и `time` начинается с нуля при каждом открытии.
+                let t = wxAnim ? time : 0
+                let sun = wxAnim && wId == 800 && !night
+                let moon = wxAnim && night && (wId == 800 || wId == 801)
+                let cloud = wxAnim && (wId == 801 || (wId >= 802 && wId < 805))
+                let wet = wxAnim && wId >= 200 && wId < 700
+                let fog = wxAnim && wId >= 700 && wId < 800
+                Text {
+                  text: wxIcon
+                  font: icon
+                  fontSize: 42
+                  color: sky
+                  rotation: sun ? t * 9 : 0
+                  offset: [wet ? sin(t * 0.9) * 1.8 : (fog ? sin(t * 0.55) * 3 : 0), cloud ? sin(t * 1.3) * 2 : 0]
+                  scale: moon ? 1 + 0.06 * sin(t * 2.2) : 1
+                }
+              }
+              Column {
+                gap: 2
+                Text { text: (round(temp) >= 0 ? "+" : "") + "${round(temp)}°C"; style: title; color: foreground }
+                Text { text: desc != null ? capitalize(desc) : "—"; style: small; color: muted }
+              }
+            }
+            Text { text: (hum != null ? str.humidity(hum) : "") + (hum != null && wind != null ? "  •  " : "") + (wind != null ? str.wind(round(wind * 10) / 10) : ""); style: small; color: muted }
+            if pres != null || (sr != null && ss != null) {
+              let presPart = pres != null ? str.pressure(pres) : ""
+              let sunPart = (sr != null && ss != null) ? ("↑" + fmtTime(sr, "HH:mm") + " ↓" + fmtTime(ss, "HH:mm")) : ""
+              let mid = presPart != "" && sunPart != "" ? "  •  " : ""
+              Text { text: presPart + mid + sunPart; style: small; color: muted }
+            }
+            if cityName != null {
+              Text { text: cityName; style: small; color: muted }
+            }
+            if updatedAt != null {
+              Text { text: str.dataAt + fmtTime(num(updatedAt), "HH:mm"); style: small; color: muted }
+            }
+            // Пока триггер не успел поставить loadedAt, показываем время данных:
+            // на первом кадре это всё равно момент первой загрузки.
+            if !wxFailed && (loadedAt > 0 || updatedAt != null) {
+              Text { text: str.loadedAt + fmtTime(num(loadedAt > 0 ? loadedAt : updatedAt), "HH:mm:ss"); style: small; color: muted }
+            }
+          }
+        }
+
+        if fcLoading {
+          Text { text: str.loadingForecast; style: muted }
+        } else if fcFailed {
+          Text { text: str.forecastError(fcCode); style: muted; color: red }
+        } else {
+          Text { text: str.precipChance; style: small; color: muted }
+          for f, i in fcList {
+            let prevDay = i == 0 ? "" : (fcList[i-1].dt != null ? fmtTime(num(fcList[i-1].dt), "yyyy-MM-dd") : "")
+            let curDay = f.dt != null ? fmtTime(num(f.dt), "yyyy-MM-dd") : ""
+            if i == 0 || (curDay != prevDay && curDay != "") {
+              let dayLabel = curDay == fmtTime(now, "yyyy-MM-dd") ? str.today : (f.dt != null ? capitalize(fmtTime(num(f.dt), "EEEE")) : "")
+              Text { text: dayLabel; style: label; color: muted }
+            }
+            Box {
+              padding: [8, 6, 8, 6]
+              radius: 10 * corners
+              background: alpha(black, 0.22)
+              Row {
+                gap: 6
+                align: center
+                Text { text: f.dt != null ? fmtTime(num(f.dt), "HH:mm") : "—"; width: 48 }
+                let fw = f.weather != null && len(f.weather) > 0 ? f.weather[0] : null
+                let fwId = fw != null ? num(fw.id) : null
+                if fwId != null {
+                  Text { text: weatherIcon((fwId >= 200 && fwId < 300 ? 200 : (fwId >= 300 && fwId < 400 ? 266 : (fwId >= 500 && fwId < 600 ? (fwId == 500 || fwId == 520 ? 353 : (fwId >= 502 ? 308 : 296)) : (fwId >= 600 && fwId < 700 ? (fwId < 602 ? 326 : 332) : (fwId >= 700 && fwId < 800 ? 143 : (fwId == 800 ? 113 : (fwId == 801 ? 116 : (fwId == 802 ? 116 : 122)))))))), f.dt != null && (num(fmtTime(num(f.dt), "H")) < 6 || num(fmtTime(num(f.dt), "H")) >= 21)); font: icon; fontSize: 20; color: sky }
+                } else {
+                  Text { text: "—" }
+                }
+                let fd = fw != null ? fw.description : ""
+                Row {
+                  gap: 4
+                  weight: 1
+                  align: center
+                  Text { text: fd != null ? capitalize(fd) : "—"; weight: 1 }
+                  let popv = f.pop != null ? round(num(f.pop) * 100) : null
+                  if popv != null && popv > 0 {
+                    Text { text: "${popv}%"; style: small; color: muted }
+                  }
+                }
+                let ft = f.main != null ? round(num(f.main.temp)) : null
+                Text { text: ft != null ? ((ft >= 0 ? "+" : "") + "${ft}°") : "—"; width: 52; align: end }
+              }
+            }
+          }
+        }
+      }
+      Spacer { size: 8 }
+      Button { text: str.close; onTap: { if (!saver) { wxT = 0 }; screenUp = false; close() } }
+    }
+  }
+}

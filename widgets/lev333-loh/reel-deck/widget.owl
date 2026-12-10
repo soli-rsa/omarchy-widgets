@@ -1,0 +1,1635 @@
+widget "reel-deck" {
+  size: 6x4
+  minSize: 5x3
+  padding: 0
+  meta {
+    owl: 23
+    description: "Reel-to-reel deck with Hi-Fi and 12 FPS Pixel modes, circular scrubbing, dual VU meters, and optional VisBridge spectrum."
+    version: "2.0.0"
+    license: "MIT"
+    category: "media"
+  }
+  strings {
+    en {
+      renderStyle: "Graphics"; modeHifi: "Hi-Fi"; modePixel: "Pixel"; pixelArt: "Pixelize cover"
+      pixelFpsHint: "Pixel mode runs at 12 FPS (24 on transitions, 60 while scrubbing)"
+      empty: "No tape loaded"; playerHint: "Tap a reel to open your player"; permission: "Allow notification access"
+      tabStyle: "Style"; tabMeters: "Meters"; tabDeck: "Deck"
+      presets: "Global preset"; presetStudio: "Studio"; presetVintage: "Vintage"; presetLuxury: "Luxury"; presetCustom: "Custom"
+      headFinish: "Headblock"; keyFinish: "Transport keys"; matchChassis: "Match deck"
+      settingsTitle: "Deck settings"; equalizer: "Equalizer"; eqDisabled: "Equalizer off"
+      bridgeNotInstalled: "VisBridge is not installed"; bridgeNotRunning: "VisBridge is not running"; bridgeConnected: "VisBridge connected"
+      displayMode: "Meter display"; vuBars: "VU + Bars"; vuDots: "VU + Dots"; vuMirror: "Mirror"
+      vuPeaks: "Peak hold"; vuWave: "Wave"; vuOnly: "VU Only"
+      vuResponse: "VU response"; split: "Split"; punch: "Punch"; stereo: "Stereo"
+      vuStyle: "VU style"; amber: "Amber"; blue: "Blue"; ice: "Ice"; emerald: "Emerald"; noir: "Noir"
+      vuNeedle: "VU needle"; classic: "Classic"; glow: "Glow"; studio: "Studio"
+      ledTheme: "LED / VFD color"; vfd: "VFD"
+      outerStyle: "Outer frame"; outerTheme: "Theme"; outerMonolith: "Monolith"
+      deckLabel: "Deck label"; reset: "Reset"
+      artStyle: "Cover frame"; artClassic: "Classic"; artFull: "Full"
+      vuGlow: "Meter backlight"; sensitivity: "Sensitivity"; headArt: "Album art on headblock"
+      deckFinish: "Chassis finish"; graphite: "Graphite"; brushed: "Aluminum"; themeStyle: "Theme"; walnut: "Walnut"; champagne: "Champagne"; obsidian: "Obsidian"
+      reelFinish: "Reel finish"; silver: "Silver"; black: "Black"; gold: "Gold"; copper: "Copper"; rose: "Rose"; scrubRate: "Scrub per turn"
+      frameRate: "Frame rate"; fpsHint: "60 FPS is smoother, uses more battery (15 FPS in battery saver)"
+      seconds: "s"; onLabel: "On"; offLabel: "Off"; openPlayer: "Open player"; openBridge: "Open VisBridge"
+      downloadBridge: "Download VisBridge APK"; done: "Done"
+      aboutTitle: "Reel Deck 2.0 — Tape & Bits"
+      aboutControls: "Spin either reel to scrub with backspin; tap a reel to play/pause or launch your last player when empty."
+      aboutVis: "Works 100% natively with a retro tape counter. Turn on Equalizer in Meters for optional live VisBridge VU & VFD."
+      aboutPixel: "Switch to Pixel in Style for 16-bit sprite reels, 12 FPS rhythm, pixel settings, and an optional 16x16 cover shader."
+      aboutCredits: "Inspired by simple-rail (toca-discos, fita-k7) and tuchnyak (pixel-vinyl). Big thanks to SimonSchubert for Omalauncher!"
+      aboutFooter: "v2.0.0 · MIT · by lev333-loh"
+    }
+    ru {
+      renderStyle: "Графика"; modeHifi: "Hi-Fi"; modePixel: "Pixel"; pixelArt: "Пиксельная обложка"
+      pixelFpsHint: "В Pixel-режиме: 12 FPS (24 на переходах, 60 при перемотке)"
+      empty: "Лента не заправлена"; playerHint: "Коснитесь катушки, чтобы открыть плеер"; permission: "Разрешите доступ к уведомлениям"
+      tabStyle: "Стиль"; tabMeters: "Звук и VU"; tabDeck: "Дека"
+      presets: "Глобальный стиль"; presetStudio: "Студия"; presetVintage: "Винтаж"; presetLuxury: "Люкс"; presetCustom: "Своя"
+      headFinish: "Блок головок"; keyFinish: "Клавиши"; matchChassis: "Как корпус"
+      settingsTitle: "Настройки магнитофона"; equalizer: "Эквалайзер"; eqDisabled: "Эквалайзер выключен"
+      bridgeNotInstalled: "Программа VisBridge не установлена"; bridgeNotRunning: "Программа VisBridge не запущена"; bridgeConnected: "VisBridge подключён"
+      displayMode: "Индикация"; vuBars: "Полосы"; vuDots: "Точки"; vuMirror: "Зеркало"
+      vuPeaks: "Пики"; vuWave: "Волна"; vuOnly: "Только VU"
+      vuResponse: "Отклик VU"; split: "По полосам"; punch: "Бас"; stereo: "Стерео"
+      vuStyle: "Цвет шкал VU"; amber: "Янтарь"; blue: "Синий"; ice: "Лёд"; emerald: "Изумруд"; noir: "Нуар"
+      vuNeedle: "Стрелка VU"; classic: "Классика"; glow: "Свечение"; studio: "Студия"
+      ledTheme: "Цвет LED / VFD"; vfd: "VFD"
+      outerStyle: "Рамка и низ"; outerTheme: "Тема"; outerMonolith: "Монолит"
+      deckLabel: "Надпись на корпусе"; reset: "Сброс"
+      artStyle: "Форма обложки"; artClassic: "Классика"; artFull: "Крупная"
+      vuGlow: "Подсветка шкал"; sensitivity: "Чувствительность"; headArt: "Обложка на блоке головок"
+      deckFinish: "Отделка корпуса"; graphite: "Графит"; brushed: "Алюминий"; themeStyle: "Тема"; walnut: "Орех"; champagne: "Шампань"; obsidian: "Обсидиан"
+      reelFinish: "Отделка катушек"; silver: "Серебро"; black: "Чёрная"; gold: "Золото"; copper: "Медь"; rose: "Розовый"; scrubRate: "Перемотка за оборот"
+      frameRate: "Частота кадров"; fpsHint: "60 FPS плавнее, выше расход батареи (15 FPS в энергосбережении)"
+      seconds: "с"; onLabel: "Вкл"; offLabel: "Выкл"; openPlayer: "Открыть плеер"; openBridge: "Открыть VisBridge"
+      downloadBridge: "Скачать APK VisBridge"; done: "Готово"
+      aboutTitle: "Reel Deck 2.0 — Tape & Bits"
+      aboutControls: "Крути любую катушку для перемотки с бэкспином; тап по катушке — пуск/пауза или запуск последнего плеера."
+      aboutVis: "Работает на 100% нативно с ретро-счётчиком. Включи Эквалайзер во вкладке «Звук и VU» для опционального VisBridge."
+      aboutPixel: "Режим Pixel во вкладке «Стиль» переводит всю деку, обложку и меню в 16-бит (12 FPS) со спрайтами."
+      aboutCredits: "Спасибо за вдохновение simple-rail (toca-discos, fita-k7) и tuchnyak (pixel-vinyl), а также SimonSchubert за Omalauncher!"
+      aboutFooter: "v2.0.0 · MIT · автор lev333-loh"
+    }
+  }
+  state renderStyle = "hifi" persist
+  state pixelArt = true persist
+  let isPixel = renderStyle == "pixel"
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let PIX_PREV = [
+    "...XX..XX", "..XX..XX.", ".XX..XX..", "XX..XX...",
+    ".XX..XX..", "..XX..XX.", "...XX..XX"
+  ]
+  let PIX_NEXT = [
+    "XX..XX...", ".XX..XX..", "..XX..XX.", "...XX..XX",
+    "..XX..XX.", ".XX..XX..", "XX..XX..."
+  ]
+  let PIX_PLAY = [
+    "X......", "XXX....", "XXXXX..", "XXXXXXX",
+    "XXXXX..", "XXX....", "X......"
+  ]
+  let PIX_PAUSE = [
+    ".XX.XX.", ".XX.XX.", ".XX.XX.", ".XX.XX.",
+    ".XX.XX.", ".XX.XX.", ".XX.XX."
+  ]
+  let PIX_GEAR = [
+    "...XXX...", ".X.XXX.X.", ".XXXXXXX.", "XXX...XXX",
+    "XXX...XXX", "XXX...XXX", ".XXXXXXX.", ".X.XXX.X.", "...XXX..."
+  ]
+  state eqEnabled = false persist
+  state eqStyle = "vuBars" persist
+  state ledTheme = "vfd" persist
+  state outerStyle = "theme" persist
+  state vuTheme = "amber" persist
+  state vuNeedle = "classic" persist
+  state vuResponse = "split" persist
+  state deckLabel = "" persist
+  state vuGlow = true persist
+  state sens = 1.0 persist
+  state showArt = true persist
+  state artStyle = "classic" persist
+  state deckFinish = "graphite" persist
+  state headFinish = "match" persist
+  state keyFinish = "match" persist
+  state reelFinish = "silver" persist
+  state savedCustom = "" persist
+  state settingsTab = "style"
+  state scrubSecPerRev = 36 persist
+  state playFps = 30 persist
+  state lastPlayerPkg = "" persist
+  source m = android.media
+  source apps = android.apps
+  source modes = android.modes
+  source vis = ws(eqEnabled ? "ws://127.0.0.1:18765" : null) json status
+  source omarchyTheme = cmd(eqEnabled ? """
+    t=$(sed -n 's/^[[:space:]]*theme[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' ~/.config/omalauncher/style/style.toml 2>/dev/null | head -n 1)
+    f="$HOME/.config/omarchy/themes/$t/colors.toml"
+    [ -n "$t" ] && [ -f "$f" ] || exit 0
+    awk -v name="$t" '
+      /^[[:space:]]*[a-zA-Z0-9_]+[[:space:]]*=[[:space:]]*"[^"]*"/ {
+        k = $1; v = $0; sub(/^[^"]*"/, "", v); sub(/".*$/, "", v); c[k] = v
+      }
+      END {
+        if (c["background"] == "" || c["foreground"] == "" || c["accent"] == "") exit 0
+        surf = (c["mode"] == "dark" && c["lighter_background"] != "") ? c["lighter_background"] : c["dark_background"]
+        surfAlt = (c["mode"] == "dark") ? c["dark_background"] : c["darker_background"]
+        printf "{\"name\":\"%s\",\"mode\":\"%s\",\"bg\":\"%s\",\"fg\":\"%s\",\"accent\":\"%s\",\"muted\":\"%s\",\"surface\":\"%s\",\"surfaceAlt\":\"%s\",\"border\":\"%s\",\"danger\":\"%s\"}\n",
+          name, c["mode"], c["background"], c["foreground"], c["accent"], c["muted"], surf, surfAlt, c["color8"], c["red"]
+      }
+    ' "$f"
+  """ : null) every 5m json optional
+
+  state prevTrack = ""
+  state swapT = 10
+  state oldProgress = 0
+  state posVal = 0
+  state leftAngle = 12
+  state rightAngle = 48
+  state spinVel = 0
+  state tensionFlex = 0
+  state touchMode = ""
+  state fingerId = -1
+  state activeReel = "left"
+  state touchMoved = false
+  state angleValid = false
+  state lastTouchAng = 0
+  state scrubbing = false
+  state scrubStartPos = 0
+  state scrubPos = 0
+  state lastHapticStep = 0
+  state lastScrubDir = 1
+  state seekLockPos = 0
+  state seekLockLeft = 0
+  state burstDir = 1
+  state burstLeft = 0
+  state burstPlaying = false
+  state vuL = 0
+  state vuR = 0
+  let silence = range(24).map(i => 0)
+  state target = silence
+  state fast = silence
+  state peaks = silence
+  state signalLeft = 0
+  state eqGain = 1
+  let burstDur = 0.32
+  let cur = m
+  let allowed = m.available == true
+  let has = allowed && (m.package ?? "") != ""
+  let playing = has && m.playing == true
+  let dur = max(0, num(m.duration, 0))
+  let livePos = dur > 0 ? clamp(posVal, 0, dur) : max(0, posVal)
+  let shownPos = scrubbing ? scrubPos : (seekLockLeft > 0 ? seekLockPos : livePos)
+  let progress = swapT < 0.6 ? oldProgress : clamp(shownPos / max(1, dur), 0, 1)
+  let deckW = (tileWidth ?? 400) - 24
+  let deckH = max(1, (tileHeight ?? 300) - 24 - 8 - 44)
+  let cx = deckW / 2
+  let reelR = min(deckH * 0.285, deckW * 0.195)
+  let reelPx = reelR * 2 / 31
+  let px = max(2, round(reelPx))
+  let ry = deckH * 0.345
+  let lx = deckW * 0.245
+  let rx = deckW - lx
+  let k = reelR / 44
+  let leftTapeR = reelR * sqrt(lerp(0.81, 0.19, progress))
+  let rightTapeR = reelR * sqrt(lerp(0.19, 0.81, progress))
+  let slide = swapT < 0.60 ? pow(swapT / 0.60, 2) : pow(1 - clamp((swapT - 0.60) / 0.85, 0, 1), 3)
+  let reelY = ry - (ry + reelR * 1.4) * slide
+  let threadU = clamp((swapT - 1.45) / 0.60, 0, 1)
+  let threadIn = threadU * threadU * (3 - 2 * threadU)
+  let headW = deckW * 0.23
+  let headH = deckH * 0.30
+  let headY = deckH * 0.665
+  let artS = max(1, min(headW - 10, headH - 10))
+  let artFull = artStyle == "full"
+  let artBoxW = artFull ? max(1, headW - 4) : artS
+  let artBoxH = artFull ? max(1, headH - 4) : artS
+  let artRadius = (artFull ? 3 : 4) * corners
+  let bridgeW = min(deckW * 0.19, rx - lx - reelR * 2.18)
+  let meterW = deckW * 0.32
+  let meterH = deckH * 0.27
+  let meterY = deckH * 0.685
+  let fresh = eqEnabled && (playing || (burstLeft > 0 && burstPlaying)) && vis.open && signalLeft > 0
+  let gainGoal = swapT < 2.0 || burstLeft > 0 ? 0 : (scrubbing ? 0.18 : 1)
+  let fullGoal = clamp(avg(fast) * sens * eqGain, 0, 1)
+  let lowGoal = vuResponse == "punch" ? clamp(avg(take(fast, 6)) * sens * 1.25 * eqGain, 0, 1)
+    : vuResponse == "stereo" ? fullGoal : clamp(avg(take(fast, 12)) * sens * eqGain, 0, 1)
+  let highGoal = vuResponse == "split" ? clamp(avg(drop(fast, 12)) * sens * eqGain, 0, 1) : fullGoal
+  let swapping = swapT < 2.6
+  let discMoving = spinVel != 0 || burstLeft > 0 || seekLockLeft > 0 || scrubbing || fingerId >= 0
+  let vuMoving = vuL != lowGoal || vuR != highGoal
+  let spectrumMoving = any(fast, v => v > 0) || any(peaks, v => v > 0)
+  let eqMoving = spectrumMoving || signalLeft > 0
+  let gainMoving = eqGain != gainGoal
+  let flexGoal = (scrubbing ? lastScrubDir : clamp(spinVel / 700, -1, 1)) * 4 * k
+  let flexMoving = tensionFlex != flexGoal
+  let needsAnim = swapping || playing || discMoving || vuMoving || eqMoving || gainMoving || flexMoving
+  fps: needsAnim ? (isPixel ? (scrubbing || fingerId >= 0 ? 60 : (swapping || burstLeft > 0 ? 24 : 12)) : (modes.saver == true ? 15 : (playFps == 60 || swapping || scrubbing || burstLeft > 0 || fingerId >= 0 ? 60 : 30))) : 0
+
+  // Chassis, headblock and transport finishes.
+  let effHeadFinish = headFinish == "match" ? deckFinish : headFinish
+  let effKeyFinish = keyFinish == "match" ? deckFinish : keyFinish
+
+  let deckPalette =
+    deckFinish == "brushed" ? {
+      deckColors: ["#dde1e6", "#c6cbd2", "#aeb5be"], deckBorder: "#6a717a",
+      deckEngraving: "#23272e", deckEngravingMuted: "#424852", deckGear: "#23272eaa",
+      outerBg: "#b9c0c9", deckSeam: "#7a828c", deckSpecular: "#ffffffaa"
+    } :
+    deckFinish == "theme" ? {
+      deckColors: [mix(surface, foreground, 0.06), surface, mix(surface, background, 0.35)], deckBorder: border,
+      deckEngraving: foreground, deckEngravingMuted: muted, deckGear: alpha(foreground, 0.65),
+      outerBg: background, deckSeam: alpha(border, 0.8), deckSpecular: alpha(foreground, 0.16)
+    } :
+    deckFinish == "walnut" ? {
+      deckColors: ["#5c3d28", "#442c1c", "#2e1d12"], deckBorder: "#23150c",
+      deckEngraving: "#efe1c6", deckEngravingMuted: "#c6b08e", deckGear: "#efe1c6aa",
+      outerBg: "#25170e", deckSeam: "#6e4b34", deckSpecular: "#ffd9b328"
+    } :
+    deckFinish == "champagne" ? {
+      deckColors: ["#e7dcc2", "#d4c49f", "#bba87e"], deckBorder: "#7d6e4f",
+      deckEngraving: "#2c2418", deckEngravingMuted: "#544732", deckGear: "#2c2418aa",
+      outerBg: "#c4b38c", deckSeam: "#948461", deckSpecular: "#ffffffaa"
+    } :
+    deckFinish == "obsidian" ? {
+      deckColors: ["#17191d", "#0e1013", "#07080a"], deckBorder: "#2c313a",
+      deckEngraving: "#d8dde6", deckEngravingMuted: "#8d96a6", deckGear: "#d8dde699",
+      outerBg: "#050608", deckSeam: "#282d36", deckSpecular: "#ffffff1c"
+    } :
+    {
+      deckColors: ["#2b2f36", "#20242a", "#191c21"], deckBorder: "#15171b",
+      deckEngraving: "#d0d4cd", deckEngravingMuted: "#aeb7ad", deckGear: "#ffffff88",
+      outerBg: "#14171b", deckSeam: "#4b5055", deckSpecular: "#ffffff22"
+    }
+  let deckColors = deckPalette.deckColors
+  let deckBorder = deckPalette.deckBorder
+  let deckEngraving = deckPalette.deckEngraving
+  let deckEngravingMuted = deckPalette.deckEngravingMuted
+  let deckGear = deckPalette.deckGear
+  let deckSeam = deckPalette.deckSeam
+  let deckSpecular = deckPalette.deckSpecular
+  let isMonolith = outerStyle == "monolith"
+  let outerBg = isMonolith ? deckPalette.outerBg : background
+  let outerTitleCol = isMonolith ? deckEngraving : foreground
+  let outerSubCol = isMonolith ? deckEngravingMuted : muted
+
+  let headPalette =
+    effHeadFinish == "brushed" ? {
+      headMetal: ["#e5e8ec", "#b5bcc4", "#d3d8df", "#7f8690"],
+      headEdge: "#5c636d", headScrewFace: "#eef1f4", headScrewRim: "#6c737d",
+      headRecess: "#2b3138", headGroove: "#6e7680", headTrim: "#636b75", artFrame: "#23272e44"
+    } :
+    effHeadFinish == "theme" ? {
+      headMetal: [mix(surface, foreground, 0.08), surface, mix(surface, background, 0.22), mix(surface, background, 0.42)],
+      headEdge: border, headScrewFace: mix(surface, foreground, 0.25), headScrewRim: border,
+      headRecess: background, headGroove: alpha(foreground, 0.28), headTrim: alpha(border, 0.85), artFrame: alpha(border, 0.9)
+    } :
+    effHeadFinish == "walnut" ? {
+      headMetal: ["#a88763", "#6e5238", "#8c6d4c", "#453120"],
+      headEdge: "#21140b", headScrewFace: "#d8be9e", headScrewRim: "#422c1b",
+      headRecess: "#24170e", headGroove: "#6e523a", headTrim: "#2b1b10", artFrame: "#ffd9b338"
+    } :
+    effHeadFinish == "champagne" ? {
+      headMetal: ["#efe5ce", "#c6b58d", "#dfd2ae", "#968662"],
+      headEdge: "#6e6043", headScrewFace: "#f5ecd8", headScrewRim: "#756749",
+      headRecess: "#362e20", headGroove: "#7d6e4e", headTrim: "#756749", artFrame: "#2c241840"
+    } :
+    effHeadFinish == "obsidian" ? {
+      headMetal: ["#2f343d", "#1a1d24", "#242931", "#0c0e12"],
+      headEdge: "#2c313a", headScrewFace: "#7a828f", headScrewRim: "#22262e",
+      headRecess: "#090b0e", headGroove: "#353b46", headTrim: "#1f242c", artFrame: "#ffffff24"
+    } :
+    {
+      headMetal: ["#b4b7b9", "#5d656d", "#8d9499", "#383f45"],
+      headEdge: "#121619", headScrewFace: "#c5c7c7", headScrewRim: "#394047",
+      headRecess: "#20262b", headGroove: "#525a62", headTrim: "#202429", artFrame: "#ffffff28"
+    }
+  let headMetal = headPalette.headMetal
+  let headEdge = headPalette.headEdge
+  let headScrewFace = headPalette.headScrewFace
+  let headScrewRim = headPalette.headScrewRim
+  let headRecess = headPalette.headRecess
+  let headGroove = headPalette.headGroove
+  let headTrim = headPalette.headTrim
+  let artFrame = headPalette.artFrame
+
+  let keyPalette =
+    effKeyFinish == "brushed" ? {
+      keyColors: ["#e6e9ed", "#ccd1d8", "#b3bac3"], keyBorder: "#6c737c",
+      keyTopLine: "#ffffffb8", keyGlyph: "#23272e", keySlot: "#565d66", keyLedOff: "#7f8791"
+    } :
+    effKeyFinish == "theme" ? {
+      keyColors: [mix(surface, foreground, 0.05), surface, mix(surface, background, 0.35)], keyBorder: border,
+      keyTopLine: alpha(foreground, 0.14), keyGlyph: foreground, keySlot: alpha(foreground, 0.16), keyLedOff: alpha(foreground, 0.22)
+    } :
+    effKeyFinish == "walnut" ? {
+      keyColors: ["#664733", "#493121", "#332116"], keyBorder: "#21140b",
+      keyTopLine: "#ffe2c238", keyGlyph: "#f3e6cc", keySlot: "#1b1008", keyLedOff: "#3a2619"
+    } :
+    effKeyFinish == "champagne" ? {
+      keyColors: ["#ece3cc", "#d7c9a6", "#bfb088"], keyBorder: "#7c6d4e",
+      keyTopLine: "#ffffffb5", keyGlyph: "#2a2216", keySlot: "#63563d", keyLedOff: "#8c7d5e"
+    } :
+    effKeyFinish == "obsidian" ? {
+      keyColors: ["#252930", "#171a1f", "#0e1014"], keyBorder: "#2a2f38",
+      keyTopLine: "#ffffff2c", keyGlyph: "#e6ebf2", keySlot: "#050608", keyLedOff: "#1c2026"
+    } :
+    {
+      keyColors: ["#525961", "#32373e", "#24292e"], keyBorder: "#15181c",
+      keyTopLine: "#ffffff46", keyGlyph: "#e5e6e2", keySlot: "#0e1114", keyLedOff: "#23282e"
+    }
+  let keyColors = keyPalette.keyColors
+  let keyBorder = keyPalette.keyBorder
+  let keyTopLine = keyPalette.keyTopLine
+  let keyGlyph = keyPalette.keyGlyph
+  let keySlot = keyPalette.keySlot
+  let keyLedOff = keyPalette.keyLedOff
+
+  // Reel finishes.
+  let reelPalette =
+    reelFinish == "black" ? {
+      metal: ["#3f434b", "#26292f", "#181a1e"], rim: "#555b66", hub: "#c8ccd4"
+    } :
+    reelFinish == "gold" ? {
+      metal: ["#f2ddb0", "#c9a45c", "#8a6b33"], rim: "#dfbf7d", hub: "#262118"
+    } :
+    reelFinish == "copper" ? {
+      metal: ["#f0be9c", "#c87d52", "#834828"], rim: "#dfa078", hub: "#291811"
+    } :
+    reelFinish == "rose" ? {
+      metal: ["#f7d6e0", "#d992a8", "#9d566d"], rim: "#ebb2c4", hub: "#2d1a22"
+    } :
+    reelFinish == "theme" ? {
+      metal: [mix(accent, foreground, 0.30), accent, mix(accent, background, 0.42)], rim: mix(accent, foreground, 0.16), hub: background
+    } :
+    {
+      metal: ["#eceff3", "#b8bec7", "#7d848f"], rim: "#cfd4dc", hub: "#2b2e33"
+    }
+  let metal = reelPalette.metal
+  let rim = reelPalette.rim
+  let hub = reelPalette.hub
+
+  // Transport LED and VFD.
+  let ledPalette =
+    ledTheme == "theme" ? {
+      ledCore: mix(accent, "#ffffff", 0.52), ledHalo1: alpha(accent, 0.58), ledHalo2: alpha(accent, 0.22),
+      vfdMain: accent, vfdPeak: mix(accent, foreground, 0.42), vfdDim: alpha(accent, 0.22), vfdCounter: mix(accent, "#ffffff", 0.35)
+    } :
+    ledTheme == "amber" ? {
+      ledCore: "#ffe0a3", ledHalo1: "#ff9e4288", ledHalo2: "#d9772430",
+      vfdMain: "#f0ad58", vfdPeak: "#fff0c2", vfdDim: "#33261b", vfdCounter: "#f5d7a1"
+    } :
+    {
+      ledCore: "#a6ffd0", ledHalo1: "#52e59e88", ledHalo2: "#35c47f30",
+      vfdMain: "#96d4b8", vfdPeak: "#f1d393", vfdDim: "#243330", vfdCounter: "#dbcdb1"
+    }
+  let ledCore = ledPalette.ledCore
+  let ledHalo1 = ledPalette.ledHalo1
+  let ledHalo2 = ledPalette.ledHalo2
+  let vfdMain = ledPalette.vfdMain
+  let vfdPeak = ledPalette.vfdPeak
+  let vfdDim = ledPalette.vfdDim
+  let vfdCounter = ledPalette.vfdCounter
+  let ledHalo = [ledHalo1, ledHalo2, transparent]
+  let vfdWaveGlow = alpha(vfdMain, 0.34)
+
+  // VU faces and needles.
+  let vuPalette =
+    vuTheme == "blue" ? {
+      vuFaceOn: ["#2d74d6", "#1c52a8", "#10326e"],
+      vuFaceOff: ["#1e3b68", "#172d52", "#101f3a"],
+      vuScaleCol: "#d4ecff", vuTickCol: "#b8dcff", vuRedCol: "#ff6659", vuLabelCol: "#d9eeff"
+    } :
+    vuTheme == "ice" ? {
+      vuFaceOn: ["#f5f7fa", "#e7ecf2", "#ced6e0"],
+      vuFaceOff: ["#c4cbd4", "#b5bdc8", "#9ea7b4"],
+      vuScaleCol: "#2c333d", vuTickCol: "#3b434f", vuRedCol: "#c4342d", vuLabelCol: "#2b313a"
+    } :
+    vuTheme == "emerald" ? {
+      vuFaceOn: ["#9be6c1", "#70c99e", "#469470"],
+      vuFaceOff: ["#65967e", "#527d68", "#3e6150"],
+      vuScaleCol: "#183629", vuTickCol: "#1e4232", vuRedCol: "#b53528", vuLabelCol: "#173326"
+    } :
+    vuTheme == "noir" ? {
+      vuFaceOn: ["#232730", "#171a20", "#0e1014"],
+      vuFaceOff: ["#16191f", "#101216", "#0a0c0f"],
+      vuScaleCol: "#c5ccd6", vuTickCol: "#9aa3b2", vuRedCol: "#ff5a47", vuLabelCol: "#d5dce6"
+    } :
+    vuTheme == "theme" ? {
+      vuFaceOn: [mix(surface, accent, 0.16), surface, mix(surface, background, 0.28)],
+      vuFaceOff: [mix(surface, background, 0.25), mix(surface, background, 0.40), background],
+      vuScaleCol: alpha(foreground, 0.85), vuTickCol: alpha(foreground, 0.72), vuRedCol: red, vuLabelCol: foreground
+    } :
+    {
+      vuFaceOn: ["#f3d996", "#ffe4a0", "#ce9858"],
+      vuFaceOff: ["#b5a078", "#d9c49b", "#af9268"],
+      vuScaleCol: "#514537", vuTickCol: "#413b2d", vuRedCol: "#a03e2a", vuLabelCol: "#514635"
+    }
+  let vuFaceOn = vuPalette.vuFaceOn
+  let vuFaceOff = vuPalette.vuFaceOff
+  let vuScaleCol = vuPalette.vuScaleCol
+  let vuTickCol = vuPalette.vuTickCol
+  let vuRedCol = vuPalette.vuRedCol
+  let vuLabelCol = vuPalette.vuLabelCol
+  let vuFace = vuGlow && playing ? vuFaceOn : vuFaceOff
+  let vuDark = vuTheme == "blue" || vuTheme == "noir"
+  let vuClassicCol = vuTheme == "theme" ? accent : (vuDark ? "#ff6454" : "#6d291f")
+  let vuStudioCol = vuTheme == "theme" ? foreground : (vuDark ? "#f2f5fa" : "#1b2026")
+  let vuNeedleCol = vuNeedle == "glow" ? ledCore : (vuNeedle == "studio" ? vuStudioCol : vuClassicCol)
+  let vuNeedleGlow = alpha(ledCore, 0.36)
+
+  // Fixed hardware materials and highlights.
+  let deckScrewFace = "#101316"
+  let deckScrewRim = "#5c6166"
+  let deckScrewSlot = "#7a7f84"
+  let vuBezel = "#0f1113"
+  let vuBezelEdge = "#53585e"
+  let vfdGlass = "#101717"
+  let vfdBezel = "#545b59"
+  let tapeEdge = "#211813"
+  let tapeHighlight = "#806553"
+  let rollerArm = "#8f9699"
+  let guideMetal = "#adb2b4"
+  let guideRim = "#373c41"
+  let guideHub = "#454a4e"
+  let spindleBase = "#848b91"
+  let reelShadow = "#00000066"
+  let reelBacking = "#14191c"
+  let tapePack = ["#392a22", "#261c16", "#483428"]
+  let tapeWinding = "#a180603e"
+  let reelEdgeHighlight = "#ffffff50"
+  let hubRim = "#646970"
+  let spindleMetal = "#bbc0c4"
+  let spindleRim = "#25292d"
+  let capstanMetal = "#d7d9d8"
+  let capstanRim = "#4f5559"
+  let pinchRubber = "#141619"
+  let pinchRim = "#667076"
+  let pinchHub = "#8f989c"
+  let vuGlassHighlight = "#ffffff52"
+  let headHighlight = "#ffffff68"
+  let scrubBadgeFace = vfdGlass
+  let scrubBadgeEdge = mix(vfdMain, vfdBezel, 0.35)
+  let scrubBadgeText = vfdCounter
+  let bridgeConnectedColor = omarchyTheme.mode == "light" ? "#21683d" : "#55a875"
+
+  let PIXEL_TAPE_PACKS = [
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBBBBBBBBBBBB......", ".....BBBBBBBBBBBBBBBBBBBBB.....", "....BBBBBBBBBBBBBBBBBBBBBBB....",
+      "...BBBBBBBBBBBBBBBBBBBBBBBBB...", "..BBBBBBBBBBBBBBBBBBBBBBBBBBB..", "..BBBBBBBBBBBBBBBBBBBBBBBBBBB..",
+      ".BBBBBBBBBBBBWtttWBBBBBBBBBBBB.", ".BBBBBBBBBBWWTTWTTWWBBBBBBBBBB.", ".BBBBBBBBBWWWTTTTTWWWBBBBBBBBB.",
+      "BBBBBBBBBBWWTTTTTTTWWBBBBBBBBBB", "BBBBBBBBBWTTTTTTTTTTTWBBBBBBBBB", "BBBBBBBBBtTTTTTTTTTTTtBBBBBBBBB",
+      "BBBBBBBBBtWTTTTTTTTTWtBBBBBBBBB", "BBBBBBBBBtTTTTTTTTTTTtBBBBBBBBB", "BBBBBBBBBWTTTTTTTTTTTWBBBBBBBBB",
+      "BBBBBBBBBBWWTTTTTTTWWBBBBBBBBBB", ".BBBBBBBBBWWWTTTTTWWWBBBBBBBBB.", ".BBBBBBBBBBWWTTWTTWWBBBBBBBBBB.",
+      ".BBBBBBBBBBBBWtttWBBBBBBBBBBBB.", "..BBBBBBBBBBBBBBBBBBBBBBBBBBB..", "..BBBBBBBBBBBBBBBBBBBBBBBBBBB..",
+      "...BBBBBBBBBBBBBBBBBBBBBBBBB...", "....BBBBBBBBBBBBBBBBBBBBBBB....", ".....BBBBBBBBBBBBBBBBBBBBB.....",
+      "......BBBBBBBBBBBBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBBBBBBBBBBBB......", ".....BBBBBBBBBBBBBBBBBBBBB.....", "....BBBBBBBBBBBBBBBBBBBBBBB....",
+      "...BBBBBBBBBBBBBBBBBBBBBBBBB...", "..BBBBBBBBBBBBBBBBBBBBBBBBBBB..", "..BBBBBBBBBBBWtttWBBBBBBBBBBB..",
+      ".BBBBBBBBBBWtWTTTWtWBBBBBBBBBB.", ".BBBBBBBBBtWTWTTTWTWtBBBBBBBBB.", ".BBBBBBBBWWWTTTTTTTWWWBBBBBBBB.",
+      "BBBBBBBBBtTTTTTTTTTTTtBBBBBBBBB", "BBBBBBBBWWWTTTTTTTTTWWWBBBBBBBB", "BBBBBBBBtTTTTTTTTTTTTTtBBBBBBBB",
+      "BBBBBBBBtTTTTTTTTTTTTTtBBBBBBBB", "BBBBBBBBtTTTTTTTTTTTTTtBBBBBBBB", "BBBBBBBBWWWTTTTTTTTTWWWBBBBBBBB",
+      "BBBBBBBBBtTTTTTTTTTTTtBBBBBBBBB", ".BBBBBBBBWWWTTTTTTTWWWBBBBBBBB.", ".BBBBBBBBBtWTWTTTWTWtBBBBBBBBB.",
+      ".BBBBBBBBBBWtWTTTWtWBBBBBBBBBB.", "..BBBBBBBBBBBWtttWBBBBBBBBBBB..", "..BBBBBBBBBBBBBBBBBBBBBBBBBBB..",
+      "...BBBBBBBBBBBBBBBBBBBBBBBBB...", "....BBBBBBBBBBBBBBBBBBBBBBB....", ".....BBBBBBBBBBBBBBBBBBBBB.....",
+      "......BBBBBBBBBBBBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBBBBBBBBBBBB......", ".....BBBBBBBBBBBBBBBBBBBBB.....", "....BBBBBBBBBBBBBBBBBBBBBBB....",
+      "...BBBBBBBBBBBBBBBBBBBBBBBBB...", "..BBBBBBBBBBBWWWWWBBBBBBBBBBB..", "..BBBBBBBBBWtWWWWWtWBBBBBBBBB..",
+      ".BBBBBBBBttWTWWWWWTWttBBBBBBBB.", ".BBBBBBBBtWWTTTTTTTWWtBBBBBBBB.", ".BBBBBBBWWWTTTTTTTTTWWWBBBBBBB.",
+      "BBBBBBBBtTTTTTTTTTTTTTtBBBBBBBB", "BBBBBBBWWWTTTTTTTTTTTWWWBBBBBBB", "BBBBBBBWWWTTTTTTTTTTTWWWBBBBBBB",
+      "BBBBBBBWWWTTTTTTTTTTTWWWBBBBBBB", "BBBBBBBWWWTTTTTTTTTTTWWWBBBBBBB", "BBBBBBBWWWTTTTTTTTTTTWWWBBBBBBB",
+      "BBBBBBBBtTTTTTTTTTTTTTtBBBBBBBB", ".BBBBBBBWWWTTTTTTTTTWWWBBBBBBB.", ".BBBBBBBBtWWTTTTTTTWWtBBBBBBBB.",
+      ".BBBBBBBBttWTWWWWWTWttBBBBBBBB.", "..BBBBBBBBBWtWWWWWtWBBBBBBBBB..", "..BBBBBBBBBBBWWWWWBBBBBBBBBBB..",
+      "...BBBBBBBBBBBBBBBBBBBBBBBBB...", "....BBBBBBBBBBBBBBBBBBBBBBB....", ".....BBBBBBBBBBBBBBBBBBBBB.....",
+      "......BBBBBBBBBBBBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBBBBBBBBBBBB......", ".....BBBBBBBBBBBBBBBBBBBBB.....", "....BBBBBBBBBBBBBBBBBBBBBBB....",
+      "...BBBBBBBBBBWWWWWBBBBBBBBBB...", "..BBBBBBBBBWttWWWttWBBBBBBBBB..", "..BBBBBBBWtWTTWWWTTWtWBBBBBBB..",
+      ".BBBBBBBWtWTWTTTTTWTWtWBBBBBBB.", ".BBBBBBBtWWTTTTTTTTTWWtBBBBBBB.", ".BBBBBBWWTTTTTTTTTTTTTWWBBBBBB.",
+      "BBBBBBBtTWTTTTTTTTTTTWTtBBBBBBB", "BBBBBBWtTTTTTTTTTTTTTTTtWBBBBBB", "BBBBBBWWWTTTTTTTTTTTTTWWWBBBBBB",
+      "BBBBBBWWWTTTTTTTTTTTTTWWWBBBBBB", "BBBBBBWWWTTTTTTTTTTTTTWWWBBBBBB", "BBBBBBWtTTTTTTTTTTTTTTTtWBBBBBB",
+      "BBBBBBBtTWTTTTTTTTTTTWTtBBBBBBB", ".BBBBBBWWTTTTTTTTTTTTTWWBBBBBB.", ".BBBBBBBtWWTTTTTTTTTWWtBBBBBBB.",
+      ".BBBBBBBWtWTWTTTTTWTWtWBBBBBBB.", "..BBBBBBBWtWTTWWWTTWtWBBBBBBB..", "..BBBBBBBBBWttWWWttWBBBBBBBBB..",
+      "...BBBBBBBBBBWWWWWBBBBBBBBBB...", "....BBBBBBBBBBBBBBBBBBBBBBB....", ".....BBBBBBBBBBBBBBBBBBBBB.....",
+      "......BBBBBBBBBBBBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBBBBBBBBBBBB......", ".....BBBBBBBBBBBBBBBBBBBBB.....", "....BBBBBBBBBWWWWWBBBBBBBBB....",
+      "...BBBBBBBtWtttttttWtBBBBBBB...", "..BBBBBBBWtWWTTTTTWWtWBBBBBBB..", "..BBBBBBWtWTWTTTTTWTWtWBBBBBB..",
+      ".BBBBBBWtTTTTTTTTTTTTTtWBBBBBB.", ".BBBBBttWTTTTTTTTTTTTTWttBBBBB.", ".BBBBBWWTTTTTTTTTTTTTTTWWBBBBB.",
+      "BBBBBBtWWTTTTTTTTTTTTTWWtBBBBBB", "BBBBBWtTTTTTTTTTTTTTTTTTtWBBBBB", "BBBBBWtTTTTTTTTTTTTTTTTTtWBBBBB",
+      "BBBBBWtTTTTTTTTTTTTTTTTTtWBBBBB", "BBBBBWtTTTTTTTTTTTTTTTTTtWBBBBB", "BBBBBWtTTTTTTTTTTTTTTTTTtWBBBBB",
+      "BBBBBBtWWTTTTTTTTTTTTTWWtBBBBBB", ".BBBBBWWTTTTTTTTTTTTTTTWWBBBBB.", ".BBBBBttWTTTTTTTTTTTTTWttBBBBB.",
+      ".BBBBBBWtTTTTTTTTTTTTTtWBBBBBB.", "..BBBBBBWtWTWTTTTTWTWtWBBBBBB..", "..BBBBBBBWtWWTTTTTWWtWBBBBBBB..",
+      "...BBBBBBBtWtttttttWtBBBBBBB...", "....BBBBBBBBBWWWWWBBBBBBBBB....", ".....BBBBBBBBBBBBBBBBBBBBB.....",
+      "......BBBBBBBBBBBBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBBBBBBBBBBBB......", ".....BBBBBBBBtWWWtBBBBBBBB.....", "....BBBBBBtWtttttttWtBBBBBB....",
+      "...BBBBBBWttWTTTTTWttWBBBBBB...", "..BBBBBBttWTTWWWWWTTWttBBBBBB..", "..BBBBBttTTWTTTTTTTWTTttBBBBB..",
+      ".BBBBBWtTTTTTTTTTTTTTTTtWBBBBB.", ".BBBBttWTTTTTTTTTTTTTTTWttBBBB.", ".BBBBWtTWTTTTTTTTTTTTTWTtWBBBB.",
+      "BBBBBtWTTTTTTTTTTTTTTTTTWtBBBBB", "BBBBttTWTTTTTTTTTTTTTTTWTttBBBB", "BBBBWtTWTTTTTTTTTTTTTTTWTtWBBBB",
+      "BBBBWtTWTTTTTTTTTTTTTTTWTtWBBBB", "BBBBWtTWTTTTTTTTTTTTTTTWTtWBBBB", "BBBBttTWTTTTTTTTTTTTTTTWTttBBBB",
+      "BBBBBtWTTTTTTTTTTTTTTTTTWtBBBBB", ".BBBBWtTWTTTTTTTTTTTTTWTtWBBBB.", ".BBBBttWTTTTTTTTTTTTTTTWttBBBB.",
+      ".BBBBBWtTTTTTTTTTTTTTTTtWBBBBB.", "..BBBBBttTTWTTTTTTTWTTttBBBBB..", "..BBBBBBttWTTWWWWWTTWttBBBBBB..",
+      "...BBBBBBWttWTTTTTWttWBBBBBB...", "....BBBBBBtWtttttttWtBBBBBB....", ".....BBBBBBBBtWWWtBBBBBBBB.....",
+      "......BBBBBBBBBBBBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBBBBBBBBBBB.......",
+      "......BBBBBBBBtttBBBBBBBB......", ".....BBBBBtWtttttttWtBBBBB.....", "....BBBBBWttWWTTTWWttWBBBBB....",
+      "...BBBBtttWTTTWWWTTTWtttBBBB...", "..BBBBtttTTWTTTTTTTWTTtttBBBB..", "..BBBBttTTTTTTTTTTTTTTTttBBBB..",
+      ".BBBBWtTTTTTTTTTTTTTTTTTtWBBBB.", ".BBBttWTTTTTTTTTTTTTTTTTWttBBB.", ".BBBWtTWTTTTTTTTTTTTTTTWTtWBBB.",
+      "BBBBtWTTTTTTTTTTTTTTTTTTTWtBBBB", "BBBBtWTTTTTTTTTTTTTTTTTTTWtBBBB", "BBBttTWTTTTTTTTTTTTTTTTTWTttBBB",
+      "BBBttTWTTTTTTTTTTTTTTTTTWTttBBB", "BBBttTWTTTTTTTTTTTTTTTTTWTttBBB", "BBBBtWTTTTTTTTTTTTTTTTTTTWtBBBB",
+      "BBBBtWTTTTTTTTTTTTTTTTTTTWtBBBB", ".BBBWtTWTTTTTTTTTTTTTTTWTtWBBB.", ".BBBttWTTTTTTTTTTTTTTTTTWttBBB.",
+      ".BBBBWtTTTTTTTTTTTTTTTTTtWBBBB.", "..BBBBttTTTTTTTTTTTTTTTttBBBB..", "..BBBBtttTTWTTTTTTTWTTtttBBBB..",
+      "...BBBBtttWTTTWWWTTTWtttBBBB...", "....BBBBBWttWWTTTWWttWBBBBB....", ".....BBBBBtWtttttttWtBBBBB.....",
+      "......BBBBBBBBtttBBBBBBBB......", ".......BBBBBBBBBBBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBBBBBtttBBBBBBB.......",
+      "......BBBBtWtttttttWtBBBB......", ".....BBBtWtttWWWWWtttWtBBB.....", "....BBBWttWTTTTTTTTTWttWBBB....",
+      "...BBBWttTTTWTTTTTWTTTttWBBB...", "..BBBWtWTTWTTTTTTTTTWTTWtWBBB..", "..BBtttTTTTTTTTTTTTTTTTTtttBB..",
+      ".BBBWtTTTTTTTTTTTTTTTTTTTtWBBB.", ".BBttWTWTTTTTTTTTTTTTTTWTWttBB.", ".BBWtTTTTTTTTTTTTTTTTTTTTTtWBB.",
+      "BBBttTWTTTTTTTTTTTTTTTTTWTttBBB", "BBBtWTTTTTTTTTTTTTTTTTTTTTWtBBB", "BBttWTTTTTTTTTTTTTTTTTTTTTWttBB",
+      "BBttWTTTTTTTTTTTTTTTTTTTTTWttBB", "BBttWTTTTTTTTTTTTTTTTTTTTTWttBB", "BBBtWTTTTTTTTTTTTTTTTTTTTTWtBBB",
+      "BBBttTWTTTTTTTTTTTTTTTTTWTttBBB", ".BBWtTTTTTTTTTTTTTTTTTTTTTtWBB.", ".BBttWTWTTTTTTTTTTTTTTTWTWttBB.",
+      ".BBBWtTTTTTTTTTTTTTTTTTTTtWBBB.", "..BBtttTTTTTTTTTTTTTTTTTtttBB..", "..BBBWtWTTWTTTTTTTTTWTTWtWBBB..",
+      "...BBBWttTTTWTTTTTWTTTttWBBB...", "....BBBWttWTTTTTTTTTWttWBBB....", ".....BBBtWtttWWWWWtttWtBBB.....",
+      "......BBBBtWtttttttWtBBBB......", ".......BBBBBBBtttBBBBBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ],
+    [
+      "............BBBBBBB............", ".........BBBBBBBBBBBBB.........", ".......BBBtWWtttttWWtBBB.......",
+      "......BBtWttttWWWttttWtBB......", ".....BBWttWWTTTTTTTWWttWBB.....", "....BBWttWTTTWWWWWTTTWttWBB....",
+      "...BBWtWTTWTTTTTTTTTWTTWtWBB...", "..BBWtWTTWTTTTTTTTTTTWTTWtWBB..", "..BtttTTTTTTTTTTTTTTTTTTTtttB..",
+      ".BBWtWTWTTTTTTTTTTTTTTTWTWtWBB.", ".BttWTWTTTTTTTTTTTTTTTTTWTWttB.", ".BWtWTTTTTTTTTTTTTTTTTTTTTWtWB.",
+      "BBWtTTTTTTTTTTTTTTTTTTTTTTTtWBB", "BBttTWTTTTTTTTTTTTTTTTTTTWTttBB", "BBtWTWTTTTTTTTTTTTTTTTTTTWTWtBB",
+      "BBtWTWTTTTTTTTTTTTTTTTTTTWTWtBB", "BBtWTWTTTTTTTTTTTTTTTTTTTWTWtBB", "BBttTWTTTTTTTTTTTTTTTTTTTWTttBB",
+      "BBWtTTTTTTTTTTTTTTTTTTTTTTTtWBB", ".BWtWTTTTTTTTTTTTTTTTTTTTTWtWB.", ".BttWTWTTTTTTTTTTTTTTTTTWTWttB.",
+      ".BBWtWTWTTTTTTTTTTTTTTTWTWtWBB.", "..BtttTTTTTTTTTTTTTTTTTTTtttB..", "..BBWtWTTWTTTTTTTTTTTWTTWtWBB..",
+      "...BBWtWTTWTTTTTTTTTWTTWtWBB...", "....BBWttWTTTWWWWWTTTWttWBB....", ".....BBWttWWTTTTTTTWWttWBB.....",
+      "......BBtWttttWWWttttWtBB......", ".......BBBtWWtttttWWtBBB.......", ".........BBBBBBBBBBBBB.........",
+      "............BBBBBBB............"
+    ]
+  ]
+  let PIXEL_REEL_FRAMES = [
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHHLLLLLLLLLHHHR.......",
+      "......HHHLLLLLLLLLLLLLRRR......", ".....HH...LLLLLLLLLLL...RR.....", "....HH....LLLLLLLLLLL....RR....",
+      "...HH......LLLLLLLLL......RR...", "..HH.......LLLLLLLLL.......RR..", "..HH........LLLLLLL........RR..",
+      ".HH.........LLLLLLM.........RR.", ".HH..........LLLLM..........RR.", ".H..........LLLRMMM..........R.",
+      "HH.........LLUURUUMM.........RR", "HH.........LUUUUUUUM.........RR", "HH........LLUUUSUUUMM........RR",
+      "HH........LLUUSSSUUMM........RR", "HHLLLLLLLLLMRUUSUURMDDDDDDDDDRR", "HHLLLLLLLLMMRUUUUURDDDDDDDDDDRR",
+      "HHLLLLLLLMMMMUUUUUDDDDDDDDDDDRR", ".HLLLLLLMMMMMMMMMDDDDDDDDDDDDR.", ".HHLLLLMMMMM..MMD..DDDDDDDDDRR.",
+      ".HHLLLMMMMMM.......DDDDDDDDDRR.", "..HRLMMMMMM.........DDDDDDDRR..", "..RRMMMMMM...........DDDDDDRR..",
+      "...RRMMMMM...........DDDDDRR...", "....RRMMM.............DDDRR....", ".....RRM...............DRR.....",
+      "......RRR.............RRR......", ".......RRRR.........RRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHH..LLLLLLLHHHR.......",
+      "......HHH....LLLLLLLLLRRR......", ".....HH......LLLLLLLLLLMRR.....", "....HH.......LLLLLLLLLMMMRR....",
+      "...HH.........LLLLLLLMMM..RR...", "..HH..........LLLLLLMMM....RR..", "..HH..........LLLLLMMM.....RR..",
+      ".HH...........LLLLMMM.......RR.", ".HH...........LLLMMM........RR.", ".H..........LLLLRMM..........R.",
+      "HH.........LLUUURUMM.........RR", "HHLLLL.....LUUUUUUUM.........RR", "HHLLLLLLLLLLUUUSUUUMM........RR",
+      "HHLLLLLLLLLLUUSSSUUMM........RR", "HHLLLLLLLLLRRUUSUUUMD........RR", "HHLLLLLLLLMMUUUUURRDDD.......RR",
+      "HHLLLLLLLMMMMUUUURRDDDDDD....RR", ".HLLLLLLMMM.MMMMMDDDDDDDDDDD.R.", ".HHLLLLMMM....MMDDDDDDDDDDDDRR.",
+      ".HHLLLMMM........DDDDDDDDDDDRR.", "..HRLMMM..........DDDDDDDDDRR..", "..RRMMM...........DDDDDDDDDRR..",
+      "...RRM............DDDDDDDDRR...", "....RR.............DDDDDDRR....", ".....RR............DDDDDRR.....",
+      "......RRR..........DDDRRR......", ".......RRRR.........RRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHH.....LLLLHHHR.......",
+      "......HHH.......LLLLLLRRR......", ".....HH.........LLLLLLLMRR.....", "....HH..........LLLLLLMMMRR....",
+      "...HH...........LLLLLMMMMMRR...", "..HH............LLLLMMMMMMMRR..", "..HH............LLLMMMMMMM.RR..",
+      ".HHL............LLMMMMMMM...RR.", ".HHLLL........LLLMMMMMM.....RR.", ".HLLLLLL....LLLLMMMMMM.......R.",
+      "HHLLLLLLLL.LLUUURRMM.........RR", "HHLLLLLLLLLLUUUUUUUM.........RR", "HHLLLLLLLLLLUUUSUUUMM........RR",
+      "HHLLLLLLLLLRRUSSSUUMM........RR", "HHLLLLLLLLLMUUUSUUUMD........RR", "HHLLLLLLLLMMUUUUUUUD.........RR",
+      "HHLLLLLLLM.MMUUURRDD.........RR", ".HLLLLLL....MMMMMDDDDD.......R.", ".HHLLL........MMDDDDDDD.....RR.",
+      ".HHL............DDDDDDDDD...RR.", "..HR............DDDDDDDDDD.RR..", "..RR............DDDDDDDDDDDRR..",
+      "...RR...........DDDDDDDDDDRR...", "....RR..........DDDDDDDDDRR....", ".....RR.........DDDDDDDDRR.....",
+      "......RRR.......DDDDDDRRR......", ".......RRRR.....DDDDRRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHH.........HHHR.......",
+      "......HHH..........LLLRRR......", ".....HH............LLLLMRR.....", "....HH.............LLLMMMRR....",
+      "...HHL............LLLMMMMMRR...", "..HHLLL...........LLMMMMMMMRR..", "..HHLLLL..........LMMMMMMMMRR..",
+      ".HHLLLLLL........LMMMMMMMMMDRR.", ".HHLLLLLLL....LLLMMMMMMMMMDDRR.", ".HLLLLLLLLL.LLLLMMMMMMMMMDDD.R.",
+      "HHLLLLLLLLLLLUUUURRMMMMMD....RR", "HHLLLLLLLLLLUUUUURRMMM.......RR", "HHLLLLLLLLLRRUUSUUUMM........RR",
+      "HHLLLLLLLLLLUUSSSUUMM........RR", "HHLLLLLLLLLMUUUSUUUMD........RR", "HHLLLL.....MUUUUUUUD.........RR",
+      "HH.........MMUUURUDD.........RR", ".H..........MMMMRDD..........R.", ".HH...........MMDDDD........RR.",
+      ".HH...........MDDDDDD.......RR.", "..HR..........DDDDDDDD.....RR..", "..RR..........DDDDDDDDD....RR..",
+      "...RR.........DDDDDDDDDD..RR...", "....RR.......DDDDDDDDDDDDRR....", ".....RR......DDDDDDDDDDDRR.....",
+      "......RRR....DDDDDDDDDRRR......", ".......RRRR..DDDDDDDRRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHH.........HHHR.......",
+      "......HHH.............RRR......", ".....HHL...............MRR.....", "....HHLLL.............MMMRR....",
+      "...HHLLLLL...........MMMMMRR...", "..HHLLLLLL...........MMMMMMRR..", "..HHLLLLLLL.........MMMMMMMRR..",
+      ".HHLLLLLLLLL.......MMMMMMMMDRR.", ".HHLLLLLLLLL..LLL..MMMMMMMDDRR.", ".HLLLLLLLLLLLLLLMMMMMMMMMDDDDR.",
+      "HHLLLLLLLLLLLUUUUUMMMMMMDDDDDRR", "HHLLLLLLLLLLRUUUUURMMMMDDDDDDRR", "HHLLLLLLLLLLRUUSUURMMMDDDDDDDRR",
+      "HH........LLUUSSSUUMM........RR", "HH........LMUUUSUUUMD........RR", "HH.........MUUUUUUUD.........RR",
+      "HH.........MMUURUUDD.........RR", ".H..........MMMRMDD..........R.", ".HH..........MMMDD..........RR.",
+      ".HH.........MMMDDDD.........RR.", "..HR........MMDDDDD........RR..", "..RR.......MMDDDDDDD.......RR..",
+      "...RR......MDDDDDDDD......RR...", "....RR....MDDDDDDDDDD....RR....", ".....RR...DDDDDDDDDDD...RR.....",
+      "......RRRDDDDDDDDDDDDDRRR......", ".......RRRRDDDDDDDDDRRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHH.........HHHR.......",
+      "......HHHLLL..........RRR......", ".....HHLLLLL............RR.....", "....HHLLLLLL.............RR....",
+      "...HHLLLLLLLL............MRR...", "..HHLLLLLLLLL...........MMMRR..", "..HHLLLLLLLLL..........MMMMRR..",
+      ".HHLLLLLLLLLLL........MMMMMDRR.", ".HHLLLLLLLLLLLLLL....MMMMMDDRR.", ".H.LLLLLLLLLLLLLMMM.MMMMMDDDDR.",
+      "HH....LLLLLLRRUUUUMMMMMMDDDDDRR", "HH.......LLLRRUUUUUMMMMDDDDDDRR", "HH........LLUUUSUURRMMDDDDDDDRR",
+      "HH........LLUUSSSUUMMDDDDDDDDRR", "HH........LMUUUSUUUMDDDDDDDDDRR", "HH.........MUUUUUUUD.....DDDDRR",
+      "HH.........MMURUUUDD.........RR", ".H..........MMRMMDD..........R.", ".HH........MMMMMD...........RR.",
+      ".HH.......MMMMMDD...........RR.", "..HR.....MMMMMDDD..........RR..", "..RR....MMMMMDDDD..........RR..",
+      "...RR..MMMMMDDDDD.........RR...", "....RRMMMMMDDDDDDD.......RR....", ".....RRMMMDDDDDDDD......RR.....",
+      "......RRRDDDDDDDDD....RRR......", ".......RRRRDDDDDDD..RRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHHLLLL.....HHHR.......",
+      "......HHHLLLLLL.......RRR......", ".....HHLLLLLLLL.........RR.....", "....HHLLLLLLLLL..........RR....",
+      "...HHLLLLLLLLLL...........RR...", "..HHLLLLLLLLLLL............RR..", "..HH.LLLLLLLLLL............RR..",
+      ".HH...LLLLLLLLL............DRR.", ".HH.....LLLLLLLLL........MDDRR.", ".H.......LLLLLLLMMM....MMDDDDR.",
+      "HH.........LLRRUUUMM.MMMDDDDDRR", "HH.........LUUUUUUUMMMMDDDDDDRR", "HH........LLUUUSUUUMMMDDDDDDDRR",
+      "HH........LLUUSSSURRMDDDDDDDDRR", "HH........LMUUUSUUUMDDDDDDDDDRR", "HH.........MUUUUUUUDDDDDDDDDDRR",
+      "HH.........MMRRUUUDD.DDDDDDDDRR", ".H.......MMMMMMMMDD....DDDDDDR.", ".HH.....MMMMMMMMD........DDDRR.",
+      ".HH...MMMMMMMMM............DRR.", "..HR.MMMMMMMMMD............RR..", "..RRMMMMMMMMMDD............RR..",
+      "...RRMMMMMMMDDD...........RR...", "....RRMMMMMDDDD..........RR....", ".....RRMMMDDDDD.........RR.....",
+      "......RRRDDDDDD.......RRR......", ".......RRRRDDDD.....RRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ],
+    [
+      "............HHHHHHH............", ".........HHHHHHHHHHHHH.........", ".......HHHHLLLLLLL..HHHR.......",
+      "......HHHLLLLLLLLL....RRR......", ".....HHLLLLLLLLLLL......RR.....", "....HHLLLLLLLLLLLL.......RR....",
+      "...HH..LLLLLLLLLL.........RR...", "..HH....LLLLLLLLL..........RR..", "..HH.....LLLLLLLL..........RR..",
+      ".HH.......LLLLLLL...........RR.", ".HH........LLLLLL...........RR.", ".H..........LLRLMMM..........R.",
+      "HH.........LLURUUUMM.........RR", "HH.........LUUUUUUUM.....DDDDRR", "HH........LLUUUSUUUMMMDDDDDDDRR",
+      "HH........LLUUSSSUUMMDDDDDDDDRR", "HH........LMUUUSUURRDDDDDDDDDRR", "HH.......LMMRRUUUUUDDDDDDDDDDRR",
+      "HH....LLLMMMRRUUUUDDDDDDDDDDDRR", ".H.LLLLLMMMMMMMMMDD.DDDDDDDDDR.", ".HHLLLLMMMMMMMMMD....DDDDDDDRR.",
+      ".HHLLLMMMMMMMM........DDDDDDRR.", "..HRLMMMMMMMM..........DDDDRR..", "..RRMMMMMMMMM...........DDDRR..",
+      "...RRMMMMMMMD............DRR...", "....RRMMMMMD.............RR....", ".....RRMMMDD............RR.....",
+      "......RRRDDD..........RRR......", ".......RRRR.........RRRR.......", ".........RRRRRRRRRRRRR.........",
+      "............RRRRRRR............"
+    ]
+  ]
+  let tapeSprPal = {B: reelBacking, t: tapePack[1], T: tapePack[0], W: tapePack[2]}
+  let shadowSprPal = {B: reelShadow, t: reelShadow, T: reelShadow, W: reelShadow}
+  let reelSprPal = {R: rim, H: mix(rim, "#ffffff", 0.35), L: metal[0], M: metal[1], D: metal[2], U: hub, S: spindleMetal}
+
+  let trimmedLabel = trim(deckLabel ?? "")
+  let shownDeckLabel = len(trimmedLabel) > 0 ? upper(take(trimmedLabel, 14)) : "REEL DECK"
+  let positionText = "${floor(shownPos / 60)}:${pad(floor(shownPos) % 60, 2, '0')}"
+  let durationText = "${floor(dur / 60)}:${pad(floor(dur) % 60, 2, '0')}"
+  let positionLabel = dur > 0 ? "${positionText} / ${durationText}" : positionText
+  let delta = floor(abs(shownPos - scrubStartPos))
+  let deltaText = "${shownPos < scrubStartPos ? (isPixel ? '-' : '−') : '+'}${floor(delta / 60)}:${pad(delta % 60, 2, '0')}"
+  let installed = any(apps ?? [], a => a.package == "dev.visbridge")
+  let bridgeStatus = !eqEnabled ? str.eqDisabled : (!installed ? str.bridgeNotInstalled : (!vis.open ? str.bridgeNotRunning : str.bridgeConnected))
+
+  when vis.open {
+    if omarchyTheme != null { send(vis, {type: "theme", theme: omarchyTheme}) }
+  }
+  on omarchyTheme first {
+    if vis.open && value != null { send(vis, {type: "theme", theme: value}) }
+  }
+  when !vis.open {
+    target = silence
+    signalLeft = 0
+  }
+  when !playing && !scrubbing && burstLeft <= 0 && seekLockLeft <= 0 {
+    target = silence
+    signalLeft = 0
+  }
+  when !eqEnabled {
+    target = silence
+    signalLeft = 0
+  }
+  on vis each {
+    if eqEnabled && (playing || burstPlaying) && vis.open && value != null && value[0] != null && len(value) >= 24 {
+      target = range(24).map(i => clamp(num(value[i], 0), 0, 1))
+      signalLeft = 2.5
+    }
+  }
+  on m first {
+    let newTrack = value != null && (value.package ?? "") != "" ? "${value.package ?? ""}\n${value.title ?? ""}\n${value.artist ?? ""}" : ""
+    let trackChanged = prevTrack != "" && newTrack != "" && newTrack != prevTrack
+    if trackChanged {
+      oldProgress = clamp(posVal / max(1, old.duration ?? 1), 0, 1)
+      swapT = 0
+      signalLeft = 0
+      scrubbing = false
+      touchMode = ""
+      fingerId = -1
+      burstLeft = 0
+      burstPlaying = false
+      seekLockLeft = 0
+      spinVel = 0
+    }
+    if newTrack != "" { prevTrack = newTrack }
+    if has && lastPlayerPkg != value.package { lastPlayerPkg = value.package }
+    if !scrubbing && seekLockLeft <= 0 && (trackChanged || old == null || value.position != old.position) {
+      let newDur = max(0, num(value.duration, 0))
+      let rawPos = max(0, num(value.position, 0))
+      posVal = newDur > 0 ? min(newDur, rawPos) : rawPos
+    }
+  }
+  every frame {
+    if swapping { swapT = swapT + dt >= 2.6 ? 10 : swapT + dt }
+    if signalLeft > 0 { signalLeft = max(0, signalLeft - dt) }
+    if eqMoving {
+      let goalBands = fresh ? target : silence
+      let attack = min(1, dt * 28)
+      let decay = min(1, dt * 8)
+      let smoothed = fast.map((level, i) => lerp(level, goalBands[i], goalBands[i] > level ? attack : decay))
+      fast = smoothed.map(level => level <= 0.004 ? 0 : level)
+      let nextPeaks = peaks.map((p, i) => max(fast[i], max(0, p - dt * 0.55)))
+      peaks = nextPeaks.map(p => p <= 0.004 ? 0 : p)
+    }
+    if gainMoving { eqGain = abs(eqGain - gainGoal) < 0.01 ? gainGoal : lerp(eqGain, gainGoal, min(1, dt * 14)) }
+    let activePlay = playing || (burstLeft > 0 && burstPlaying)
+    if activePlay && !scrubbing {
+      let advanced = livePos + max(0, num(m.speed, 1)) * dt
+      let nextPos = dur > 0 ? min(dur, advanced) : advanced
+      posVal = nextPos
+      if seekLockLeft > 0 { seekLockPos = nextPos }
+    }
+    if seekLockLeft > 0 { seekLockLeft = max(0, seekLockLeft - dt) }
+    let baseVel = activePlay && swapT >= 2.0 ? 155 : 0
+    if scrubbing { spinVel = 0 }
+    else if burstLeft > 0 {
+      let easeOut = pow(burstLeft / burstDur, 2)
+      spinVel = burstDir > 0 ? baseVel + 760 * easeOut : lerp(-680, baseVel, 1 - easeOut)
+      burstLeft = max(0, burstLeft - dt)
+      if burstLeft == 0 { burstPlaying = false }
+    } else if baseVel > 0 { spinVel = lerp(spinVel, baseVel, min(1, dt * 9)) }
+    else { spinVel = abs(spinVel) < 1.5 ? 0 : spinVel * max(0, 1 - dt * 2.8) }
+    if spinVel != 0 {
+      leftAngle = (leftAngle + spinVel * dt * reelR * 0.65 / leftTapeR) % 360
+      rightAngle = (rightAngle + spinVel * dt * reelR * 0.65 / rightTapeR) % 360
+    }
+    if flexMoving { tensionFlex = abs(tensionFlex - flexGoal) < 0.05 ? flexGoal : lerp(tensionFlex, flexGoal, min(1, dt * 14)) }
+    if vuMoving {
+      vuL = abs(vuL - lowGoal) < 0.005 ? lowGoal : lerp(vuL, lowGoal, min(1, dt * (lowGoal > vuL ? 27 : 6)))
+      vuR = abs(vuR - highGoal) < 0.005 ? highGoal : lerp(vuR, highGoal, min(1, dt * (highGoal > vuR ? 27 : 6)))
+    }
+  }
+  let guideX = headW * 0.56
+  let guideY = deckH * 0.84
+  let tensionX = lx - reelR * 0.68
+  let tensionY = deckH * 0.62
+  let rollerR = min(3.2 * k, deckH * 0.023)
+  let scaleR = min(meterW * 0.56, meterH * 0.94)
+  let capX = cx + headW * 0.51
+  let capY = headY + headH * 0.22
+  let pinchEngaged = (playing || (burstLeft > 0 && burstPlaying)) && !scrubbing
+  let pinchY = capY + rollerR * (pinchEngaged ? lerp(3.4, 1.75, clamp((swapT - 1.8) / 0.25, 0, 1)) : 3.4)
+
+  component Transport(command, marking) {
+    Box {
+      width: 46; height: 38; radius: isPixel ? 0 : 4; align: center; clip: true
+      background: isPixel ? keyColors[1] : linear(0, 0, 0, 1, keyColors)
+      border: 1; borderColor: keyBorder
+      onTap: { haptic("light"); media(command) }
+      Canvas {
+        fill: true
+        if isPixel {
+          rect(0, 0, width, px, fill: keyTopLine)
+          rect(0, px, px, height - px, fill: keyTopLine)
+          rect(0, height - px, width, px, fill: keyBorder)
+          rect(width - px, px, px, height - px, fill: keyBorder)
+          rect(13, 4, 20, 4, fill: keySlot)
+          if command == "toggle" && playing {
+            rect(11, 3, 24, 6, fill: ledHalo2)
+            rect(13, 4, 20, 4, fill: ledHalo1)
+            rect(15, 5, 16, 2, fill: ledCore)
+          } else { rect(15, 5, 16, 2, fill: keyLedOff) }
+          let icon = command == "previous" ? PIX_PREV : (command == "next" ? PIX_NEXT : (playing ? PIX_PAUSE : PIX_PLAY))
+          sprite(icon, width / 2 - len(icon[0]), height * 0.58 - 7, 2, palette: {X: keyGlyph})
+        } else {
+          line(4, 1.5, width - 4, 1.5, stroke: keyTopLine)
+          rect(13, 4.5, 20, 3.2, radius: 1.6, fill: keySlot)
+          if command == "toggle" && playing {
+            circle(width / 2, 6.1, 13, fill: radial(width / 2, 6.1, 13, ledHalo))
+            rect(14.5, 5.2, 17, 1.8, radius: 0.9, fill: ledCore)
+          } else {
+            rect(14.5, 5.2, 17, 1.8, radius: 0.9, fill: keyLedOff)
+          }
+          text(marking, width / 2, height * 0.57, size: 15, color: keyGlyph, align: center)
+        }
+      }
+    }
+  }
+
+  Box {
+    fill: true; padding: 12; background: outerBg
+    Column {
+      fill: true; gap: 8
+      Box {
+        weight: 1; fill: width; clip: true; radius: isPixel ? 0 : 6 * corners; align: topStart
+        border: 1; borderColor: deckBorder
+        background: isPixel ? deckColors[1] : linear(0, 0, 0, 1, deckColors)
+        Canvas {
+          fill: true
+          if isPixel {
+            rect(0, 0, deckW, px, fill: deckSpecular)
+            rect(0, px, px, deckH - px, fill: deckSpecular)
+            rect(0, deckH - px, deckW, px, fill: deckBorder)
+            rect(deckW - px, px, px, deckH - px, fill: deckBorder)
+            for sy in [5, deckH - 5] {
+              for sx in [5, deckW - 5] {
+                rect(sx - px, sy - px, px * 2, px * 2, fill: deckScrewFace, stroke: deckScrewRim)
+                rect(sx - px / 2, sy - px / 2, px, px, fill: deckScrewSlot)
+              }
+            }
+            rect(6, floor(deckH * 0.655 / px) * px, deckW - 12, px, fill: deckSeam)
+          } else {
+            line(2, 1, deckW - 2, 1, stroke: deckSpecular)
+            for sy in [5, deckH - 5] {
+              for sx in [5, deckW - 5] {
+                circle(sx, sy, 2.4, fill: deckScrewFace, stroke: deckScrewRim, width: 0.6)
+                line(sx - 1, sy + 0.7, sx + 1, sy - 0.7, stroke: deckScrewSlot, width: 0.6)
+              }
+            }
+            line(6, deckH * 0.655, deckW - 6, deckH * 0.655, stroke: deckSeam, width: 0.65)
+          }
+          for mx in [lx - deckW * 0.04, rx + deckW * 0.04] {
+            if isPixel {
+              rect(mx - meterW / 2, meterY, meterW, meterH, fill: vuBezel, stroke: vuBezelEdge)
+              rect(mx - meterW / 2 + 3, meterY + 3, meterW - 6, meterH - 6, fill: vuFace[1])
+              rect(mx - meterW / 2 + 3, meterY + 3, meterW - 6, px * 1.5, fill: vuFace[2])
+              let py = meterY + meterH * 1.02
+              let arcR = scaleR * 0.80
+              let arcPoints = range(37).map(step => [
+                mx + round(sin(rad(-54 + step * 3)) * arcR / px) * px - px * 0.5,
+                meterY + round((py - cos(rad(-54 + step * 3)) * arcR - meterY) / px) * px
+              ])
+              for step in range(37) {
+                let point = arcPoints[step]
+                let prev = arcPoints[max(0, step - 1)]
+                let scaleCol = step >= 26 ? vuRedCol : vuScaleCol
+                if point[0] != prev[0] && point[1] != prev[1] {
+                  rect(point[0], prev[1], px, px, fill: scaleCol)
+                }
+                rect(point[0], point[1], px, px, fill: scaleCol)
+              }
+              for tick in range(7) {
+                let a = rad(-54 + tick * 18)
+                let r = arcR + px * 1.15
+                let x = mx + round(sin(a) * r / px) * px - px * 0.5
+                let y = meterY + round((py - cos(a) * r - meterY) / px) * px
+                let point = arcPoints[tick * 6]
+                let dx = abs(x - point[0])
+                let dy = abs(y - point[1])
+                let tickCol = tick >= 5 ? vuRedCol : vuTickCol
+                if dx + dy > px {
+                  if dx >= dy {
+                    rect(min(x, point[0]), point[1], dx + px, px, fill: tickCol)
+                  } else {
+                    rect(point[0], min(y, point[1]), px, dy + px, fill: tickCol)
+                  }
+                }
+                rect(x, y, px, px, fill: tickCol)
+              }
+            } else {
+              rect(mx - meterW / 2, meterY, meterW, meterH, radius: 3, fill: vuBezel, stroke: vuBezelEdge)
+              rect(mx - meterW / 2 + 3, meterY + 3, meterW - 6, meterH - 6, radius: 1.5,
+                fill: linear(0, meterY, 0, meterY + meterH, vuFace))
+              let py = meterY + meterH * 1.02
+              arc(mx, py, scaleR * 0.80, -54, 80, stroke: vuScaleCol, width: 1)
+              arc(mx, py, scaleR * 0.80, 26, 28, stroke: vuRedCol, width: 1.8)
+              for tick in range(7) {
+                rotate(-54 + tick * 18, mx, py) {
+                  line(mx, py - scaleR * 0.8, mx, py - scaleR * 0.91, stroke: tick >= 5 ? vuRedCol : vuTickCol, width: 0.85)
+                }
+              }
+            }
+            let scaleSize = isPixel ? min(5.5, meterH * 0.12) : min(7, meterH * 0.15)
+            text(isPixel ? "-20" : "−20", mx - meterW * 0.34, meterY + meterH * 0.33, size: scaleSize, color: vuLabelCol, font: isPixel ? pixelFont : null, align: center)
+            text("+3", mx + meterW * 0.34, meterY + meterH * 0.33, size: scaleSize, color: vuRedCol, font: isPixel ? pixelFont : null, align: center)
+            let channelLabel = (mx < cx ? "L" : "R") + (isPixel ? "  VU" : "   VU")
+            text(channelLabel, mx, meterY + meterH * 0.72, size: isPixel ? min(7.5, meterH * 0.17) : min(11, meterH * 0.24), color: vuLabelCol, bold: !isPixel, font: isPixel ? pixelFont : "mono", align: center)
+          }
+          if isPixel {
+            let hx = cx - headW / 2
+            rect(hx, headY, headW, headH, fill: headMetal[1], stroke: headEdge)
+            rect(hx + 1, headY + 1, headW - 2, px, fill: headMetal[0])
+            rect(hx + 1, headY + 1, px, headH - 2, fill: headMetal[0])
+            rect(hx + 1, headY + headH - px - 1, headW - 2, px, fill: headMetal[3])
+            rect(hx + headW - px - 1, headY + 1, px, headH - 2, fill: headMetal[3])
+            for sx in [cx - headW * 0.43, cx + headW * 0.43] {
+              rect(sx - px / 2, headY + 4, px, px, fill: headScrewFace, stroke: headScrewRim)
+            }
+            rect(cx - headW * 0.31, headY + headH * 0.26, headW * 0.62, headH * 0.46, fill: headRecess)
+            if !showArt || cur.art == null {
+              for groove in range(3) {
+                rect(cx - headW * 0.19, headY + headH * (0.32 + groove * 0.14), headW * 0.38, px, fill: headGroove)
+              }
+            }
+          } else {
+            rect(cx - headW / 2, headY, headW, headH, radius: 4,
+              fill: linear(0, headY, headW * 0.25, headY + headH, headMetal), stroke: headEdge)
+            for hx in [cx - headW * 0.43, cx + headW * 0.43] {
+              circle(hx, headY + 4, 1.2, fill: headScrewFace, stroke: headScrewRim, width: 0.7)
+            }
+            rect(cx - headW * 0.31, headY + headH * 0.26, headW * 0.62, headH * 0.46, radius: 2, fill: headRecess)
+            for groove in range(4) {
+              line(cx - headW * 0.19, headY + headH * (0.36 + groove * 0.08), cx + headW * 0.19, headY + headH * (0.36 + groove * 0.08), stroke: headGroove)
+            }
+            line(cx - headW * 0.34, headY + headH - 3, cx + headW * 0.34, headY + headH - 3, stroke: headTrim, width: 1.6)
+          }
+          let deckLabelSize = isPixel ? min(9, (bridgeW - 4) / (max(9, len(shownDeckLabel)) * 0.95)) : min(13, (bridgeW - 2) / (max(9, len(shownDeckLabel)) * 0.68))
+          text(shownDeckLabel, cx, ry - deckH * 0.16, size: deckLabelSize, bold: !isPixel, font: isPixel ? pixelFont : "mono", color: deckEngraving, align: center)
+          rect(cx - bridgeW / 2, ry - deckH * 0.079, bridgeW, deckH * 0.158, radius: isPixel ? 0 : 2, fill: vfdGlass, stroke: vfdBezel, width: 1)
+          text(isPixel ? "7.5 IPS" : "7½ IPS", cx, ry + deckH * 0.146, size: isPixel ? min(6, bridgeW * 0.10) : min(8, bridgeW * 0.14), color: deckEngravingMuted, font: isPixel ? pixelFont : "mono", align: center)
+        }
+        Canvas {
+          fill: true
+          if has && threadIn > 0 {
+            let points = [[lx - leftTapeR * 0.93, ry + leftTapeR * 0.36], [tensionX, tensionY + tensionFlex], [cx - guideX, tensionY + rollerR], [cx - guideX, guideY], [cx + guideX, guideY], [cx + guideX, tensionY + rollerR], [deckW - tensionX, tensionY - tensionFlex], [rx + rightTapeR * 0.93, ry + rightTapeR * 0.36]]
+            clip(0, 0, deckW * threadIn, deckH) {
+              if isPixel {
+                path(points, stroke: tapeEdge, width: px, cap: square)
+              } else {
+                path(points, stroke: tapeEdge, width: 2.6 * k)
+                path(points, stroke: tapeHighlight, width: 0.7 * k)
+              }
+            }
+          }
+          for side in [0, 1] {
+            let spindleX = side == 0 ? lx : rx
+            let packR = side == 0 ? leftTapeR : rightTapeR
+            let phase = side == 0 ? leftAngle : rightAngle
+            let rollerX = side == 0 ? tensionX : deckW - tensionX
+            let rollerY = tensionY + (side == 0 ? tensionFlex : -tensionFlex)
+            let postX = side == 0 ? cx - guideX : cx + guideX
+            line(rollerX + (side == 0 ? -8 : 8) * k, tensionY - 5 * k, rollerX, rollerY, stroke: rollerArm, width: 3 * k)
+            for post in [[rollerX, rollerY], [postX, guideY], [postX, tensionY + rollerR]] {
+              if isPixel {
+                rect(post[0] - rollerR, post[1] - rollerR, rollerR * 2, rollerR * 2, fill: guideMetal, stroke: guideRim)
+                rect(post[0] - px / 2, post[1] - px / 2, px, px, fill: guideHub)
+              } else {
+                circle(post[0], post[1], rollerR, fill: guideMetal, stroke: guideRim)
+                circle(post[0], post[1], rollerR * 0.42, fill: guideHub)
+              }
+            }
+            if isPixel {
+              let packIdx = clamp(round((packR / reelR - 0.43) / 0.47 * 8, 0), 0, 8)
+              let frameIdx = floor((((phase % 120) + 120) % 120) / 15) % 8
+              rect(spindleX - reelR * 0.20, ry - reelR * 0.20, reelR * 0.40, reelR * 0.40, fill: spindleBase)
+              sprite(PIXEL_TAPE_PACKS[0], spindleX - reelR + reelPx, reelY - reelR + reelPx * 1.5, reelPx, palette: shadowSprPal)
+              sprite(PIXEL_TAPE_PACKS[packIdx], spindleX - reelR, reelY - reelR, reelPx, palette: tapeSprPal)
+              sprite(PIXEL_REEL_FRAMES[frameIdx], spindleX - reelR, reelY - reelR, reelPx, palette: reelSprPal)
+            } else {
+              circle(spindleX, ry, reelR * 0.25, fill: spindleBase)
+              circle(spindleX + 2*k, reelY + 3*k, reelR * 1.02, fill: reelShadow)
+              circle(spindleX, reelY, reelR, fill: reelBacking)
+              circle(spindleX, reelY, packR, fill: radial(spindleX, reelY, packR, tapePack))
+              for winding in [0.74, 0.86, 0.97] {
+                circle(spindleX, reelY, packR * winding, stroke: tapeWinding, width: 0.65)
+              }
+              let brushed = linear(spindleX - reelR, reelY - reelR, spindleX + reelR, reelY + reelR, metal)
+              for spoke in [0, 120, 240] {
+                arc(spindleX, reelY, reelR * 0.95, phase + spoke, 62, fill: brushed)
+              }
+              circle(spindleX, reelY, reelR * 0.956, stroke: rim, width: reelR * 0.085)
+              circle(spindleX, reelY, reelR * 0.998, stroke: reelEdgeHighlight, width: 0.7)
+              circle(spindleX, reelY, reelR * 0.34, fill: brushed, stroke: rim, width: 1)
+              circle(spindleX, reelY, reelR * 0.245, fill: hub, stroke: hubRim, width: 0.75)
+              for notch in [0, 120, 240] {
+                let theta = rad(phase + notch)
+                circle(spindleX + reelR * 0.235 * sin(theta), reelY - reelR * 0.235 * cos(theta), reelR * 0.041, fill: rim)
+              }
+              circle(spindleX, reelY, reelR * 0.082, fill: spindleMetal, stroke: spindleRim)
+            }
+            let needleX = side == 0 ? lx - deckW * 0.04 : rx + deckW * 0.04
+            let needleY = meterY + meterH * 1.02
+            let needleAng = rad(-54 + 108 * (side == 0 ? vuL : vuR))
+            clip(needleX - meterW / 2 + 3, meterY + 3, meterW - 6, meterH - 6) {
+              if isPixel {
+                for seg in range(1, 13) {
+                  let distance = scaleR * lerp(0.15, 0.90, (seg - 1) / 11)
+                  let nx = needleX + round(sin(needleAng) * distance / px) * px - px * 0.5
+                  let ny = meterY + round((needleY - cos(needleAng) * distance - meterY) / px) * px
+                  if vuNeedle == "glow" { rect(nx - px * 0.4, ny - px * 0.4, px * 1.8, px * 1.8, fill: vuNeedleGlow) }
+                  rect(nx, ny, px, px, fill: vuNeedleCol)
+                }
+                if vuNeedle == "studio" { rect(needleX - px * 1.25, meterY + meterH - 3 - px * 1.8, px * 2.5, px * 1.8, fill: vuStudioCol) }
+              } else {
+                let tipX = needleX + sin(needleAng) * scaleR * 0.9
+                let tipY = needleY - cos(needleAng) * scaleR * 0.9
+                if vuNeedle == "glow" { line(needleX, needleY, tipX, tipY, stroke: vuNeedleGlow, width: 3.8) }
+                line(needleX, needleY, tipX, tipY, stroke: vuNeedleCol, width: vuNeedle == "studio" ? 1.7 : (vuNeedle == "glow" ? 1.55 : 1.45))
+                if vuNeedle == "studio" { circle(needleX, meterY + meterH - 3.5, 3.2, fill: vuStudioCol) }
+              }
+            }
+          }
+          if eqEnabled && vis.open && eqStyle != "vuOnly" {
+            let vfdX = cx - bridgeW / 2 + 3
+            let vfdW = bridgeW - 6
+            let span = deckH * 0.12
+            let ledY = ry + span / 2
+            let vfdGain = sens * eqGain
+            let cols = isPixel ? (eqStyle == "vuWave" ? 16 : 14) : (eqStyle == "vuDots" ? 16 : (eqStyle == "vuWave" ? 20 : 18))
+            let pitch = vfdW / cols
+            let bands = range(cols).map(col => round(col * 23 / (cols - 1), 0))
+            let powers = bands.map(band => clamp(fast[band] * vfdGain, 0, 1))
+            if isPixel && eqStyle == "vuWave" {
+              let centerY = floor(ry / px) * px
+              let waveY = powers.map((power, col) => power > 0.01
+                ? floor((ry - power * max(0, span / 2 - px) * (floor(col / 2) % 2 == 0 ? 1 : -1)) / px) * px
+                : centerY)
+              rect(vfdX, centerY, vfdW, px, fill: vfdDim)
+              for glow in [true, false] {
+                for col in range(cols) {
+                  let prev = max(0, col - 1)
+                  if powers[col] > 0.01 || powers[prev] > 0.01 {
+                    let wx = vfdX + col * pitch
+                    let wy = min(waveY[col], waveY[prev])
+                    let h = abs(waveY[col] - waveY[prev]) + px
+                    let pad = glow ? 0.5 : 0
+                    rect(wx - pad, wy - pad, pitch + pad * 2, h + pad * 2, fill: glow ? vfdWaveGlow : vfdPeak)
+                  }
+                }
+              }
+            } else if isPixel {
+              let rows = 7
+              let cellH = span / rows
+              for col in range(cols) {
+                let x = vfdX + col * pitch
+                let power = powers[col]
+                let barW = pitch * 0.8
+                let barCol = power > 0.01 ? vfdMain : vfdDim
+                let level = max(1, floor(power * rows + 0.5))
+                if eqStyle == "vuDots" {
+                  let dotW = min(barW, span / 6 * 0.8)
+                  for dot in range(6) {
+                    rect(x, ledY - (dot + 1) * span / 6, dotW, dotW, fill: dot < round(power * 6) ? (dot > 3 ? vfdPeak : vfdMain) : vfdDim)
+                  }
+                } else if eqStyle == "vuMirror" {
+                  let halfRows = 4
+                  let mirrorCellH = span / (2 * halfRows)
+                  let halfH = max(1, round(power * halfRows)) * mirrorCellH
+                  rect(x, ry - halfH, barW, 2 * halfH, fill: barCol)
+                } else {
+                  rect(x, ledY - level * cellH, barW, level * cellH, fill: barCol)
+                  let peakVal = eqStyle == "vuPeaks" ? clamp(peaks[bands[col]] * vfdGain, 0, 1) : power
+                  if peakVal > 0.01 {
+                    rect(x, ledY - max(1, round(peakVal * rows)) * cellH, barW, cellH, fill: vfdPeak)
+                  }
+                }
+              }
+            } else if eqStyle == "vuWave" {
+              let waveY = powers.map((power, col) => power > 0.01 ? ry - (power * 0.9 - 0.15) * (span * 0.5) * (col % 2 == 0 ? 1 : -1) : ry)
+              // Ease between the 20 samples because Canvas paths join points with straight segments.
+              let wavePts = range((cols - 1) * 4 + 1).map(i => [
+                vfdX + i * vfdW / ((cols - 1) * 4),
+                lerp(waveY[floor(i / 4)], waveY[min(cols - 1, floor(i / 4) + 1)], (1 - cos(pi * (i % 4) / 4)) / 2)
+              ])
+              line(vfdX, ry, vfdX + vfdW, ry, stroke: vfdDim)
+              path(wavePts, stroke: vfdWaveGlow, width: 2.6, cap: round)
+              path(wavePts, stroke: vfdPeak, width: 1.15, cap: round)
+            } else {
+              for col in range(cols) {
+                let power = powers[col]
+                let ledX = vfdX + col * pitch
+                let barW = pitch * 0.7
+                let barCol = power > 0.01 ? vfdMain : vfdDim
+                if eqStyle == "vuDots" {
+                  for dot in range(6) {
+                    rect(ledX, ledY - (dot + 1) * span / 6, pitch * 0.67, span * 0.10, fill: dot < power * 6 ? (dot > 3 ? vfdPeak : vfdMain) : vfdDim)
+                  }
+                } else if eqStyle == "vuMirror" {
+                  let halfH = max(0.8, (span * 0.5) * power)
+                  rect(ledX, ry - halfH, barW, halfH * 2, fill: barCol)
+                  if power > 0.05 {
+                    rect(ledX, ry - halfH, barW, 0.8, fill: vfdPeak)
+                    rect(ledX, ry + halfH - 0.8, barW, 0.8, fill: vfdPeak)
+                  }
+                } else {
+                  let barH = max(1.0, span * power)
+                  rect(ledX, ledY - barH, barW, barH, fill: barCol)
+                  if eqStyle == "vuPeaks" {
+                    let peakVal = clamp(peaks[bands[col]] * vfdGain, 0, 1)
+                    if peakVal > 0.01 { rect(ledX, ledY - max(1.2, span * peakVal), barW, 1.2, fill: vfdPeak) }
+                  } else if power > 0.01 {
+                    rect(ledX, ledY - barH, barW, 0.8, fill: vfdPeak)
+                  }
+                }
+              }
+            }
+          } else {
+            text(pad(floor(shownPos * 0.625) % 10000, 4, "0"), cx, ry, size: isPixel ? min(bridgeW * 0.20, deckH * 0.075) : min(bridgeW * 0.29, deckH * 0.102), font: isPixel ? pixelFont : "mono", align: center, color: vfdCounter)
+          }
+        }
+        if showArt && cur != null && cur.art != null && swapT >= 0.7 {
+          Box {
+            width: artBoxW; height: artBoxH; radius: isPixel ? 0 : artRadius; clip: true
+            offset: [cx - artBoxW / 2, headY + (headH - artBoxH) / 2]
+            border: isPixel ? 1.5 : 0.8; borderColor: artFrame; opacity: clamp((swapT - 0.7) / 0.5, 0, 1)
+            if isPixel && pixelArt {
+              Shader {
+                fill: true
+                fallback: headRecess
+                uniforms: { art: cur.art, grid: 16.0 }
+                code: """
+                  uniform shader art;
+                  uniform float grid;
+                  half4 main(float2 p) {
+                    float m = max(size.x, size.y);
+                    float2 uv = (p + (float2(m) - size) * 0.5) / m;
+                    float2 q = clamp((floor(uv * grid) + 0.5) / grid, 0.01, 0.99);
+                    half4 c = art.eval(q);
+                    c.rgb = floor(c.rgb * 10.0 + 0.5) / 10.0;
+                    return half4(c.rgb, 1.0);
+                  }
+                """
+              }
+            } else {
+              Image { src: cur.art; fit: cover; fill: true }
+            }
+          }
+        }
+        Canvas {
+          fill: true
+          if isPixel {
+            let capR = rollerR * 0.76
+            rect(capX - capR, capY - capR, capR * 2, capR * 2, fill: capstanMetal, stroke: capstanRim)
+            rect(capX - capR / 2, capY - capR / 2, capR, capR, fill: capstanRim)
+            rect(capX - rollerR, pinchY - rollerR, rollerR * 2, rollerR * 2, fill: pinchRubber, stroke: pinchRim)
+            rect(capX - px / 2, pinchY - px / 2, px, px, fill: pinchHub)
+          } else {
+            circle(capX, capY, rollerR * 0.76, fill: capstanMetal, stroke: capstanRim)
+            circle(capX, pinchY, rollerR, fill: pinchRubber, stroke: pinchRim, width: 0.8)
+            circle(capX, pinchY, rollerR * 0.34, fill: pinchHub)
+            for mx in [lx - deckW * 0.04, rx + deckW * 0.04] {
+              line(mx - meterW / 2 + 4, meterY + 3.5, mx + meterW / 2 - 4, meterY + 3.5, stroke: vuGlassHighlight)
+            }
+            line(cx - headW / 2 + 3, headY + 1, cx + headW / 2 - 3, headY + 1, stroke: headHighlight)
+          }
+          if scrubbing || seekLockLeft > 0 || burstLeft > 0 {
+            let tag = burstLeft > 0
+              ? (burstDir > 0 ? (isPixel ? "  FFWD >>" : "  FFWD »") : (isPixel ? "  << REW" : "  « REW"))
+              : ""
+            let badgeText = "${positionLabel}  ${deltaText}${tag}"
+            let badgeW = isPixel ? min(deckW - 4, len(badgeText) * 7 + 8) : min(170, deckW * 0.62)
+            rect(cx - badgeW / 2, 1, badgeW, 20, radius: isPixel ? 0 : 3, fill: scrubBadgeFace, stroke: scrubBadgeEdge, width: isPixel ? 2 : 1)
+            text(badgeText, cx, 11, size: isPixel ? 7 : 9, align: center, font: isPixel ? pixelFont : "mono", color: scrubBadgeText)
+          }
+          onTouch: {
+            let f = fingerId < 0 ? first(touches) : find(touches, p => p.id == fingerId)
+            if fingerId < 0 && f != null {
+              fingerId = f.id
+              let nearX = f.x < cx ? lx : rx
+              let dx = f.x - nearX
+              let dy = f.y - ry
+              let distance = sqrt(dx * dx + dy * dy)
+              touchMode = distance > reelR * 1.18 ? "" : (!has ? "reelEmpty" : (swapT < 2.1 ? "reelTap" : "reel"))
+              touchMoved = false
+              if touchMode != "" {
+                activeReel = nearX == lx ? "left" : "right"
+                angleValid = distance >= 10
+                lastTouchAng = deg(atan2(dy, dx))
+                scrubStartPos = shownPos
+                scrubPos = shownPos
+                lastHapticStep = floor(shownPos / 2)
+                burstLeft = 0
+                burstPlaying = false
+              }
+            } else if f != null && touchMode != "" {
+              let dx0 = f.x - f.startX
+              let dy0 = f.y - f.startY
+              if dx0 * dx0 + dy0 * dy0 > 64 { touchMoved = true }
+              if touchMode == "reel" && touchMoved && dur > 0 && cur.canSeek {
+                scrubbing = true
+                let ax = activeReel == "left" ? lx : rx
+                let dx = f.x - ax
+                let dy = f.y - ry
+                let ang = deg(atan2(dy, dx))
+                if dx * dx + dy * dy >= 100 {
+                  if angleValid {
+                    let dAng = ((ang - lastTouchAng + 180) % 360) - 180
+                    let leftRatio = activeReel == "left" ? 1 : rightTapeR / leftTapeR
+                    let rightRatio = activeReel == "right" ? 1 : leftTapeR / rightTapeR
+                    leftAngle = (leftAngle + dAng * leftRatio) % 360
+                    rightAngle = (rightAngle + dAng * rightRatio) % 360
+                    scrubPos = clamp(scrubPos + dAng * (scrubSecPerRev / 360), 0, dur)
+                    let step = floor(scrubPos / 2)
+                    if step != lastHapticStep { haptic("light"); lastHapticStep = step }
+                    if abs(dAng) > 0.25 { lastScrubDir = dAng > 0 ? 1 : -1 }
+                  }
+                  angleValid = true
+                  lastTouchAng = ang
+                } else { angleValid = false }
+              }
+            } else if len(touches) == 0 || (f == null && fingerId >= 0) {
+              if touchMode == "reelEmpty" && !touchMoved && !has {
+                haptic("medium")
+                if allowed && lastPlayerPkg != "" { androidApp(lastPlayerPkg) } else { media("open") }
+              } else if (touchMode == "reel" || touchMode == "reelTap") && has && !touchMoved {
+                haptic("medium"); media("toggle")
+              } else if touchMode == "reel" && scrubbing && has && dur > 0 && cur.canSeek {
+                seekLockPos = scrubPos
+                seekLockLeft = 0.55
+                posVal = scrubPos
+                burstDir = abs(scrubPos - scrubStartPos) > 0.2 ? (scrubPos > scrubStartPos ? 1 : -1) : lastScrubDir
+                burstPlaying = playing
+                burstLeft = burstDur
+                media("seek", scrubPos)
+                haptic("medium")
+              }
+              scrubbing = false
+              touchMode = ""
+              fingerId = -1
+            }
+          }
+        }
+        Box {
+          width: 26; height: 26; align: center; offset: [deckW - 30, 4]; onTap: screen()
+          if isPixel {
+            Canvas { fill: true; sprite(PIX_GEAR, (width - 18) / 2, (height - 18) / 2, 2, palette: {X: deckGear}) }
+          } else {
+            Text { text: "⚙"; fontSize: 15; color: deckGear; align: center }
+          }
+        }
+      }
+      Row {
+        height: 44; fill: width; align: center; gap: 6
+        Column {
+          weight: 1; gap: isPixel ? 3 : 0
+          onTap: { if !has && allowed && lastPlayerPkg != "" { androidApp(lastPlayerPkg) } else { media("open") } }
+          Text { text: has ? (cur.title || cur.app) : str.empty; style: body; font: isPixel ? pixelFont : null; fontSize: isPixel ? 10 : null; bold: !isPixel; color: outerTitleCol; maxLines: 1 }
+          Row {
+            gap: 6; align: center
+            Text { text: has ? (cur.artist || cur.app) : (allowed ? str.playerHint : str.permission); weight: 1; style: small; font: isPixel ? pixelFont : null; fontSize: isPixel ? 7.5 : null; color: outerSubCol; maxLines: 1 }
+            if has { Text { text: positionLabel; style: small; color: outerSubCol; font: isPixel ? pixelFont : "mono"; fontSize: isPixel ? 7.5 : null; maxLines: 1 } }
+          }
+        }
+        Transport { command: "previous"; marking: "❮❮" }
+        Transport { command: "toggle"; marking: playing ? "Ⅱ" : "▶" }
+        Transport { command: "next"; marking: "❯❯" }
+      }
+    }
+  }
+
+  let curCombo = "${deckFinish}|${headFinish}|${keyFinish}|${reelFinish}|${vuTheme}|${vuNeedle}|${ledTheme}|${outerStyle}"
+  let presetCombos = {
+    theme: "theme|match|match|theme|theme|studio|theme|theme",
+    studio: "graphite|match|match|silver|amber|classic|vfd|monolith",
+    walnut: "walnut|match|match|copper|amber|classic|amber|monolith",
+    vintage: "brushed|match|match|silver|ice|studio|vfd|monolith",
+    champagne: "champagne|match|match|gold|blue|glow|amber|monolith",
+    noir: "obsidian|match|match|black|noir|glow|vfd|monolith"
+  }
+  let activePreset =
+    curCombo == presetCombos.theme ? "theme" :
+    curCombo == presetCombos.studio ? "studio" :
+    curCombo == presetCombos.walnut ? "walnut" :
+    curCombo == presetCombos.vintage ? "vintage" :
+    curCombo == presetCombos.champagne ? "champagne" :
+    curCombo == presetCombos.noir ? "noir" : "custom"
+
+  let settingsFont = isPixel ? pixelFont : null
+  let settingsBorder = isPixel ? 2 : 0
+
+  component SettingPill(setting, caption, selected, choice = null) {
+    Box {
+      padding: isPixel ? [5, 8] : [6, 9]
+      radius: isPixel ? 0 : 16
+      border: settingsBorder
+      borderColor: selected ? foreground : border
+      align: center
+      background: selected ? accent : background
+      onTap: {
+        if setting == "tab" { settingsTab = choice }
+        else if setting == "preset" {
+          let presetCombo = get(presetCombos, choice, "")
+          if presetCombo != "" && activePreset == "custom" && savedCustom == "" {
+            savedCustom = curCombo
+          }
+          let parts = split(choice == "custom" ? savedCustom : presetCombo, "|")
+          if len(parts) >= 7 {
+            deckFinish = parts[0]
+            headFinish = parts[1]
+            keyFinish = parts[2]
+            reelFinish = parts[3]
+            vuTheme = parts[4]
+            vuNeedle = parts[5]
+            ledTheme = parts[6]
+            if len(parts) >= 8 { outerStyle = parts[7] }
+          }
+        }
+        else if setting == "render" { renderStyle = choice }
+        else if setting == "pixelArt" { pixelArt = !pixelArt }
+        else if setting == "eqEnabled" { eqEnabled = !eqEnabled }
+        else if setting == "eqStyle" { eqStyle = choice }
+        else if setting == "vuResponse" { vuResponse = choice }
+        else if setting == "vuGlow" { vuGlow = !vuGlow }
+        else if setting == "vuTheme" { vuTheme = choice }
+        else if setting == "vuNeedle" { vuNeedle = choice }
+        else if setting == "ledTheme" { ledTheme = choice }
+        else if setting == "outer" { outerStyle = choice }
+        else if setting == "resetLabel" { deckLabel = "" }
+        else if setting == "showArt" { showArt = !showArt }
+        else if setting == "artStyle" { artStyle = choice }
+        else if setting == "deck" { deckFinish = choice }
+        else if setting == "head" { headFinish = choice }
+        else if setting == "keys" { keyFinish = choice }
+        else if setting == "finish" { reelFinish = choice }
+        else if setting == "scrub" { scrubSecPerRev = choice }
+        else if setting == "fps" { playFps = choice }
+        if contains(["deck", "head", "keys", "finish", "vuTheme", "vuNeedle", "ledTheme", "outer"], setting) {
+          savedCustom = "${deckFinish}|${headFinish}|${keyFinish}|${reelFinish}|${vuTheme}|${vuNeedle}|${ledTheme}|${outerStyle}"
+        }
+      }
+      Text {
+        text: caption; style: label; align: center; font: settingsFont; fontSize: isPixel ? 7.5 : null
+        bold: isPixel ? false : selected; color: selected ? background : foreground; maxLines: 1
+      }
+    }
+  }
+
+  component SettingOptions(setting, selected, options) {
+    Row {
+      gap: 6
+      for option in options {
+        SettingPill { setting: setting; choice: option; caption: option == "theme" ? str.themeStyle : get(str, option); selected: selected == option; weight: 1 }
+      }
+    }
+  }
+
+  component ActionKey(caption, actionType, fillWidth = false) {
+    Box {
+      fill: fillWidth ? "width" : null
+      radius: 0; border: 2; borderColor: actionType == "done" ? accent : border
+      background: surface; padding: [10, 11]; align: center
+      onTap: {
+        if actionType == "done" { close() }
+        else if actionType == "player" {
+          if !has && allowed && lastPlayerPkg != "" { androidApp(lastPlayerPkg) }
+          else { media("open") }
+        }
+        else if actionType == "bridge" { androidApp("dev.visbridge") }
+        else if actionType == "download" { url("https://github.com/lev333-loh/vis-bridge/releases") }
+      }
+      Text { text: caption; font: pixelFont; fontSize: 8.5; color: foreground; align: center; maxLines: 1 }
+    }
+  }
+
+  screen {
+    title: str.settingsTitle
+    Column {
+      fill: true; padding: 16; gap: 12
+      Row {
+        fill: width; gap: 6; background: surface; padding: 6; radius: isPixel ? 0 : 12; border: settingsBorder; borderColor: border
+        SettingPill { setting: "tab"; choice: "style"; caption: str.tabStyle; selected: settingsTab == "style"; weight: 1 }
+        SettingPill { setting: "tab"; choice: "meters"; caption: str.tabMeters; selected: settingsTab == "meters"; weight: 1 }
+        SettingPill { setting: "tab"; choice: "deck"; caption: str.tabDeck; selected: settingsTab == "deck"; weight: 1 }
+      }
+      Column {
+        fill: width; weight: 1; scroll: true; gap: 12
+        if settingsTab == "style" {
+          Column {
+            fill: width; padding: 14; gap: 10; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Text { text: str.renderStyle; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            Row {
+              gap: 6
+              SettingPill { setting: "render"; choice: "hifi"; caption: str.modeHifi; selected: !isPixel; weight: 1 }
+              SettingPill { setting: "render"; choice: "pixel"; caption: str.modePixel; selected: isPixel; weight: 1 }
+            }
+            Text { text: str.presets; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            Row {
+              gap: 6
+              SettingPill { setting: "preset"; choice: "theme"; caption: str.themeStyle; selected: activePreset == "theme"; weight: 1 }
+              SettingPill { setting: "preset"; choice: "studio"; caption: str.presetStudio; selected: activePreset == "studio"; weight: 1 }
+              SettingPill { setting: "preset"; choice: "walnut"; caption: str.walnut; selected: activePreset == "walnut"; weight: 1 }
+            }
+            Row {
+              gap: 6
+              SettingPill { setting: "preset"; choice: "vintage"; caption: str.presetVintage; selected: activePreset == "vintage"; weight: 1 }
+              SettingPill { setting: "preset"; choice: "champagne"; caption: str.presetLuxury; selected: activePreset == "champagne"; weight: 1 }
+              SettingPill { setting: "preset"; choice: "noir"; caption: str.noir; selected: activePreset == "noir"; weight: 1 }
+            }
+            SettingPill {
+              setting: "preset"; choice: "custom"; caption: str.presetCustom; selected: activePreset == "custom"
+              fill: width; opacity: savedCustom != "" || activePreset == "custom" ? 1 : 0.45
+            }
+          }
+
+          Column {
+            fill: width; padding: 14; gap: 10; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Text { text: str.outerStyle; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            Row {
+              gap: 6
+              SettingPill { setting: "outer"; choice: "theme"; caption: str.outerTheme; selected: !isMonolith; weight: 1 }
+              SettingPill { setting: "outer"; choice: "monolith"; caption: str.outerMonolith; selected: isMonolith; weight: 1 }
+            }
+            Text { text: str.deckFinish; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            SettingOptions { setting: "deck"; selected: deckFinish; options: ["graphite", "brushed", "theme"] }
+            SettingOptions { setting: "deck"; selected: deckFinish; options: ["walnut", "champagne", "obsidian"] }
+            Row {
+              align: center
+              Text { text: str.headFinish; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel; weight: 1 }
+              SettingPill { setting: "head"; choice: "match"; caption: str.matchChassis; selected: headFinish == "match"; width: isPixel ? 124 : 112 }
+            }
+            SettingOptions { setting: "head"; selected: headFinish; options: ["graphite", "brushed", "theme"] }
+            SettingOptions { setting: "head"; selected: headFinish; options: ["walnut", "champagne", "obsidian"] }
+            Row {
+              align: center
+              Text { text: str.keyFinish; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel; weight: 1 }
+              SettingPill { setting: "keys"; choice: "match"; caption: str.matchChassis; selected: keyFinish == "match"; width: isPixel ? 124 : 112 }
+            }
+            SettingOptions { setting: "keys"; selected: keyFinish; options: ["graphite", "brushed", "theme"] }
+            SettingOptions { setting: "keys"; selected: keyFinish; options: ["walnut", "champagne", "obsidian"] }
+            Text { text: str.reelFinish; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            SettingOptions { setting: "finish"; selected: reelFinish; options: ["silver", "black", "gold"] }
+            SettingOptions { setting: "finish"; selected: reelFinish; options: ["copper", "rose", "theme"] }
+          }
+
+          Column {
+            fill: width; padding: 14; gap: 10; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Row {
+              align: center
+              Text { text: str.headArt; font: settingsFont; fontSize: isPixel ? 8.5 : null; weight: 1 }
+              SettingPill { setting: "showArt"; caption: showArt ? str.onLabel : str.offLabel; selected: showArt; width: isPixel ? 72 : 70 }
+            }
+            Column {
+              gap: 8; opacity: showArt ? 1 : 0.42
+              Text { text: str.artStyle; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+              Row {
+                gap: 6
+                SettingPill { setting: "artStyle"; choice: "classic"; caption: str.artClassic; selected: !artFull; weight: 1 }
+                SettingPill { setting: "artStyle"; choice: "full"; caption: str.artFull; selected: artFull; weight: 1 }
+              }
+            }
+            if isPixel {
+              Row {
+                align: center; opacity: showArt ? 1 : 0.42
+                Text { text: str.pixelArt; font: settingsFont; fontSize: isPixel ? 8.5 : null; weight: 1 }
+                SettingPill { setting: "pixelArt"; caption: pixelArt ? str.onLabel : str.offLabel; selected: pixelArt; width: isPixel ? 72 : 70 }
+              }
+            }
+            Row {
+              align: center
+              Text { text: str.deckLabel; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel; weight: 1 }
+              Text { text: shownDeckLabel; style: small; font: isPixel ? pixelFont : "mono"; fontSize: isPixel ? 7.5 : null; color: muted }
+            }
+            Row {
+              gap: 6; align: center
+              Box {
+                weight: 1; background: background; padding: [10, 6]
+                radius: isPixel ? 0 : 8; border: isPixel ? 2 : 1; borderColor: border
+                Input {
+                  text: deckLabel; placeholder: "REEL DECK"; color: foreground; fontSize: 14; underline: false
+                  onChange: deckLabel = take(value, 14)
+                  onSubmit: deckLabel = take(trim(value), 14)
+                }
+              }
+              if len(deckLabel) > 0 { SettingPill { setting: "resetLabel"; caption: str.reset; selected: false; width: isPixel ? 84 : 76 } }
+            }
+          }
+        } else if settingsTab == "meters" {
+          Column {
+            fill: width; padding: 14; gap: 10; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Text {
+              text: bridgeStatus
+              style: small
+              font: settingsFont; fontSize: isPixel ? 7.5 : null
+              bold: !isPixel && eqEnabled
+              color: !eqEnabled ? muted : (installed && vis.open ? bridgeConnectedColor : red)
+            }
+            Row {
+              align: center
+              Text { text: str.equalizer; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel; weight: 1 }
+              SettingPill { setting: "eqEnabled"; caption: eqEnabled ? str.onLabel : str.offLabel; selected: eqEnabled; width: isPixel ? 72 : 70 }
+            }
+            Column {
+              gap: 10; opacity: eqEnabled && vis.open ? 1 : 0.42
+              Text { text: str.displayMode; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+              SettingOptions { setting: "eqStyle"; selected: eqStyle; options: ["vuBars", "vuDots", "vuMirror"] }
+              SettingOptions { setting: "eqStyle"; selected: eqStyle; options: ["vuPeaks", "vuWave", "vuOnly"] }
+              Text { text: str.vuResponse; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+              SettingOptions { setting: "vuResponse"; selected: vuResponse; options: ["split", "punch", "stereo"] }
+              Row {
+                align: center
+                Text { text: str.sensitivity; font: settingsFont; fontSize: isPixel ? 8.5 : null; weight: 1 }
+                Text { text: "${round(sens * 100)}%"; style: label; font: settingsFont; fontSize: isPixel ? 7.5 : null; color: muted }
+              }
+              Slider {
+                value: sens * 100
+                min: 50
+                max: 200
+                step: 5
+                onChange: sens = value / 100
+              }
+            }
+          }
+
+          Column {
+            fill: width; padding: 14; gap: 10; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Row {
+              align: center
+              Text { text: str.vuGlow; font: settingsFont; fontSize: isPixel ? 8.5 : null; weight: 1 }
+              SettingPill { setting: "vuGlow"; caption: vuGlow ? str.onLabel : str.offLabel; selected: vuGlow; width: isPixel ? 72 : 70 }
+            }
+            Text { text: str.vuStyle; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            SettingOptions { setting: "vuTheme"; selected: vuTheme; options: ["amber", "blue", "ice"] }
+            SettingOptions { setting: "vuTheme"; selected: vuTheme; options: ["emerald", "noir", "theme"] }
+            Text { text: str.vuNeedle; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            SettingOptions { setting: "vuNeedle"; selected: vuNeedle; options: ["classic", "glow", "studio"] }
+            Text { text: str.ledTheme; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            SettingOptions { setting: "ledTheme"; selected: ledTheme; options: ["vfd", "theme", "amber"] }
+          }
+
+          if isPixel {
+            Row {
+              fill: width; gap: 8
+              ActionKey { caption: str.openPlayer; actionType: "player"; weight: 1 }
+              if installed { ActionKey { caption: str.openBridge; actionType: "bridge"; weight: 1 } }
+            }
+            ActionKey { caption: str.downloadBridge; actionType: "download"; fillWidth: true }
+          } else {
+            Row {
+              fill: width; gap: 8
+              Button {
+                text: str.openPlayer; weight: 1
+                onTap: {
+                  if !has && allowed && lastPlayerPkg != "" { androidApp(lastPlayerPkg) }
+                  else { media("open") }
+                }
+              }
+              if installed { Button { text: str.openBridge; weight: 1; onTap: androidApp("dev.visbridge") } }
+            }
+            Button { text: str.downloadBridge; fill: width; onTap: url("https://github.com/lev333-loh/vis-bridge/releases") }
+          }
+        } else {
+          Column {
+            fill: width; padding: 14; gap: 10; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Text { text: str.scrubRate; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            Row {
+              gap: 6
+              for seconds in [20, 36, 60] {
+                SettingPill { setting: "scrub"; choice: seconds; caption: "${seconds} ${str.seconds}"; selected: scrubSecPerRev == seconds; weight: 1 }
+              }
+            }
+            Text { text: str.frameRate; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel }
+            Row {
+              gap: 6; opacity: isPixel ? 0.42 : 1
+              for rate in [30, 60] {
+                SettingPill { setting: "fps"; choice: rate; caption: "${rate} FPS"; selected: playFps == rate; weight: 1 }
+              }
+            }
+            Text { text: isPixel ? str.pixelFpsHint : str.fpsHint; style: small; font: settingsFont; fontSize: isPixel ? 7.5 : null; color: muted }
+          }
+
+          Column {
+            fill: width; padding: 14; gap: 8; background: surface
+            radius: isPixel ? 0 : 10; border: settingsBorder; borderColor: border
+            Text { text: str.aboutTitle; style: body; font: settingsFont; fontSize: isPixel ? 9.5 : null; bold: !isPixel; color: accent }
+            Text { text: str.aboutControls; style: small; font: settingsFont; fontSize: isPixel ? 7.5 : null; color: foreground }
+            Text { text: str.aboutVis; style: small; font: settingsFont; fontSize: isPixel ? 7.5 : null; color: muted }
+            Text { text: str.aboutPixel; style: small; font: settingsFont; fontSize: isPixel ? 7.5 : null; color: muted }
+            Text { text: str.aboutCredits; style: small; font: settingsFont; fontSize: isPixel ? 7.5 : null; color: foreground }
+            Text { text: str.aboutFooter; style: small; font: isPixel ? pixelFont : "mono"; fontSize: isPixel ? 7.5 : null; color: muted }
+          }
+        }
+      }
+      if isPixel {
+        ActionKey { caption: str.done; actionType: "done"; fillWidth: true }
+      } else {
+        Button { text: str.done; fill: width; onTap: close() }
+      }
+    }
+  }
+}

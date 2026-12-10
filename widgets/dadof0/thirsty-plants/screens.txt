@@ -1,0 +1,2 @@
+# The tile with its sample garden, so the store shows plants that need water.
+demo = true

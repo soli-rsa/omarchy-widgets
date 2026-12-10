@@ -1,0 +1,107 @@
+widget "claude rings" {
+  size: 3x3
+  minSize: 2x2
+  padding: 0
+  background: transparent              // the background and frost are on the Box below
+
+  meta { owl: 21; description: "Claude Code's 5-hour and weekly usage limits as pixel rings, with the 5-hour reset time. Uses the Claude Code login on this phone's Linux"; version: "1.0.1"; license: "MIT"; category: "dev" }
+  fps: wave >= 0 ? 30 : 1   // frames are only needed during the wave
+
+  requires { pacman: ["jq", "curl"] }
+
+  // Claude Code's subscription limits (5 hours and the week) from api.anthropic.com,
+  // with the OAuth token Claude Code keeps in ~/.claude/.credentials.json.
+  source usage = cmd("""
+    # when the API fails (a 429, say), show the last data it gave
+    cache=~/.cache/claude-rings.json
+    t=$(jq -r '.claudeAiOauth.accessToken // empty' ~/.claude/.credentials.json 2>/dev/null)
+    # the token goes to curl on stdin, not on its command line, where other processes could read it
+    [ -n "$t" ] || { echo '{"login": false}'; exit 0; }
+    out=$(printf 'Authorization: Bearer %s\n' "$t" | curl -sf -m 20 https://api.anthropic.com/api/oauth/usage \
+      -H @- -H "anthropic-beta: oauth-2025-04-20" |
+      jq -c '{h5: .five_hour.utilization, w: .seven_day.utilization,
+              r5: (.five_hour.resets_at // null | if . then sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdate else null end)}')
+    if [ -n "$out" ]; then mkdir -p ~/.cache && echo "$out" > "$cache"; echo "$out"; else cat "$cache" 2>/dev/null; fi
+  """) every 10m json timeout 30s
+
+  // The pixel font Press Start 2P (OFL), from Google Fonts.
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+  let claude = #D97757       // Claude's orange
+  let claudeDark = #A8553A   // the shade for 8-bit depth
+
+  let h5 = usage.h5
+  let wk = usage.w
+  let label = "${h5 == null ? "-" : round(h5)}/${wk == null ? "-" : round(wk)}"
+  let n = 48                 // a grid of 48×48 "pixels"
+  let d = min(tileWidth ?? 140, tileHeight ?? 140) - 14
+  let p = d / n              // a pixel's size in dp
+
+  // when the 5-hour limit resets, by the phone's clock
+  let timer = usage.r5 == null ? "--:--" : fmtTime(usage.r5, "HH:mm")
+
+  // a wave on tap: wave is the seconds since the tap, -1 for no wave
+  state wave = -1
+  let waveLen = 0.8
+  let waveR = wave < 0 ? -10 : wave / waveLen * 26
+
+  onTap: { wave = 0; refresh(usage) }
+  every frame {
+    if wave >= 0 {
+      wave = wave + dt > waveLen ? -1 : wave + dt
+    }
+  }
+  // fresh data the moment the limit resets
+  at usage.r5 ?? 0 { refresh(usage) }
+
+  Box {
+    align: center
+    fill: true
+    padding: 7
+    background: alpha(background, 0.35)  // the tile's see-through background
+    frost: 1                             // frosted glass: the wallpaper under the tile is blurred
+    Canvas {
+      width: p * n
+      height: p * n
+      for gy in range(n) {
+        for gx in range(n) {
+          // the cell's center from the circle's center, in cells
+          let dx = gx + 0.5 - n / 2
+          let dy = gy + 0.5 - n / 2
+          let r = sqrt(dx * dx + dy * dy)
+          // the angle from 12 o'clock, clockwise
+          let a0 = deg(atan2(dx, -dy))
+          let a = a0 < 0 ? a0 + 360 : a0
+          // the outer ring is 5 hours, the inner one the week
+          if r >= 18.5 && r < 24 {
+            rect(gx * p, gy * p, p + 0.6, p + 0.6, color: a < (h5 ?? 0) * 3.6 ? (r < 20 ? claudeDark : claude) : (r < 20 ? background : lighter_background))
+          }
+          if r >= 11 && r < 16.5 {
+            rect(gx * p, gy * p, p + 0.6, p + 0.6, color: a < (wk ?? 0) * 3.6 ? (r < 12.5 ? claudeDark : claude) : (r < 12.5 ? background : lighter_background))
+          }
+          // a pixel wave from the center, fading toward the edge
+          if wave >= 0 && abs(r - waveR) < 1.3 && r < 24 {
+            rect(gx * p, gy * p, p + 0.6, p + 0.6, color: mix(background, claude, 1 - wave / waveLen))
+          }
+        }
+      }
+      // text with a shadow, as in old games
+      let c = p * n / 2
+      let fs = floor(19 * p / max(4, len(label)))
+      let sh = max(1, round(fs / 8))
+      text(label, c + sh, c - fs * 0.45 + sh, size: fs, align: center, color: claudeDark, font: pixelFont)
+      text(label, c, c - fs * 0.45, size: fs, align: center, color: foreground, font: pixelFont)
+      // when the 5-hour limit resets
+      let ts = max(6, floor(fs * 0.6))
+      text(usage.login == false ? "SIGN IN" : timer, c, c + fs * 0.75, size: ts, align: center, color: claude, font: pixelFont)
+      // the rings' labels on their tracks, just left of 12 o'clock, where the fill starts
+      let ls = max(5, floor(3 * p))
+      let lsh = max(1, round(ls / 8))
+      let a5 = rad(-(deg(3.5 / 21.25) + 2))
+      let aw = rad(-(deg(3.5 / 13.75) + 2))
+      text("5H", c + sin(a5) * 21.25 * p + lsh, c - cos(a5) * 21.25 * p + lsh, size: ls, align: center, color: background, font: pixelFont)
+      text("5H", c + sin(a5) * 21.25 * p, c - cos(a5) * 21.25 * p, size: ls, align: center, color: foreground, font: pixelFont)
+      text("WK", c + sin(aw) * 13.75 * p + lsh, c - cos(aw) * 13.75 * p + lsh, size: ls, align: center, color: background, font: pixelFont)
+      text("WK", c + sin(aw) * 13.75 * p, c - cos(aw) * 13.75 * p, size: ls, align: center, color: foreground, font: pixelFont)
+    }
+  }
+}

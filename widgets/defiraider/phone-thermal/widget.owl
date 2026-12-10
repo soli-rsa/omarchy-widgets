@@ -1,0 +1,85 @@
+widget "phone-thermal" {
+  meta {
+    owl: 13
+    description: "The phone's battery level and temperature from Android, amber from 38°C and red from 42°C so a hot run shows."
+    version: "1.0.1"
+    license: "MIT"
+    category: "system"
+  }
+  size: 3x2
+  minSize: 2x2
+  padding: 10
+
+  requires { pacman: [] }
+
+  // Android's own reading: no Linux process, and it updates when the battery changes
+  source bat = android.battery
+
+  let data = bat
+
+  let level = data == null ? null : num(data.level, null)
+  let temp = data == null ? null : num(data.temp, null)
+  let hot = temp != null && temp >= 38
+  let boiling = temp != null && temp >= 42
+  let narrow = (tileWidth ?? 999) < 150
+
+  let upTint = green
+  let warnTint = yellow
+  let badTint = red
+  let dim = alpha(foreground, 0.62)
+
+  onTap: screen()
+
+  Column {
+    gap: 6
+    fill: true
+    justify: center
+    Row {
+      gap: 4
+      align: center
+      Text { text: "phone"; style: label; color: dim; weight: 1 }
+      Text { text: level == null ? "" : "batt ${level}%"; style: small; color: level != null && level <= 20 ? warnTint : dim }
+    }
+
+    if narrow {
+      Text { text: temp == null ? "—" : "${fixed(temp, 1)}°"; style: title; bold: true; color: temp == null ? dim : boiling ? badTint : hot ? warnTint : foreground }
+      Text { text: "temp"; style: small; color: dim; maxLines: 1 }
+    } else if data == null {
+      Text { text: "no battery data"; style: body; color: dim }
+    } else {
+      Row {
+        gap: 4
+        align: bottom
+        Text { text: temp == null ? "—" : fixed(temp, 1); style: title; bold: true; color: temp == null ? dim : boiling ? badTint : hot ? warnTint : foreground }
+        Text { text: "°C"; style: small; color: dim }
+      }
+      if temp != null {
+        Row {
+          height: 4
+          gap: 0
+          fill: width
+          Box { height: 4; weight: clamp(temp * 2, 4, 100); background: boiling ? badTint : hot ? warnTint : upTint; radius: 2 * corners }
+          Box { height: 4; weight: max(2, 100 - clamp(temp * 2, 4, 100)); background: alpha(foreground, 0.26); radius: 2 * corners }
+        }
+      }
+      Text { text: boiling ? "too hot" : hot ? "warm" : "cool"; style: small; color: boiling ? badTint : hot ? warnTint : dim }
+      Text { text: data.status == null ? "" : str(data.status); style: small; color: dim }
+    }
+  }
+
+  screen {
+    title: "phone-thermal"
+    Column {
+      padding: 12
+      gap: 10
+      fill: true
+      Text { text: level == null ? "level —" : "level ${level}%"; style: small; color: dim }
+      Text { text: temp == null ? "no temperature" : "${fixed(temp, 1)}°C now, amber from 38, red from 42"; style: body; color: temp == null ? dim : boiling ? badTint : hot ? warnTint : foreground }
+      Text { text: "Android's own battery reading, updated when it changes. Nothing leaves the phone."; style: small; color: dim }
+      Spacer { height: 6 }
+      Row { Text { text: "charging"; style: small; color: dim; weight: 1 }  Text { text: data == null ? "—" : data.charging == true ? "yes" : "no"; style: small } }
+      Row { Text { text: "voltage"; style: small; color: dim; weight: 1 }  Text { text: data == null || data.voltage == null ? "—" : "${fixed(num(data.voltage, 0), 3)} V"; style: small } }
+      Row { Text { text: "cycles"; style: small; color: dim; weight: 1 }  Text { text: data == null || data.cycles == null ? "—" : "${data.cycles}"; style: small } }
+    }
+  }
+}

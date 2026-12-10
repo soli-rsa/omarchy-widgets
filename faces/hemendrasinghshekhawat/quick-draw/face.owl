@@ -1,0 +1,2489 @@
+face "quick draw" {
+  padding: 0
+  background: minimalMode ? linear(0, 0, 0, 1, [alpha(background, 0.22), alpha(background, 0.06), alpha(background, 0.58)]) : background
+  meta { owl: 29; description: "A KISS-inspired launcher face with history-first search, inline calculator, system toggles, app shortcuts, editable tags and cross-source search"; version: "3.0"; license: "MIT"; category: "productivity" }
+
+  asset icoGear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  asset icoSearch = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjciLz48cGF0aCBkPSJtMjAgMjAtMy41LTMuNSIvPjwvc3ZnPg=="
+  asset icoApps = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI3IiBoZWlnaHQ9IjciIHJ4PSIxLjUiLz48cmVjdCB4PSIxNCIgeT0iMyIgd2lkdGg9IjciIGhlaWdodD0iNyIgcng9IjEuNSIvPjxyZWN0IHg9IjMiIHk9IjE0IiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiByeD0iMS41Ii8+PHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiByeD0iMS41Ii8+PC9zdmc+"
+  asset icoBell = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDhhNiA2IDAgMCAxIDEyIDBjMCA3IDMgOSAzIDlIM3MzLTIgMy05Ii8+PHBhdGggZD0iTTEwLjMgMjFhMS45NCAxLjk0IDAgMCAwIDMuNCAwIi8+PC9zdmc+"
+  asset icoCal = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNyIgcng9IjIiLz48cGF0aCBkPSJNMTYgMnY0TTggMnY0TTMgMTBoMTgiLz48L3N2Zz4="
+  asset icoPeople = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iOCIgcj0iNCIvPjxwYXRoIGQ9Ik01IDIwYTcgNyAwIDAgMSAxNCAwIi8+PC9zdmc+"
+  asset icoWeb = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJNMy42IDloMTYuOE0zLjYgMTVoMTYuOE0xMiAzYTE0IDE0IDAgMCAwIDAgMThNMTIgM2ExNCAxNCAwIDAgMSAwIDE4Ii8+PC9zdmc+"
+  asset icoPhone = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNNi42MiwxMC43OWMxLjQ0LDIuODMgMy43Niw1LjE0IDYuNTksNi41OWwyLjIsLTIuMmMwLjI3LC0wLjI3IDAuNjcsLTAuMzYgMS4wMiwtMC4yNGMxLjEyLDAuMzcgMi4zMywwLjU3IDMuNTcsMC41N2MwLjU1LDAgMSwwLjQ1IDEsMVYyMGMwLDAuNTUgLTAuNDUsMSAtMSwxYy05LjM5LDAgLTE3LC03LjYxIC0xNywtMTdjMCwtMC41NSAwLjQ1LC0xIDEsLTFoMy41YzAuNTUsMCAxLDAuNDUgMSwxYzAsMS4yNSAwLjIsMi40NSAwLjU3LDMuNTdjMC4xMSwwLjM1IDAuMDMsMC43NCAtMC4yNSwxLjAybC0yLjIsMi4yeiIvPjwvc3ZnPg=="
+  asset icoCalc = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIyMCIgcng9IjIiLz48cGF0aCBkPSJNOCA2aDhNOCAxMGgyTTE0IDEwaDJNOCAxNGgyTTE0IDE0aDJNOCAxOGgyTTE0IDE4aDIiLz48L3N2Zz4="
+  asset icoSliders = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDdoMTBNMTggN2gyTTQgMTdoNE0xMiAxN2g4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI3IiByPSIyIi8+PGNpcmNsZSBjeD0iMTAiIGN5PSIxNyIgcj0iMiIvPjwvc3ZnPg=="
+  asset icoBolt = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMyAyIDQgMTRoN2wtMSA4IDktMTJoLTdsMS04eiIvPjwvc3ZnPg=="
+  asset icoMsg = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMSAxNWEyIDIgMCAwIDEtMiAySDdsLTQgNFY1YTIgMiAwIDAgMSAyLTJoMTRhMiAyIDAgMCAxIDIgMnoiLz48L3N2Zz4="
+
+  source d = android.drawer
+  source notices = android.notifications
+  source calendarData = android.calendar
+  source phone = android.calls
+  source modes = android.modes
+  source vol = android.volume
+  source now = clock every 1m
+  source kissFile = file("~/.config/omalauncher/quick-draw-kiss.json") optional
+
+  // Persisted states (defaults are clean and empty for sharing; user data lives in omalauncher persist storage or external KISS JSON)
+  state q = ""
+  state mode = "all"
+  state favorites = [] persist
+  state shelf = [] persist
+  state tags = [] persist
+  state activeTag = ""
+  state history = [] persist
+  state launchHistory = [] persist
+  state historyMode = "frecency" persist
+  state shelfMigrated = false persist
+  state setupDismissed = false persist
+  state favoriteRows = 3 persist
+  state scopeApps = true persist
+  state scopeNotifications = true persist
+  state scopeCalendar = true persist
+  state scopeWeb = true persist
+  state scopeContacts = true persist
+  state notificationSort = "relevance" persist
+  state webProviders = [
+    {name: "DuckDuckGo", url: "https://duckduckgo.com/?q=%s", enabled: true},
+    {name: "Google", url: "https://www.google.com/search?q=%s", enabled: true},
+    {name: "Brave", url: "https://search.brave.com/search?q=%s", enabled: false}
+  ] persist
+
+  // KISS mode persisted states
+  state minimalMode = true persist
+  state hideHistoryOnIdle = false persist
+  state historyLimit = 10 persist
+  state compactMode = false persist
+  state showRowTags = true persist
+  state showSourceBar = false persist
+  state sourcePickerStyle = "tabs" persist
+  state layoutOrder = ["results", "sources", "search", "dock"] persist
+  state resultDirection = "auto" persist
+  state scopeSettings = true persist
+  state scopeCalculator = true persist
+  state scopePhone = true persist
+  state shortcutPrefix = "@" persist
+  state appRenames = {} persist
+  state appAliases = {} persist
+  state excludedHistory = [] persist
+  state hiddenApps = [] persist
+
+  // Transient UI states
+  state showAllApps = false
+  state sourceBarOpen = false
+  state sourceDropdownOpen = false
+  state historyDropdownOpen = false
+  state manage = false
+  state newTag = ""
+  state editApp = ""
+  state editTagDraft = ""
+  state renameDraft = ""
+  state aliasDraft = ""
+  state appShortcuts = null
+  state editShelf = false
+  state confirmDeleteTag = ""
+  state confirmResetHistory = false
+  state settingsOpen = false
+  state showInstalledPicker = false
+  state installedAppFilter = ""
+  state tagPickerFilter = ""
+  state moreProvidersOpen = false
+  state showCustomProviderForm = false
+  state searchSource = "all"
+  state notificationApp = ""
+  state notificationAppName = ""
+  state notificationAppQuery = ""
+  state notificationFilterOpen = false
+  state providerNameDraft = ""
+  state providerUrlDraft = ""
+  state providerShortcutDraft = ""
+  state editingProviderName = ""
+  state editingProviderShortcut = ""
+  state clip = ""
+  state kissImportRaw = ""
+  state kissImportTarget = ""
+  state kissImportDraft = ""
+  state showKissImportBox = false
+  state kissSyncStatus = ""
+  state toast = ""
+
+  on now {
+    if toast != "" { toast = "" }
+  }
+
+  // Optional external KISS Launcher JSON config (~/.config/omalauncher/quick-draw-kiss.json)
+  let kissFileText = trim(kissFile ?? "")
+  let kissFileData = kissFileText != "" ? parseJson(kissFileText) : null
+  let kissFileReady = kissFileData != null && (
+    get(kissFileData, "__tags", null) != null ||
+    get(kissFileData, "favorite-apps-list", null) != null ||
+    get(kissFileData, "available-search-providers", null) != null
+  )
+
+  // First-boot auto-import when a local KISS JSON file is present and face has no tags/dock yet
+  when len(d.apps) > 0 && !setupDismissed && len(tags) == 0 && len(shelf) == 0 && kissFileReady {
+    kissImportTarget = "auto"
+    kissImportRaw = kissFileText
+  }
+
+  // Shared KISS Launcher JSON importer (used by auto-boot, clipboard, paste box, and file load)
+  when kissImportRaw != "" {
+    let raw = trim(kissImportRaw)
+    let src = kissImportTarget
+    kissImportRaw = ""
+    kissImportTarget = ""
+    let parsed = raw != "" ? parseJson(raw) : null
+    if parsed == null {
+      if src == "toast" { toast = "Copy KISS export JSON first, or tap Paste JSON" }
+      else { kissSyncStatus = src == "box" ? "Invalid KISS JSON" : "Clipboard does not contain valid KISS JSON" }
+    } else {
+      let exactMap = reduce(d.apps.filter(a => startsWith(a.key, "a:")), (m, a) => set(m, first(split(drop(a.key, 2), "@")), a.key), {})
+      let pkgMap = reduce(d.apps.filter(a => startsWith(a.key, "a:")), (m, a) => set(m, first(split(drop(a.key, 2), "/")), a.key), {})
+      let rawTagsObj = get(parsed, "__tags", null)
+      let tagEntries = rawTagsObj != null ? entries(rawTagsObj) : []
+      let mappedTagRows = tagEntries.map(e => ({
+        appKey: get(exactMap, first(split(replace(replace(e.key, "app://", ""), "shortcut://", ""), "#")), get(pkgMap, first(split(replace(replace(e.key, "app://", ""), "shortcut://", ""), "/")), "")),
+        words: words(str(e.value ?? ""))
+      })).filter(r => r.appKey != "" && len(r.words) > 0)
+      let favStr = str(get(parsed, "favorite-apps-list", "") ?? "")
+      let favTokens = favStr != "" ? split(favStr, ";").map(x => trim(x)).filter(x => x != "") : []
+      let favTagList = get(parsed, "pref-fav-tags-list", []) ?? []
+      let allImportedTagNames = unique(
+        favTokens.filter(x => startsWith(x, "kisstag://")).map(x => drop(x, 10)) +
+        favTagList.map(x => str(x)) +
+        flatten(mappedTagRows.map(r => r.words))
+      ).filter(n => trim(n) != "")
+      if len(allImportedTagNames) > 0 {
+        tags = allImportedTagNames.map(n => ({
+          name: n,
+          apps: unique(mappedTagRows.filter(r => any(r.words, w => w == n)).map(r => r.appKey))
+        }))
+      }
+      let importedShelf = len(favTokens) > 0
+        ? favTokens.map(tok => startsWith(tok, "kisstag://")
+            ? {kind: "tag", value: drop(tok, 10)}
+            : startsWith(tok, "app://")
+              ? {kind: "app", value: get(exactMap, first(split(drop(tok, 6), "#")), get(pkgMap, first(split(drop(tok, 6), "/")), ""))}
+              : {kind: "skip", value: ""}
+          ).filter(x => x.kind != "skip" && x.value != "")
+        : favTagList.map(t => ({kind: "tag", value: str(t)}))
+      if len(importedShelf) > 0 {
+        shelf = importedShelf
+        shelfMigrated = true
+      }
+      let exclApps = get(parsed, "excluded-apps", null)
+      if exclApps != null {
+        hiddenApps = unique(exclApps.map(x => get(exactMap, first(split(replace(str(x), "app://", ""), "#")), get(pkgMap, first(split(replace(str(x), "app://", ""), "/")), ""))).filter(k => k != ""))
+      }
+      let exclHist = get(parsed, "excluded-apps-from-history", null)
+      if exclHist != null {
+        excludedHistory = unique(exclHist.map(x => get(exactMap, first(split(replace(str(x), "app://", ""), "#")), get(pkgMap, first(split(replace(str(x), "app://", ""), "/")), ""))).filter(k => k != ""))
+      }
+      let impHide = get(parsed, "history-hide", null)
+      if impHide != null { hideHistoryOnIdle = impHide == true }
+      let impMode = get(parsed, "history-mode", null)
+      if impMode != null {
+        historyMode = impMode == "recency" ? "recent" : impMode == "frequency" ? "frequent" : impMode == "adaptive" ? "time" : "frecency"
+      }
+      let impProvs = get(parsed, "available-search-providers", null)
+      let impSel = get(parsed, "selected-search-provider-names", null)
+      if impProvs != null {
+        let parsedProvs = impProvs.map(s => split(str(s), "|")).filter(parts => len(parts) >= 2 && contains(parts[1], "%s") && parts[1] != "%s").map(parts => ({
+          name: trim(parts[0]),
+          url: trim(parts[1]),
+          enabled: impSel != null ? any(impSel, sn => lower(str(sn)) == lower(trim(parts[0]))) : true,
+          custom: true,
+          shortcut: ""
+        }))
+        if len(parsedProvs) > 0 {
+          let existingNames = reduce(webProviders, (m, p) => set(m, lower(p.name), true), {})
+          let freshProvs = parsedProvs.filter(p => p.name != "" && !get(existingNames, lower(p.name), false))
+          let updatedExisting = webProviders.map(p => merge(p, {
+            enabled: impSel != null ? any(impSel, sn => lower(str(sn)) == lower(p.name)) : p.enabled
+          }))
+          webProviders = updatedExisting + freshProvs
+        }
+      }
+      if src == "box" { kissImportDraft = ""; showKissImportBox = false }
+      setupDismissed = true
+      if src == "auto" { toast = "Imported ${len(allImportedTagNames)} tags from quick-draw-kiss.json" }
+      else if src == "toast" { toast = "Imported ${len(allImportedTagNames)} tags and ${len(importedShelf)} dock items" }
+      else { kissSyncStatus = "Imported ${len(allImportedTagNames)} tags and ${len(importedShelf)} dock items" }
+    }
+  }
+
+  when len(d.apps) > 0 && !shelfMigrated {
+    shelf = shelf + favorites.filter(k => !any(shelf, x => x.kind == "app" && x.value == k)).map(k => ({kind: "app", value: k}))
+    favorites = []
+    shelfMigrated = true
+  }
+
+  // Visual theme tokens (frosted glass in KISS minimal mode, solid dark otherwise)
+  let cardFrost = minimalMode ? tileFrost : 0
+  let rowBg = minimalMode ? alpha(background, max(tileOpacity, 0.78)) : alpha(foreground, 0.06)
+  let accentCardBg = minimalMode ? alpha(mix(background, accent, 0.14), max(tileOpacity, 0.88)) : alpha(accent, 0.15)
+  let barBg = minimalMode ? alpha(background, max(tileOpacity, 0.86)) : alpha(foreground, 0.08)
+  let chipBg = minimalMode ? alpha(background, max(tileOpacity, 0.78)) : alpha(foreground, 0.065)
+  let iconSize = compactMode ? 28 : 36
+  let hlColor = accent
+
+  component HighlightText(label, q, textStyle = "body") {
+    let raw = label ?? ""
+    let lo = lower(raw)
+    let hasSub = q != "" && contains(lo, q)
+    let beforeLen = hasSub ? len(first(split(lo, q))) : 0
+    let matchEnd = hasSub ? beforeLen + len(q) : 0
+    let fuzzyWalk = !hasSub && q != "" && len(raw) <= 64 ? reduce(
+      range(len(raw)),
+      (st, idx) => st.qi < len(q) && lower(sub(raw, idx, idx + 1)) == sub(q, st.qi, st.qi + 1)
+        ? {qi: st.qi + 1, parts: st.parts + [{text: sub(raw, idx, idx + 1), bold: true, fontWeight: 900, color: hlColor}]}
+        : {qi: st.qi, parts: st.parts + [sub(raw, idx, idx + 1)]},
+      {qi: 0, parts: []}
+    ) : null
+    let hasFuzzy = fuzzyWalk != null && fuzzyWalk.qi == len(q)
+    if hasSub {
+      Text {
+        spans: [
+          sub(raw, 0, beforeLen),
+          {text: sub(raw, beforeLen, matchEnd), bold: true, fontWeight: 900, color: hlColor},
+          sub(raw, matchEnd, len(raw))
+        ]
+        style: textStyle
+        color: alpha(foreground, 0.44)
+        maxLines: 1
+      }
+    } else if hasFuzzy {
+      Text {
+        spans: fuzzyWalk.parts
+        style: textStyle
+        color: alpha(foreground, 0.44)
+        maxLines: 1
+      }
+    } else {
+      Text {
+        text: raw
+        style: textStyle
+        color: foreground
+        maxLines: 1
+      }
+    }
+  }
+
+  // Query and mode flags
+  let query = lower(trim(q))
+  let kbOpen = screenInset >= 120
+  let favoriteKeys = favorites + shelf.filter(x => x.kind == "app").map(x => x.value)
+  let idleHome = query == "" && activeTag == "" && mode == "all" && !showAllApps && !manage && searchSource == "all"
+  let needsSetup = !setupDismissed && len(tags) == 0 && len(shelf) == 0 && idleHome && !manage && !editShelf
+  let sourceLabel = searchSource == "apps" ? "Apps" : searchSource == "notifications" ? "Notifs" : searchSource == "calendar" ? "Events" : searchSource == "contacts" ? "People" : searchSource == "web" ? "Search" : "All"
+  let sourceStripVisible = sourcePickerStyle == "dropdown" || showSourceBar || sourceBarOpen || query != "" || searchSource != "all"
+  let resultsAboveSearch = indexOf(layoutOrder, "results") < indexOf(layoutOrder, "search")
+  let reverseResults = resultDirection == "bottom" ? true : resultDirection == "top" ? false : resultsAboveSearch
+
+  // O(1) lookup maps for tags, hidden apps, and excluded history
+  let hiddenMap = reduce(hiddenApps, (m, k) => set(m, k, true), {})
+  let excludedMap = reduce(excludedHistory, (m, k) => set(m, k, true), {})
+  let tagPairs = flatten(tags.map(t => t.apps.map(k => ({key: k, tag: t.name}))))
+  let tagsByApp = groupBy(tagPairs, x => x.key)
+
+  // Enrich apps in a single pass using O(1) tag map; build appsByKey for instant shelf/edit lookups
+  let allEnrichedApps = d.apps.map(a => merge(a, {
+    origName: a.name,
+    name: get(appRenames, a.key, "") != "" ? get(appRenames, a.key, "") : a.name,
+    appTags: get(tagsByApp, a.key, []).map(x => x.tag),
+    alias: (a.alias ?? "") + " " + a.name + " " + get(appAliases, a.key, "") + " " + join(get(tagsByApp, a.key, []).map(x => x.tag), " ")
+  }))
+  let visibleApps = allEnrichedApps.filter(a => !get(hiddenMap, a.key, false))
+  let appsByKey = reduce(allEnrichedApps, (m, a) => set(m, a.key, a), {})
+  let selectedApp = editApp != "" ? get(appsByKey, editApp, null) : null
+
+  // History ranking: O(apps + history) via groupBy, skipped entirely while searching or when idle history is hidden
+  let needHistory = idleHome && !hideHistoryOnIdle && scopeApps
+  let currentHour = needHistory && historyMode == "time" ? num(fmtTime(now, "HH"), 0) : 0
+  let historyByKey = needHistory ? groupBy(launchHistory, h => h.key) : {}
+  let historyCandidates = needHistory ? visibleApps.filter(a => !get(excludedMap, a.key, false) && (a.last != null || len(get(historyByKey, a.key, [])) > 0)) : []
+  let historySorted = needHistory ? historyCandidates.sortBy(a => historyMode == "recent" ? -max(num(a.last, 0), num(first(get(historyByKey, a.key, [])).time, 0)) :
+    historyMode == "frequent" ? -(num(a.score, 0) + len(get(historyByKey, a.key, []))) :
+    historyMode == "time" ? -sum(get(historyByKey, a.key, []), h => 12 - min(abs(num(fmtTime(h.time, "HH"), 0) - currentHour), 24 - abs(num(fmtTime(h.time, "HH"), 0) - currentHour))) :
+    -(num(a.score, 0) + sum(get(historyByKey, a.key, []), h => 1 / (1 + max(0, now - h.time) / 86400)))) : []
+  let idleHistory = needHistory ? historySorted.take(historyLimit) : []
+
+  // App pool & list selection (skip full alphabetical sort while idle on history)
+  let showAppSource = searchSource == "all" || searchSource == "apps"
+  let needAlpha = manage || (!idleHome && showAppSource && scopeApps)
+  let alphaApps = needAlpha ? visibleApps.sortBy(a => lower(a.name)) : []
+  let activeTagApps = activeTag != "" ? first(tags.filter(t => t.name == activeTag)).apps ?? [] : []
+  let activeTagMap = activeTag != "" ? reduce(activeTagApps, (m, k) => set(m, k, true), {}) : {}
+  let favoriteMap = mode == "favorites" ? reduce(favoriteKeys, (m, k) => set(m, k, true), {}) : {}
+  let pool = !needAlpha ? [] :
+    manage ? allEnrichedApps.sortBy(a => lower(a.name)) :
+    mode == "favorites" ? alphaApps.filter(a => get(favoriteMap, a.key, false)) :
+    activeTag != "" ? alphaApps.filter(a => get(activeTagMap, a.key, false)) :
+    alphaApps
+  let shown = !(scopeApps || manage) || !showAppSource ? [] :
+    query != "" ? rank(pool, query) :
+    idleHome ? idleHistory :
+    pool
+
+  // Direct Phone Number provider (gated on non-empty query)
+  let phoneClean = scopePhone && query != "" ? replace(replace(replace(replace(replace(trim(q), " ", ""), "-", ""), "(", ""), ")", ""), ".", "") : ""
+  let phoneDigits = phoneClean != "" ? replace(phoneClean, "+", "") : ""
+  let isPhoneQuery = phoneClean != "" && (searchSource == "all" || searchSource == "contacts") &&
+    !contains(trim(q), " - ") &&
+    match(trim(q), "^\\+?[0-9][0-9\\s\\-().]{2,19}$") != null &&
+    match(phoneClean, "^\\+?[0-9]{3,16}$") != null &&
+    len(phoneDigits) >= 3 && len(phoneDigits) <= 16
+  let suppressCalcForPhone = isPhoneQuery && len(phoneDigits) >= 7 && !contains(trim(q), "+") && !contains(trim(q), "*") && !contains(trim(q), "/") && !contains(trim(q), "^")
+
+  // Inline Calculator provider (gated on non-empty query in All mode)
+  let calcActive = scopeCalculator && query != "" && searchSource == "all"
+  let calcRaw = calcActive ? trim(q) : ""
+  let pctMatch = calcActive ? match(lower(calcRaw), "^([0-9]+(?:\\.[0-9]+)?)%\\s*of\\s*([0-9]+(?:\\.[0-9]+)?)$") : null
+  let sqrtMatch = calcActive && pctMatch == null ? match(lower(calcRaw), "^(?:sqrt|√)\\s*\\(?([0-9]+(?:\\.[0-9]+)?)\\)?$") : null
+  let calcClean = calcActive && !suppressCalcForPhone && pctMatch == null && sqrtMatch == null ? replace(replace(replace(replace(calcRaw, " ", ""), "×", "*"), "÷", "/"), ",", "") : ""
+  let calcExprOk = calcClean != "" &&
+    match(calcClean, "^-?[0-9]+(?:\\.[0-9]+)?%?(?:[+\\-*/^]-?[0-9]+(?:\\.[0-9]+)?%?)+$") != null &&
+    match(calcClean, "/0+(?:\\.0+)?(?:[^.0-9]|$)") == null
+  let calcNorm0 = calcExprOk ? replace(replace(replace(replace(replace(calcClean, "--", "+"), "+-", "+~"), "*-", "*~"), "/-", "/~"), "^-", "^~") : ""
+  let calcNorm1 = calcExprOk ? (startsWith(calcNorm0, "-") ? "~" + drop(calcNorm0, 1) : calcNorm0) : ""
+  let calcNorm2 = calcExprOk ? replace(calcNorm1, "-", "+~") : ""
+  let calcTerms = calcExprOk ? split(calcNorm2, "+").filter(t => t != "") : []
+  let calcExprVal = calcExprOk ? sum(calcTerms, term => reduce(
+    split(replace(term, "/", "*:"), "*").filter(f => f != ""),
+    (acc, tok) => startsWith(tok, ":")
+      ? acc / (contains(drop(tok, 1), "^")
+          ? pow(
+              (startsWith(first(split(drop(tok, 1), "^")), "~") ? -1 : 1) *
+              (num(replace(replace(first(split(drop(tok, 1), "^")), "~", ""), "%", ""), 0) / (endsWith(first(split(drop(tok, 1), "^")), "%") ? 100 : 1)),
+              (startsWith(last(split(drop(tok, 1), "^")), "~") ? -1 : 1) *
+              (num(replace(replace(last(split(drop(tok, 1), "^")), "~", ""), "%", ""), 0) / (endsWith(last(split(drop(tok, 1), "^")), "%") ? 100 : 1))
+            )
+          : (startsWith(drop(tok, 1), "~") ? -1 : 1) *
+            (num(replace(replace(drop(tok, 1), "~", ""), "%", ""), 0) / (endsWith(drop(tok, 1), "%") ? 100 : 1)))
+      : acc * (contains(tok, "^")
+          ? pow(
+              (startsWith(first(split(tok, "^")), "~") ? -1 : 1) *
+              (num(replace(replace(first(split(tok, "^")), "~", ""), "%", ""), 0) / (endsWith(first(split(tok, "^")), "%") ? 100 : 1)),
+              (startsWith(last(split(tok, "^")), "~") ? -1 : 1) *
+              (num(replace(replace(last(split(tok, "^")), "~", ""), "%", ""), 0) / (endsWith(last(split(tok, "^")), "%") ? 100 : 1))
+            )
+          : (startsWith(tok, "~") ? -1 : 1) *
+            (num(replace(replace(tok, "~", ""), "%", ""), 0) / (endsWith(tok, "%") ? 100 : 1))),
+    1
+  )) : null
+  let calcValue = pctMatch != null ? num(pctMatch[0], 0) * num(pctMatch[1], 0) / 100 :
+    sqrtMatch != null ? sqrt(num(sqrtMatch[0], 0)) :
+    calcExprVal
+  let calcRounded = calcValue != null ? round(calcValue, 6) : null
+  let calcIsWhole = calcRounded != null && calcRounded == floor(calcRounded) && abs(calcRounded) < 1000000000000
+  let calcDisplay = calcRounded == null ? null : calcIsWhole ? fmtNum(calcRounded) : str(calcRounded)
+  let calcCopyStr = calcRounded == null ? "" : calcIsWhole ? str(int(calcRounded)) : str(calcRounded)
+
+  // KISS System Settings & Quick Toggles provider (only built while searching)
+  let needSettings = scopeSettings && query != "" && searchSource == "all" && !manage
+  let settingCatalog = needSettings ? [
+    {id: "toggle:torch", name: "Flashlight", alias: "torch light lamp flash", kind: "torch", status: modes.torch == null ? "Unavailable" : modes.torch ? "On" : "Off", active: modes.torch == true, available: modes.torch != null},
+    {id: "toggle:dnd", name: "Do Not Disturb", alias: "dnd silence quiet mute focus", kind: "dnd", status: modes.dnd ? "On" : "Off", active: modes.dnd == true, available: true},
+    {id: "toggle:mute", name: "Mute Media", alias: "volume sound audio silence unmute", kind: "mute", status: vol.muted ? "Muted" : "${vol.level}%", active: vol.muted == true, available: true},
+    {id: "toggle:work", name: "Work Profile", alias: "work apps pause resume profile", kind: "work", status: d.work != null ? (d.work.paused ? "Paused" : "Active") : "", active: d.work != null && !d.work.paused, available: d.work != null},
+    {id: "set:wifi", name: "Wi-Fi", alias: "wifi wireless internet network", kind: "setting", page: "wifi", status: modes.wifi ? "On" : "Off", active: modes.wifi == true, available: true},
+    {id: "set:bluetooth", name: "Bluetooth", alias: "bluetooth bt headphones earbuds", kind: "setting", page: "bluetooth", status: modes.bluetooth ? "On" : "Off", active: modes.bluetooth == true, available: true},
+    {id: "set:internet", name: "Internet & Data", alias: "mobile data cellular 5g network internet", kind: "setting", page: "internet", status: "Panel", active: false, available: true},
+    {id: "set:airplane", name: "Airplane Mode", alias: "flight airplane mode", kind: "setting", page: "airplane", status: modes.airplane ? "On" : "Off", active: modes.airplane == true, available: true},
+    {id: "set:display", name: "Display & Brightness", alias: "screen brightness dark theme display", kind: "setting", page: "display", status: modes.brightness != null ? "${modes.brightness}%" : "Settings", active: false, available: true},
+    {id: "set:volume", name: "Sound & Volume", alias: "ring alarm notification volume audio", kind: "setting", page: "volume", status: "${vol.level}%", active: false, available: true},
+    {id: "set:output", name: "Audio Output", alias: "speaker headphones bluetooth cast output", kind: "setting", page: "output", status: vol.output != null ? (vol.output.name ?? vol.output.type) : "Switch", active: false, available: true},
+    {id: "set:battery", name: "Battery", alias: "power saver charging battery", kind: "setting", page: "battery", status: modes.saver ? "Saver on" : "Settings", active: modes.saver == true, available: true},
+    {id: "set:location", name: "Location", alias: "gps location", kind: "setting", page: "location", status: modes.location ? "On" : "Off", active: modes.location == true, available: true},
+    {id: "set:nfc", name: "NFC", alias: "nfc tap pay contactless", kind: "setting", page: "nfc", status: "Settings", active: false, available: true},
+    {id: "set:cast", name: "Cast Screen", alias: "cast mirror chromecast tv", kind: "setting", page: "cast", status: "Panel", active: false, available: true},
+    {id: "set:notifications", name: "Notifications", alias: "alerts shade notifications", kind: "setting", page: "notifications", status: "Settings", active: false, available: true},
+    {id: "launch:style", name: "Launcher Style", alias: "theme wallpaper corners icons omalauncher", kind: "launcher", page: "style", status: "Theme", active: false, available: true},
+    {id: "launch:settings", name: "Launcher Settings", alias: "omalauncher settings gestures pages", kind: "launcher", page: "settings", status: "Launcher", active: false, available: true}
+  ].filter(s => s.available) : []
+  let shownSettings = needSettings ? rank(settingCatalog.filter(s => contains(lower(s.name), query) || any(words(lower(s.alias)), w => startsWith(w, query))), query).take(4) : []
+
+  // Notifications, Calendar, Contacts, Web providers (all gated lazily so idle does zero work)
+  let notificationMode = searchSource == "notifications" || (searchSource == "all" && query != "")
+  let noticeAppKeys = searchSource == "notifications" && notices.available ? unique(notices.items.map(i => i.package + "|" + (i.profile ?? ""))) : []
+  let noticePool = notificationMode && scopeNotifications && notices.available ? notices.items.filter(i => searchSource != "notifications" || notificationApp == "" || i.package + "|" + (i.profile ?? "") == notificationApp) : []
+  let noticeRows = len(noticePool) > 0 ? noticePool.map(i => ({key: "notice:" + i.key, name: i.title, alias: i.app + " " + i.text, source: i})) : []
+  let rankedNotices = len(noticeRows) > 0 ? (query != "" ? rank(noticeRows, query) : noticeRows) : []
+  let notificationHits = len(rankedNotices) > 0 ? (query == "" || notificationSort == "recent" ? rankedNotices.sortBy(n => -n.source.time) : rankedNotices) : []
+  let shownNotices = searchSource == "all" ? notificationHits.take(5) : notificationHits
+
+  let calendarMode = searchSource == "calendar" || (searchSource == "all" && query != "")
+  let eventRows = calendarMode && scopeCalendar && calendarData.granted ? calendarData.events.map(e => ({key: "event:" + e.id, name: e.title, alias: e.location + " " + e.calendar, source: e})) : []
+  let eventHits = len(eventRows) > 0 ? (query != "" ? rank(eventRows, query) : eventRows) : []
+  let shownEvents = searchSource == "all" ? eventHits.take(4) : eventHits
+
+  let contactsMode = searchSource == "contacts" || (searchSource == "all" && query != "")
+  let needContacts = contactsMode && scopeContacts && phone.contactsGranted && query != ""
+  let contactChunks = needContacts ? range(ceil(len(phone.contacts ?? []) / 1000)).map(i => drop(phone.contacts ?? [], i * 1000).take(1000).map(p => ({key: "contact:" + p.contact, name: p.name, alias: join(p.numbers, " ") + " " + join(p.dial, " "), source: p}))) : []
+  let contactChunkHits = needContacts ? flatten(contactChunks.map(group => rank(group, query).take(25))) : []
+  let contactHits = len(contactChunkHits) > 0 ? rank(contactChunkHits, query) : []
+  let shownContacts = searchSource == "all" ? contactHits.take(15) : contactHits
+
+  // Normalized search providers (web + app search URLs) with customizable trigger symbol & per-provider key
+  let activePrefix = trim(shortcutPrefix)
+  let providersWithKey = webProviders.map(p => merge(p, {
+    key: p.shortcut != null
+      ? (startsWith(trim(p.shortcut), "@") ? drop(trim(p.shortcut), 1) : (activePrefix != "" && startsWith(trim(p.shortcut), activePrefix) ? drop(trim(p.shortcut), len(activePrefix)) : trim(p.shortcut)))
+      : (lower(p.name) == "duckduckgo" ? "d" : lower(p.name) == "google" ? "g" : lower(p.name) == "brave" ? "b" : "")
+  }))
+  let normalizedProviders = providersWithKey.map(p => merge(p, {
+    shortcut: p.key != "" ? activePrefix + p.key : ""
+  }))
+  // Curated catalog of popular apps with native search links (scanned on Search tab, querying, or Settings)
+  let appSearchCatalog = [
+    {pkg: "com.google.android.apps.youtube.music", name: "YouTube Music", url: "https://music.youtube.com/search?q=%s", key: "ym"},
+    {pkg: "com.google.android.youtube", name: "YouTube", url: "https://www.youtube.com/results?search_query=%s", key: "y"},
+    {pkg: "com.spotify.music", name: "Spotify", url: "https://open.spotify.com/search/%s", key: "sp"},
+    {pkg: "com.amazon.mShop.android.shopping", name: "Amazon", url: "https://www.amazon.com/s?k=%s", key: "a"},
+    {pkg: "com.google.android.apps.maps", name: "Maps", url: "https://www.google.com/maps/search/?api=1&query=%s", key: "m"},
+    {pkg: "com.android.vending", name: "Play Store", url: "https://play.google.com/store/search?q=%s&c=apps", key: "p"},
+    {pkg: "com.reddit.frontpage", name: "Reddit", url: "https://www.reddit.com/search/?q=%s", key: "r"},
+    {pkg: "com.twitter.android", name: "X", url: "https://x.com/search?q=%s", key: "x"},
+    {pkg: "com.linkedin.android", name: "LinkedIn", url: "https://www.linkedin.com/search/results/all/?keywords=%s", key: "li"},
+    {pkg: "com.pinterest", name: "Pinterest", url: "https://www.pinterest.com/search/pins/?q=%s", key: "pi"},
+    {pkg: "com.github.android", name: "GitHub", url: "https://github.com/search?q=%s", key: "gh"},
+    {pkg: "org.wikipedia", name: "Wikipedia", url: "https://en.wikipedia.org/w/index.php?search=%s", key: "w"},
+    {pkg: "com.netflix.mediaclient", name: "Netflix", url: "https://www.netflix.com/search?q=%s", key: "nf"},
+    {pkg: "com.amazon.avod.thirdpartyclient", name: "Prime Video", url: "https://www.primevideo.com/search?phrase=%s", key: "pv"},
+    {pkg: "com.imdb.mobile", name: "IMDb", url: "https://www.imdb.com/find/?q=%s", key: "im"},
+    {pkg: "tv.twitch.android.app", name: "Twitch", url: "https://www.twitch.tv/search?term=%s", key: "tw"},
+    {pkg: "com.soundcloud.android", name: "SoundCloud", url: "https://soundcloud.com/search?q=%s", key: "sc"},
+    {pkg: "com.audible.application", name: "Audible", url: "https://www.audible.com/search?keywords=%s", key: "au"},
+    {pkg: "com.ebay.mobile", name: "eBay", url: "https://www.ebay.com/sch/i.html?_nkw=%s", key: "eb"},
+    {pkg: "com.waze", name: "Waze", url: "https://waze.com/ul?q=%s", key: "wz"},
+    {pkg: "com.airbnb.android", name: "Airbnb", url: "https://www.airbnb.com/s/%s/homes", key: "ab"},
+    {pkg: "com.booking", name: "Booking", url: "https://www.booking.com/searchresults.html?ss=%s", key: "bk"},
+    {pkg: "com.goodreads", name: "Goodreads", url: "https://www.goodreads.com/search?q=%s", key: "gr"},
+    {pkg: "com.medium.reader", name: "Medium", url: "https://medium.com/search?q=%s", key: "md"},
+    {pkg: "com.quora.android", name: "Quora", url: "https://www.quora.com/search?q=%s", key: "q"},
+    {pkg: "org.khanacademy.android", name: "Khan Academy", url: "https://www.khanacademy.org/search?page_search_query=%s", key: "ka"},
+    {pkg: "com.google.android.apps.docs", name: "Drive", url: "https://drive.google.com/drive/search?q=%s", key: "dr"},
+    {pkg: "com.google.android.apps.photos", name: "Photos", url: "https://photos.google.com/search/%s", key: "ph"},
+    {pkg: "com.openai.chatgpt", name: "ChatGPT", url: "https://chatgpt.com/?q=%s", key: "ai"},
+    {pkg: "ai.perplexity.app.android", name: "Perplexity", url: "https://www.perplexity.ai/search?q=%s", key: "px"}
+  ]
+  let needAppCatalog = settingsOpen || searchSource == "web" || (query != "" && scopeWeb && searchSource == "all")
+  let installedPkgIcons = needAppCatalog ? reduce(d.apps.filter(a => startsWith(a.key, "a:")), (m, a) => get(m, first(split(drop(a.key, 2), "/")), null) == null ? set(m, first(split(drop(a.key, 2), "/")), a.icon) : m, {}) : {}
+  let installedNameIcons = needAppCatalog ? reduce(d.apps, (m, a) => get(m, lower(a.name), null) == null ? set(m, lower(a.name), a.icon) : m, {}) : {}
+  let catalogPkgByName = needAppCatalog ? merge(
+    reduce(appSearchCatalog, (m, c) => get(installedPkgIcons, c.pkg, null) != null ? set(m, lower(c.name), c.pkg) : m, {}),
+    {duckduckgo: "com.duckduckgo.mobile.android", brave: "com.brave.browser", google: "com.google.android.googlequicksearchbox", "f-droid": "org.fdroid.fdroid"}
+  ) : {}
+  let enrichedProviders = normalizedProviders.map(p => merge(p, {
+    appIcon: needAppCatalog ? (get(installedNameIcons, lower(p.name), null) ?? get(installedPkgIcons, get(catalogPkgByName, lower(p.name), ""), null)) : null
+  }))
+  let enabledProviders = enrichedProviders.filter(p => p.enabled)
+  // Settings-gated KISS JSON export payload (zero idle cost)
+  let kissExportBase = settingsOpen ? set(set(set(set(set(set(set(set(set(set({}, "__v", 225),
+    "favorite-apps-list", (len(shelf) > 0 ? join(shelf.map(f => f.kind == "tag" ? "kisstag://" + f.value : startsWith(f.value, "a:") ? "app://" + first(split(drop(f.value, 2), "@")) : "").filter(x => x != ""), ";") + ";" : "")),
+    "pref-fav-tags-list", shelf.filter(f => f.kind == "tag").map(f => f.value)),
+    "__tags", reduce(entries(tagsByApp), (m, e) => startsWith(e.key, "a:") ? set(m, "app://" + first(split(drop(e.key, 2), "@")), join(e.value.map(x => x.tag), " ")) : m, {})),
+    "excluded-apps", hiddenApps.filter(k => startsWith(k, "a:")).map(k => first(split(drop(k, 2), "@")))),
+    "excluded-apps-from-history", excludedHistory.filter(k => startsWith(k, "a:")).map(k => "app://" + first(split(drop(k, 2), "@")))),
+    "history-hide", hideHistoryOnIdle),
+    "history-mode", historyMode == "recent" ? "recency" : historyMode == "frequent" ? "frequency" : historyMode == "time" ? "adaptive" : "frecency"),
+    "available-search-providers", normalizedProviders.map(p => p.name + "|" + p.url)),
+    "selected-search-provider-names", enabledProviders.map(p => p.name)) : null
+  let kissExportJson = kissExportBase != null ? toJson(len(enabledProviders) > 0 ? set(kissExportBase, "default-search-provider", enabledProviders[0].name) : kissExportBase) : ""
+  let existingProvMap = needAppCatalog ? reduce(normalizedProviders, (m, p) => set(m, lower(p.name), true), {}) : {}
+  let installedSearchApps = needAppCatalog ? appSearchCatalog.filter(c =>
+    !get(existingProvMap, lower(c.name), false) && get(installedPkgIcons, c.pkg, null) != null
+  ).map(c => merge(c, {
+    appIcon: get(installedNameIcons, lower(c.name), null) ?? get(installedPkgIcons, c.pkg, null),
+    shortcut: c.key != "" ? activePrefix + c.key : ""
+  })) : []
+  let allSearchTabProviders = searchSource == "web" ? (
+    enabledProviders + installedSearchApps
+  ) : []
+  let filteredInstalledApps = settingsOpen && showInstalledPicker ? (
+    trim(installedAppFilter) == "" ? installedSearchApps :
+    installedSearchApps.filter(sa => contains(lower(sa.name), lower(trim(installedAppFilter))) || contains(lower(sa.key), lower(trim(installedAppFilter))))
+  ) : []
+
+  // Trailing or leading custom shortcut detection (matches enabled providers + installed catalog apps out of the box)
+  let rawTrim = trim(q)
+  let rawLow = lower(rawTrim)
+  let shortcutProviders = query != "" && scopeWeb ? (
+    enabledProviders.filter(p => trim(p.shortcut) != "") +
+    installedSearchApps.filter(p => trim(p.shortcut) != "")
+  ) : []
+  let trailingMatch = first(shortcutProviders.filter(p => endsWith(rawLow, " " + lower(trim(p.shortcut)))))
+  let leadingMatch = trailingMatch == null ? first(shortcutProviders.filter(p => startsWith(rawLow, lower(trim(p.shortcut)) + " "))) : null
+  let shortcutProvider = trailingMatch ?? leadingMatch
+  let shortcutCleanTerm = trailingMatch != null ? trim(take(rawTrim, len(rawTrim) - len(trim(trailingMatch.shortcut)))) :
+    leadingMatch != null ? trim(drop(rawTrim, len(trim(leadingMatch.shortcut)))) :
+    rawTrim
+  let hasShortcutHit = shortcutProvider != null && shortcutCleanTerm != ""
+  let hasHttpScheme = match(rawLow, "^https?://[^\\s]+$") != null
+  let isLocalOrIpUrl = !hasHttpScheme && (
+    match(rawLow, "^localhost(:[0-9]{1,5})?(/[^\\s]*)?$") != null ||
+    match(rawLow, "^[0-9]{1,3}(\\.[0-9]{1,3}){3}(:[0-9]{1,5})?(/[^\\s]*)?$") != null
+  )
+  let isDomainUrl = !hasHttpScheme && !isLocalOrIpUrl && !contains(rawTrim, " ") &&
+    (activePrefix == "" || !startsWith(rawLow, lower(activePrefix))) &&
+    match(rawLow, "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}(:[0-9]{1,5})?(/[^\\s]*)?$") != null
+  let isDirectUrl = rawTrim != "" && !hasShortcutHit && calcDisplay == null && !isPhoneQuery && (hasHttpScheme || isLocalOrIpUrl || isDomainUrl)
+  let directUrlTarget = !isDirectUrl ? "" : hasHttpScheme ? rawTrim : isLocalOrIpUrl ? "http://" + rawTrim : "https://" + rawTrim
+  let directUrlHostRaw = !isDirectUrl ? "" : first(split(first(split(replace(replace(lower(directUrlTarget), "https://", ""), "http://", ""), "/")), ":"))
+  let directUrlHost = startsWith(directUrlHostRaw, "www.") ? drop(directUrlHostRaw, 4) : directUrlHostRaw
+  let directUrlDomainApp = isDirectUrl && directUrlHost != "" ? first(appSearchCatalog.filter(c => contains(lower(c.url), "://" + directUrlHost + "/") || contains(lower(c.url), "://www." + directUrlHost + "/"))) : null
+  let directUrlIcon = directUrlDomainApp != null ? (get(installedNameIcons, lower(directUrlDomainApp.name), null) ?? get(installedPkgIcons, directUrlDomainApp.pkg, null)) : null
+  let rawFirstWord = first(words(rawLow)) ?? ""
+  let isPrefixTyping = searchSource == "web" && activePrefix != "" && startsWith(rawLow, lower(activePrefix)) && !hasShortcutHit
+  let shownSearchTabProviders = searchSource == "web" ? (
+    hasShortcutHit ? allSearchTabProviders.filter(p => lower(p.name) != lower(shortcutProvider.name)) :
+    isPrefixTyping ? allSearchTabProviders.filter(p => p.shortcut != "" && startsWith(lower(p.shortcut), rawFirstWord)) :
+    allSearchTabProviders
+  ) : []
+
+  // Unified cross-source relevance ranking when searching in All mode (true KISS behavior)
+  let useUnified = searchSource == "all" && query != "" && !manage
+  let unifiedCandidates = useUnified ? (
+    shown.take(20).map(a => ({rkind: "app", ukey: "u:app:" + a.key, name: a.name, alias: a.alias, score: num(a.score, 0), item: a})) +
+    shownContacts.take(15).map(p => ({rkind: "contact", ukey: "u:con:" + p.key, name: p.name, alias: p.alias, score: p.source.starred ? 12 : 4, item: p})) +
+    shownSettings.take(4).map(s => ({rkind: "setting", ukey: "u:set:" + s.id, name: s.name, alias: s.alias, score: 2, item: s})) +
+    shownEvents.take(6).map(e => ({rkind: "event", ukey: "u:evt:" + e.key, name: e.name, alias: e.alias, score: 1, item: e})) +
+    shownNotices.take(6).map(n => ({rkind: "notice", ukey: "u:not:" + n.key, name: n.name, alias: n.alias, score: 1, item: n}))
+  ) : []
+  let unifiedHits = useUnified ? rank(unifiedCandidates, query) : []
+
+  // Bottom Favorites / Tag Bar layout math
+  let uniformTagRow = !manage && !editShelf && len(shelf) > 0 && len(shelf) <= 10 && !any(shelf, f => f.kind == "app" || match(f.value, "[A-Za-z0-9]{2,}") != null)
+  let tagColumns = clamp(floor(((tileWidth ?? 360) - 24) / 36), 6, 14)
+  let shelfUnits = sum(shelf.map(f => f.kind == "tag" ? 1 : 3))
+  let tagUnits = 1 + len(tags) * 2
+  let estimatedShelfRows = ceil((manage ? tagUnits : max(1, shelfUnits)) / tagColumns)
+  let shelfNeedsScroll = estimatedShelfRows > favoriteRows
+  let maxShelfHeight = favoriteRows * 36 + max(0, favoriteRows - 1) * 4
+
+  component AppRow(a) {
+    let isTagged = manage && activeTag != "" && any(tags, t => t.name == activeTag && any(t.apps, k => k == a.key))
+    let showTagsLine = !compactMode && showRowTags && len(a.appTags) > 0
+    Row {
+      align: center
+      gap: compactMode ? 10 : 12
+      padding: compactMode ? [9, 5] : [10, 7]
+      radius: 10 * corners
+      background: isTagged ? accentCardBg : rowBg
+      border: isTagged ? 1 : 0
+      borderColor: alpha(accent, 0.65)
+      opacity: a.paused ? 0.45 : 1
+      onTap: {
+        if manage && activeTag != "" {
+          haptic("light")
+          tags = tags.map(t => t.name == activeTag ? {name: t.name, apps: any(t.apps, k => k == a.key) ? t.apps.filter(k => k != a.key) : t.apps + [a.key]} : t)
+        } else if manage {
+          appShortcuts = null
+          editApp = a.key
+          renameDraft = get(appRenames, a.key, "")
+          aliasDraft = get(appAliases, a.key, "")
+          appShortcuts = shortcuts(a.key)
+        } else {
+          if query != "" { history = ([trim(q)] + history.filter(x => lower(x) != lower(trim(q)))).take(12) }
+          launchHistory = ([{key: a.key, time: now}] + launchHistory).take(300)
+          q = ""
+          showAllApps = false
+          open(a.key)
+        }
+      }
+      onLongPress: {
+        haptic("light")
+        appShortcuts = null
+        editApp = a.key
+        renameDraft = get(appRenames, a.key, "")
+        aliasDraft = get(appAliases, a.key, "")
+        appShortcuts = shortcuts(a.key)
+      }
+      Box {
+        align: topEnd
+        Image { src: a.icon; size: iconSize; label: a.label }
+        if a.dot { Box { width: 7; height: 7; radius: 4; background: accent } }
+      }
+      Column {
+        weight: 1
+        gap: 1
+        HighlightText { label: a.name; q: query; textStyle: compactMode ? "small" : "body" }
+        if showTagsLine {
+          Text { text: join(a.appTags, " ") + (a.profile != null ? " · " + a.profile : a.kind == "shortcut" ? " · shortcut" : ""); font: sans; fontSize: 11; color: muted; maxLines: 1 }
+        } else if !compactMode && (a.kind == "shortcut" || a.profile != null) {
+          Text { text: a.kind == "shortcut" ? "Shortcut" : a.profile == "work" ? "Work profile" : a.profile; style: small; color: muted; maxLines: 1 }
+        }
+      }
+      if compactMode && showRowTags && len(a.appTags) > 0 && !manage {
+        Text { text: join(a.appTags.take(3), " "); font: sans; fontSize: 12; color: muted }
+      }
+      if manage && activeTag != "" {
+        Text { text: isTagged ? "✓" : "○"; fontSize: 16; bold: isTagged; color: isTagged ? accent : muted; padding: [6, 4] }
+      } else {
+        Text {
+          text: "⋯"
+          color: alpha(foreground, 0.35)
+          fontSize: 18
+          padding: [8, 4]
+          onTap: {
+            appShortcuts = null
+            editApp = a.key
+            renameDraft = get(appRenames, a.key, "")
+            aliasDraft = get(appAliases, a.key, "")
+            appShortcuts = shortcuts(a.key)
+          }
+        }
+      }
+    }
+  }
+
+  component ContactRow(p) {
+    Row {
+      align: center
+      gap: 10
+      padding: [10, 8]
+      radius: 10 * corners
+      background: rowBg
+      onTap: { if len(p.source.dial) > 0 { calls("call", first(p.source.dial)) } }
+      onLongPress: { haptic("light"); calls("contact", p.source) }
+      Box {
+        width: 34; height: 34; align: center; radius: 17; background: alpha(foreground, 0.12)
+        Image { src: icoPhone; size: 16; tint: foreground }
+      }
+      Column {
+        weight: 1; gap: 1
+        HighlightText { label: p.name; q: query; textStyle: "body" }
+        Text { text: join(p.source.numbers, " · "); style: small; color: muted; maxLines: 1 }
+      }
+      if len(p.source.dial) > 0 {
+        Box {
+          width: 32; height: 32; align: center; radius: 8 * corners; background: alpha(foreground, 0.08)
+          onTap: url("sms:" + enc(first(p.source.dial)))
+          Image { src: icoMsg; size: 15; tint: alpha(foreground, 0.8); label: "Message" }
+        }
+      }
+      Text { text: "Call"; style: small; bold: true; color: foreground; padding: [9, 5]; radius: 7 * corners; background: alpha(accent, 0.25); border: 1; borderColor: alpha(accent, 0.55) }
+    }
+  }
+
+  component SettingRow(s) {
+    Row {
+      align: center
+      gap: 12
+      padding: [10, 8]
+      radius: 10 * corners
+      background: s.active ? accentCardBg : rowBg
+      border: s.active ? 1 : 0
+      borderColor: alpha(accent, 0.65)
+      onTap: {
+        haptic("light")
+        if s.kind == "torch" { torch("toggle"); toast = modes.torch ? "Flashlight off" : "Flashlight on" }
+        else if s.kind == "dnd" { dnd("toggle"); toast = modes.dnd ? "Do Not Disturb off" : "Do Not Disturb on" }
+        else if s.kind == "mute" { volume("toggle"); toast = vol.muted ? "Media unmuted" : "Media muted" }
+        else if s.kind == "work" { workApps("toggle") }
+        else if s.kind == "setting" { q = ""; settings(s.page) }
+        else if s.kind == "launcher" { q = ""; launcher(s.page) }
+      }
+      Box {
+        width: 34; height: 34; align: center; radius: 9 * corners
+        background: s.active ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+        Image { src: s.kind == "setting" || s.kind == "launcher" ? icoSliders : icoBolt; size: 17; tint: s.active ? foreground : alpha(foreground, 0.75) }
+      }
+      Column {
+        weight: 1; gap: 1
+        HighlightText { label: s.name; q: query; textStyle: "body" }
+        Text { text: s.kind == "setting" || s.kind == "launcher" ? "Setting" : "Quick toggle"; style: small; color: muted }
+      }
+      Text {
+        text: s.status; style: small; bold: s.active; color: s.active ? foreground : alpha(foreground, 0.75)
+        padding: [8, 4]; radius: 7 * corners; background: s.active ? alpha(accent, 0.28) : alpha(foreground, 0.08)
+        border: s.active ? 1 : 0; borderColor: alpha(accent, 0.6)
+      }
+    }
+  }
+
+  component EventRow(e) {
+    Row {
+      align: center
+      gap: 10
+      padding: [10, 9]
+      radius: 10 * corners
+      background: rowBg
+      onTap: calendar("open", e.source)
+      Box { width: 3; height: 28; radius: 2; background: e.source.color ?? accent }
+      Column {
+        weight: 1; gap: 1
+        HighlightText { label: e.name; q: query; textStyle: "body" }
+        Text {
+          text: (e.source.allDay ? fmtTime(e.source.start, "EEE d MMM") : fmtTime(e.source.start, "EEE HH:mm")) + " · " + e.source.calendar + (e.source.location != "" ? " · " + e.source.location : "")
+          style: small; color: muted; maxLines: 1
+        }
+      }
+    }
+  }
+
+  component NoticeRow(n) {
+    Row {
+      align: center
+      gap: 10
+      padding: [10, 8]
+      radius: 10 * corners
+      background: rowBg
+      onTap: notification("open", n.source.key)
+      Image { src: n.source.icon; size: 28; label: n.source.app }
+      Column {
+        weight: 1; gap: 2
+        Row {
+          align: center; gap: 6
+          HighlightText { label: n.name != "" ? n.name : n.source.app; q: query; textStyle: "body"; weight: 1 }
+          Text { text: fmtTime(n.source.time, "HH:mm"); fontSize: 11; color: muted }
+        }
+        Text { text: n.source.app + (n.source.profile != null ? " · " + n.source.profile : "") + (n.source.text != "" ? " · " + n.source.text : ""); style: small; color: muted; maxLines: 2 }
+      }
+      if n.source.clearable { Text { text: "×"; color: muted; fontSize: 18; padding: [8, 6]; onTap: notification("dismiss", n.source.key) } }
+    }
+  }
+
+  component DockItem(f) {
+    if f.kind == "tag" {
+      let selected = activeTag == f.value && (searchSource == "all" || searchSource == "apps")
+      let isTextTag = match(f.value, "[A-Za-z0-9]{2,}") != null
+      Row {
+        width: editShelf || isTextTag ? null : 36
+        height: 36; align: center; justify: center; gap: 3
+        padding: editShelf ? [8, 0] : isTextTag ? [11, 0] : [0, 0]
+        radius: 10 * corners; background: selected ? alpha(accent, 0.24) : chipBg
+        border: selected ? 1 : 0; borderColor: alpha(accent, 0.72); frost: cardFrost
+        onTap: {
+          if !editShelf {
+            haptic("light")
+            if searchSource != "all" && searchSource != "apps" { searchSource = "all"; activeTag = f.value }
+            else { activeTag = activeTag == f.value ? "" : f.value }
+            mode = "all"; showAllApps = false; notificationFilterOpen = false
+          }
+        }
+        onLongPress: { haptic("light"); editShelf = !editShelf }
+        Text { text: f.value; font: sans; fontSize: isTextTag ? 12 : 15; bold: isTextTag && selected; color: foreground; align: center; maxLines: 1 }
+        if editShelf {
+          Text { text: "×"; color: accent; fontSize: 15; padding: [4, 2]; onTap: shelf = shelf.filter(x => !(x.kind == f.kind && x.value == f.value)) }
+        }
+      }
+    } else if f.kind == "app" {
+      let pinned = get(appsByKey, f.value, null)
+      if pinned != null {
+        Row {
+          height: 36; align: center; gap: 6; padding: [8, 0]; radius: 10 * corners; background: chipBg; frost: cardFrost
+          onTap: {
+            if !editShelf {
+              launchHistory = ([{key: pinned.key, time: now}] + launchHistory).take(300)
+              q = ""; open(pinned.key)
+            }
+          }
+          onLongPress: { haptic("light"); editShelf = !editShelf }
+          Image { src: pinned.icon; size: 20; label: pinned.label }
+          Text { text: pinned.name; style: small; color: foreground; maxLines: 1 }
+          if editShelf {
+            Text { text: "×"; color: accent; fontSize: 15; padding: [4, 2]; onTap: shelf = shelf.filter(x => !(x.kind == f.kind && x.value == f.value)) }
+          }
+        }
+      }
+    }
+  }
+
+  component EditAppView() {
+    Column {
+      fill: true; padding: [14, 10, 14, 8]; gap: 10; background: background; ripple: false; onLongPress: {}
+      Row {
+        align: center; gap: 10
+        Text {
+          text: "‹ Back"; style: small; bold: true; color: foreground; padding: [11, 7]; radius: 8 * corners; background: alpha(foreground, 0.1)
+          onTap: { editApp = ""; editTagDraft = ""; appShortcuts = null }
+        }
+        Text { text: "Edit app"; style: title; bold: true; color: foreground; weight: 1 }
+      }
+      if selectedApp != null {
+        let isFav = any(shelf, x => x.kind == "app" && x.value == editApp)
+        let isExcluded = any(excludedHistory, k => k == editApp)
+        let isHidden = any(hiddenApps, k => k == editApp)
+        Column {
+          scroll: true; weight: 1; gap: 10
+          Column {
+            gap: 10; padding: [12, 12]; radius: 12 * corners; background: alpha(surface, 0.72); border: 1; borderColor: alpha(border, 0.75)
+            Row {
+              align: center; gap: 12
+              Image { src: selectedApp.icon; size: 48; label: selectedApp.label }
+              Column {
+                weight: 1; gap: 2
+                Text { text: selectedApp.name; style: title; color: foreground; maxLines: 1 }
+                Text { text: (selectedApp.name != selectedApp.origName ? "${selectedApp.origName} · " : "") + (selectedApp.profile != null ? "${selectedApp.profile} profile" : selectedApp.kind == "shortcut" ? "Shortcut" : "Application"); style: small; color: muted; maxLines: 1 }
+              }
+            }
+            Flow {
+              gap: 7
+              Text {
+                text: isFav ? "★ On shelf" : "☆ Pin to shelf"; style: small; bold: isFav; color: isFav ? foreground : alpha(foreground, 0.78)
+                padding: [11, 7]; radius: 8 * corners; background: isFav ? alpha(accent, 0.24) : alpha(foreground, 0.07); border: isFav ? 1 : 0; borderColor: accent
+                onTap: { haptic("light"); shelf = isFav ? shelf.filter(x => !(x.kind == "app" && x.value == editApp)) : shelf + [{kind: "app", value: editApp}] }
+              }
+              Text {
+                text: isExcluded ? "✓ Excluded from history" : "Exclude from history"; style: small; bold: isExcluded; color: isExcluded ? foreground : alpha(foreground, 0.78)
+                padding: [11, 7]; radius: 8 * corners; background: isExcluded ? alpha(accent, 0.24) : alpha(foreground, 0.07); border: isExcluded ? 1 : 0; borderColor: accent
+                onTap: { haptic("light"); excludedHistory = isExcluded ? excludedHistory.filter(k => k != editApp) : excludedHistory + [editApp] }
+              }
+              Text {
+                text: isHidden ? "Unhide app" : "Hide app"; style: small; bold: isHidden; color: isHidden ? foreground : alpha(foreground, 0.78)
+                padding: [11, 7]; radius: 8 * corners; background: isHidden ? alpha(accent, 0.24) : alpha(foreground, 0.07); border: isHidden ? 1 : 0; borderColor: accent
+                onTap: {
+                  haptic("light")
+                  hiddenApps = isHidden ? hiddenApps.filter(k => k != editApp) : hiddenApps + [editApp]
+                  if !isHidden { toast = "Hidden ${selectedApp.name}"; editApp = ""; appShortcuts = null }
+                }
+              }
+              if any(selectedApp.actions ?? [], act => act == "pin") {
+                Text { text: "Add to home"; style: small; color: alpha(foreground, 0.85); padding: [11, 7]; radius: 8 * corners; background: alpha(foreground, 0.07); onTap: { appAction("pin", selectedApp.key); editApp = "" } }
+              }
+              if any(selectedApp.actions ?? [], act => act == "info") {
+                Text { text: "App info"; style: small; color: alpha(foreground, 0.85); padding: [11, 7]; radius: 8 * corners; background: alpha(foreground, 0.07); onTap: appAction("info", selectedApp.key) }
+              }
+              if any(selectedApp.actions ?? [], act => act == "uninstall") {
+                Text { text: "Uninstall"; style: small; color: red; padding: [11, 7]; radius: 8 * corners; background: alpha(red, 0.14); onTap: { appAction("uninstall", selectedApp.key); editApp = "" } }
+              }
+              if any(selectedApp.actions ?? [], act => act == "remove") {
+                Text { text: "Remove"; style: small; color: red; padding: [11, 7]; radius: 8 * corners; background: alpha(red, 0.14); onTap: { appAction("remove", selectedApp.key); editApp = "" } }
+              }
+            }
+          }
+          if len(appShortcuts ?? []) > 0 {
+            Column {
+              gap: 6; padding: [12, 10]; radius: 12 * corners; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.75)
+              Text { text: "APP SHORTCUTS"; style: small; color: muted }
+              for sc in appShortcuts ?? [] key sc.key {
+                Row {
+                  align: center; gap: 10; padding: [8, 7]; radius: 8 * corners; background: alpha(foreground, 0.06)
+                  onTap: { editApp = ""; appShortcuts = null; open(sc.key) }
+                  Image { src: sc.icon; size: 24; label: sc.name }
+                  Text { text: sc.name; style: body; color: foreground; weight: 1; maxLines: 1 }
+                  Text { text: "Pin"; style: small; color: accent; padding: [8, 4]; radius: 6 * corners; background: alpha(accent, 0.14); onTap: { appAction("pin", sc.key); toast = "Pinned ${sc.name}" } }
+                }
+              }
+            }
+          }
+          Column {
+            gap: 8; padding: [12, 10]; radius: 12 * corners; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.75)
+            Text { text: "RENAME & SEARCH ALIAS"; style: small; color: muted }
+            Row {
+              align: center; gap: 8; padding: [10, 3]; radius: 9 * corners; background: alpha(foreground, 0.07)
+              Input {
+                text: renameDraft; placeholder: "Custom name (${selectedApp.origName})"; underline: false; color: foreground; weight: 1
+                onChange: renameDraft = value
+                onSubmit: { let v = trim(value); appRenames = v == "" ? remove(appRenames, editApp) : set(appRenames, editApp, v); toast = v == "" ? "Reset app name" : "Renamed to ${v}" }
+              }
+              Text {
+                text: "Save"; style: small; bold: true; color: foreground; padding: [10, 5]; radius: 7 * corners; background: alpha(accent, 0.24); border: 1; borderColor: alpha(accent, 0.55)
+                onTap: { let v = trim(renameDraft); appRenames = v == "" ? remove(appRenames, editApp) : set(appRenames, editApp, v); toast = v == "" ? "Reset app name" : "Renamed to ${v}" }
+              }
+            }
+            Row {
+              align: center; gap: 8; padding: [10, 3]; radius: 9 * corners; background: alpha(foreground, 0.07)
+              Input {
+                text: aliasDraft; placeholder: "Extra keywords (e.g. bank)"; underline: false; color: foreground; weight: 1
+                onChange: aliasDraft = value
+                onSubmit: { let v = trim(value); appAliases = v == "" ? remove(appAliases, editApp) : set(appAliases, editApp, v); toast = "Saved search alias" }
+              }
+              Text {
+                text: "Save"; style: small; bold: true; color: foreground; padding: [10, 5]; radius: 7 * corners; background: alpha(accent, 0.24); border: 1; borderColor: alpha(accent, 0.55)
+                onTap: { let v = trim(aliasDraft); appAliases = v == "" ? remove(appAliases, editApp) : set(appAliases, editApp, v); toast = "Saved search alias" }
+              }
+            }
+          }
+          Column {
+            gap: 6; padding: [12, 10]; radius: 12 * corners; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.75)
+            Text { text: "TAGS"; style: small; color: muted }
+            for t in tags key t.name {
+              let hasTag = any(t.apps, k => k == editApp)
+              Row {
+                align: center; gap: 12; padding: [10, 9]; radius: 9 * corners
+                background: hasTag ? alpha(accent, 0.16) : alpha(foreground, 0.06); border: hasTag ? 1 : 0; borderColor: alpha(accent, 0.5)
+                onTap: { haptic("light"); tags = tags.map(x => x.name == t.name ? {name: x.name, apps: hasTag ? x.apps.filter(k => k != editApp) : x.apps + [editApp]} : x) }
+                Text { text: hasTag ? "✓" : "○"; fontSize: 15; bold: hasTag; color: hasTag ? accent : muted }
+                Text { text: t.name; font: sans; fontSize: 17; color: foreground; weight: 1 }
+                Text { text: "${len(t.apps)}"; style: small; color: muted }
+              }
+            }
+            Row {
+              align: center; gap: 8; padding: [10, 3]; radius: 9 * corners; background: alpha(foreground, 0.07)
+              Input {
+                text: editTagDraft; placeholder: "Add or create a tag"; underline: false; color: foreground; weight: 1
+                onChange: editTagDraft = value
+                onSubmit: {
+                  let tagName = trim(value)
+                  if tagName != "" {
+                    tags = any(tags, t => lower(t.name) == lower(tagName)) ? tags.map(t => lower(t.name) == lower(tagName) ? {name: t.name, apps: any(t.apps, k => k == editApp) ? t.apps : t.apps + [editApp]} : t) : tags + [{name: tagName, apps: [editApp]}]
+                    editTagDraft = ""
+                  }
+                }
+              }
+              Text {
+                text: "Add"; style: small; bold: true; color: trim(editTagDraft) != "" ? accent : muted; padding: [10, 5]; radius: 7 * corners; background: trim(editTagDraft) != "" ? alpha(accent, 0.18) : alpha(foreground, 0.05)
+                onTap: {
+                  let tagName = trim(editTagDraft)
+                  if tagName != "" {
+                    tags = any(tags, t => lower(t.name) == lower(tagName)) ? tags.map(t => lower(t.name) == lower(tagName) ? {name: t.name, apps: any(t.apps, k => k == editApp) ? t.apps : t.apps + [editApp]} : t) : tags + [{name: tagName, apps: [editApp]}]
+                    editTagDraft = ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+
+  component SettingsView() {
+    let layoutKey = join(layoutOrder, ",")
+    Column {
+      fill: true; padding: [12, 8, 12, 4]; gap: 8; background: background; ripple: false; onLongPress: {}
+      Row {
+        align: center; gap: 10
+        Column {
+          weight: 1
+          Text { text: "Quick Draw"; style: title; bold: true; color: foreground }
+          Text { text: "Settings"; style: small; color: muted }
+        }
+        Text {
+          text: "Done"; style: small; bold: true; color: foreground; padding: [14, 7]; radius: 9 * corners; background: alpha(accent, 0.24); border: 1; borderColor: accent
+          onTap: { settingsOpen = false; showInstalledPicker = false; showCustomProviderForm = false; editingProviderName = "" }
+        }
+      }
+      Column {
+        weight: 1; scroll: true; gap: 10
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Text { text: "QUICK ACTIONS"; style: small; color: muted }
+          Flow {
+            gap: 8
+            for qa in [
+              {id: "all", label: showAllApps ? "✓ Browsing all apps" : "Browse all apps", on: showAllApps},
+              {id: "fav", label: mode == "favorites" ? "✓ Showing favorites" : "Show favorites", on: mode == "favorites"},
+              {id: "shelf", label: editShelf ? "✓ Editing shelf" : "Edit shelf", on: editShelf},
+              {id: "tags", label: manage ? "✓ Managing tags" : "Manage tags", on: manage}
+            ] key qa.id {
+              Text {
+                text: qa.label; style: small; bold: qa.on; color: qa.on ? foreground : alpha(foreground, 0.82)
+                background: qa.on ? alpha(accent, 0.24) : alpha(foreground, 0.07); border: qa.on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [11, 8]
+                onTap: {
+                  if qa.id == "all" { showAllApps = !showAllApps; activeTag = ""; mode = "all"; searchSource = "all" }
+                  else if qa.id == "fav" { mode = mode == "favorites" ? "all" : "favorites"; activeTag = ""; showAllApps = false; searchSource = "apps" }
+                  else if qa.id == "shelf" { editShelf = !editShelf; searchSource = "all" }
+                  else { manage = !manage; activeTag = ""; confirmDeleteTag = ""; searchSource = "apps" }
+                  settingsOpen = false
+                }
+              }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Text { text: "LAYOUT ORDER (TOP TO BOTTOM)"; style: small; color: muted }
+          Column {
+            gap: 6
+            for sec, idx in layoutOrder key sec {
+              let secLabel = sec == "results" ? "Results & history" : sec == "sources" ? "Source tabs & filters" : sec == "search" ? "Search bar" : "Favorites & tag dock"
+              Row {
+                align: center; gap: 8; padding: [10, 8]; radius: 9 * corners; background: alpha(foreground, 0.06)
+                Text { text: "${idx + 1}"; style: small; color: muted; width: 16; align: center }
+                Text { text: secLabel; style: body; color: foreground; weight: 1; maxLines: 1 }
+                Text {
+                  text: "↑"; fontSize: 15; bold: true; color: idx > 0 ? foreground : alpha(foreground, 0.22); padding: [10, 5]; radius: 7 * corners; background: idx > 0 ? alpha(foreground, 0.08) : transparent
+                  onTap: { if idx > 0 { haptic("light"); let prev = layoutOrder[idx - 1]; layoutOrder = set(set(layoutOrder, idx - 1, sec), idx, prev) } }
+                }
+                Text {
+                  text: "↓"; fontSize: 15; bold: true; color: idx < len(layoutOrder) - 1 ? foreground : alpha(foreground, 0.22); padding: [10, 5]; radius: 7 * corners; background: idx < len(layoutOrder) - 1 ? alpha(foreground, 0.08) : transparent
+                  onTap: { if idx < len(layoutOrder) - 1 { haptic("light"); let nxt = layoutOrder[idx + 1]; layoutOrder = set(set(layoutOrder, idx + 1, sec), idx, nxt) } }
+                }
+              }
+            }
+          }
+          Flow {
+            gap: 6
+            for pr in [
+              {id: "results,sources,search,dock", label: "KISS bottom", ord: ["results", "sources", "search", "dock"]},
+              {id: "results,dock,sources,search", label: "Search on floor", ord: ["results", "dock", "sources", "search"]},
+              {id: "search,sources,results,dock", label: "Search at top", ord: ["search", "sources", "results", "dock"]},
+              {id: "search,sources,dock,results", label: "Top + tags top", ord: ["search", "sources", "dock", "results"]}
+            ] key pr.id {
+              let on = layoutKey == pr.id
+              Text {
+                text: pr.label; style: small; bold: on; color: on ? foreground : alpha(foreground, 0.72)
+                background: on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [10, 7]
+                onTap: { haptic("light"); layoutOrder = pr.ord }
+              }
+            }
+          }
+          Flow {
+            gap: 6
+            for dir in [{id: "auto", label: "Flow: Auto"}, {id: "bottom", label: "Bottom-up"}, {id: "top", label: "Top-down"}] key dir.id {
+              let on = resultDirection == dir.id
+              Text { text: dir.label; style: small; bold: on; color: on ? foreground : alpha(foreground, 0.68); background: on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [10, 6]; onTap: resultDirection = dir.id }
+            }
+          }
+          Flow {
+            gap: 6
+            for fp in [{id: "dropdown", label: "Filter: Dropdown"}, {id: "tabs", label: "Filter: Tab strip"}] key fp.id {
+              let on = sourcePickerStyle == fp.id
+              Text { text: fp.label; style: small; bold: on; color: on ? foreground : alpha(foreground, 0.68); background: on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [10, 6]; onTap: sourcePickerStyle = fp.id }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Text { text: "KISS INTERFACE"; style: small; color: muted }
+          Flow {
+            gap: 8
+            for opt in [
+              {id: "min", label: "Wallpaper glass", on: minimalMode},
+              {id: "hide", label: "Hide history on idle", on: hideHistoryOnIdle},
+              {id: "cmp", label: "Compact rows", on: compactMode},
+              {id: "tags", label: "Tags on app rows", on: showRowTags},
+              {id: "bar", label: "Always show source tabs", on: showSourceBar}
+            ] key opt.id {
+              Text {
+                text: (opt.on ? "✓ " : "○ ") + opt.label; style: small; bold: opt.on; color: opt.on ? foreground : alpha(foreground, 0.68)
+                background: opt.on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: opt.on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [11, 8]
+                onTap: {
+                  if opt.id == "min" { minimalMode = !minimalMode }
+                  else if opt.id == "hide" { hideHistoryOnIdle = !hideHistoryOnIdle }
+                  else if opt.id == "cmp" { compactMode = !compactMode }
+                  else if opt.id == "tags" { showRowTags = !showRowTags }
+                  else { showSourceBar = !showSourceBar }
+                }
+              }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Text { text: "HISTORY LIST"; style: small; color: muted }
+          Flow {
+            gap: 8
+            for sort in [{id: "frecency", label: "Frecency"}, {id: "time", label: "Time of day"}, {id: "recent", label: "Recent"}, {id: "frequent", label: "Frequent"}] key sort.id {
+              let on = historyMode == sort.id
+              Text { text: sort.label; style: small; bold: on; color: on ? foreground : alpha(foreground, 0.68); background: on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [11, 8]; onTap: historyMode = sort.id }
+            }
+          }
+          Flow {
+            gap: 8
+            for lim in [5, 10, 15, 25] key lim {
+              let on = historyLimit == lim
+              Text { text: "${lim} items"; style: small; bold: on; color: on ? foreground : alpha(foreground, 0.68); background: on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [10, 7]; onTap: historyLimit = lim }
+            }
+            Text {
+              text: confirmResetHistory ? "Tap again to clear" : "Clear history"; style: small; bold: confirmResetHistory; color: confirmResetHistory ? red : alpha(foreground, 0.6)
+              background: confirmResetHistory ? alpha(red, 0.16) : alpha(foreground, 0.06); radius: 8 * corners; padding: [10, 7]
+              onTap: {
+                if confirmResetHistory { launchHistory = []; history = []; confirmResetHistory = false; toast = "History cleared" }
+                else { confirmResetHistory = true }
+              }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Row { align: center; Text { text: "TAGS & FAVORITES DOCK"; style: small; color: muted; weight: 1 }; Text { text: "${len(tags)} tags"; fontSize: 11; color: muted } }
+          Text { text: "Tap any tag below to pin or unpin it on the favorites dock."; style: small; color: muted }
+          if len(tags) > 12 {
+            Row {
+              height: 34; align: center; gap: 6; padding: [8, 0]; radius: 8 * corners; background: alpha(foreground, 0.06)
+              Image { src: icoSearch; size: 14; tint: muted }
+              Input { text: tagPickerFilter; placeholder: "Filter tags…"; underline: false; color: foreground; weight: 1; onChange: tagPickerFilter = value }
+              if tagPickerFilter != "" { Text { text: "×"; fontSize: 14; color: muted; padding: [4, 2]; onTap: tagPickerFilter = "" } }
+            }
+          }
+          Flow {
+            gap: 6
+            for t in (trim(tagPickerFilter) == "" ? tags : tags.filter(x => contains(lower(x.name), lower(trim(tagPickerFilter))))) key t.name {
+              let onShelf = any(shelf, x => x.kind == "tag" && x.value == t.name)
+              Row {
+                height: 34; align: center; gap: 5; padding: [10, 0]; radius: 8 * corners; background: onShelf ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: onShelf ? 1 : 0; borderColor: accent
+                onTap: { haptic("light"); shelf = onShelf ? shelf.filter(x => !(x.kind == "tag" && x.value == t.name)) : shelf + [{kind: "tag", value: t.name}] }
+                Text { text: onShelf ? "★" : "☆"; fontSize: 12; color: onShelf ? accent : muted }
+                Text { text: t.name; font: sans; fontSize: 13; bold: onShelf; color: onShelf ? foreground : alpha(foreground, 0.72) }
+                Text { text: "${len(t.apps)}"; fontSize: 10; color: muted }
+              }
+            }
+          }
+          Row {
+            height: 36; align: center; gap: 6; padding: [8, 0]; radius: 8 * corners; background: alpha(foreground, 0.06)
+            Input {
+              text: newTag; placeholder: "New tag (emoji or text)"; underline: false; color: foreground; weight: 1; onChange: newTag = value
+              onSubmit: {
+                let t = trim(value)
+                if t != "" {
+                  if !any(tags, x => lower(x.name) == lower(t)) { tags = tags + [{name: t, apps: []}] }
+                  if !any(shelf, x => x.kind == "tag" && lower(x.value) == lower(t)) { shelf = shelf + [{kind: "tag", value: t}] }
+                }
+                newTag = ""
+              }
+            }
+            Box {
+              height: 30; align: center; padding: [10, 0]; radius: 7 * corners; background: trim(newTag) != "" ? alpha(accent, 0.24) : alpha(foreground, 0.07)
+              onTap: {
+                let t = trim(newTag)
+                if t != "" {
+                  if !any(tags, x => lower(x.name) == lower(t)) { tags = tags + [{name: t, apps: []}] }
+                  if !any(shelf, x => x.kind == "tag" && lower(x.value) == lower(t)) { shelf = shelf + [{kind: "tag", value: t}] }
+                }
+                newTag = ""
+              }
+              Text { text: "Add & pin"; style: small; bold: true; color: trim(newTag) != "" ? foreground : muted }
+            }
+          }
+          Flow {
+            gap: 6
+            for n in [1, 2, 3, 4, 5] key n {
+              let on = favoriteRows == n
+              Text { text: "${n} row${n == 1 ? "" : "s"}"; style: small; bold: on; color: on ? foreground : alpha(foreground, 0.68); background: on ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: on ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [10, 6]; onTap: favoriteRows = n }
+            }
+          }
+        }
+        if len(hiddenApps) > 0 || len(excludedHistory) > 0 {
+          Column {
+            gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+            Text { text: "HIDDEN & EXCLUDED APPS"; style: small; color: muted }
+            for k in hiddenApps key "hid:" + k {
+              let ha = get(appsByKey, k, null)
+              if ha != null {
+                Row {
+                  align: center; gap: 10; padding: [8, 6]; radius: 8 * corners; background: alpha(foreground, 0.05)
+                  Image { src: ha.icon; size: 22; label: ha.label }
+                  Text { text: "${ha.name} · hidden"; style: small; color: foreground; weight: 1; maxLines: 1 }
+                  Text { text: "Unhide"; style: small; color: accent; padding: [8, 4]; onTap: hiddenApps = hiddenApps.filter(x => x != k) }
+                }
+              }
+            }
+            for k in excludedHistory key "exc:" + k {
+              let ea = get(appsByKey, k, null)
+              if ea != null {
+                Row {
+                  align: center; gap: 10; padding: [8, 6]; radius: 8 * corners; background: alpha(foreground, 0.05)
+                  Image { src: ea.icon; size: 22; label: ea.label }
+                  Text { text: "${ea.name} · no history"; style: small; color: foreground; weight: 1; maxLines: 1 }
+                  Text { text: "Restore"; style: small; color: accent; padding: [8, 4]; onTap: excludedHistory = excludedHistory.filter(x => x != k) }
+                }
+              }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Text { text: "SEARCH SCOPE"; style: small; color: muted }
+          Flow {
+            gap: 6
+            for scope in [
+              {name: "Apps", enabled: scopeApps}, {name: "Calculator", enabled: scopeCalculator},
+              {name: "Phone", enabled: scopePhone}, {name: "Settings", enabled: scopeSettings},
+              {name: "Contacts", enabled: scopeContacts}, {name: "Calendar", enabled: scopeCalendar},
+              {name: "Notifications", enabled: scopeNotifications}, {name: "Web", enabled: scopeWeb}
+            ] key scope.name {
+              Text {
+                text: (scope.enabled ? "✓ " : "○ ") + scope.name; style: small; bold: scope.enabled; color: scope.enabled ? foreground : alpha(foreground, 0.62)
+                background: scope.enabled ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: scope.enabled ? 1 : 0; borderColor: accent; radius: 8 * corners; padding: [10, 6]
+                onTap: {
+                  if scope.name == "Apps" { scopeApps = !scopeApps }
+                  if scope.name == "Calculator" { scopeCalculator = !scopeCalculator }
+                  if scope.name == "Phone" { scopePhone = !scopePhone }
+                  if scope.name == "Settings" { scopeSettings = !scopeSettings }
+                  if scope.name == "Contacts" { scopeContacts = !scopeContacts }
+                  if scope.name == "Calendar" { scopeCalendar = !scopeCalendar }
+                  if scope.name == "Notifications" { scopeNotifications = !scopeNotifications }
+                  if scope.name == "Web" { scopeWeb = !scopeWeb }
+                }
+              }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Row { align: center; Text { text: "SEARCH PROVIDERS"; style: small; color: muted; weight: 1 }; Text { text: "${len(enabledProviders)} active"; fontSize: 11; color: muted } }
+          Row {
+            align: center; gap: 5
+            Text { text: "Trigger"; fontSize: 11; color: muted }
+            for sym in ["@", "!", ".", "/", "#"] key sym {
+              Box {
+                width: 30; height: 34; align: center; radius: 7 * corners; background: shortcutPrefix == sym ? alpha(accent, 0.24) : alpha(foreground, 0.06); border: shortcutPrefix == sym ? 1 : 0; borderColor: accent
+                onTap: { haptic("light"); shortcutPrefix = sym }
+                Text { text: sym; style: small; bold: shortcutPrefix == sym; color: shortcutPrefix == sym ? foreground : alpha(foreground, 0.7); align: center }
+              }
+            }
+            Row {
+              weight: 1; height: 34; align: center; padding: [8, 0]; radius: 7 * corners; background: alpha(foreground, 0.06)
+              Input { text: shortcutPrefix; placeholder: "Any"; underline: false; color: foreground; weight: 1; onChange: shortcutPrefix = take(trim(value), 3) }
+            }
+          }
+          Column {
+            gap: 4
+            for provider in enrichedProviders key provider.name {
+              Column {
+                gap: 4
+                Row {
+                  align: center; gap: 8; padding: [9, 6]; radius: 8 * corners; background: provider.enabled ? alpha(accent, 0.14) : alpha(foreground, 0.05)
+                  onTap: webProviders = normalizedProviders.map(p => p.name == provider.name ? {name: p.name, url: p.url, enabled: !p.enabled, custom: p.custom, shortcut: p.key} : {name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key})
+                  Text { text: provider.enabled ? "✓" : "○"; fontSize: 13; color: provider.enabled ? accent : muted }
+                  if provider.appIcon != null { Image { src: provider.appIcon; size: 18; label: provider.name } }
+                  else { Image { src: icoWeb; size: 15; tint: muted } }
+                  Text { text: provider.name; style: small; bold: provider.enabled; color: foreground; weight: 1; maxLines: 1 }
+                  Text {
+                    text: provider.shortcut != "" ? provider.shortcut : "+ key"; fontSize: 11; bold: provider.shortcut != ""; color: provider.shortcut != "" ? foreground : muted
+                    padding: [8, 3]; radius: 6 * corners; background: editingProviderName == provider.name ? alpha(accent, 0.28) : alpha(foreground, 0.08); border: editingProviderName == provider.name ? 1 : 0; borderColor: accent
+                    onTap: {
+                      if editingProviderName == provider.name { editingProviderName = ""; editingProviderShortcut = "" }
+                      else { editingProviderName = provider.name; editingProviderShortcut = provider.key }
+                    }
+                  }
+                  Text {
+                    text: "×"; color: muted; fontSize: 15; padding: [4, 4]
+                    onTap: {
+                      webProviders = normalizedProviders.filter(p => p.name != provider.name).map(p => ({name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key}))
+                      if editingProviderName == provider.name { editingProviderName = ""; editingProviderShortcut = "" }
+                    }
+                  }
+                }
+                if editingProviderName == provider.name {
+                  Column {
+                    gap: 4; padding: [8, 6]; radius: 8 * corners; background: alpha(foreground, 0.06)
+                    Text { text: provider.url; fontSize: 10; color: muted; maxLines: 1 }
+                    Row {
+                      height: 34; align: center; gap: 6
+                      if activePrefix != "" { Text { text: activePrefix; style: small; bold: true; color: accent } }
+                      Input {
+                        text: editingProviderShortcut; placeholder: "Shortcut key (blank to clear)"; underline: false; weight: 1; onChange: editingProviderShortcut = value
+                        onSubmit: {
+                          let raw = trim(value)
+                          let cleanKey = activePrefix != "" && startsWith(raw, activePrefix) ? drop(raw, len(activePrefix)) : raw
+                          webProviders = normalizedProviders.map(p => p.name == provider.name ? {name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: cleanKey} : {name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key})
+                          editingProviderName = ""; editingProviderShortcut = ""
+                        }
+                      }
+                      Box {
+                        height: 30; align: center; padding: [10, 0]; radius: 6 * corners; background: alpha(accent, 0.24)
+                        onTap: {
+                          let raw = trim(editingProviderShortcut)
+                          let cleanKey = activePrefix != "" && startsWith(raw, activePrefix) ? drop(raw, len(activePrefix)) : raw
+                          webProviders = normalizedProviders.map(p => p.name == provider.name ? {name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: cleanKey} : {name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key})
+                          editingProviderName = ""; editingProviderShortcut = ""
+                        }
+                        Text { text: "Save"; style: small; bold: true; color: foreground }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          Row {
+            gap: 6
+            if len(installedSearchApps) > 0 {
+              Text {
+                text: (showInstalledPicker ? "▾ " : "+ ") + "Installed apps (${len(installedSearchApps)})"; style: small; bold: showInstalledPicker; color: showInstalledPicker ? foreground : alpha(foreground, 0.8)
+                padding: [10, 7]; radius: 8 * corners; background: showInstalledPicker ? alpha(accent, 0.22) : alpha(foreground, 0.07); border: showInstalledPicker ? 1 : 0; borderColor: accent
+                onTap: { showInstalledPicker = !showInstalledPicker; if showInstalledPicker { showCustomProviderForm = false } }
+              }
+            }
+            Text {
+              text: (showCustomProviderForm ? "▾ " : "+ ") + "Custom URL"; style: small; bold: showCustomProviderForm; color: showCustomProviderForm ? foreground : alpha(foreground, 0.8)
+              padding: [10, 7]; radius: 8 * corners; background: showCustomProviderForm ? alpha(accent, 0.22) : alpha(foreground, 0.07); border: showCustomProviderForm ? 1 : 0; borderColor: accent
+              onTap: { showCustomProviderForm = !showCustomProviderForm; if showCustomProviderForm { showInstalledPicker = false } }
+            }
+          }
+          if showInstalledPicker && len(installedSearchApps) > 0 {
+            Column {
+              gap: 6
+              Row {
+                align: center; gap: 6; padding: [8, 2]; radius: 8 * corners; background: alpha(foreground, 0.06)
+                Image { src: icoSearch; size: 14; tint: muted }
+                Input { text: installedAppFilter; placeholder: "Filter installed apps…"; underline: false; color: foreground; weight: 1; onChange: installedAppFilter = value }
+                if installedAppFilter != "" { Text { text: "×"; fontSize: 14; color: muted; padding: [4, 2]; onTap: installedAppFilter = "" } }
+              }
+              Grid {
+                columns: 4; gap: 5
+                for sa in filteredInstalledApps key sa.pkg {
+                  Column {
+                    align: center; gap: 3; padding: [4, 6]; radius: 8 * corners; background: alpha(foreground, 0.06)
+                    onTap: { haptic("light"); webProviders = normalizedProviders.map(p => ({name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key})) + [{name: sa.name, url: sa.url, enabled: true, custom: true, shortcut: sa.key}] }
+                    Image { src: sa.appIcon; size: 22; label: sa.name }
+                    Text { text: sa.name; fontSize: 10; color: foreground; align: center; maxLines: 1 }
+                    Text { text: activePrefix + sa.key; fontSize: 9; color: accent; align: center; maxLines: 1 }
+                  }
+                }
+              }
+            }
+          }
+          if showCustomProviderForm {
+            Column {
+              gap: 6; padding: [8, 8]; radius: 9 * corners; background: alpha(foreground, 0.05)
+              Row {
+                height: 36; align: center; gap: 6; padding: [8, 0]; radius: 8 * corners; background: alpha(foreground, 0.06)
+                Input { text: providerNameDraft; placeholder: "Name"; underline: false; weight: 2; onChange: providerNameDraft = value }
+                Input { text: providerShortcutDraft; placeholder: "key"; underline: false; weight: 1; onChange: providerShortcutDraft = value }
+              }
+              Row {
+                height: 36; align: center; gap: 6; padding: [8, 0]; radius: 8 * corners; background: alpha(foreground, 0.06)
+                Input {
+                  text: providerUrlDraft; placeholder: "https://…search?q=%s"; underline: false; weight: 1; onChange: providerUrlDraft = value
+                  onSubmit: {
+                    if trim(providerNameDraft) != "" && contains(value, "%s") && !any(normalizedProviders, p => lower(p.name) == lower(trim(providerNameDraft))) {
+                      let raw = trim(providerShortcutDraft)
+                      let cleanKey = activePrefix != "" && startsWith(raw, activePrefix) ? drop(raw, len(activePrefix)) : raw
+                      webProviders = normalizedProviders.map(p => ({name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key})) + [{name: trim(providerNameDraft), url: trim(value), enabled: true, custom: true, shortcut: cleanKey}]
+                      providerNameDraft = ""; providerUrlDraft = ""; providerShortcutDraft = ""; showCustomProviderForm = false
+                    }
+                  }
+                }
+                Box {
+                  height: 30; align: center; padding: [10, 0]; radius: 7 * corners; background: trim(providerNameDraft) != "" && contains(providerUrlDraft, "%s") ? alpha(accent, 0.24) : alpha(foreground, 0.07)
+                  onTap: {
+                    if trim(providerNameDraft) != "" && contains(providerUrlDraft, "%s") && !any(normalizedProviders, p => lower(p.name) == lower(trim(providerNameDraft))) {
+                      let raw = trim(providerShortcutDraft)
+                      let cleanKey = activePrefix != "" && startsWith(raw, activePrefix) ? drop(raw, len(activePrefix)) : raw
+                      webProviders = normalizedProviders.map(p => ({name: p.name, url: p.url, enabled: p.enabled, custom: p.custom, shortcut: p.key})) + [{name: trim(providerNameDraft), url: trim(providerUrlDraft), enabled: true, custom: true, shortcut: cleanKey}]
+                      providerNameDraft = ""; providerUrlDraft = ""; providerShortcutDraft = ""; showCustomProviderForm = false
+                    }
+                  }
+                  Text { text: "Add"; style: small; bold: true; color: trim(providerNameDraft) != "" && contains(providerUrlDraft, "%s") ? foreground : muted }
+                }
+              }
+            }
+          }
+        }
+        Column {
+          gap: 8; padding: [12, 10]; background: alpha(surface, 0.65); border: 1; borderColor: alpha(border, 0.8); radius: 12 * corners
+          Text { text: "KISS LAUNCHER IMPORT & EXPORT"; style: small; color: muted }
+          Text { text: "Move your tags, favorites dock, hidden apps, and search providers back and forth with KISS Launcher JSON." + (linux ? " You can also keep a file at ~/.config/omalauncher/quick-draw-kiss.json." : ""); style: small; color: muted }
+          Flow {
+            gap: 6
+            if kissFileReady {
+              Text {
+                text: "Load quick-draw-kiss.json"; style: small; bold: true; color: foreground; padding: [11, 7]; radius: 8 * corners; background: alpha(accent, 0.28); border: 1; borderColor: accent
+                onTap: { haptic("light"); kissImportTarget = "settings"; kissImportRaw = kissFileText }
+              }
+            }
+            Text {
+              text: "Paste & Import JSON"; style: small; bold: true; color: foreground; padding: [11, 7]; radius: 8 * corners; background: alpha(accent, 0.24); border: 1; borderColor: accent
+              onTap: {
+                clip = paste(); let raw = trim(clip); clip = ""
+                if raw == "" { kissSyncStatus = "Clipboard does not contain valid KISS JSON" }
+                else { haptic("light"); kissImportTarget = "settings"; kissImportRaw = raw }
+              }
+            }
+            Text { text: "Copy KISS JSON"; style: small; color: foreground; padding: [11, 7]; radius: 8 * corners; background: alpha(foreground, 0.08); onTap: { copy(kissExportJson); haptic("light"); kissSyncStatus = "Copied KISS JSON to clipboard" } }
+            Text { text: "Share KISS JSON"; style: small; color: foreground; padding: [11, 7]; radius: 8 * corners; background: alpha(foreground, 0.08); onTap: { haptic("light"); share(kissExportJson) } }
+            Text { text: showKissImportBox ? "▾ Paste box" : "+ Paste box"; style: small; color: alpha(foreground, 0.78); padding: [10, 7]; radius: 8 * corners; background: alpha(foreground, 0.06); onTap: showKissImportBox = !showKissImportBox }
+          }
+          if showKissImportBox {
+            Column {
+              gap: 6; padding: [8, 6]; radius: 8 * corners; background: alpha(foreground, 0.06)
+              Input { text: kissImportDraft; placeholder: "Paste KISS export JSON here…"; underline: false; lines: 4; color: foreground; onChange: kissImportDraft = value }
+              Row {
+                align: center; Spacer { weight: 1 }
+                Box {
+                  height: 30; align: center; padding: [12, 0]; radius: 7 * corners; background: trim(kissImportDraft) != "" ? alpha(accent, 0.24) : alpha(foreground, 0.07)
+                  onTap: {
+                    let raw = trim(kissImportDraft)
+                    if raw == "" { kissSyncStatus = "Invalid KISS JSON" }
+                    else { haptic("light"); kissImportTarget = "box"; kissImportRaw = raw }
+                  }
+                  Text { text: "Import"; style: small; bold: true; color: trim(kissImportDraft) != "" ? foreground : muted }
+                }
+              }
+            }
+          }
+          if kissSyncStatus != "" { Text { text: kissSyncStatus; style: small; color: accent } }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+
+  component SourceBar() {
+    if sourcePickerStyle == "dropdown" {
+      Row {
+        align: center; gap: 6
+        Box {
+          Row {
+            align: center; gap: 5; padding: [10, 6]; radius: 9 * corners
+            background: searchSource == "all" ? barBg : alpha(accent, 0.24); border: 1; borderColor: searchSource == "all" ? alpha(foreground, 0.14) : alpha(accent, 0.6); frost: cardFrost
+            onTap: { haptic("light"); sourceDropdownOpen = !sourceDropdownOpen }
+            Image { src: searchSource == "apps" ? icoApps : searchSource == "notifications" ? icoBell : searchSource == "calendar" ? icoCal : searchSource == "contacts" ? icoPeople : searchSource == "web" ? icoWeb : icoSearch; size: 13; tint: searchSource == "all" ? alpha(foreground, 0.8) : foreground }
+            Text { text: sourceLabel; fontSize: 11; bold: true; color: foreground; maxLines: 1 }
+            Text { text: "▾"; fontSize: 11; color: alpha(foreground, 0.7) }
+          }
+          Popup {
+            visible: sourceDropdownOpen; position: resultsAboveSearch ? "above" : "below"; onDismiss: sourceDropdownOpen = false; width: 200; gap: 2; padding: [6, 6]
+            Text { text: "SEARCH SCOPE"; fontSize: 10; color: muted; padding: [8, 4] }
+            for tab in [
+              {id: "all", label: "All sources"}, {id: "apps", label: "Apps"}, {id: "notifications", label: "Notifications"},
+              {id: "calendar", label: "Calendar events"}, {id: "contacts", label: "Contacts"}, {id: "web", label: "Search"}
+            ] key tab.id {
+              Row {
+                fill: width; align: center; gap: 10; padding: [10, 8]; radius: 8 * corners; background: searchSource == tab.id ? alpha(accent, 0.22) : transparent
+                onTap: {
+                  haptic("light"); searchSource = tab.id; sourceDropdownOpen = false; notificationFilterOpen = false
+                  if tab.id != "all" && tab.id != "apps" { showAllApps = false; activeTag = ""; editShelf = false }
+                }
+                Text { text: searchSource == tab.id ? "✓" : "○"; fontSize: 12; bold: searchSource == tab.id; color: searchSource == tab.id ? accent : muted }
+                Text { text: tab.label; style: body; bold: searchSource == tab.id; color: foreground; weight: 1; maxLines: 1 }
+              }
+            }
+          }
+        }
+        if searchSource == "notifications" {
+          if !scopeNotifications {
+            Text { text: "Off in Settings"; fontSize: 11; color: muted; padding: [8, 6]; radius: 8 * corners; background: chipBg; frost: cardFrost; onTap: settingsOpen = true }
+          } else if !notices.available {
+            Text { text: "Allow access"; fontSize: 11; bold: true; color: foreground; padding: [9, 6]; radius: 8 * corners; background: accentCardBg; border: 1; borderColor: alpha(accent, 0.55); frost: cardFrost; onTap: notification("open", "") }
+          } else {
+            Text {
+              text: notificationApp == "" ? "App (${len(notices.items)}) ▾" : "${notificationAppName} ×"; fontSize: 11; bold: notificationApp != ""; color: foreground
+              background: notificationApp == "" ? chipBg : alpha(accent, 0.24); frost: cardFrost; border: notificationApp != "" ? 1 : 0; borderColor: alpha(accent, 0.6); radius: 8 * corners; padding: [9, 6]; maxLines: 1
+              onTap: {
+                if notificationApp != "" { notificationApp = ""; notificationAppName = ""; notificationFilterOpen = false; notificationAppQuery = "" }
+                else { notificationFilterOpen = !notificationFilterOpen; notificationAppQuery = "" }
+              }
+            }
+            Text {
+              text: query == "" || notificationSort == "recent" ? "Newest" : "Best"; fontSize: 11; color: query == "" ? muted : foreground; background: chipBg; frost: cardFrost; radius: 8 * corners; padding: [8, 6]
+              onTap: { if query != "" { notificationSort = notificationSort == "recent" ? "relevance" : "recent" } }
+            }
+          }
+        } else if searchSource == "calendar" && !scopeCalendar {
+          Text { text: "Calendar off · Settings"; fontSize: 11; color: muted; padding: [8, 6]; radius: 8 * corners; background: chipBg; onTap: settingsOpen = true }
+        } else if searchSource == "web" && !scopeWeb {
+          Text { text: "Search off · Settings"; fontSize: 11; color: muted; padding: [8, 6]; radius: 8 * corners; background: chipBg; onTap: settingsOpen = true }
+        } else if activeTag != "" {
+          Row {
+            align: center; gap: 4; padding: [8, 5]; radius: 8 * corners; background: alpha(accent, 0.22); border: 1; borderColor: alpha(accent, 0.55); frost: cardFrost; onTap: activeTag = ""
+            Text { text: "${activeTag} · ${len(shown)}"; font: sans; fontSize: 11; bold: true; color: foreground }
+            Text { text: "×"; fontSize: 12; color: foreground }
+          }
+        } else if showAllApps {
+          Text { text: "All apps (${len(shown)}) ×"; fontSize: 11; bold: true; color: foreground; padding: [9, 6]; radius: 8 * corners; background: alpha(accent, 0.22); border: 1; borderColor: alpha(accent, 0.55); frost: cardFrost; onTap: showAllApps = false }
+        } else if idleHome && !hideHistoryOnIdle {
+          Text {
+            text: (historyMode == "recent" ? "Recent" : historyMode == "frequent" ? "Frequent" : historyMode == "time" ? "This hour" : "Frecency") + " ▾"; fontSize: 11; color: alpha(foreground, 0.78); padding: [9, 6]; radius: 8 * corners; background: chipBg; frost: cardFrost
+            onTap: { haptic("light"); historyMode = historyMode == "frecency" ? "time" : historyMode == "time" ? "recent" : historyMode == "recent" ? "frequent" : "frecency" }
+          }
+        }
+        Spacer { weight: 1 }
+        if searchSource != "all" {
+          Text { text: "Reset"; fontSize: 11; color: muted; padding: [8, 5]; radius: 8 * corners; background: chipBg; frost: cardFrost; onTap: { searchSource = "all"; notificationFilterOpen = false } }
+        } else if idleHome {
+          Text { text: "All (${len(visibleApps)})"; fontSize: 11; color: alpha(foreground, 0.72); padding: [9, 6]; radius: 8 * corners; background: chipBg; frost: cardFrost; onTap: showAllApps = true }
+        }
+      }
+    } else {
+      Column {
+        gap: 5
+        if searchSource == "notifications" {
+          if !scopeNotifications {
+            Row { align: center; padding: [10, 8]; radius: 10 * corners; background: barBg; frost: cardFrost; onTap: settingsOpen = true; Text { text: "Notification search is off · open Settings"; style: small; color: muted } }
+          } else if !notices.available {
+            Row { align: center; padding: [10, 8]; radius: 10 * corners; background: accentCardBg; border: 1; borderColor: alpha(accent, 0.55); frost: cardFrost; onTap: notification("open", ""); Text { text: "Enable notification access"; style: small; color: foreground; bold: true } }
+          } else {
+            Row {
+              align: center; gap: 6
+              Text {
+                text: notificationApp == "" ? "All apps (${len(notices.items)}) ▾" : "${notificationAppName} ×"; style: small; bold: notificationApp != ""; color: foreground
+                background: notificationApp == "" ? chipBg : alpha(accent, 0.24); frost: cardFrost; border: notificationApp != "" ? 1 : 0; borderColor: alpha(accent, 0.6); radius: 8 * corners; padding: [10, 6]
+                onTap: {
+                  if notificationApp != "" { notificationApp = ""; notificationAppName = ""; notificationFilterOpen = false; notificationAppQuery = "" }
+                  else { notificationFilterOpen = !notificationFilterOpen; notificationAppQuery = "" }
+                }
+              }
+              Text {
+                text: query == "" || notificationSort == "recent" ? "Newest first" : "Best match"; style: small; color: query == "" ? muted : foreground; background: chipBg; frost: cardFrost; radius: 8 * corners; padding: [10, 6]
+                onTap: { if query != "" { notificationSort = notificationSort == "recent" ? "relevance" : "recent" } }
+              }
+            }
+          }
+        }
+        if searchSource == "calendar" && !scopeCalendar {
+          Row { padding: [10, 8]; radius: 10 * corners; background: barBg; frost: cardFrost; onTap: settingsOpen = true; Text { text: "Calendar search is off · open Settings"; style: small; color: muted } }
+        }
+        if searchSource == "web" && !scopeWeb {
+          Row { padding: [10, 8]; radius: 10 * corners; background: barBg; frost: cardFrost; onTap: settingsOpen = true; Text { text: "Search is off · open Settings"; style: small; color: muted } }
+        }
+        Row {
+          gap: 3; padding: 3; radius: 10 * corners; background: barBg; frost: cardFrost
+          for tab in [
+            {id: "all", label: "All"}, {id: "apps", label: "Apps"}, {id: "notifications", label: "Notifs"},
+            {id: "calendar", label: "Events"}, {id: "contacts", label: "People"}, {id: "web", label: "Search"}
+          ] key tab.id {
+            Text {
+              text: tab.label; weight: 1; align: center; fontSize: 11; bold: searchSource == tab.id; color: searchSource == tab.id ? foreground : alpha(foreground, 0.62)
+              padding: [2, 6]; radius: 8 * corners; background: searchSource == tab.id ? alpha(accent, 0.24) : transparent; border: searchSource == tab.id ? 1 : 0; borderColor: alpha(accent, 0.6); maxLines: 1
+              onTap: {
+                searchSource = tab.id; notificationFilterOpen = false
+                if tab.id != "all" && tab.id != "apps" { showAllApps = false; activeTag = ""; editShelf = false }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component SearchBar() {
+    Row {
+      height: 46; align: center; gap: 6; padding: [6, 0]; radius: 12 * corners; background: barBg
+      border: 1; borderColor: query != "" || showAllApps ? alpha(accent, 0.55) : alpha(foreground, 0.14); frost: cardFrost
+      ripple: false; onLongPress: { clip = paste(); let p = trim(clip); clip = ""; if p != "" { q = p; haptic("light") } }
+      Box {
+        width: 34; height: 34; align: center; radius: 9 * corners; background: showAllApps ? alpha(accent, 0.22) : alpha(foreground, 0.06)
+        onTap: {
+          haptic("light")
+          if activeTag != "" || mode != "all" || searchSource != "all" { activeTag = ""; mode = "all"; searchSource = "all"; showAllApps = true }
+          else { showAllApps = !showAllApps }
+        }
+        Image { src: icoApps; size: 17; tint: showAllApps ? accent : foreground; label: "All apps" }
+      }
+      if activeTag != "" && trim(q) == "" {
+        Row {
+          height: 30; align: center; gap: 3; padding: [7, 0]; radius: 7 * corners; background: alpha(accent, 0.24); border: 1; borderColor: alpha(accent, 0.55); onTap: activeTag = ""
+          Text { text: activeTag; font: sans; fontSize: 13; color: foreground }
+          Text { text: "×"; fontSize: 13; color: foreground; bold: true }
+        }
+      }
+      Input {
+        text: q; underline: false; color: foreground; weight: 1; onChange: q = value
+        placeholder: searchSource == "notifications" ? "Search notifications…" : searchSource == "calendar" ? "Search events…" : searchSource == "contacts" ? "Search contacts…" : searchSource == "web" ? "Search apps & web…" : searchSource == "apps" ? "Search apps…" : "Search…"
+        onSubmit: {
+          let term = trim(value)
+          let termLow = lower(term)
+          let subProvs = scopeWeb ? (normalizedProviders.filter(p => p.enabled && trim(p.shortcut) != "") + installedSearchApps.filter(p => trim(p.shortcut) != "")) : []
+          let subTrail = first(subProvs.filter(p => endsWith(termLow, " " + lower(trim(p.shortcut)))))
+          let subLead = subTrail == null ? first(subProvs.filter(p => startsWith(termLow, lower(trim(p.shortcut)) + " "))) : null
+          let subProv = subTrail ?? subLead
+          let subClean = subTrail != null ? trim(take(term, len(term) - len(trim(subTrail.shortcut)))) : subLead != null ? trim(drop(term, len(trim(subLead.shortcut)))) : term
+          let subHasHttp = match(termLow, "^https?://[^\\s]+$") != null
+          let subIsLocal = !subHasHttp && (match(termLow, "^localhost(:[0-9]{1,5})?(/[^\\s]*)?$") != null || match(termLow, "^[0-9]{1,3}(\\.[0-9]{1,3}){3}(:[0-9]{1,5})?(/[^\\s]*)?$") != null)
+          let subIsDomain = !subHasHttp && !subIsLocal && !contains(term, " ") && (activePrefix == "" || !startsWith(termLow, lower(activePrefix))) && match(termLow, "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}(:[0-9]{1,5})?(/[^\\s]*)?$") != null
+          let subIsUrl = term != "" && (subHasHttp || subIsLocal || subIsDomain)
+          let subUrlTarget = subHasHttp ? term : subIsLocal ? "http://" + term : "https://" + term
+          if term != "" { history = ([term] + history.filter(x => lower(x) != lower(term))).take(12) }
+          if calcDisplay != null {
+            let copied = calcCopyStr; copy(copied); haptic("light"); toast = "Copied ${copied}"
+          } else if subProv != null && subClean != "" {
+            let targetUrl = replace(subProv.url, "%s", enc(subClean)); q = ""; url(targetUrl)
+          } else if subIsUrl && (searchSource == "all" || searchSource == "web") {
+            q = ""; url(subUrlTarget)
+          } else if useUnified && len(unifiedHits) > 0 {
+            let top = unifiedHits[0]
+            if top.rkind == "app" { launchHistory = ([{key: top.item.key, time: now}] + launchHistory).take(300); q = ""; showAllApps = false; open(top.item.key) }
+            else if top.rkind == "setting" {
+              let s = top.item; haptic("light")
+              if s.kind == "torch" { torch("toggle"); toast = modes.torch ? "Flashlight off" : "Flashlight on" }
+              else if s.kind == "dnd" { dnd("toggle"); toast = modes.dnd ? "Do Not Disturb off" : "Do Not Disturb on" }
+              else if s.kind == "mute" { volume("toggle"); toast = vol.muted ? "Media unmuted" : "Media muted" }
+              else if s.kind == "work" { workApps("toggle") }
+              else if s.kind == "setting" { q = ""; settings(s.page) }
+              else if s.kind == "launcher" { q = ""; launcher(s.page) }
+            } else if top.rkind == "event" { let ev = top.item.source; q = ""; calendar("open", ev) }
+            else if top.rkind == "notice" { let nk = top.item.source.key; q = ""; notification("open", nk) }
+          } else if searchSource == "apps" && len(shown) > 0 && !manage {
+            let top = shown[0]; launchHistory = ([{key: top.key, time: now}] + launchHistory).take(300); q = ""; showAllApps = false; open(top.key)
+          } else if searchSource == "calendar" && len(eventHits) > 0 {
+            let ev = eventHits[0].source; q = ""; calendar("open", ev)
+          } else if searchSource == "notifications" && len(notificationHits) > 0 {
+            let nk = notificationHits[0].source.key; q = ""; notification("open", nk)
+          } else if (searchSource == "web" || searchSource == "all") && scopeWeb && term != "" && (len(enabledProviders) > 0 || len(allSearchTabProviders) > 0) {
+            let fallbackProv = len(enabledProviders) > 0 ? enabledProviders[0] : allSearchTabProviders[0]
+            let targetUrl = replace(fallbackProv.url, "%s", enc(term)); q = ""; url(targetUrl)
+          }
+        }
+      }
+      if trim(q) != "" {
+        Text { text: "×"; fontSize: 18; color: muted; padding: [6, 4]; onTap: q = "" }
+      } else {
+        if sourcePickerStyle == "tabs" {
+          Box {
+            width: 32; height: 32; align: center; radius: 8 * corners; background: sourceBarOpen || searchSource != "all" ? alpha(accent, 0.2) : transparent
+            onTap: sourceBarOpen = !sourceBarOpen
+            Image { src: icoSliders; size: 16; tint: sourceBarOpen || searchSource != "all" ? accent : muted; label: "Sources" }
+          }
+        }
+        Box {
+          width: 32; height: 32; align: center; radius: 8 * corners; onTap: { settingsOpen = true; confirmResetHistory = false }
+          Image { src: icoGear; size: 17; tint: muted; label: "Settings" }
+        }
+      }
+    }
+  }
+
+  component DockBar() {
+    if !manage {
+      if uniformTagRow {
+        Row {
+          gap: 4
+          for f in shelf key f.kind + ":" + f.value {
+            let selected = activeTag == f.value && (searchSource == "all" || searchSource == "apps")
+            Row {
+              weight: 1; height: 36; align: center; justify: center; radius: 10 * corners
+              background: selected ? alpha(accent, 0.24) : chipBg; border: selected ? 1 : 0; borderColor: alpha(accent, 0.72); frost: cardFrost
+              onTap: {
+                haptic("light")
+                if searchSource != "all" && searchSource != "apps" { searchSource = "all"; activeTag = f.value }
+                else { activeTag = activeTag == f.value ? "" : f.value }
+                mode = "all"; showAllApps = false; notificationFilterOpen = false
+              }
+              onLongPress: { haptic("light"); editShelf = !editShelf }
+              Text { text: f.value; font: sans; fontSize: 15; color: selected ? accent : foreground; align: center }
+            }
+          }
+        }
+      } else if shelfNeedsScroll {
+        Column {
+          height: maxShelfHeight; scroll: true
+          Flow { gap: 4; for f in shelf key f.kind + ":" + f.value { DockItem { f: f } } }
+        }
+      } else {
+        Flow { gap: 4; for f in shelf key f.kind + ":" + f.value { DockItem { f: f } } }
+      }
+    } else {
+      Column {
+        height: shelfNeedsScroll ? maxShelfHeight : 84; scroll: true
+        Flow {
+          gap: 6
+          Row {
+            height: 36; align: center; padding: [11, 0]; radius: 10 * corners; background: activeTag == "" ? alpha(accent, 0.22) : chipBg; border: activeTag == "" ? 1 : 0; borderColor: alpha(accent, 0.65)
+            onTap: { activeTag = ""; confirmDeleteTag = "" }
+            Text { text: "All"; fontSize: 13; bold: activeTag == ""; color: activeTag == "" ? accent : foreground }
+          }
+          for t in tags key t.name {
+            let selected = activeTag == t.name
+            let onShelf = any(shelf, x => x.kind == "tag" && x.value == t.name)
+            Row {
+              height: 36; align: center; gap: 6; padding: [10, 0]; radius: 10 * corners; background: selected ? alpha(accent, 0.22) : chipBg; border: selected ? 1 : 0; borderColor: alpha(accent, 0.7)
+              onTap: { activeTag = activeTag == t.name ? "" : t.name; confirmDeleteTag = "" }
+              Text { text: t.name; font: sans; fontSize: 16; color: selected ? accent : foreground }
+              Text { text: onShelf ? "★" : "☆"; fontSize: 14; color: onShelf ? accent : muted; padding: [4, 4]; onTap: shelf = onShelf ? shelf.filter(x => !(x.kind == "tag" && x.value == t.name)) : shelf + [{kind: "tag", value: t.name}] }
+              Text {
+                text: confirmDeleteTag == t.name ? "Delete?" : "×"; fontSize: confirmDeleteTag == t.name ? 11 : 15; color: confirmDeleteTag == t.name ? red : muted; bold: confirmDeleteTag == t.name; padding: [4, 4]
+                onTap: {
+                  if confirmDeleteTag == t.name {
+                    tags = tags.filter(x => x.name != t.name); shelf = shelf.filter(x => !(x.kind == "tag" && x.value == t.name))
+                    if activeTag == t.name { activeTag = "" }; confirmDeleteTag = ""
+                  } else { confirmDeleteTag = t.name }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  Box {
+    if editApp == "" && !settingsOpen {
+      Column {
+        fill: true
+        padding: [12, 6, 12, 4]
+        gap: 6
+
+        // Contextual top bar: hidden in calm idle KISS mode, shown when browsing/managing/filtering
+        if !kbOpen && (manage || editShelf || showAllApps || activeTag != "" || mode == "favorites" || searchSource != "all" || toast != "") {
+          Row {
+            align: center
+            gap: 8
+            padding: [10, 6]
+            radius: 10 * corners
+            background: barBg
+            frost: cardFrost
+            if toast != "" {
+              Text { text: toast; style: small; bold: true; color: accent; weight: 1; maxLines: 1 }
+              Text { text: "×"; style: small; color: muted; padding: [4, 2]; onTap: toast = "" }
+            } else if manage {
+              Text { text: activeTag == "" ? "Manage tags" : "Editing ${activeTag}"; style: body; bold: true; color: foreground; weight: 1; maxLines: 1 }
+              Text {
+                text: "Done"
+                style: small
+                bold: true
+                color: accent
+                padding: [10, 5]
+                radius: 7 * corners
+                background: alpha(accent, 0.16)
+                onTap: { manage = false; activeTag = ""; confirmDeleteTag = "" }
+              }
+            } else if editShelf {
+              Text { text: "Editing dock · tap × to remove"; style: small; color: accent; weight: 1; maxLines: 1 }
+              Text {
+                text: "+ Tags"
+                style: small
+                color: foreground
+                padding: [9, 5]
+                radius: 7 * corners
+                background: alpha(foreground, 0.08)
+                onTap: { editShelf = false; settingsOpen = true }
+              }
+              Text {
+                text: "Done"
+                style: small
+                bold: true
+                color: accent
+                padding: [10, 5]
+                radius: 7 * corners
+                background: alpha(accent, 0.16)
+                onTap: editShelf = false
+              }
+            } else {
+              Text {
+                text: searchSource == "notifications" ? "Notifications (${len(notificationHits)})" :
+                  searchSource == "calendar" ? "Upcoming events (${len(eventHits)})" :
+                  searchSource == "contacts" ? "Contacts" :
+                  searchSource == "web" ? "Search (${len(allSearchTabProviders)})" :
+                  mode == "favorites" ? "Favorites (${len(shown)})" :
+                  activeTag != "" ? "${activeTag}  ·  ${len(shown)} app${len(shown) == 1 ? "" : "s"}" :
+                  "All apps · ${len(shown)}"
+                style: small
+                bold: true
+                color: foreground
+                weight: 1
+                maxLines: 1
+              }
+              Text {
+                text: "×"
+                fontSize: 16
+                color: muted
+                padding: [8, 2]
+                onTap: { showAllApps = false; activeTag = ""; mode = "all"; searchSource = "all"; notificationFilterOpen = false }
+              }
+            }
+          }
+        }
+
+        if manage {
+          Column {
+            gap: 6
+            padding: [10, 8]
+            radius: 10 * corners
+            background: barBg
+            frost: cardFrost
+            Text {
+              text: activeTag == "" ? "Pick a tag below to assign apps, or create a new one" : "Tap apps below to add or remove from ${activeTag}"
+              style: small
+              color: activeTag == "" ? muted : accent
+            }
+            Row {
+              align: center
+              gap: 8
+              padding: [10, 3]
+              radius: 9 * corners
+              background: alpha(foreground, 0.08)
+              ripple: false; onLongPress: { clip = paste(); let p = trim(clip); clip = ""; if p != "" { newTag = p; haptic("light") } }
+              Input {
+                text: newTag
+                placeholder: "New tag name or emoji"
+                underline: false
+                color: foreground
+                weight: 1
+                onChange: newTag = value
+                onSubmit: {
+                  let t = trim(value)
+                  if t != "" && !any(tags, x => lower(x.name) == lower(t)) {
+                    tags = tags + [{name: t, apps: []}]
+                    activeTag = t
+                  }
+                  newTag = ""
+                }
+              }
+              if trim(newTag) != "" {
+                Text {
+                  text: "Add"
+                  style: small
+                  bold: true
+                  color: accent
+                  padding: [10, 5]
+                  radius: 7 * corners
+                  background: alpha(accent, 0.18)
+                  onTap: {
+                    let t = trim(newTag)
+                    if t != "" && !any(tags, x => lower(x.name) == lower(t)) {
+                      tags = tags + [{name: t, apps: []}]
+                      activeTag = t
+                    }
+                    newTag = ""
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Reorderable main layout sections (configured via Settings -> Layout Order)
+        for section in layoutOrder key section {
+        if section == "results" {
+        if notificationFilterOpen {
+          Column {
+            weight: 1
+            gap: 8
+            Row {
+              align: center
+              gap: 8
+              padding: [10, 6]
+              radius: 10 * corners
+              background: barBg
+              frost: cardFrost
+              Text { text: "Filter notifications by app"; style: body; bold: true; color: foreground; weight: 1 }
+              Text { text: "Close"; style: small; color: accent; padding: [8, 4]; onTap: { notificationFilterOpen = false; notificationAppQuery = "" } }
+            }
+            Row {
+              align: center
+              gap: 8
+              padding: [10, 3]
+              radius: 10 * corners
+              background: barBg
+              frost: cardFrost
+              ripple: false; onLongPress: { clip = paste(); let p = trim(clip); clip = ""; if p != "" { notificationAppQuery = p; haptic("light") } }
+              Image { src: icoSearch; size: 16; tint: muted }
+              Input { text: notificationAppQuery; placeholder: "Find an app"; underline: false; color: foreground; weight: 1; onChange: notificationAppQuery = value }
+            }
+            Column {
+              weight: 1
+              lazy: true
+              reverse: reverseResults
+              gap: 4
+              Row {
+                align: center
+                padding: [12, 10]
+                radius: 10 * corners
+                background: notificationApp == "" ? alpha(accent, 0.18) : rowBg
+                onTap: { notificationApp = ""; notificationAppName = ""; notificationAppQuery = ""; notificationFilterOpen = false }
+                Text { text: "All apps"; style: body; color: notificationApp == "" ? accent : foreground; weight: 1 }
+                Text { text: "${len(notices.items)}"; style: small; color: muted }
+              }
+              for appKey in noticeAppKeys key appKey {
+                let appNotice = first(notices.items.filter(i => i.package + "|" + (i.profile ?? "") == appKey))
+                let appLauncher = first(d.apps.filter(a => startsWith(a.key, "a:" + appNotice.package + "/") && (a.profile ?? "") == (appNotice.profile ?? "")))
+                let appDisplayName = appLauncher != null ? appLauncher.name : appNotice.app
+                let appLabel = appDisplayName + (appNotice.profile != null ? " · " + appNotice.profile : "")
+                if notificationAppQuery == "" || contains(lower(appDisplayName), lower(trim(notificationAppQuery))) || contains(lower(appNotice.app), lower(trim(notificationAppQuery))) || contains(lower(appNotice.package), lower(trim(notificationAppQuery))) {
+                  Row {
+                    align: center
+                    gap: 10
+                    padding: [12, 9]
+                    radius: 10 * corners
+                    background: notificationApp == appKey ? alpha(accent, 0.18) : rowBg
+                    onTap: {
+                      notificationApp = appKey
+                      notificationAppName = appLabel
+                      notificationAppQuery = ""
+                      notificationFilterOpen = false
+                    }
+                    Image { src: appNotice.icon; size: 24; label: appDisplayName }
+                    Text { text: appLabel; style: body; color: notificationApp == appKey ? accent : foreground; weight: 1; maxLines: 1 }
+                    Text { text: "${len(notices.items.filter(i => i.package + "|" + (i.profile ?? "") == appKey))}"; style: small; color: muted }
+                  }
+                }
+              }
+            }
+          }
+        } else if idleHome && hideHistoryOnIdle {
+          Spacer { weight: 1 }
+        } else {
+          Column {
+            lazy: true
+            weight: 1
+            reverse: reverseResults
+            gap: compactMode ? 3 : 5
+
+            // 1. Inline Calculator Result (closest to thumb when typing math)
+            if calcDisplay != null {
+              Row {
+                align: center
+                gap: 12
+                padding: [12, 10]
+                radius: 10 * corners
+                background: accentCardBg
+                border: 1
+                borderColor: alpha(accent, 0.65)
+                onTap: {
+                  copy(calcCopyStr)
+                  haptic("light")
+                  toast = "Copied ${calcCopyStr}"
+                }
+                Box {
+                  width: 34
+                  height: 34
+                  align: center
+                  radius: 9 * corners
+                  background: alpha(foreground, 0.12)
+                  Image { src: icoCalc; size: 18; tint: foreground }
+                }
+                Column {
+                  weight: 1
+                  gap: 1
+                  Text { text: "= ${calcDisplay}"; style: title; bold: true; color: foreground; maxLines: 1 }
+                  Text { text: "${trim(q)} · tap to copy"; style: small; color: alpha(foreground, 0.7); maxLines: 1 }
+                }
+                Text { text: "Copy"; style: small; bold: true; color: foreground; padding: [10, 5]; radius: 7 * corners; background: alpha(accent, 0.28); border: 1; borderColor: alpha(accent, 0.6) }
+              }
+            }
+
+            // 1b. Promoted Custom Shortcut Provider (e.g. "usb cable @a" or "@ym lofi") right at thumb
+            if hasShortcutHit && (searchSource == "all" || searchSource == "web") {
+              Row {
+                align: center
+                gap: 12
+                padding: [11, 9]
+                radius: 10 * corners
+                background: accentCardBg
+                border: 1
+                borderColor: alpha(accent, 0.7)
+                onTap: {
+                  let term = shortcutCleanTerm
+                  let targetUrl = replace(shortcutProvider.url, "%s", enc(term))
+                  history = ([term] + history.filter(x => lower(x) != lower(term))).take(12)
+                  q = ""
+                  url(targetUrl)
+                }
+                if shortcutProvider.appIcon != null {
+                  Image { src: shortcutProvider.appIcon; size: 34; label: shortcutProvider.name }
+                } else {
+                  Box {
+                    width: 34
+                    height: 34
+                    align: center
+                    radius: 9 * corners
+                    background: alpha(accent, 0.24)
+                    Image { src: icoSearch; size: 17; tint: foreground }
+                  }
+                }
+                Column {
+                  weight: 1
+                  gap: 1
+                  Text { text: "Search ${shortcutProvider.name} for “${shortcutCleanTerm}”"; style: body; bold: true; color: foreground; maxLines: 1 }
+                  Text { text: "${shortcutProvider.shortcut} · " + (shortcutProvider.appIcon != null ? "Opens in ${shortcutProvider.name}" : "Web search") + " · Enter"; style: small; color: alpha(foreground, 0.72); maxLines: 1 }
+                }
+                Text { text: "↗"; color: foreground; bold: true; fontSize: 16 }
+              }
+            }
+
+            // 1c. Direct URL Open Card (e.g. "youtube.com", "https://...", "localhost:3000") — opens directly on Enter
+            if isDirectUrl && (searchSource == "all" || searchSource == "web") {
+              Row {
+                align: center
+                gap: 12
+                padding: [11, 9]
+                radius: 10 * corners
+                background: accentCardBg
+                border: 1
+                borderColor: alpha(accent, 0.7)
+                onTap: {
+                  let term = rawTrim
+                  let target = directUrlTarget
+                  history = ([term] + history.filter(x => lower(x) != lower(term))).take(12)
+                  q = ""
+                  url(target)
+                }
+                if directUrlIcon != null {
+                  Image { src: directUrlIcon; size: 34; label: directUrlHost }
+                } else {
+                  Box {
+                    width: 34
+                    height: 34
+                    align: center
+                    radius: 9 * corners
+                    background: alpha(accent, 0.24)
+                    Image { src: icoWeb; size: 18; tint: foreground }
+                  }
+                }
+                Column {
+                  weight: 1
+                  gap: 1
+                  Text { text: "Open ${rawTrim}"; style: body; bold: true; color: foreground; maxLines: 1 }
+                  Text { text: "${directUrlTarget} · Enter"; style: small; color: alpha(foreground, 0.72); maxLines: 1 }
+                }
+                Text { text: "↗"; color: foreground; bold: true; fontSize: 16 }
+              }
+            }
+
+            // 2. Unified relevance-ranked results when searching in All mode (closest to thumb = best match)
+            if useUnified {
+              for hit in unifiedHits key hit.ukey {
+                if hit.rkind == "app" { AppRow { a: hit.item } }
+                else if hit.rkind == "contact" { ContactRow { p: hit.item } }
+                else if hit.rkind == "setting" { SettingRow { s: hit.item } }
+                else if hit.rkind == "event" { EventRow { e: hit.item } }
+                else if hit.rkind == "notice" { NoticeRow { n: hit.item } }
+              }
+            }
+
+            // 2b. Dedicated Apps list (when idle, browsing All Apps/Tags, managing tags, or in Apps tab)
+            if !useUnified {
+            for a in shown key a.key {
+              AppRow { a: a }
+            }
+
+            // History sort dropdown & All apps pill above the idle history list
+            if idleHome && len(shown) > 0 && !kbOpen && sourcePickerStyle != "dropdown" {
+              Row {
+                align: center
+                padding: [2, 2]
+                Box {
+                  Row {
+                    align: center
+                    gap: 4
+                    padding: [9, 5]
+                    radius: 7 * corners
+                    background: chipBg
+                    onTap: { haptic("light"); historyDropdownOpen = !historyDropdownOpen }
+                    Text {
+                      text: (historyMode == "recent" ? "Recent" : historyMode == "frequent" ? "Most used" : historyMode == "time" ? "Around this hour" : "Frecency") + " ▾"
+                      fontSize: 11
+                      color: alpha(foreground, 0.85)
+                    }
+                  }
+                  Popup {
+                    visible: historyDropdownOpen
+                    position: "below"
+                    onDismiss: historyDropdownOpen = false
+                    width: 190
+                    gap: 2
+                    padding: [6, 6]
+                    Text { text: "SORT HISTORY BY"; fontSize: 10; color: muted; padding: [8, 4] }
+                    for opt in [
+                      {id: "frecency", label: "Frecency"},
+                      {id: "time", label: "Around this hour"},
+                      {id: "recent", label: "Recent"},
+                      {id: "frequent", label: "Most used"}
+                    ] key opt.id {
+                      Row {
+                        fill: width
+                        align: center
+                        gap: 10
+                        padding: [10, 8]
+                        radius: 8 * corners
+                        background: historyMode == opt.id ? alpha(accent, 0.22) : transparent
+                        onTap: {
+                          haptic("light")
+                          historyMode = opt.id
+                          historyDropdownOpen = false
+                        }
+                        Text { text: historyMode == opt.id ? "✓" : "○"; fontSize: 12; bold: historyMode == opt.id; color: historyMode == opt.id ? accent : muted }
+                        Text { text: opt.label; style: body; bold: historyMode == opt.id; color: foreground; weight: 1; maxLines: 1 }
+                      }
+                    }
+                  }
+                }
+                Spacer { weight: 1 }
+                Text {
+                  text: "All apps (${len(visibleApps)})"
+                  fontSize: 11
+                  color: alpha(foreground, 0.78)
+                  padding: [9, 5]
+                  radius: 7 * corners
+                  background: chipBg
+                  onTap: showAllApps = true
+                }
+              }
+            }
+            }
+
+            // 3. Direct Phone Number Actions (for unsaved numbers too)
+            if isPhoneQuery {
+              Row {
+                align: center
+                gap: 8
+                padding: [10, 9]
+                radius: 10 * corners
+                background: rowBg
+                border: 1
+                borderColor: alpha(accent, 0.35)
+                onTap: calls("call", phoneClean)
+                Box {
+                  width: 34
+                  height: 34
+                  align: center
+                  radius: 17
+                  background: alpha(foreground, 0.12)
+                  Image { src: icoPhone; size: 17; tint: foreground }
+                }
+                Column {
+                  weight: 1
+                  gap: 1
+                  Text { text: trim(q); style: body; bold: true; color: foreground; maxLines: 1 }
+                  Text { text: "Direct number"; style: small; color: muted }
+                }
+                Text {
+                  text: "Call"
+                  style: small
+                  bold: true
+                  color: foreground
+                  padding: [10, 5]
+                  radius: 7 * corners
+                  background: alpha(accent, 0.28)
+                  border: 1
+                  borderColor: alpha(accent, 0.6)
+                  onTap: calls("call", phoneClean)
+                }
+                Text {
+                  text: "SMS"
+                  style: small
+                  color: alpha(foreground, 0.85)
+                  padding: [8, 5]
+                  radius: 7 * corners
+                  background: alpha(foreground, 0.08)
+                  onTap: url("sms:" + enc(phoneClean))
+                }
+                Text {
+                  text: "+"
+                  style: small
+                  bold: true
+                  color: alpha(foreground, 0.85)
+                  padding: [8, 5]
+                  radius: 7 * corners
+                  background: alpha(foreground, 0.08)
+                  onTap: calls("contact", phoneClean)
+                }
+              }
+            }
+
+            // 4. Contacts
+            if contactsMode && scopeContacts && !phone.contactsGranted {
+              Row {
+                align: center
+                gap: 10
+                padding: [12, 10]
+                radius: 10 * corners
+                background: accentCardBg
+                border: 1
+                borderColor: alpha(accent, 0.55)
+                onTap: calls("request")
+                Image { src: icoPeople; size: 18; tint: foreground }
+                Text { text: "Allow contact search"; style: body; bold: true; color: foreground; weight: 1 }
+              }
+            }
+
+            for p in (useUnified ? [] : shownContacts) key p.key { ContactRow { p: p } }
+
+            // 5. KISS System Settings & Quick Toggles (only when not unified)
+            for s in (useUnified ? [] : shownSettings) key s.id { SettingRow { s: s } }
+
+            // 6. Calendar Events
+            if calendarMode && scopeCalendar && !calendarData.granted {
+              Row {
+                align: center
+                gap: 10
+                padding: [12, 10]
+                radius: 10 * corners
+                background: accentCardBg
+                border: 1
+                borderColor: alpha(accent, 0.55)
+                onTap: calendar("request")
+                Image { src: icoCal; size: 18; tint: foreground }
+                Text { text: "Allow calendar search"; style: body; bold: true; color: foreground; weight: 1 }
+              }
+            }
+
+            for e in (useUnified ? [] : shownEvents) key e.key { EventRow { e: e } }
+
+            // 7. Notifications
+            for n in (useUnified ? [] : shownNotices) key n.key { NoticeRow { n: n } }
+
+            // 8. Compact Search Providers in All mode; full Search tab with real app icons
+            if query != "" && scopeWeb && searchSource == "all" && len(enabledProviders) == 0 && len(installedSearchApps) == 0 {
+              Row { padding: [10, 9]; radius: 10 * corners; background: rowBg; onTap: settingsOpen = true; Text { text: "No search providers enabled · open Settings"; style: small; color: muted } }
+            }
+
+            if query != "" && scopeWeb && searchSource == "all" && (len(enabledProviders) > 0 || len(installedSearchApps) > 0) && !hasShortcutHit {
+              Column {
+                gap: 6
+                padding: [10, 8]
+                radius: 10 * corners
+                background: rowBg
+                border: 1
+                borderColor: alpha(foreground, 0.1)
+                Row {
+                  align: center
+                  Text { text: "Search “${trim(q)}” on"; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+                  if len(installedSearchApps) > 0 {
+                    Text {
+                      text: moreProvidersOpen ? "Less ▴" : "+ Apps (${len(installedSearchApps)}) ▾"
+                      fontSize: 11
+                      bold: moreProvidersOpen
+                      color: moreProvidersOpen ? foreground : accent
+                      padding: [7, 2]
+                      radius: 6 * corners
+                      background: moreProvidersOpen ? alpha(accent, 0.22) : alpha(foreground, 0.06)
+                      onTap: { haptic("light"); moreProvidersOpen = !moreProvidersOpen }
+                    }
+                  }
+                }
+                Flow {
+                  gap: 6
+                  for provider in enabledProviders key provider.name {
+                    Row {
+                      align: center
+                      gap: 5
+                      padding: [9, 6]
+                      radius: 8 * corners
+                      background: alpha(accent, 0.16)
+                      border: 1
+                      borderColor: alpha(accent, 0.35)
+                      onTap: {
+                        let term = trim(q)
+                        let targetUrl = replace(provider.url, "%s", enc(term))
+                        history = ([term] + history.filter(x => lower(x) != lower(term))).take(12)
+                        q = ""
+                        moreProvidersOpen = false
+                        url(targetUrl)
+                      }
+                      if provider.appIcon != null {
+                        Image { src: provider.appIcon; size: 15; label: provider.name }
+                      }
+                      Text { text: provider.name; style: small; bold: true; color: foreground; maxLines: 1 }
+                      if provider.shortcut != "" {
+                        Text { text: provider.shortcut; fontSize: 10; color: accent }
+                      }
+                    }
+                  }
+                }
+                if moreProvidersOpen && len(installedSearchApps) > 0 {
+                  Flow {
+                    gap: 5
+                    for sa in installedSearchApps key sa.pkg {
+                      Row {
+                        align: center
+                        gap: 5
+                        padding: [8, 5]
+                        radius: 8 * corners
+                        background: alpha(foreground, 0.06)
+                        onTap: {
+                          let term = trim(q)
+                          let targetUrl = replace(sa.url, "%s", enc(term))
+                          history = ([term] + history.filter(x => lower(x) != lower(term))).take(12)
+                          q = ""
+                          moreProvidersOpen = false
+                          url(targetUrl)
+                        }
+                        Image { src: sa.appIcon; size: 15; label: sa.name }
+                        Text { text: sa.name; fontSize: 11; color: foreground; maxLines: 1 }
+                        if sa.shortcut != "" {
+                          Text { text: sa.shortcut; fontSize: 10; color: muted }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            if scopeWeb && searchSource == "web" {
+              for provider in shownSearchTabProviders key "sp:" + provider.name {
+                Row {
+                  align: center
+                  gap: 11
+                  padding: compactMode ? [9, 6] : [10, 8]
+                  radius: 10 * corners
+                  background: rowBg
+                  onTap: {
+                    if query != "" && !isPrefixTyping {
+                      let term = hasShortcutHit ? shortcutCleanTerm : trim(q)
+                      let targetUrl = replace(provider.url, "%s", enc(term))
+                      history = ([term] + history.filter(x => lower(x) != lower(term))).take(12)
+                      q = ""
+                      url(targetUrl)
+                    } else if provider.shortcut != "" {
+                      q = provider.shortcut + " "
+                    } else {
+                      toast = "Type a query first to search ${provider.name}"
+                    }
+                  }
+                  if provider.appIcon != null {
+                    Image { src: provider.appIcon; size: compactMode ? 28 : 34; label: provider.name }
+                  } else {
+                    Box {
+                      width: compactMode ? 28 : 34
+                      height: compactMode ? 28 : 34
+                      align: center
+                      radius: 8 * corners
+                      background: alpha(foreground, 0.08)
+                      Image { src: icoWeb; size: 17; tint: foreground }
+                    }
+                  }
+                  Column {
+                    weight: 1
+                    gap: 1
+                    Text {
+                      text: query != "" && !isPrefixTyping ? "Search ${provider.name} for “${hasShortcutHit ? shortcutCleanTerm : trim(q)}”" : provider.name
+                      style: compactMode ? "small" : "body"
+                      bold: query != "" && !isPrefixTyping
+                      color: foreground
+                      maxLines: 1
+                    }
+                    if !compactMode {
+                      Text {
+                        text: isPrefixTyping ? "Type a query to search ${provider.name}" : ((provider.appIcon != null ? "Opens in ${provider.name}" : "Web search") + (provider.shortcut != "" ? " · ${provider.shortcut}" : ""))
+                        style: small
+                        color: muted
+                        maxLines: 1
+                      }
+                    }
+                  }
+                  if provider.shortcut != "" {
+                    Text {
+                      text: provider.shortcut
+                      fontSize: 11
+                      bold: true
+                      color: accent
+                      padding: [8, 3]
+                      radius: 6 * corners
+                      background: alpha(foreground, 0.07)
+                    }
+                  }
+                  Text { text: query != "" && !isPrefixTyping ? "↗" : "›"; color: muted; fontSize: 15 }
+                }
+              }
+            }
+
+            // First-boot onboarding card (only on fresh installs with no tags/dock yet)
+            if needsSetup {
+              Column {
+                gap: 8
+                padding: [12, 11]
+                radius: 12 * corners
+                background: accentCardBg
+                border: 1
+                borderColor: alpha(accent, 0.5)
+                Row {
+                  align: center
+                  gap: 8
+                  Text { text: "Welcome to Quick Draw"; style: body; bold: true; color: foreground; weight: 1 }
+                  Text { text: "×"; fontSize: 16; color: muted; padding: [4, 2]; onTap: setupDismissed = true }
+                }
+                Text {
+                  text: "Import a KISS Launcher JSON export to restore your tags, favorites dock, and search providers, or start fresh."
+                  style: small
+                  color: alpha(foreground, 0.8)
+                }
+                Flow {
+                  gap: 6
+                  if kissFileReady {
+                    Text {
+                      text: "Load quick-draw-kiss.json"
+                      style: small
+                      bold: true
+                      color: foreground
+                      padding: [11, 7]
+                      radius: 8 * corners
+                      background: alpha(accent, 0.28)
+                      border: 1
+                      borderColor: accent
+                      onTap: {
+                        haptic("light")
+                        kissImportTarget = "toast"
+                        kissImportRaw = kissFileText
+                      }
+                    }
+                  }
+                  Text {
+                    text: "Import from clipboard"
+                    style: small
+                    bold: true
+                    color: foreground
+                    padding: [11, 7]
+                    radius: 8 * corners
+                    background: alpha(accent, 0.24)
+                    border: 1
+                    borderColor: accent
+                    onTap: {
+                      clip = paste()
+                      let raw = trim(clip)
+                      clip = ""
+                      if raw == "" { toast = "Copy KISS export JSON first, or tap Paste JSON" }
+                      else { haptic("light"); kissImportTarget = "toast"; kissImportRaw = raw }
+                    }
+                  }
+                  Text {
+                    text: "Paste JSON"
+                    style: small
+                    color: foreground
+                    padding: [11, 7]
+                    radius: 8 * corners
+                    background: alpha(foreground, 0.08)
+                    onTap: { settingsOpen = true; showKissImportBox = true }
+                  }
+                  Text {
+                    text: "Start fresh"
+                    style: small
+                    color: alpha(foreground, 0.8)
+                    padding: [11, 7]
+                    radius: 8 * corners
+                    background: alpha(foreground, 0.08)
+                    onTap: { haptic("light"); setupDismissed = true }
+                  }
+                }
+                if linux && !kissFileReady {
+                  Text {
+                    text: "Or place your KISS export at ~/.config/omalauncher/quick-draw-kiss.json"
+                    fontSize: 11
+                    color: muted
+                  }
+                }
+              }
+            }
+
+            // Empty states
+            if idleHome && !hideHistoryOnIdle && !needsSetup && len(shown) == 0 {
+              Row {
+                align: center
+                padding: [12, 10]
+                radius: 10 * corners
+                background: rowBg
+                onTap: showAllApps = true
+                Text { text: "No recent apps yet · tap to browse all apps"; style: small; color: muted }
+              }
+            }
+            if searchSource == "apps" && !scopeApps && !manage {
+              Row { padding: [10, 9]; radius: 10 * corners; background: rowBg; onTap: settingsOpen = true; Text { text: "App search is off · open Settings"; style: small; color: muted } }
+            }
+            if searchSource == "apps" && scopeApps && len(shown) == 0 {
+              Text { text: query == "" ? "No apps in this view" : "No matching apps"; style: small; color: muted; padding: [8, 8] }
+            }
+            if searchSource == "notifications" && scopeNotifications && notices.available && len(notificationHits) == 0 {
+              Text { text: query == "" ? "No recent notifications" : "No matching notifications"; style: small; color: muted; padding: [8, 8] }
+            }
+            if searchSource == "calendar" && scopeCalendar && calendarData.granted && len(eventHits) == 0 {
+              Text { text: query == "" ? "No upcoming events" : "No matching events"; style: small; color: muted; padding: [8, 8] }
+            }
+            if searchSource == "contacts" && scopeContacts && phone.contactsGranted && len(contactHits) == 0 && !isPhoneQuery {
+              Text { text: query == "" ? "Type a name or number" : "No matching contacts"; style: small; color: muted; padding: [8, 8] }
+            }
+            if searchSource == "web" && len(allSearchTabProviders) == 0 {
+              Text { text: "No search providers available · open Settings"; style: small; color: muted; padding: [8, 8] }
+            }
+            if searchSource == "all" && query != "" && calcDisplay == null && !isPhoneQuery && !isDirectUrl && len(shown) == 0 && len(shownSettings) == 0 && len(shownNotices) == 0 && len(shownEvents) == 0 && len(shownContacts) == 0 && !(scopeWeb && len(enabledProviders) > 0) {
+              Text { text: "No matching results"; style: small; color: muted; padding: [8, 8] }
+            }
+          }
+        }
+
+        } else if section == "sources" {
+          if !notificationFilterOpen && !manage && sourceStripVisible { SourceBar {} }
+        } else if section == "search" {
+          if !notificationFilterOpen { SearchBar {} }
+        } else if section == "dock" {
+          if !notificationFilterOpen && !kbOpen && (manage || editShelf || len(shelf) > 0) { DockBar {} }
+        }
+        }
+
+        Spacer { height: screenInset }
+      }
+    }
+
+    if editApp != "" { EditAppView {} }
+    if settingsOpen && editApp == "" { SettingsView {} }
+  }
+}

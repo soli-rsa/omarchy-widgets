@@ -1,0 +1,376 @@
+panel "sorted" {
+  meta { description: "An app drawer that sorts itself into folders by kind of app, the busiest first, with suggestions and new apps on top; an app can sit in several"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
+  asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  strings {
+    en { settings: "settings"; suggested: "suggested"; fresh: "new"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one"; tags: "folders…"; tagsOf: (name) => "${name} goes in"; auto: "sort by itself"
+      talk: "chat & mail"; social: "social"; media: "watch & listen"; photos: "photos & create"; games: "games"; travel: "maps & travel"; shop: "shopping & food"; money: "money"; work: "work"; tools: "tools"; web: "web"; read: "news & reading"; health: "health"; omarchy: "omarchy"; linux: "linux"; other: "other" }
+    de { settings: "einstellungen"; suggested: "vorschläge"; fresh: "neu"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "öffnen"; ask: "fragen"; askAgent: (bin, text) => "${bin} fragen: ${text}"; noAgent: "einen agenten fragen · einen installieren"; tags: "ordner…"; tagsOf: (name) => "${name} gehört zu"; auto: "selbst sortieren"
+      talk: "chat & mail"; social: "soziales"; media: "sehen & hören"; photos: "fotos & gestalten"; games: "spiele"; travel: "karten & reisen"; shop: "einkaufen & essen"; money: "geld"; work: "arbeit"; tools: "werkzeuge"; web: "web"; read: "nachrichten & lesen"; health: "gesundheit"; omarchy: "omarchy"; linux: "linux"; other: "sonstiges" }
+    es { settings: "configuración"; suggested: "sugerencias"; fresh: "nuevas"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "abrir"; ask: "preguntar"; askAgent: (bin, text) => "preguntar a ${bin}: ${text}"; noAgent: "preguntar a un agente · instalar uno"; tags: "carpetas…"; tagsOf: (name) => "${name} va en"; auto: "ordenar sola"
+      talk: "chat y correo"; social: "social"; media: "ver y escuchar"; photos: "fotos y crear"; games: "juegos"; travel: "mapas y viajes"; shop: "compras y comida"; money: "dinero"; work: "trabajo"; tools: "herramientas"; web: "web"; read: "noticias y lectura"; health: "salud"; omarchy: "omarchy"; linux: "linux"; other: "otras" }
+    fr { settings: "paramètres"; suggested: "suggestions"; fresh: "nouvelles"; apps: (n) => n == 1 ? "1 appli" : "${n} applis"; open: "ouvrir"; ask: "demander"; askAgent: (bin, text) => "demander à ${bin} : ${text}"; noAgent: "demander à un agent · en installer un"; tags: "dossiers…"; tagsOf: (name) => "${name} va dans"; auto: "trier toute seule"
+      talk: "chat et mail"; social: "social"; media: "voir et écouter"; photos: "photos et création"; games: "jeux"; travel: "cartes et voyages"; shop: "achats et repas"; money: "argent"; work: "travail"; tools: "outils"; web: "web"; read: "actu et lecture"; health: "santé"; omarchy: "omarchy"; linux: "linux"; other: "autres" }
+    it { settings: "impostazioni"; suggested: "suggerite"; fresh: "nuove"; apps: (n) => n == 1 ? "1 app" : "${n} app"; open: "apri"; ask: "chiedi"; askAgent: (bin, text) => "chiedi a ${bin}: ${text}"; noAgent: "chiedi a un agente · installane uno"; tags: "cartelle…"; tagsOf: (name) => "${name} va in"; auto: "ordina da sola"
+      talk: "chat e posta"; social: "social"; media: "guarda e ascolta"; photos: "foto e creatività"; games: "giochi"; travel: "mappe e viaggi"; shop: "acquisti e cibo"; money: "soldi"; work: "lavoro"; tools: "strumenti"; web: "web"; read: "notizie e lettura"; health: "salute"; omarchy: "omarchy"; linux: "linux"; other: "altre" }
+    pt { settings: "configurações"; suggested: "sugestões"; fresh: "novos"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "abrir"; ask: "perguntar"; askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"; noAgent: "perguntar a um agente · instalar um"; tags: "pastas…"; tagsOf: (name) => "${name} fica em"; auto: "ordenar sozinho"
+      talk: "chat e e-mail"; social: "social"; media: "ver e ouvir"; photos: "fotos e criar"; games: "jogos"; travel: "mapas e viagens"; shop: "compras e comida"; money: "dinheiro"; work: "trabalho"; tools: "ferramentas"; web: "web"; read: "notícias e leitura"; health: "saúde"; omarchy: "omarchy"; linux: "linux"; other: "outros" }
+    ru { settings: "настройки"; suggested: "предложения"; fresh: "новые"; apps: (n) => "приложений: ${n}"; open: "открыть"; ask: "спросить"; askAgent: (bin, text) => "спросить ${bin}: ${text}"; noAgent: "спросить агента · установить агента"; tags: "папки…"; tagsOf: (name) => "${name} лежит в"; auto: "сортировать само"
+      talk: "чаты и почта"; social: "соцсети"; media: "смотреть и слушать"; photos: "фото и творчество"; games: "игры"; travel: "карты и поездки"; shop: "покупки и еда"; money: "деньги"; work: "работа"; tools: "инструменты"; web: "веб"; read: "новости и чтение"; health: "здоровье"; omarchy: "omarchy"; linux: "linux"; other: "другое" }
+    tr { settings: "ayarlar"; suggested: "öneriler"; fresh: "yeni"; apps: (n) => "${n} uygulama"; open: "aç"; ask: "sor"; askAgent: (bin, text) => "${bin} ile sor: ${text}"; noAgent: "bir ajana sor · önce ajan yükle"; tags: "klasörler…"; tagsOf: (name) => "${name} şurada"; auto: "kendisi sıralasın"
+      talk: "sohbet ve posta"; social: "sosyal"; media: "izle ve dinle"; photos: "fotoğraf ve yaratım"; games: "oyunlar"; travel: "harita ve seyahat"; shop: "alışveriş ve yemek"; money: "para"; work: "iş"; tools: "araçlar"; web: "web"; read: "haber ve okuma"; health: "sağlık"; omarchy: "omarchy"; linux: "linux"; other: "diğer" }
+    id { settings: "setelan"; suggested: "saran"; fresh: "baru"; apps: (n) => "${n} aplikasi"; open: "buka"; ask: "tanya"; askAgent: (bin, text) => "tanya ${bin}: ${text}"; noAgent: "tanya agen · instal satu"; tags: "folder…"; tagsOf: (name) => "${name} masuk ke"; auto: "urutkan sendiri"
+      talk: "obrolan & surel"; social: "sosial"; media: "tonton & dengar"; photos: "foto & kreasi"; games: "game"; travel: "peta & perjalanan"; shop: "belanja & makanan"; money: "uang"; work: "kerja"; tools: "alat"; web: "web"; read: "berita & bacaan"; health: "kesehatan"; omarchy: "omarchy"; linux: "linux"; other: "lainnya" }
+    zh { settings: "设置"; suggested: "建议"; fresh: "新安装"; apps: (n) => "${n} 个应用"; open: "打开"; ask: "提问"; askAgent: (bin, text) => "问 ${bin}：${text}"; noAgent: "问智能体 · 先装一个"; tags: "文件夹…"; tagsOf: (name) => "${name} 放在"; auto: "自动分类"
+      talk: "聊天与邮件"; social: "社交"; media: "影音"; photos: "照片与创作"; games: "游戏"; travel: "地图与出行"; shop: "购物与美食"; money: "理财"; work: "工作"; tools: "工具"; web: "网页"; read: "新闻与阅读"; health: "健康"; omarchy: "omarchy"; linux: "linux"; other: "其他" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  source now = clock every 1m
+  // Ticks while the drawer is closed too: frames don't, so a gap between frames means it was closed.
+  source tick = clock every 1s
+  // The folder that's open, "" for all of them.
+  state folder = ""
+  state menu = ""
+  // The app whose folders are being picked by hand.
+  state editing = ""
+  // The result picked with the arrow or Tab keys, -1 for the ask row; null follows the ranking.
+  state pick = null
+  // When each app was first seen in the drawer (0 for those there from the start), for "new".
+  state seen = {} persist
+  // Folders picked by hand, by app key; an app without an entry sorts itself.
+  state own = {} persist
+  // The tick of the last frame drawn.
+  state drawn = 0
+
+  // The folders an app can go in: what its package name or its name says, at the start of a word.
+  let kinds = [
+    {id: "talk", re: "\\b(whatsapp|telegram|signal|securesms|messag|messenger|sms|discord|slack|element|threema|viber|wechat|skype|teams|zoom|jitsi|dialer|phone|contacts|chat|mail|gmail|k9|thunderbird|fairemail|outlook|session|briar|molly|conversations)"},
+    {id: "social", re: "\\b(instagram|facebook|twitter|x\\.android|mastodon|tusky|moshidon|reddit|bluesky|bsky|tiktok|musically|snapchat|linkedin|threads|pinterest|lemmy|tumblr|pixelfed|bereal)"},
+    {id: "media", re: "\\b(youtube|netflix|spotify|music|video|musicplayer|videoplayer|mediaplayer|vlc|podcast|antennapod|radio|twitch|plex|jellyfin|disney|primevideo|audible|newpipe|soundcloud|deezer|tidal|shazam|kodi|crunchyroll|hbo|max\\.)"},
+    {id: "photos", re: "\\b(camera|photo|gallery|snapseed|lightroom|canva|sketch|draw|paint|recorder|picsart|capcut|imagetoolbox|aves)"},
+    {id: "games", re: "\\b(game|games|chess|puzzle|sudoku|solitaire|supercell|mojang|minecraft|roblox|king\\.|rovio|nintendo|steam|lichess|tetris|tiles)"},
+    {id: "travel", re: "\\b(maps|osmand|organicmaps|navigat|uber|lyft|bolt|transit|transport|train|bahn|dbnavigator|flight|airline|airways|booking|airbnb|hotel|waze|citymapper|trip|ryanair|lufthansa|weather|wetter)"},
+    {id: "shop", re: "\\b(amazon|ebay|shop|aliexpress|temu|etsy|ikea|lieferando|deliveroo|doordash|ubereats|wolt|food|pizza|grocer|zalando|vinted|kleinanzeigen|lidl|aldi|mcdonald|starbucks|tgtg|toogoodtogo)"},
+    {id: "money", re: "\\b(bank|banking|pay|paypal|wallet|finance|revolut|n26|wise|transferwise|crypto|coinbase|binance|invest|stocks|trading|monzo|sparkasse|budget|venmo|cashapp|klarna|trade)"},
+    {id: "work", re: "\\b(docs|sheets|slides|office|word\\b|excel|powerpoint|drive|dropbox|nextcloud|onedrive|notion|obsidian|notes|keep\\b|todo|tasks|tasks\\.org|calendar|etar|document|pdf|scanner|translat|jira|github|gitlab|termux|joplin|markor|trello|evernote|onenote|docs\\.)"},
+    {id: "tools", re: "\\b(settings|clock|deskclock|calculator|calc|files|documentsui|flashlight|torch|vpn|authenticator|aegis|bitwarden|keepass|password|1password|backup|keyboard|inputmethod|compass|qr|barcode|wifi|bluetooth|fdroid|aurora|vending|store|droidify|obtainium|recorder|magnifier|level|ruler|tailscale|wireguard|proton\\.vpn|localsend|syncthing)"},
+    {id: "web", re: "\\b(chrome|firefox|browser|brave|duckduckgo|opera|vivaldi|edge|fennec|mull|bromite|cromite|kiwi|torbrowser|ironfox|vanadium|search)"},
+    {id: "read", re: "\\b(news|reader|kindle|book|books|rss|feed|feeder|wikipedia|medium|pocket|magazine|comic|bbc|guardian|nytimes|spiegel|zeit|tagesschau|readera|moon\\+|koreader|librera|duolingo|dictionary)"},
+    {id: "health", re: "\\b(health|fit|fitness|sport|strava|workout|yoga|sleep|meditat|period|clue|diet|steps|garmin|fitbit|zepp|headspace|calm|runtastic|komoot|opentracks|myfitnesspal|wear\\b)"}
+  ]
+  let names = {suggested: str.suggested, fresh: str.fresh, talk: str.talk, social: str.social, media: str.media, photos: str.photos, games: str.games, travel: str.travel, shop: str.shop, money: str.money, work: str.work, tools: str.tools, web: str.web, read: str.read, health: str.health, omarchy: str.omarchy, linux: str.linux, other: str.other}
+  // What can be picked by hand: every folder but the two that fill themselves.
+  let pickable = kinds.map(k => k.id) + ["omarchy", "linux", "other"]
+
+  let typed = trim(query)
+  let searching = typed != ""
+  let sw = screenWidth ?? 400
+  let cols = max(1, floor((sw - 24) / 76))
+  // Two folders a row, each a platter of 2 × 2 cells: three apps, and the last cell four small ones that open it.
+  let cell = floor(((sw - 56) / 2 - 40) / 2)
+  let big = floor(cell * 0.86)
+  let small = floor((cell - 10) / 2 * 0.86)
+
+  // Used and lit first: an app with a notification, then the most opened, then by name.
+  let byUse = d.apps.sortBy(a => lower(a.name)).sortBy(a => (a.dot ? -1000000 : 0) - (a.score ?? 0))
+  let auto = byUse.map(a => [lower((a.kind == "android" ? split(drop(a.key, 2), "/")[0] : "") + " " + a.name)].map(h =>
+    a.kind == "owl" ? ["omarchy"] : a.kind == "linux" ? ["linux"] : kinds.filter(k => match(h, k.re) != null).map(k => k.id))[0])
+  let tagged = byUse.map((a, i) => {a: a, tags: [get(own, a.key, auto[i])].map(t => len(t) == 0 ? ["other"] : t)[0]})
+  let groups = groupBy(flatten(tagged.map(t => t.tags.map(g => {g: g, a: t.a}))), x => x.g)
+  let suggested = byUse.filter(a => a.dot || (a.score ?? 0) > 0).take(7)
+  let fresh = d.apps.filter(a => get(seen, a.key, 0) > 0 && (now ?? 0) - get(seen, a.key, 0) < 14 * 86400).sortBy(a => -get(seen, a.key, 0))
+  // The kinds by how much their apps are used, the busiest first; "other" always last.
+  let sorted = keys(groups).filter(g => g != "other").map(g => {id: g, apps: groups[g].map(x => x.a)})
+    .sortBy(f => -sum(f.apps.take(3), a => a.score ?? 0) - (any(f.apps, a => a.dot) ? 1000000 : 0))
+  let folders = (len(suggested) > 0 ? [{id: "suggested", apps: suggested}] : []) + (len(fresh) > 0 ? [{id: "fresh", apps: fresh}] : [])
+    + sorted + (contains(groups, "other") ? [{id: "other", apps: groups.other.map(x => x.a)}] : [])
+  let shown = find(folders, f => f.id == folder)
+
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+  let editApp = find(tagged, t => t.a.key == editing)
+
+  // An app seen for the first time gets the time; on the very first open every app is old.
+  on d.apps.map(a => a.key) first {
+    seen = [len(seen) == 0].map(start => reduce(value.filter(k => !contains(seen, k)), (m, k) => set(m, k, start ? 0 : (now ?? 0)), seen))[0]
+  }
+  // Opened again after a while: back to all the folders, as iOS does.
+  every frame {
+    if tick != null {
+      if drawn > 0 && tick - drawn >= 2 {
+        folder = ""
+        menu = ""
+        editing = ""
+      }
+      drawn = tick
+    }
+  }
+  // A few frames a second are enough to notice that.
+  fps: 4
+  on typed { pick = null }
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  opacity: 0.96
+  // Browsed by folder more than searched: the keyboard comes up only once the bar is tapped.
+  keyboard: false
+  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        folder = ""
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The launcher's settings, as the stock drawer's button has them; the dot says system updates are waiting.
+  component SettingsButton() {
+    Box {
+      size: 44
+      radius: 22 * corners
+      background: surface
+      align: center
+      onTap: launcher("settings")
+      Image { src: gear; size: 22; tint: accent; label: str.settings }
+      Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
+    }
+  }
+
+  component AppIcon(a, s) {
+    Box {
+      size: s
+      align: center
+      radius: s / 2 * corners
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.7 : s; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s / 3; color: accent }
+      }
+      if a.dot {
+        Box { align: topEnd; size: s; Box { size: max(6, s / 5); radius: max(3, s / 10); background: accent; border: 2; borderColor: background } }
+      }
+    }
+  }
+
+  // The app's long-press menu: the words of appAction, as the stock drawer offers them, and its folders.
+  component Menu(a) {
+    Popup {
+      visible: menu == a.key
+      position: above
+      onDismiss: menu = ""
+      width: 200
+      gap: 0
+      for w in a.actions {
+        Text { text: w; fontSize: 15; fill: width; padding: [12, 12]; onTap: { menu = ""; folder = ""; appAction(w, a.key) } }
+      }
+      if a.kind == "android" {
+        Text { text: str.tags; fontSize: 15; fill: width; padding: [12, 12]; color: accent; onTap: { menu = ""; editing = a.key } }
+      }
+    }
+    // Folders by hand: tap to put the app in one or take it out; "sort by itself" forgets the choice.
+    Popup {
+      visible: editing == a.key && editApp != null
+      position: above
+      onDismiss: editing = ""
+      width: min(sw - 56, 320)
+      gap: 10
+      padding: 14
+      Text { text: str.tagsOf(a.name); style: label }
+      Flow {
+        gap: 6
+        for g in pickable {
+          Text {
+            text: names[g]
+            style: body
+            padding: [8, 12]
+            radius: 16 * corners
+            background: contains(editApp.tags, g) ? accent : surface
+            color: contains(editApp.tags, g) ? background : foreground
+            onTap: {
+              haptic("light")
+              own = set(own, a.key, contains(editApp.tags, g) ? editApp.tags.filter(t => t != g) : editApp.tags.filter(t => t != "other") + [g])
+            }
+          }
+        }
+      }
+      if contains(own, a.key) {
+        Text { text: "↺ " + str.auto; style: body; color: accent; padding: [6, 0]; onTap: { own = remove(own, a.key); editing = "" } }
+      }
+    }
+  }
+
+  component Cell(a, picked, note = "") {
+    Column {
+      weight: 1
+      align: center
+      gap: 6
+      padding: [6, 2]
+      radius: 14 * corners
+      border: picked ? 2 : 0
+      borderColor: accent
+      opacity: a.paused ? 0.4 : 1
+      onTap: { folder = ""; open(a.key) }
+      onLongPress: { haptic(); menu = a.key }
+      AppIcon { a: a; s: 56 }
+      Text { text: a.name; style: small; align: center; maxLines: 1; fill: width }
+      if note != "" {
+        Text { text: note; style: label; align: center; color: accent; fill: width; maxLines: 1 }
+      }
+      if menu == a.key || editing == a.key {
+        Menu { a: a }
+      }
+    }
+  }
+
+  // One of a folder's three big apps: a tap opens it.
+  component Big(a) {
+    Box {
+      size: cell
+      align: center
+      opacity: a.paused ? 0.4 : 1
+      onTap: { folder = ""; open(a.key) }
+      onLongPress: { haptic(); menu = a.key }
+      AppIcon { a: a; s: big }
+      if menu == a.key || editing == a.key {
+        Menu { a: a }
+      }
+    }
+  }
+
+  // The fourth cell: four small icons, and a tap opens the whole folder.
+  component Cluster(f) {
+    Column {
+      size: cell
+      gap: 6
+      align: center
+      justify: center
+      onTap: { haptic("light"); folder = f.id }
+      for row in chunk(f.apps.drop(3).take(4), 2) {
+        Row {
+          gap: 6
+          for a in row { AppIcon { a: a; s: small } }
+        }
+      }
+    }
+  }
+
+  component Folder(f) {
+    Column {
+      weight: 1
+      gap: 8
+      align: center
+      Column {
+        fill: width
+        padding: 16
+        gap: 8
+        radius: 26 * corners
+        background: alpha(foreground, 0.08)
+        for r in [0, 2] {
+          Row {
+            fill: width
+            justify: spaceBetween
+            for i in [r, r + 1] {
+              if i < len(f.apps) && (i < 3 || len(f.apps) == 4) {
+                Big { a: f.apps[i] }
+              } else if i == 3 && len(f.apps) > 4 {
+                Cluster { f: f }
+              } else {
+                Box { size: cell }
+              }
+            }
+          }
+        }
+      }
+      Text { text: names[f.id]; style: body; align: center; fill: width; maxLines: 1; onTap: { haptic("light"); folder = f.id } }
+    }
+  }
+
+  Column {
+    gap: 12
+    padding: [20, 12, 20, 0]
+    Row { fill: width; gap: 0; Spacer { weight: 1 }; SettingsButton { } }
+    if searching {
+      Column {
+        lazy: true
+        reverse: true
+        weight: 1
+        fill: width
+        gap: 0
+        for row, r in chunk(hits, cols) key row[0].key {
+          Row {
+            fill: width
+            gap: 0
+            for a, i in row key a.key { Cell { a: a; picked: r * cols + i == chosen } }
+            for s in range(0, cols - len(row)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+      Row {
+        fill: width
+        gap: 6
+        padding: [12, 10]
+        border: chosen == -1 ? 2 : 0
+        borderColor: accent
+        radius: 14 * corners
+        onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+        Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+        Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+      }
+    } else if shown == null {
+      Column {
+        lazy: true
+        weight: 1
+        fill: width
+        gap: 20
+        for row in chunk(folders, 2) key row[0].id {
+          Row {
+            fill: width
+            gap: 16
+            for f in row { Folder { f: f } }
+            if len(row) == 1 { Spacer { weight: 1 } }
+          }
+        }
+        // Room under the last folder: the list's gap once more, as between two rows of folders.
+        Box { height: 0 }
+      }
+    } else {
+      // An open folder: its name, big, and every app in it on one platter; a tap outside the apps closes it.
+      Column {
+        weight: 1
+        fill: width
+        gap: 16
+        onTap: folder = ""
+        Spacer { weight: 1 }
+        Text { text: names[shown.id]; style: title; align: center; fill: width }
+        Column {
+          fill: width
+          padding: [18, 8]
+          gap: 14
+          radius: 30 * corners
+          background: alpha(foreground, 0.08)
+          scroll: true
+          for row in chunk(shown.apps, 4) {
+            Row {
+              fill: width
+              gap: 0
+              for a in row key a.key { Cell { a: a; picked: false; note: shown.id == "fresh" ? fmtAgo(get(seen, a.key, now), now) : "" } }
+              for s in range(0, 4 - len(row)) { Spacer { weight: 1 } }
+            }
+          }
+        }
+        Spacer { weight: 1 }
+      }
+    }
+  }
+}

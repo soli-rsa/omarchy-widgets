@@ -1,0 +1,207 @@
+widget "vpn shield" {
+  meta { owl: 30; description: "VPN status for the NordVPN app at a glance: protected or not, public IP and location, quick connect and your NordVPN shortcuts"; version: "1.1"; license: "MIT"; category: "system" }
+  size: 6x3
+  minSize: 2x2
+
+  requires { pacman: ["iproute2", "grep"] }
+
+  // VPN up = a tun interface that is UP (NordVPN's NordLynx/OpenVPN tunnel)
+  // always exits 0: a failing command would keep its last value and leave the tile green
+  source tun = cmd("if ip -o link 2>/dev/null | grep -qE '^[0-9]+: tun[0-9]*:.*UP'; then echo on; else echo off; fi") every 10s
+  let on = tun == "on"
+
+  // public IP and where it says we are; refetched whenever the tunnel goes up or down
+  source ipi = http("https://ipwho.is/?fields=ip,country,country_code,city,success&v=${on ? 1 : 0}") json every 5m
+
+  source apps = android.apps
+  let nord = apps.filter(a => a.package == "com.nordvpn.android")
+  state sc = []
+  on apps first { if len(nord) > 0 { sc = shortcuts(nord[0].key) } }
+
+  let accent2 = on ? "#16a34a" : "#dc2626"   // fixed colors: some themes (hackerman) make red green
+  let place = ipi == null ? "checking…" : join([ipi.city, ipi.country].filter(x => x), ", ")
+  // where the tunnel comes out, as a flag inside the status dot (only while protected)
+  let flag = on ? lower(ipi.country_code ?? "") : ""
+
+  // the status dot: green or red, and the exit country's flag in it when there is one
+  component Dot(d, tint, code) {
+    Box {
+      width: code == "" ? d : d * 2
+      height: code == "" ? d : d * 2
+      radius: code == "" ? d / 2 : d
+      background: tint
+      align: center
+      if code != "" {
+        Box {
+          width: d * 2 - 4
+          height: d * 2 - 4
+          radius: d - 2
+          clip: true
+          Image { src: "https://flagcdn.com/${enc(code)}.svg"; fit: cover; size: d * 2 - 4; label: upper(code) }
+        }
+      }
+    }
+  }
+
+  // the layout follows the tile's size:
+  //   compact (2 columns): icons and flags only
+  //   short (3+ columns, 2 rows): one status row and a row of buttons
+  //   otherwise the full tile; narrow (4 columns) shortens words and drops country names
+  //   tight (3 columns): a smaller icon and dot, the city alone (the flag shows the country), two shortcuts in short
+  let compact = (tileWidth ?? 999) < 160
+  let short = (tileHeight ?? 999) < 160
+  let narrow = (tileWidth ?? 999) < 340
+  let tight = (tileWidth ?? 999) < 220
+
+  if compact {
+    Column {
+      gap: 6
+
+      Row {
+        align: center
+        onTap: androidApp(nord[0].key)
+        Image { src: "app:com.nordvpn.android"; size: 26 }
+        Spacer { weight: 1 }
+        Dot { d: 12; tint: accent2; code: flag }
+      }
+
+      // power button: connect when off, open the app (to disconnect) when on
+      Box {
+        fill: width
+        weight: 1
+        radius: 999
+        background: on ? surface : accent
+        border: 2
+        borderColor: accent2
+        align: center
+        onTap: if on || len(sc) == 0 { androidApp(nord[0].key) } else { open(sc[0].key) }
+        Canvas {
+          width: 28
+          height: 28
+          arc(14, 15, 11, 35, 290, stroke: on ? accent2 : background, width: 3, cap: round)
+          line(14, 2, 14, 13, stroke: on ? accent2 : background, width: 3, cap: round)
+        }
+      }
+
+      Row {
+        gap: 4
+        for s in drop(sc, 1) {
+          Box {
+            weight: 1
+            height: 30
+            align: center
+            onTap: open(s.key)
+            Image { src: s.icon; size: 26; label: s.name }
+          }
+        }
+      }
+    }
+  } else {
+    if short {
+      Column {
+        gap: 8
+
+        Row {
+          align: center
+          gap: tight ? 8 : 10
+          onTap: androidApp(nord[0].key)
+          Image { src: "app:com.nordvpn.android"; size: tight ? 28 : 32 }
+          Column {
+            weight: 1
+            Text { text: on ? "Protected" : "Not protected"; bold: true; color: accent2; maxLines: 1 }
+            Text { text: tight ? (ipi.city ?? ipi.country ?? "…") : narrow ? (ipi.country ?? "…") : "${place}  ·  ${ipi.ip ?? "…"}"; style: muted; maxLines: 1 }
+          }
+          Dot { d: tight ? 10 : 12; tint: accent2; code: flag }
+        }
+
+        Row {
+          align: center
+          gap: 6
+          Box {
+            weight: 1
+            height: 36
+            radius: 18
+            background: on ? surface : accent
+            align: center
+            onTap: if on || len(sc) == 0 { androidApp(nord[0].key) } else { open(sc[0].key) }
+            Text {
+              text: on ? "Disconnect" : "Connect"
+              style: small
+              bold: true
+              align: center
+              color: on ? foreground : background
+            }
+          }
+          for s in drop(sc, 1).take(tight ? 2 : 99) {
+            Box {
+              width: 36
+              height: 36
+              radius: 18
+              background: surface
+              align: center
+              onTap: open(s.key)
+              Image { src: s.icon; size: 24; label: s.name }
+            }
+          }
+        }
+      }
+    } else {
+      Column {
+        gap: 10
+
+        Row {
+          align: center
+          gap: tight ? 8 : 12
+          Image { src: "app:com.nordvpn.android"; size: tight ? 28 : 40 }
+          Column {
+            weight: 1
+            gap: 2
+            Text { text: on ? "Protected" : "Not protected"; style: narrow ? "body" : "title"; bold: narrow; color: accent2; maxLines: 1 }
+            if narrow {
+              Text { text: tight ? (ipi.city ?? place) : place; style: small; color: muted; maxLines: 1 }
+              Text { text: ipi.ip ?? "…"; style: small; color: muted; maxLines: 1 }
+            } else {
+              Text { text: "${place}  ·  ${ipi.ip ?? "…"}"; style: muted; maxLines: 1 }
+            }
+          }
+          Dot { d: tight ? 10 : 14; tint: accent2; code: flag }
+        }
+
+        Box {
+          fill: width
+          height: 48
+          radius: 24
+          background: on ? surface : accent
+          align: center
+          onTap: if on || len(sc) == 0 { androidApp(nord[0].key) } else { open(sc[0].key) }
+          Text {
+            text: on ? (narrow ? "Disconnect" : "Disconnect / change in app") : "Quick connect"
+            bold: true
+            align: center
+            color: on ? foreground : background
+          }
+        }
+
+        Row {
+          gap: 8
+          for s in drop(sc, 1) {
+            Box {
+              weight: 1
+              height: 38
+              radius: 19
+              background: surface
+              align: center
+              onTap: open(s.key)
+              Row {
+                align: center
+                gap: 6
+                Image { src: s.icon; size: narrow ? 26 : 20; label: s.name }
+                Text { text: s.name; style: small; maxLines: 1; visible: !narrow }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

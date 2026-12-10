@@ -1,0 +1,159 @@
+widget "news" {
+  meta { owl: 24; description: "Headlines from Russian RSS feeds: a tile with the latest titles and a full-screen list with feed switching"; version: "1.0"; license: "MIT"; category: "news" }
+  page: 1
+  order: 8
+  size: 6x2
+  minSize: 3x2
+
+  requires { pacman: ["python"] }
+
+  // Текст, который читает человек, — на двух языках.
+  strings {
+    en {
+      title: "News"
+      all: "all →"
+      loading: "loading…"
+      noData: "no data"
+      offline: "offline"
+      failed: "couldn't load"
+      refresh: "refresh"
+    }
+    ru {
+      title: "Новости"
+      all: "все →"
+      loading: "загружаю…"
+      noData: "нет данных"
+      offline: "offline"
+      failed: "не удалось загрузить"
+      refresh: "обновить"
+    }
+  }
+
+  // Все ленты одной командой: JSON вида {"habr": {"name": "Habr", "items": [...]}, ...}
+  source news = cmd("""
+    python3 -c '
+import json, re, html, urllib.request, xml.etree.ElementTree as ET
+FEEDS = [
+  ("habr",  "Habr",         "https://habr.com/ru/rss/articles/"),
+  ("lenta", "Lenta.ru",     "https://lenta.ru/rss/news"),
+  ("tass",  "TASS",         "https://tass.ru/rss/v2.xml"),
+  ("ria",   "RIA Novosti",  "https://ria.ru/export/rss2/archive/index.xml"),
+  ("kom",   "Kommersant",   "https://www.kommersant.ru/RSS/news.xml")
+]
+def clean(s):
+    s = html.unescape(re.sub(r"<[^>]+>", " ", s or "")).replace("\xa0", " ")
+    return " ".join(s.split())
+out = {}
+for key, name, url in FEEDS:
+    items = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android) omalauncher"})
+        raw = urllib.request.urlopen(req, timeout=20).read()
+        root = ET.fromstring(raw)
+        for it in root.iter("item"):
+            link = (it.findtext("link", "") or "").strip()
+            lead = clean(it.findtext("description", ""))
+            if lead == "":
+                lead = clean(it.findtext("category", ""))
+            lead = re.sub(r"\s*(Читать далее|Читать полностью|Фото:.*)$", "", lead)[:240]
+            author = clean(it.findtext("dc:creator", "")) or clean(it.findtext("author", ""))
+            items.append({"t": clean(it.findtext("title", "")),
+                          "u": link,
+                          "d": clean(it.findtext("pubDate", "")),
+                          "a": author,
+                          "s": lead})
+    except Exception:
+        items = []
+    out[key] = {"name": name, "items": items[:40]}
+print(json.dumps(out, ensure_ascii=False))
+'
+  """) every 20m json timeout 60s status
+
+  source now = clock every 10m
+
+  state feed = "habr" persist
+
+  let feeds = news.out ?? {}
+  let cur = get(feeds, feed, null)
+  let items = cur == null ? [] : (cur.items ?? [])
+  let curName = cur == null ? str.title : (cur.name ?? str.title)
+  // Сколько заголовков влезает в плитку: чем она выше, тем больше.
+  let n = tileHeight == null ? 2 : clamp(floor(tileHeight / 75), 2, 12)
+  let top = items.take(n)
+
+  onTap: screen()
+
+  Column {
+    gap: 6
+    fill: height
+    justify: spaceBetween
+    Row {
+      gap: 8
+      align: center
+      Text { text: curName; style: muted }
+      Text { text: items == null || len(items) == 0 ? (news == null ? "…" : str.offline) : "${len(items)}"; style: small; color: muted }
+      Spacer { weight: 1 }
+      Text { text: str.all; style: small; color: accent }
+    }
+    if len(top) == 0 {
+      Text { text: news == null ? str.loading : str.noData; style: title; color: muted }
+    } else {
+      for a in top {
+        Column {
+          gap: 2
+          Row {
+            gap: 8
+            align: center
+            Text { text: a.t; style: body; color: foreground; weight: 1; maxLines: 2 }
+            Text { text: a.d == null ? "" : fmtAgo(parseTime(a.d), now); style: label; color: muted }
+          }
+          if (tileHeight ?? 0) > 480 && a.s != "" {
+            Text { text: a.s; style: small; color: muted; maxLines: 3 }
+          }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: str.title
+    Column {
+      scroll: true
+      lazy: true
+      onPull: refresh()
+      gap: 12
+      Row {
+        gap: 8
+        scroll: true
+        for k in ["habr", "lenta", "tass", "ria", "kom"] {
+          Button {
+            text: get(feeds, k, null) == null ? k : (get(feeds, k, null).name ?? k)
+            color: feed == k ? accent : muted
+            onTap: feed = k
+          }
+        }
+      }
+      if len(items) == 0 {
+        Column {
+          gap: 8
+          Text { text: news == null ? str.loading : str.failed; style: body; color: muted }
+          Button { text: str.refresh; color: accent; onTap: refresh() }
+        }
+      } else {
+        for a in items key a.u {
+          Column {
+            gap: 4
+            Text { text: a.t; style: body; color: foreground }
+            Text { text: a.s; style: small; color: muted; maxLines: 3 }
+            Row {
+              gap: 8
+              Text { text: a.a == "" ? "" : a.a; style: label; color: muted; weight: 1; maxLines: 1 }
+              Text { text: a.d == null ? "" : fmtAgo(parseTime(a.d), now); style: label; color: muted }
+            }
+            onTap: url(a.u)
+          }
+        }
+      }
+    }
+  }
+}

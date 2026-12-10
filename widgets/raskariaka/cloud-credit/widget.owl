@@ -1,0 +1,363 @@
+widget "cloud credit" {
+  // Ollama Cloud credit: how much of the period's allowance is left, what it spent, when
+  // it resets, and — in the screen — which models used it over the last 30 days.
+  // The key is typed in on the phone and kept in a secret state; the numbers come from
+  // ollama.com's two documented endpoints over http(), so the widget needs no Linux and
+  // installs nothing. Get a key at ollama.com → settings → API keys.
+  meta { description: "Remaining Ollama Cloud credit, this period's spend, when it resets, and the models you used"; version: "1.0.1"; license: "MIT"; category: "dev"; owl: 19 }
+  size: 3x3
+  minSize: 1x1
+  fps: 6
+
+  // no packages: both numbers are fetched by http(), with no shell and no jq
+  state token = null secret
+  state keyField = ""        // what the input shows: a field bound to the state it types
+                             // into keeps re-setting itself, so the typed value keeps its own
+  state hint = ""
+  state lastAt = 0 persist   // when ollama.com last answered
+
+  strings {
+    en {
+      left: v => "${v} left"
+      spent: v => "spent ${v}"
+      spentLabel: "spent"
+      resets: d => "resets ${d}"
+      updatedNow: "updated just now"
+      updatedAt: t => "updated ${t}"
+      refresh: "⟳ refresh"
+      signOut: "sign out"
+      keyPlaceholder: "API key"
+      keyHint: "ollama.com → settings → API keys. The key stays on this phone, encrypted."
+      save: "save"
+      emptyKey: "the field is empty — nothing saved"
+      noKey: "tap to add an API key"
+      models: "models, 30 days"
+      requests: r => "${r} requests"
+      noRequests: "no requests in 30 days"
+      denied: "ollama.com doesn't take this key"
+      limited: "too many requests — try again in a minute"
+      offline: "no answer from ollama.com"
+    }
+    ru {
+      left: v => "осталось ${v}"
+      spent: v => "потрачено ${v}"
+      spentLabel: "потрачено"
+      resets: d => "сброс ${d}"
+      updatedNow: "обновлено только что"
+      updatedAt: t => "обновлено в ${t}"
+      refresh: "⟳ обновить"
+      signOut: "выйти"
+      keyPlaceholder: "API-ключ"
+      keyHint: "ollama.com → settings → API keys. Ключ хранится на телефоне в зашифрованном виде."
+      save: "сохранить"
+      emptyKey: "поле пустое — ничего не сохранено"
+      noKey: "нажми и добавь API-ключ"
+      models: "модели, 30 дней"
+      requests: r => "${r} запросов"
+      noRequests: "запросов не было"
+      denied: "ollama.com не принял ключ"
+      limited: "слишком много запросов — через минуту"
+      offline: "ollama.com не отвечает"
+    }
+  }
+
+  source now = clock every 1m
+  // a null URL waits for the key instead of asking without one
+  source bal = http(token == null ? null : "https://ollama.com/api/balance",
+                    {Authorization: "Bearer ${token}"}) every 15m json timeout 20s status
+  source use = http(token == null ? null : "https://ollama.com/api/usage?range=30d&group_by=model",
+                    {Authorization: "Bearer ${token}"}) every 15m json timeout 20s status
+
+  on bal { lastAt = now }
+  on bal first { lastAt = now }
+
+  let b = bal.out ?? {}
+  let inc = b.included.balance_usd
+  let pur = b.purchased.balance_usd ?? 0
+  let allow = b.included.allowance_usd
+  let reset = b.included.period.until ?? b.included.weekly.resets_at ?? b.included.session.resets_at
+  let remaining = inc == null ? null : inc + pur
+  let spent = inc == null || allow == null ? null : allow - inc
+  let u = use.out ?? {}
+  let models = u.totals.groups ?? []
+  let requests = u.totals.request_count ?? 0
+  let signed = token != null
+
+  let problem = !signed ? "" : (bal == null ? "" : (bal.ok == true ? "" : (bal.code == 401 ? str.denied : (bal.code == 429 ? str.limited : str.offline))))
+  let updated = lastAt == 0 ? "" : (now - lastAt < 90 ? str.updatedNow : str.updatedAt(fmtTime(lastAt, "HH:mm")))
+
+  let w = tileWidth ?? 190
+  let h = tileHeight ?? 260
+  let tiny = h < 95 && w < 130       // one cell: the coin and the balance
+  let rowly = h < 95 && w >= 130     // one row, wider: the header only
+
+  let money = remaining == null ? "…" : "$${fixed(remaining, 2)}"
+  let spentTxt = spent == null ? "…" : "$${fixed(spent, 2)}"
+  let resetTxt = reset == null ? "…" : fmtTime(parseTime(reset), "d MMM")
+
+  // a gold coin with a dollar sign, 14x13: o = the rim and the sign, b = the gold, e = the glint;
+  // the second one moves the glint.
+  let coin = """
+....oooooo....
+..oobbbbbboo..
+.obebbbobbbbo.
+.obbbooooobbo.
+obbbbobobbbbbo
+obbbbobobbbbbo
+obbbbooooobbbo
+obbbbbbobobbbo
+obbbbbbobobbbo
+.obbbooooobbo.
+.obbbbbobbbbo.
+..oobbbbbboo..
+....oooooo....
+"""
+  let coinShine = """
+....oooooo....
+..oobbbbbboo..
+.obbbbbobbbbo.
+.obbbooooobbo.
+obebbobobbbbbo
+obbbbobobbbbbo
+obbbbooooobbbo
+obbbbbbobobbbo
+obbbbbbobobbbo
+.obbbooooobbo.
+.obbbbbobbbbo.
+..oobbbbbboo..
+....oooooo....
+"""
+  let coinPal = {o: #7a4f00, b: #f0b429, e: #fff6c8}
+
+  onTap: screen()
+
+  // ---------------------------------------------------------------- the tile
+  Column {
+    fill: true
+    gap: 4
+
+    if tiny {
+      // one cell: a big coin to refresh, the balance small under it
+      Column {
+        fill: true
+        align: center
+        justify: center
+        gap: 0
+        Canvas {
+          width: 28
+          height: 26
+          let flick = floor(time * 3) % 15 == 0
+          sprite(flick ? coinShine : coin, 0, 0, 2, palette: coinPal)
+          onTap: refresh()
+        }
+        Text {
+          text: money
+          fontSize: 10
+          align: center
+          maxLines: 1
+          color: remaining == null ? muted : (remaining > 0 ? foreground : red)
+        }
+      }
+    } else if rowly {
+      // one row, wider: the coin, the name, what is left and what is spent
+      Row {
+        gap: 8
+        align: center
+        fill: width
+        Canvas {
+          width: 28
+          height: 32
+          let flick = floor(time * 3) % 15 == 0
+          sprite(flick ? coinShine : coin, 0, 0, 2, palette: coinPal)
+          onTap: refresh()
+        }
+        Column {
+          gap: 0
+          weight: 1
+          Text { text: "cloud credit"; style: label; color: muted; maxLines: 1 }
+          Text {
+            text: money
+            style: title
+            maxLines: 1
+            color: remaining == null ? muted : (remaining > 0 ? accent : red)
+          }
+        }
+        Column {
+          gap: 0
+          align: end
+          Text { text: str.spentLabel; style: label; color: muted; maxLines: 1 }
+          Text {
+            text: spentTxt
+            style: small
+            color: muted
+            maxLines: 1
+          }
+        }
+      }
+    } else {
+      Row {
+        gap: 8
+        align: center
+        Canvas {
+          width: 42
+          height: 48
+          let flick = floor(time * 3) % 15 == 0
+          sprite(flick ? coinShine : coin, 0, 0, 3, palette: coinPal)
+          onTap: refresh()
+        }
+        Text { text: "cloud credit"; style: muted; weight: 1; maxLines: 1 }
+      }
+
+      Column {
+        gap: 2
+        Text {
+          text: money
+          style: title
+          color: remaining == null ? muted : (remaining > 0 ? accent : red)
+        }
+        // how much of the period's allowance this period has used, drawn as two boxes
+        // (a Progress in a tile here takes the space and draws nothing)
+        if allow != null && spent != null && allow > 0 {
+          Box {
+            fill: width
+            height: 6
+            radius: 3 * corners
+            align: start
+            background: alpha(muted, 0.22)
+            Box {
+              width: max(3, (w - 24) * clamp(spent / allow, 0, 1))
+              height: 6
+              radius: 3 * corners
+              background: spent / allow > 0.9 ? red : accent
+            }
+          }
+        }
+        if signed && inc != null {
+          Text { text: str.spent(spentTxt); style: small; color: muted; maxLines: 1 }
+          if reset != null {
+            Text { text: str.resets(resetTxt); style: label; color: muted; maxLines: 1 }
+          }
+        }
+      }
+
+      if !signed {
+        Text { text: str.noKey; style: small; color: muted; weight: 1 }
+      } else if problem != "" {
+        Text { text: problem; style: small; color: red; weight: 1; maxLines: 2 }
+      } else {
+        Text { text: updated; style: label; color: muted; weight: 1; maxLines: 1 }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- the screen
+  screen {
+    title: "cloud credit"
+
+    Column {
+      scroll: true
+      padding: 12
+      gap: 10
+
+      if !signed {
+        // the key is typed in once and kept encrypted beside the widget
+        Column {
+          gap: 8
+          Text { text: str.keyHint; style: small; color: muted }
+          Input {
+            placeholder: str.keyPlaceholder
+            password: true
+            text: keyField
+            onChange: { keyField = value; hint = "" }
+            onSubmit: {
+              if trim(value) != "" { token = trim(value); keyField = ""; hint = ""; lastAt = 0 }
+              else { hint = str.emptyKey }
+            }
+          }
+          Text {
+            text: str.save
+            style: small
+            padding: [14, 7]
+            border: 1
+            borderColor: accent
+            color: accent
+            onTap: {
+              if trim(keyField) != "" { token = trim(keyField); keyField = ""; hint = ""; lastAt = 0 }
+              else { hint = str.emptyKey }
+            }
+          }
+          if hint != "" {
+            Text { text: hint; style: small; color: red }
+          }
+        }
+      } else {
+        Column {
+          gap: 2
+          Text {
+            text: str.left(money)
+            style: title
+            color: remaining == null ? muted : (remaining > 0 ? accent : red)
+          }
+          Row {
+            gap: 10
+            align: center
+            Text {
+              text: inc == null ? "" : str.spent(spentTxt)
+              style: small
+              color: muted
+              weight: 1
+            }
+            Text { text: updated; style: small; color: muted }
+            Text {
+              text: str.refresh
+              style: small
+              color: accent
+              padding: [8, 2, 0, 2]
+              onTap: refresh()
+            }
+          }
+          if problem != "" {
+            Text { text: problem; style: small; color: red }
+          }
+        }
+
+        Column {
+          gap: 4
+          Row {
+            gap: 8
+            Text { text: str.models; style: label; color: muted; weight: 1 }
+            Text { text: str.requests(fmtNum(requests)); style: label; color: muted }
+          }
+          if len(models) == 0 {
+            Text { text: str.noRequests; style: small; color: muted }
+          }
+          for m in models key m.model {
+            Row {
+              gap: 8
+              align: center
+              Text { text: m.model; style: small; weight: 1; maxLines: 1 }
+              Text { text: "${fmtNum(m.request_count ?? 0)}×"; style: small; color: muted }
+              Text { text: "$${fixed(m.usage_usd ?? 0, 2)}"; style: small; color: muted; width: 62; align: end }
+            }
+          }
+        }
+
+        Column {
+          gap: 4
+          if reset != null {
+            Text { text: str.resets(resetTxt); style: small; color: muted }
+          }
+          Text {
+            text: str.signOut
+            style: small
+            color: muted
+            padding: [12, 6]
+            border: 1
+            borderColor: border
+            onTap: { token = null; keyField = ""; hint = ""; lastAt = 0 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+widget "aurora moon" {
+  meta { owl: 19; description: "Living pixel-art aurora moon that flows faster while a Kimi session works on this machine and calms when idle. Tap to open"; version: "1.0.1"; license: "MIT"; category: "fun" }
+
+  size: 3x3
+  minSize: 2x2
+
+  requires { pacman: ["procps-ng", "gawk", "glibc"] }
+
+  // The streaks are smooth motion while working (30 frames); a quiet drift
+  // needs far fewer, and battery saver sips less still.
+  source modes = android.modes
+  fps: working ? 30 : modes.saver ? 8 : 12
+
+  source now = clock every 1s
+
+  // One sample: how many Kimi sessions run, when the oldest started, how many
+  // tool children they have right now, and the CPU ticks they have used so far.
+  // Their CPU share comes from this sample and the one before (prev), so the
+  // command never waits. Every 3 s: tool runs are short, and a 5 s tick often
+  // lands between them.
+  source sess = cmd("""
+    bt=$(awk '/^btime/{print $2}' /proc/stat)
+    hz=$(getconf CLK_TCK)
+    up=$(awk '{printf "%d", $1 * 100}' /proc/uptime)
+    pids=$(pgrep -x kimi-code || pgrep -x kimi)
+    n=0; start=0; kids=0; ticks=0
+    for pid in $pids; do
+      [ -r /proc/$pid/stat ] || continue
+      st=$(awk '{print $22}' /proc/$pid/stat)
+      s=$((bt + st / hz))
+      n=$((n + 1))
+      if [ $start -eq 0 ] || [ $s -lt $start ]; then start=$s; fi
+      kids=$((kids + $(pgrep -P $pid | wc -l)))
+      ticks=$((ticks + $(awk '{print $14 + $15}' /proc/$pid/stat)))
+    done
+    printf '{"n":%d,"start":%d,"kids":%d,"ticks":%d,"hz":%d,"up":%d}\n' $n $start $kids $ticks $hz $up
+  """) every 3s json
+
+  // CPU of the sessions since the last sample, in percent of one core. A change
+  // in the session count makes the tick totals incomparable, so that sample reads 0.
+  let was = prev(sess)
+  let busy = sess == null || was == null || was.n != sess.n || sess.up <= was.up ? 0 : max(0, (sess.ticks - was.ticks) * 10000 / sess.hz / (sess.up - was.up))
+
+  state lastHot = 0 persist   // last Unix time a sample caught Kimi mid-work
+
+  let hot = sess != null && (sess.kids > 0 || busy >= 15)
+  on hot { lastHot = now }
+
+  let active = sess != null && sess.n > 0
+  // A sample every 3 s blinks over short tasks: stay "working" a while after
+  // the last hot one.
+  let working = active && (hot || now - lastHot < 12)
+  let thinking = active && !working && busy >= 8
+  // 0 off, 1 idle, 2 thinking, 3 working
+  let level = !active ? 0 : working ? 3 : thinking ? 2 : 1
+
+  let dot = [muted, foreground, cyan, green][level]
+  let label = ["off", "idle", "thinking", "working"][level]
+  let mins = active ? floor(max(now - sess.start, 0) / 60) : 0
+  let dur = mins < 60 ? "${mins}m" : "${floor(mins / 60)}h${floor(mins % 60)}m"
+  let multi = sess != null && sess.n > 1 ? " ×${sess.n}" : ""
+  let wide = (tileWidth ?? 300) >= 190
+  let line = level == 0 ? (wide ? "aurora · off · tap to open${multi}" : "off · tap${multi}") : wide ? "aurora · ${label} · ${dur}${multi}" : "${label} ${dur}${multi}"
+
+  Column {
+    gap: 2
+
+    Canvas {
+      weight: 1
+      fill: width
+      onTap: terminal("kimi")
+
+      // Original pixel-art waxing crescent moon on a 30x30 grid with a
+      // flowing aurora along the lit limb and twinkling stars around it.
+      let cells = 30
+      let p = clamp(floor(min(width, height) / cells), 2, 6)
+      let s = p + 0.5
+      let ox = floor((width - cells * p) / 2 / p) * p
+      let oy = floor((height - cells * p) / 2 / p) * p
+      let c = 15 * p
+
+      let speed = [0.35, 0.9, 1.6, 2.6][level]
+      let glow = [0.3, 0.55, 0.75, 0.95][level] + (level == 3 ? 0.1 * (sin(time * 3.5) * 0.5 + 0.5) : 0)
+
+      let disc = mix(black, background, 0.14)
+      let esCol = mix(blue, foreground, 0.3)
+
+      // Ambient aurora glow behind the moon, strongest on the lit right limb.
+      circle(ox + c + 2 * p, oy + c - p, 14.5 * p, fill: radial(ox + c + 2 * p, oy + c - p, 14.5 * p, [alpha(mix(green, cyan, 0.5), 0.09 + 0.12 * glow), transparent]))
+      arc(ox + c, oy + c, 14 * p, -68, 136, fill: alpha(mix(cyan, green, 0.4), 0.04 + 0.10 * glow))
+
+      // Twinkling pixel stars in the sky around the moon.
+      for st in [[3, 5, 0.0], [26, 4, 1.4], [2, 21, 2.7], [27, 23, 3.9], [7, 27, 0.8], [22, 27, 4.5], [5, 11, 2.1]] {
+        let tw = 0.25 + 0.75 * (sin(time * speed * 1.3 + st[2]) * 0.5 + 0.5)
+        rect(ox + st[0] * p, oy + st[1] * p, s, s, fill: alpha(mix(cyan, foreground, 0.6), tw * (0.35 + 0.45 * glow)))
+      }
+
+      // Dark lunar disc (radius 11.5 cells, centered at 15,15).
+      for j in range(cells) {
+        let dy = j + 0.5 - 15
+        let hw = floor(sqrt(max(132.25 - dy * dy, 0)))
+        if hw >= 2 {
+          rect(ox + (15 - hw) * p, oy + j * p, 2 * hw * p + 0.5, s, fill: disc)
+        }
+      }
+
+      // Moon face: waxing crescent on the right/upper-right, clipped by a
+      // shadow circle shifted left-down. Aurora streaks flow vertically up
+      // the crescent; earthshine softly lights the dark side.
+      let esLvl = [0.3, 0.7, 1, 1.4][level]
+      for j in range(cells) {
+        for i in range(cells) {
+          let dx = i + 0.5 - 15
+          let dy = j + 0.5 - 15
+          let dM = dx * dx + dy * dy
+          if dM <= 132.25 {
+            let sx = i + 0.5 - 10.5
+            let sy = j + 0.5 - 15.8
+            let dS = sx * sx + sy * sy
+            if dS > 96.0 && dM <= 116.64 {
+              let wave = sin(i * 1.15 - time * speed * 2.1 + sin(j * 0.42 + time * speed) * 1.2)
+              let lv = dS < 114.0 || dM > 96.0 ? 1 : floor((wave * 0.5 + 0.5) * 4) / 4
+              if lv > 0 {
+                // Emerald at the bottom horn, cyan mid-arc, violet-blue at the crown.
+                let t01 = clamp((24 - j) / 18, 0, 1)
+                let bk = floor(t01 * 7) / 7
+                let acol = bk < 0.5 ? mix(green, cyan, bk * 2) : mix(cyan, magenta, bk * 2 - 1)
+                let col = dS < 114.0 ? mix(acol, white, 0.28) : dM > 96.0 ? mix(acol, white, 0.20) : acol
+                rect(ox + i * p, oy + j * p, s, s, fill: mix(disc, col, lv * glow))
+              }
+            } else if dM <= 116.64 {
+              let k = (0.04 + 0.16 * dS / 96.0) * esLvl + 0.02 * sin(time * 1.7 + i * 0.7 + j * 0.6)
+              rect(ox + i * p, oy + j * p, s, s, fill: mix(disc, esCol, clamp(floor(k * 10) / 10, 0, 1)))
+            }
+          }
+        }
+      }
+
+      // Faint lunar limb along the disc edge.
+      let rimCol = mix(cyan, foreground, 0.5)
+      for j in range(cells) {
+        let dy = j + 0.5 - 15
+        let hw = floor(sqrt(max(132.25 - dy * dy, 0)))
+        if hw >= 2 {
+          rect(ox + (15 - hw) * p, oy + j * p, s, s, fill: alpha(rimCol, glow * 0.16 * max(1 - abs(j - 15) / 8, 0)))
+          rect(ox + (14 + hw) * p, oy + j * p, s, s, fill: alpha(rimCol, glow * (0.08 + 0.22 * clamp((22 - j) / 18, 0, 1))))
+        }
+      }
+
+      // Craters on the dark left hemisphere.
+      let craterDim = [0.35, 0.7, 0.9, 1][level]
+      for cr in [[8, 10], [11, 15], [7, 19], [13, 21], [12, 8]] {
+        rect(ox + cr[0] * p, oy + cr[1] * p, s, s, fill: alpha(mix(disc, black, 0.6), 0.5 * craterDim))
+        rect(ox + (cr[0] + 1) * p, oy + (cr[1] + 1) * p, s, s, fill: alpha(mix(disc, foreground, 0.10), 0.4 * craterDim))
+      }
+
+      // Stardust sparks drift off the upper horn while working.
+      if level == 3 {
+        for k in range(8) {
+          let ph = (time * 0.55 + k * 0.125) % 1
+          let sx = floor(20 + ph * 4 + sin(ph * 6 + k * 2.1) * 1.5)
+          let sy = floor(6 - ph * 5)
+          rect(ox + sx * p, oy + sy * p, s, s, fill: alpha(white, (1 - ph) * 0.8))
+        }
+      }
+    }
+
+    Text {
+      style: small
+      font: mono
+      align: center
+      maxLines: 1
+      color: muted
+      spans: [{text: "● ", color: dot}, line]
+    }
+  }
+}

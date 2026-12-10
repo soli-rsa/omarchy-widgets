@@ -6,7 +6,7 @@ widget "LCD-Desk" {
   meta {
     owl: 9
     description: "Retro LCD desk clock, fork of Madmasx's LCD Digital Clock. Ghosts, night dim, sun, weather, countdowns."
-    version: "3.1.1"
+    version: "3.1.2"
     author: "Mind-in-Chaos"
     license: "MIT"
     category: "time"
@@ -19,7 +19,7 @@ widget "LCD-Desk" {
   requires { pacman: ["curl", "jq"] }
   // Погода кэшируется в файл на 3 часа (геолокация — на сутки): без сети
   // виджет продолжает показывать последние данные, а не пустоту.
-  source met = cmd('W=$HOME/.cache/lcd-desk-wx.json; G=$HOME/.cache/lcd-desk-geo.json; N=$(date +%s); MG=$(stat -c %Y "$G" 2>/dev/null || echo 0); if [ $((N - MG)) -gt 86400 ]; then curl -sf https://ipwho.is/ > "$G" || true; fi; LA=$(jq -r .latitude "$G" 2>/dev/null); LO=$(jq -r .longitude "$G" 2>/dev/null); MW=$(stat -c %Y "$W" 2>/dev/null || echo 0); if [ "$LA" != "" ] && [ "$LA" != "null" ] && [ $((N - MW)) -gt 10800 ]; then curl -sf "https://api.open-meteo.com/v1/forecast?latitude=$LA&longitude=$LO&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset&forecast_days=1&timezone=auto" > "$W" || true; fi; cat "$W" 2>/dev/null') every 20m json timeout 25s
+  source met = cmd('W=$HOME/.cache/lcd-desk-wx.json; G=$HOME/.cache/lcd-desk-geo.json; N=$(date +%s); MG=$(stat -c %Y "$G" 2>/dev/null || echo 0); if [ $((N - MG)) -gt 86400 ]; then TG=$G.tmp; if curl -sf https://ipwho.is/ -o "$TG" && [ -s "$TG" ]; then mv -f "$TG" "$G"; else rm -f "$TG"; fi; fi; LA=$(jq -r .latitude "$G" 2>/dev/null); LO=$(jq -r .longitude "$G" 2>/dev/null); MW=$(stat -c %Y "$W" 2>/dev/null || echo 0); if [ "$LA" != "" ] && [ "$LA" != "null" ] && [ $((N - MW)) -gt 10800 ]; then TW=$W.tmp; if curl -sf "https://api.open-meteo.com/v1/forecast?latitude=$LA&longitude=$LO&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset&forecast_days=1&timezone=auto" -o "$TW" && [ -s "$TW" ]; then mv -f "$TW" "$W"; else rm -f "$TW"; fi; fi; cat "$W" 2>/dev/null') every 20m json timeout 25s
 
   // ---- Настраиваемые параметры (тап по виджету открывает настройки) ----
   state showSeconds = true persist

@@ -1,0 +1,265 @@
+widget "app folder" {
+  meta {
+    owl: 21
+    description: "Organize selected apps in a customizable, searchable home-screen folder."
+    version: "1.4.1"
+    license: "MIT"
+    category: "home"
+  }
+  requires { pacman: [] }
+  size: 1x1
+  minSize: 1x1
+
+  strings {
+    en {
+      title: "Folder"
+      folder_name: "Folder name"
+      add_apps: "Add apps below"
+      empty: "Folder is empty"
+      add_app: "Add app"
+      search: "Search"
+      first_60: "Showing the first 60 — refine your search"
+    }
+    ru {
+      title: "Папка"
+      folder_name: "Название папки"
+      add_apps: "Добавьте приложения ниже"
+      empty: "Папка пуста"
+      add_app: "Добавить приложение"
+      search: "Поиск"
+      first_60: "Показаны первые 60 — уточните поиск"
+    }
+  }
+
+  source drawer = android.drawer
+  state title = str.title persist
+  state picks = [] persist
+  state query = ""
+  state editing = false
+  state expanded = false
+  state actionKey = ""
+
+  let apps = drawer.apps ?? []
+  let selected = picks.map(k => find(apps, a => a.key == k)).filter(a => a != null)
+  let unpicked = apps.filter(a => !any(picks, k => k == a.key))
+  let available = unpicked.filter(a => query == "" || contains(lower(a.name), lower(query)))
+  let preview = selected.take(4)
+  let editorColumns = 5
+  let maxShownApps = 60
+  let browseColumns = min(editorColumns, max(1, len(selected)))
+  let popupColumns = editing ? editorColumns : browseColumns
+  let popupMaxWidth = max(280, min(420, (tileWidth ?? 64) * 6 - 8))
+  let browseWidth = min(popupMaxWidth, max(160, 24 + browseColumns * 64 + (browseColumns - 1) * 8))
+  let editorWidth = min(popupMaxWidth, 24 + editorColumns * 64 + (editorColumns - 1) * 8)
+  let popupWidth = editing ? editorWidth : browseWidth
+  let popupCellWidth = floor((popupWidth - 24 - 8 * (popupColumns - 1)) / popupColumns)
+  let popupIconSize = min(48, popupCellWidth - 8)
+  let browseRows = ceil(len(selected) / browseColumns)
+  let editorRows = ceil(len(selected) / editorColumns)
+  let editorAddRows = ceil(min(len(unpicked), maxShownApps) / editorColumns)
+  let browseHeight = min(600, 88 + browseRows * 96 + (len(selected) == 0 ? 36 : 0))
+  let editorHeight = min(600, 88 + editorRows * 128 + 116 + editorAddRows * 104 + (len(selected) == 0 ? 36 : 0))
+  let popupHeight = editing ? editorHeight : browseHeight
+
+  component AppIcon(app, iconSize) {
+    if app.icon != null {
+      Image { src: app.icon; size: iconSize; label: app.name; tint: drawer.monochrome ? accent : null }
+    } else {
+      Box {
+        size: iconSize
+        background: alpha(accent, 0.15)
+        radius: 8 * corners
+        align: center
+        Text { text: upper(sub(app.name, 0, 1)); style: title; color: accent }
+      }
+    }
+  }
+
+  component AppTile(app, iconSize) {
+    Column {
+      fill: width
+      align: center
+      gap: 6
+      AppIcon { app: app; iconSize: iconSize }
+      Text { text: app.name; style: small; align: center; maxLines: 2 }
+    }
+  }
+
+  onTap: { expanded = true; editing = false; actionKey = "" }
+
+  Box {
+    fill: true
+    Popup {
+      visible: expanded
+      onDismiss: { expanded = false; editing = false; actionKey = "" }
+      width: popupWidth
+      height: popupHeight
+      position: below
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      Column {
+        fill: true
+        scroll: true
+        gap: 12
+        padding: 12
+
+        Row {
+          fill: width
+          align: center
+          Text { text: title; style: label; fontSize: 14; color: accent; weight: 1; maxLines: 1 }
+          Button {
+            text: editing ? "✓" : "✎"
+            width: 36
+            padding: 0
+            onTap: { editing = !editing; query = ""; actionKey = "" }
+          }
+        }
+
+        Column {
+          fill: width
+
+          if editing {
+            Input { text: title; placeholder: str.folder_name; onChange: title = value }
+          }
+
+          if len(selected) == 0 {
+            Text { text: editing ? str.add_apps : str.empty; style: muted }
+          } else {
+            Grid {
+              columns: popupColumns
+              fill: width
+              gap: 8
+              for a, i in selected key a.key {
+                Column {
+                  width: popupCellWidth
+                  padding: 4
+                  background: alpha(surface, 0.45)
+                  radius: 8 * corners
+                  align: center
+                  gap: 6
+                  onTap: {
+                    if !editing {
+                      open(a.key)
+                      expanded = false
+                      editing = false
+                      actionKey = ""
+                    }
+                  }
+                  AppTile { app: a; iconSize: popupIconSize }
+                  if editing {
+                    Row {
+                      Button { text: "⋯"; width: 48; onTap: actionKey = a.key }
+                      Popup {
+                        visible: actionKey == a.key
+                        onDismiss: actionKey = ""
+                        width: 160
+                        position: below
+                        Column {
+                          gap: 4
+                          padding: 8
+                          Button {
+                            text: "<<"
+                            visible: i > 0
+                            fill: width
+                            onTap: {
+                              let keys = selected.map(item => item.key)
+                              let above = keys[i - 1]
+                              let current = keys[i]
+                              picks = set(set(keys, i, above), i - 1, current)
+                              actionKey = ""
+                            }
+                          }
+                          Button {
+                            text: ">>"
+                            visible: i < len(selected) - 1
+                            fill: width
+                            onTap: {
+                              let keys = selected.map(item => item.key)
+                              let below = keys[i + 1]
+                              let current = keys[i]
+                              picks = set(set(keys, i, below), i + 1, current)
+                              actionKey = ""
+                            }
+                          }
+                          Button {
+                            text: "X"
+                            color: red
+                            fill: width
+                            onTap: { picks = picks.filter(k => k != a.key); actionKey = "" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          if editing {
+            Text { text: str.add_app; style: label; color: accent }
+            Input { text: query; placeholder: str.search; onChange: query = value }
+            Grid {
+              columns: popupColumns
+              fill: width
+              gap: 8
+              for a in available.take(maxShownApps) key a.key {
+                Column {
+                  width: popupCellWidth
+                  padding: 4
+                  background: alpha(surface, 0.45)
+                  radius: 8 * corners
+                  align: center
+                  gap: 6
+                  onTap: picks = flatten([picks, [a.key]])
+                  AppTile { app: a; iconSize: popupIconSize }
+                  Text { text: "+"; color: accent; align: center }
+                }
+              }
+            }
+            if len(available) > maxShownApps {
+              Text { text: str.first_60; style: muted }
+            }
+          }
+        }
+      }
+    }
+
+    Column {
+      fill: true
+      align: center
+      justify: center
+      gap: 1
+      Box {
+        size: 34
+        align: center
+        Grid {
+          columns: 2
+          size: 34
+          gap: 1
+          for a in preview key a.key {
+            Box {
+              size: 16
+              radius: 3 * corners
+              background: surface
+              align: center
+              if a.icon != null {
+                Image { src: a.icon; size: 14; label: a.name; tint: drawer.monochrome ? accent : null }
+              } else {
+                Text { text: upper(sub(a.name, 0, 1)); fontSize: 9; color: accent }
+              }
+            }
+          }
+          if len(preview) == 0 {
+            for i in range(4) {
+              Box { size: 16; background: surface; radius: 3 * corners }
+            }
+          }
+        }
+      }
+      Text { text: title; style: small; maxLines: 1; align: center }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+widget "hiragana" {
+  meta { owl: 10; description: "ひらがな gojūon chart with romaji; tap for voiced kana and yōon"; version: "1.1.4"; license: "MIT"; category: "productivity" }
+  size: 6x4
+  minSize: 3x2
+  padding: 8
+
+  // The whole chart is on the tile; a tap opens the full one with voiced kana and yōon.
+  onTap: screen()
+
+  // Type follows the tile: tall enough for all eleven rows, and narrow enough
+  // that kana and romaji fit side by side in a fifth of the width.
+  let ks = clamp(min((tileHeight ?? 734) / 17, ((tileWidth ?? 400) / 5 - 8) / 2.1), 12, 48)
+  let rs = clamp(ks * 0.58, 10, 24)
+  let hs = clamp(ks * 0.9, 16, 32)
+
+  // Page view (screen) only: separate sizes for stacked layout.
+  let sw = screenWidth ?? 380
+  let sks = clamp((sw - 24) / 5 * 0.40, 18, 38)
+  let srs = clamp(sks * 0.48, 11, 18)
+
+
+  let rows = [
+    { c: [
+      {c: "あ", r: "a"}, {c: "い", r: "i"}, {c: "う", r: "u"}, {c: "え", r: "e"}, {c: "お", r: "o"}
+    ]},
+    { c: [
+      {c: "か", r: "ka"}, {c: "き", r: "ki"}, {c: "く", r: "ku"}, {c: "け", r: "ke"}, {c: "こ", r: "ko"}
+    ]},
+    { c: [
+      {c: "さ", r: "sa"}, {c: "し", r: "shi"}, {c: "す", r: "su"}, {c: "せ", r: "se"}, {c: "そ", r: "so"}
+    ]},
+    { c: [
+      {c: "た", r: "ta"}, {c: "ち", r: "chi"}, {c: "つ", r: "tsu"}, {c: "て", r: "te"}, {c: "と", r: "to"}
+    ]},
+    { c: [
+      {c: "な", r: "na"}, {c: "に", r: "ni"}, {c: "ぬ", r: "nu"}, {c: "ね", r: "ne"}, {c: "の", r: "no"}
+    ]},
+    { c: [
+      {c: "は", r: "ha"}, {c: "ひ", r: "hi"}, {c: "ふ", r: "fu"}, {c: "へ", r: "he"}, {c: "ほ", r: "ho"}
+    ]},
+    { c: [
+      {c: "ま", r: "ma"}, {c: "み", r: "mi"}, {c: "む", r: "mu"}, {c: "め", r: "me"}, {c: "も", r: "mo"}
+    ]},
+    { c: [
+      {c: "や", r: "ya"}, {c: "", r: ""}, {c: "ゆ", r: "yu"}, {c: "", r: ""}, {c: "よ", r: "yo"}
+    ]},
+    { c: [
+      {c: "ら", r: "ra"}, {c: "り", r: "ri"}, {c: "る", r: "ru"}, {c: "れ", r: "re"}, {c: "ろ", r: "ro"}
+    ]},
+    { c: [
+      {c: "わ", r: "wa"}, {c: "", r: ""}, {c: "", r: ""}, {c: "", r: ""}, {c: "を", r: "wo"}
+    ]},
+    { c: [
+      {c: "ん", r: "n"}, {c: "", r: ""}, {c: "", r: ""}, {c: "", r: ""}, {c: "", r: ""}
+    ]},
+  ]
+
+  let voiced = [
+    {c: "が", r: "ga"}, {c: "ぎ", r: "gi"}, {c: "ぐ", r: "gu"}, {c: "げ", r: "ge"}, {c: "ご", r: "go"},
+    {c: "ざ", r: "za"}, {c: "じ", r: "ji"}, {c: "ず", r: "zu"}, {c: "ぜ", r: "ze"}, {c: "ぞ", r: "zo"},
+    {c: "だ", r: "da"}, {c: "ぢ", r: "ji"}, {c: "づ", r: "zu"}, {c: "で", r: "de"}, {c: "ど", r: "do"},
+    {c: "ば", r: "ba"}, {c: "び", r: "bi"}, {c: "ぶ", r: "bu"}, {c: "べ", r: "be"}, {c: "ぼ", r: "bo"},
+    {c: "ぱ", r: "pa"}, {c: "ぴ", r: "pi"}, {c: "ぷ", r: "pu"}, {c: "ぺ", r: "pe"}, {c: "ぽ", r: "po"},
+  ]
+
+  let yoon = [
+    {c: "きゃ", r: "kya"}, {c: "きゅ", r: "kyu"}, {c: "きょ", r: "kyo"},
+    {c: "しゃ", r: "sha"}, {c: "しゅ", r: "shu"}, {c: "しょ", r: "sho"},
+    {c: "ちゃ", r: "cha"}, {c: "ちゅ", r: "chu"}, {c: "ちょ", r: "cho"},
+    {c: "にゃ", r: "nya"}, {c: "にゅ", r: "nyu"}, {c: "にょ", r: "nyo"},
+    {c: "ひゃ", r: "hya"}, {c: "ひゅ", r: "hyu"}, {c: "ひょ", r: "hyo"},
+    {c: "みゃ", r: "mya"}, {c: "みゅ", r: "myu"}, {c: "みょ", r: "myo"},
+    {c: "りゃ", r: "rya"}, {c: "りゅ", r: "ryu"}, {c: "りょ", r: "ryo"},
+    {c: "ぎゃ", r: "gya"}, {c: "ぎゅ", r: "gyu"}, {c: "ぎょ", r: "gyo"},
+    {c: "じゃ", r: "ja"}, {c: "じゅ", r: "ju"}, {c: "じょ", r: "jo"},
+    {c: "びゃ", r: "bya"}, {c: "びゅ", r: "byu"}, {c: "びょ", r: "byo"},
+    {c: "ぴゃ", r: "pya"}, {c: "ぴゅ", r: "pyu"}, {c: "ぴょ", r: "pyo"},
+  ]
+
+  // Screen rows (page view): stacked to prevent romaji clipping.
+  component Gojuon(rows, ks, rs) {
+    Column {
+      gap: 2
+      Column {
+        gap: 0
+        for row, ri in rows {
+          Row {
+            align: center
+            background: ri % 2 == 0 ? alpha(foreground, 0.04) : null
+            for cell in row.c {
+              Column {
+                weight: 1
+                padding: [3, 1]
+                align: center
+                onTap: {
+                  if cell.r != "" {
+                    copy(cell.c)
+                    haptic()
+                  }
+                }
+                Text { text: cell.c; fontSize: ks; maxLines: 1; align: center }
+                Text { text: cell.r; fontSize: rs; color: muted; maxLines: 1; align: center }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component Chart(cells, n = 5, labels = true, ks = 26, rs = 12) {
+    Column {
+      gap: 4
+      if labels {
+        Row {
+          gap: 0
+          for v in ["a", "i", "u", "e", "o"] {
+            Text { text: v; style: label; color: muted; align: center; weight: 1 }
+          }
+        }
+      }
+      Grid {
+        columns: n
+        gap: 4
+        for c in cells {
+          Column {
+            gap: 2
+            padding: [3, 1]
+            align: center
+            onTap: {
+              if c.r != "" {
+                copy(c.c)
+                haptic()
+              }
+            }
+            Text { text: c.c; fontSize: ks; align: center; maxLines: 1 }
+            Text { text: c.r; fontSize: rs; color: muted; align: center; maxLines: 1 }
+          }
+        }
+      }
+    }
+  }
+
+  // Panel: same side-by-side layout as before, only larger text scale.
+  Column {
+    gap: 3
+
+    Row {
+      align: center
+      gap: 5
+      Text { text: "ひらがな"; fontSize: hs; bold: true; color: accent; maxLines: 1 }
+      Spacer { weight: 1 }
+      Text { text: "↗"; fontSize: hs; color: muted; padding: 2; onTap: screen() }
+    }
+
+    Column {
+      scroll: true
+      weight: 1
+      gap: 0
+
+      Column {
+        gap: 0
+        weight: 1
+        for row, ri in rows {
+          Row {
+            align: center
+            weight: 1
+            background: ri % 2 == 0 ? alpha(foreground, 0.04) : null
+            for cell in row.c {
+              Column {
+                weight: 1
+                padding: [2, 0]
+                justify: center
+                Row {
+                  justify: center
+                  align: center
+                  gap: 3
+                  Text { text: cell.c; fontSize: ks; maxLines: 1 }
+                  Text { text: cell.r; fontSize: rs; color: muted; maxLines: 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: "hiragana"
+    Column {
+      padding: 20
+      gap: 18
+      scroll: true
+
+      Row {
+        align: center
+        gap: 8
+        Text { text: "ひらがな"; style: title; color: accent }
+        Text { text: "hiragana · romaji"; style: small; color: muted }
+        Spacer { weight: 1 }
+      }
+      Text { text: "tap a kana to copy it"; style: small; color: muted }
+
+      Text { text: "gojūon · the basic 46"; style: label; color: accent }
+      Gojuon { rows: rows; ks: sks; rs: srs }
+
+      Text { text: "dakuten · handakuten"; style: label; color: accent }
+      Chart { cells: voiced; ks: sks; rs: srs }
+
+      Text { text: "yōon · small ゃ ゅ ょ"; style: label; color: accent }
+      Chart { cells: yoon; n: 3; labels: false; ks: sks; rs: srs }
+    }
+  }
+}

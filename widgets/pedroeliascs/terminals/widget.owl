@@ -1,0 +1,233 @@
+widget "terminals" {
+  page: 1
+  order: 6
+  size: 3x3
+  minSize: 2x2
+
+  meta {
+    owl: 16
+    description: "Your terminal sessions, kept alive by tmux: a tap reopens one where you left it, with its program still running. Shows what each one is running and where."
+    version: "1.1.0"
+    license: "MIT"
+    category: "dev"
+  }
+
+  requires { pacman: ["tmux", "jq", "procps-ng"] }
+
+  strings {
+    en {
+      title: "terminals"
+      none: "no saved terminals"
+      hint: "the new button starts one that survives closing"
+      new: "new"
+      newNamed: "name it…"
+      windows: k => k == 1 ? "1 window open" : "${k} windows open"
+      live: "attached"
+      end: "end"
+      sure: "end?"
+      count: k => k == 1 ? "1 session" : "${k} sessions"
+    }
+    pt {
+      title: "terminais"
+      none: "nenhum terminal salvo"
+      hint: "o botão nova abre um que sobrevive ao fechar"
+      new: "nova"
+      newNamed: "dê um nome…"
+      windows: k => k == 1 ? "1 janela aberta" : "${k} janelas abertas"
+      live: "em uso"
+      end: "encerrar"
+      sure: "encerrar?"
+      count: k => k == 1 ? "1 sessão" : "${k} sessões"
+    }
+    es {
+      title: "terminales"
+      none: "ninguna terminal guardada"
+      hint: "el botón nueva abre una que sobrevive al cerrar"
+      new: "nueva"
+      newNamed: "ponle un nombre…"
+      windows: k => k == 1 ? "1 ventana abierta" : "${k} ventanas abiertas"
+      live: "en uso"
+      end: "cerrar"
+      sure: "¿cerrar?"
+      count: k => k == 1 ? "1 sesión" : "${k} sesiones"
+    }
+    fr {
+      title: "terminaux"
+      none: "aucun terminal enregistré"
+      hint: "le bouton nouveau en ouvre un qui survit à la fermeture"
+      new: "nouveau"
+      newNamed: "donnez un nom…"
+      windows: k => k == 1 ? "1 fenêtre ouverte" : "${k} fenêtres ouvertes"
+      live: "utilisé"
+      end: "terminer"
+      sure: "terminer ?"
+      count: k => k == 1 ? "1 session" : "${k} sessions"
+    }
+    de {
+      title: "Terminals"
+      none: "keine gespeicherten Terminals"
+      hint: "„neu“ startet eines, das das Schließen überlebt"
+      new: "neu"
+      newNamed: "Name vergeben…"
+      windows: k => k == 1 ? "1 Fenster offen" : "${k} Fenster offen"
+      live: "verbunden"
+      end: "beenden"
+      sure: "beenden?"
+      count: k => k == 1 ? "1 Sitzung" : "${k} Sitzungen"
+    }
+    it {
+      title: "terminali"
+      none: "nessun terminale salvato"
+      hint: "il pulsante nuovo ne apre uno che sopravvive alla chiusura"
+      new: "nuovo"
+      newNamed: "dagli un nome…"
+      windows: k => k == 1 ? "1 finestra aperta" : "${k} finestre aperte"
+      live: "in uso"
+      end: "termina"
+      sure: "terminare?"
+      count: k => k == 1 ? "1 sessione" : "${k} sessioni"
+    }
+    ru {
+      title: "терминалы"
+      none: "нет сохранённых терминалов"
+      hint: "кнопка «новый» открывает терминал, переживающий закрытие"
+      new: "новый"
+      newNamed: "дайте имя…"
+      windows: k => "открыто окон: ${k}"
+      live: "подключён"
+      end: "завершить"
+      sure: "завершить?"
+      count: k => "сессий: ${k}"
+    }
+  }
+
+  source now = clock every 30s
+
+  // tmux keeps a session running after its window closes, so it can really be reopened.
+  // Plain terminal windows can't: their shell dies with the window, so they're only counted.
+  source t = cmd("""
+    # tmux writes each line as JSON itself, so nothing has to be split on tabs or newlines
+    ls=$(tmux ls -F '{"name":"#{session_name}","created":#{session_created},"activity":#{session_activity},"attached":#{session_attached},"windows":#{session_windows}}' 2>/dev/null)
+    panes=$(tmux list-panes -a -F '{"name":"#{session_name}","dir":"#{pane_current_path}","cmd":"#{pane_current_command}"}' 2>/dev/null)
+    wins=$(pgrep -c -x foot 2>/dev/null || echo 0)
+    p=$(printf '%s' "$panes" | jq -sc '.' 2>/dev/null)
+    [ -n "$p" ] || p='[]'
+    printf '%s' "$ls" | jq -sc --argjson p "$p" --argjson wins "${wins:-0}" --arg home "$HOME" '
+      ([$p[] | {key: .name, value: {dir: .dir, cmd: .cmd}}] | from_entries) as $m
+      | map(. + {attached: (.attached != 0), cmd: ($m[.name].cmd // "bash")})
+      | map(($m[.name].dir // $home) as $d | . + {dir: $d, short: (if ($d | startswith($home)) then "~" + ($d | ltrimstr($home)) else $d end)})
+      | sort_by(-.activity)
+      | {count: length, attached: ([.[] | select(.attached)] | length), windows: $wins, sessions: .}'
+  """) every 1m json timeout 20s
+
+  state confirm = ""
+
+  let sessions = t.sessions ?? []
+  let fits = clamp(floor(((tileHeight ?? 200) - 74) / 15), 1, 12)
+  let stamp = fmtTime(now, "HHmm")
+
+  onTap: screen()
+
+  Column {
+    gap: 4
+    Row {
+      align: center
+      Text { text: str.title; style: muted; weight: 1 }
+      if (t.attached ?? 0) > 0 { Text { text: "● ${t.attached}"; fontSize: 10; color: green } }
+    }
+    Row {
+      align: bottom
+      gap: 6
+      Text { text: "${t.count ?? 0}"; style: title }
+      Text { text: str.windows(t.windows ?? 0); style: small; color: muted }
+    }
+    Column {
+      weight: 1
+      clip: true
+      gap: 3
+      for s in take(sessions, fits) key s.name {
+        Row {
+          gap: 5
+          align: center
+          Text { text: s.name; fontSize: 12; maxLines: 1; color: s.attached ? green : foreground }
+          Text { text: s.cmd; fontSize: 11; color: muted; maxLines: 1; weight: 1 }
+          Text { text: fmtAgo(s.activity, now); fontSize: 10; color: muted }
+        }
+      }
+      if len(sessions) == 0 {
+        Column {
+          gap: 2
+          Text { text: str.none; style: small; color: muted }
+          Text { text: str.hint; fontSize: 10; color: muted; maxLines: 2 }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: str.title
+    Column {
+      gap: 8
+      Row {
+        align: center
+        gap: 8
+        Text { text: "${str.count(t.count ?? 0)} · ${str.windows(t.windows ?? 0)}"; style: small; color: muted; weight: 1 }
+        Button { text: str.new; onTap: { close(); terminal("tmux new -A -s ${sh(stamp)}", stamp) } }
+      }
+      Input {
+        placeholder: str.newNamed
+        clear: true
+        onSubmit: { let name = replace(replace(trim(value), ".", "-"), ":", "-"); close(); terminal("tmux new -A -s ${sh(name)}", name) }
+      }
+      Column {
+        lazy: true
+        weight: 1
+        gap: 6
+        for s in sessions key s.name {
+          Row {
+            gap: 8
+            align: center
+            padding: [10, 8]
+            radius: 8 * corners
+            background: alpha(foreground, 0.07)
+            onTap: { confirm = ""; close(); terminal("tmux attach -t ${sh(s.name)}", s.name) }
+            Column {
+              weight: 1
+              gap: 2
+              let where = s.short ?? s.dir
+              Row {
+                gap: 6
+                align: center
+                Text { text: s.name; style: small; color: s.attached ? green : foreground }
+                if s.attached { Text { text: str.live; fontSize: 10; color: green } }
+              }
+              Text { text: "${s.cmd} · ${where}"; fontSize: 11; color: muted; maxLines: 1 }
+            }
+            Text { text: fmtAgo(s.activity, now); fontSize: 11; color: muted }
+            Text {
+              text: confirm == s.name ? str.sure : "✕"
+              fontSize: 12
+              color: confirm == s.name ? red : muted
+              padding: [8, 4]
+              onTap: {
+                if confirm == s.name {
+                  run("tmux kill-session -t ${sh(s.name)}")
+                  confirm = ""
+                } else {
+                  confirm = s.name
+                }
+              }
+            }
+          }
+        }
+        if len(sessions) == 0 {
+          Column {
+            gap: 4
+            Text { text: str.none; style: muted }
+            Text { text: str.hint; style: small; color: muted }
+          }
+        }
+      }
+    }
+  }
+}

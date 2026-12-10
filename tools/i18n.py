@@ -5,13 +5,13 @@ The owl files and their meta stay English. i18n/<lang>.json holds the translatio
 
   { "widgets": { "<author>/<name>": { "name": "...", "description": "...",
                                       "source": { "name": "<English name>", "description": "<English description>" } } },
-    "apps": { ... }, "faces": { ... } }
+    "apps": { ... }, "faces": { ... }, "panels": { ... } }
 
 name and description are each optional; "source" holds the English text each was translated from.
 languages.txt lists the languages the store publishes, and the launcher asks for exactly those.
 
-  tools/i18n.py build [--out _site]   after `owl.jar index`: writes <out>/<lang>/index.json, apps.json
-                                      and faces.json, copies of the English ones with only name and
+  tools/i18n.py build [--out _site]   after `owl.jar index`: writes <out>/<lang>/index.json, apps.json,
+                                      faces.json and panels.json, copies of the English ones with only name and
                                       description translated, and prints what's missing or stale
   tools/i18n.py check [--rev <rev>]   the rules review CI holds i18n/ and languages.txt to, on the
                                       working tree or, with --rev, on a commit read out of git
@@ -36,6 +36,7 @@ KINDS = {
     "widgets": ("index.json", "widgets", "widget.owl"),
     "apps": ("apps.json", "apps", "app.owl"),
     "faces": ("faces.json", "faces", "face.owl"),
+    "panels": ("panels.json", "panels", "panel.owl"),
 }
 FIELDS = ("name", "description")
 LANG = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2,4})?$")
@@ -52,12 +53,12 @@ class Tree:
     def __init__(self, rev=None):
         self.rev = rev
         if rev:
-            out = subprocess.run(["git", "ls-tree", "-r", "--name-only", rev, "--", "widgets", "apps", "faces", "i18n", "languages.txt"],
+            out = subprocess.run(["git", "ls-tree", "-r", "--name-only", rev, "--", "widgets", "apps", "faces", "panels", "i18n", "languages.txt"],
                                  check=True, capture_output=True, text=True).stdout
             self.files = set(out.splitlines())
         else:
             self.files = set()
-            for top in ("widgets", "apps", "faces", "i18n"):
+            for top in ("widgets", "apps", "faces", "panels", "i18n"):
                 for d, _, names in os.walk(top):
                     self.files.update(os.path.join(d, n) for n in names)
             if os.path.isfile("languages.txt"):
@@ -116,11 +117,11 @@ def check(rev):
             error(path, f"isn't valid JSON: {e}")
             continue
         if not isinstance(data, dict):
-            error(path, "must be an object of kinds: widgets, apps, faces")
+            error(path, "must be an object of kinds: widgets, apps, faces, panels")
             continue
         for kind, entries in data.items():
             if kind not in KINDS:
-                error(path, f"unknown kind {kind!r}: only widgets, apps and faces")
+                error(path, f"unknown kind {kind!r}: only widgets, apps, faces and panels")
                 continue
             if not isinstance(entries, dict):
                 error(path, f"{kind} must be an object keyed by id")

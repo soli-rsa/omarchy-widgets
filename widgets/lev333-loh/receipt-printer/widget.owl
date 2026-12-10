@@ -1,0 +1,735 @@
+widget "receipt-printer" {
+  size: 3x4
+  minSize: 3x3
+  padding: 0
+  meta {
+    owl: 23
+    description: "Tactile thermal receipt printer for notifications and quick notes: pull down or rip sideways with haptic feedback and optional printer sounds. Tearing off a notification dismisses it."
+    version: "1.0.2"; license: "MIT"; category: "productivity"
+  }
+  strings {
+    en {
+      ntf: "Notifications"
+      ntfShort: "NTF"
+      note: "Notes"
+      noteShort: "NOTE"
+      feed: "Feed"
+      noteMeta: "NOTE"
+      power: "PWR"
+      prt: "PRT"
+      noAccess: "Notification access needed"
+      grant: "Tap to grant access"
+      emptyNotifs: "No notifications"
+      standby: "Ready for the next receipt"
+      emptyNotes: "No notes yet"
+      add: "Tap to print a note"
+      untitled: "Quick note"
+      tearHint: "↓ pull to tear"
+      tearHintSide: "→ rip sideways to tear"
+      tearHintBoth: "↓ or → to tear"
+      compose: "Print new note"
+      titleHint: "Title (optional)"
+      bodyHint: "Note text"
+      printNote: "Print receipt"
+      jump: "Show"
+      del: "Delete"
+      settings: "Settings"
+      cancel: "Cancel"
+      style: "Style"
+      paperTab: "Paper & Sound"
+      printer: "Printer"
+      tearGesture: "Tear gesture"
+      tearDown: "Pull down"
+      tearSide: "Rip sideways"
+      tearBoth: "Both"
+      done: "Done"
+      presets: "Global preset"
+      retro80: "Retro 80s"
+      theme: "Theme"
+      studio: "Studio"
+      walnut: "Walnut"
+      sakura: "Sakura"
+      noir: "Noir"
+      custom: "Custom"
+      outer: "Outer frame"
+      monolith: "Monolith"
+      chassis: "Printer chassis"
+      retro: "Retro"
+      graphite: "Graphite"
+      brushed: "Aluminum"
+      obsidian: "Obsidian"
+      header: "Receipt header"
+      reset: "Reset"
+      paper: "Thermal paper"
+      white: "White"
+      kraft: "Kraft"
+      mint: "Mint"
+      soundLabel: "Printer sounds"
+      volume: "Uses media volume"
+      barcode: "Barcode on receipt"
+      hint: "Tear hint on paper"
+      enabled: "On"
+      disabled: "Off"
+      archive: "Torn notes archive"
+      emptyArchive: "No torn notes"
+      reprint: "Reprint"
+      clearArchive: "Clear archive"
+      access: "Notification access"
+      clearNotifs: "Clear all notifications"
+      about: "Receipt Printer 1.0"
+      guide: "Feed advances the queue. Tap a receipt to open it. Pull down and release, or rip sideways to tear it off."
+      thanks: "Thanks to SimonSchubert for Omalauncher."
+      credits: "MIT · by lev333-loh"
+    }
+    ru {
+      ntf: "Уведомления"
+      ntfShort: "УВД"
+      note: "Заметки"
+      noteShort: "ЗАМ"
+      feed: "Подача"
+      noteMeta: "ЗАМ"
+      power: "ПИТ"
+      prt: "ПЧТ"
+      noAccess: "Нужен доступ к уведомлениям"
+      grant: "Коснитесь для доступа"
+      emptyNotifs: "Нет уведомлений"
+      standby: "Ожидание уведомлений"
+      emptyNotes: "Заметок пока нет"
+      add: "Коснитесь для новой заметки"
+      untitled: "Заметка"
+      tearHint: "↓ потяни — оторвать"
+      tearHintSide: "→ потяни вбок — оторвать"
+      tearHintBoth: "↓ или → оторвать"
+      compose: "Новая заметка"
+      titleHint: "Заголовок (необязательно)"
+      bodyHint: "Текст заметки"
+      printNote: "Напечатать чек"
+      jump: "Показать"
+      del: "Удалить"
+      settings: "Настройки"
+      cancel: "Отмена"
+      style: "Стиль"
+      paperTab: "Бумага и звук"
+      printer: "Принтер"
+      tearGesture: "Способ отрыва"
+      tearDown: "Вниз"
+      tearSide: "Вбок"
+      tearBoth: "Оба"
+      done: "Готово"
+      presets: "Готовый стиль"
+      retro80: "Ретро 80-х"
+      theme: "Тема"
+      studio: "Студия"
+      walnut: "Орех"
+      sakura: "Сакура"
+      noir: "Нуар"
+      custom: "Своя"
+      outer: "Рамка"
+      monolith: "Монолит"
+      chassis: "Корпус принтера"
+      retro: "Ретро"
+      graphite: "Графит"
+      brushed: "Алюминий"
+      obsidian: "Обсидиан"
+      header: "Надпись"
+      reset: "Сброс"
+      paper: "Термобумага"
+      white: "Белая"
+      kraft: "Крафт"
+      mint: "Мята"
+      soundLabel: "Звуки принтера"
+      volume: "Громкость мультимедиа"
+      barcode: "Штрихкод на чеке"
+      hint: "Подсказка на чеке"
+      enabled: "Вкл"
+      disabled: "Выкл"
+      archive: "Архив оторванных заметок"
+      emptyArchive: "Архив пуст"
+      reprint: "Повторить"
+      clearArchive: "Очистить архив"
+      access: "Доступ к уведомлениям"
+      clearNotifs: "Очистить уведомления"
+      about: "Принтер чеков 1.0"
+      guide: "Подача листает очередь. Коснитесь чека, чтобы открыть его. Потяните вниз и отпустите или потяните вбок, чтобы оторвать."
+      thanks: "Спасибо SimonSchubert за Omalauncher."
+      credits: "MIT · автор lev333-loh"
+    }
+  }
+  asset sfxPrint = base64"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"
+  asset sfxTear = base64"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"
+  source n = android.notifications
+  source modes = android.modes
+  state mode = "notifs" persist
+  state notes = [] persist
+  state tornArchive = [] persist
+  state receiptSeq = 1 persist
+  state caseFinish = "retro" persist
+  state paperStyle = "white" persist
+  state outerStyle = "theme" persist
+  state shopLabel = "" persist
+  state soundEnabled = false persist
+  state showBarcode = true persist
+  state showHint = true persist
+  state tearMode = "down" persist
+  state savedCustom = "" persist
+  state notifIdx = 0
+  state noteIdx = 0
+  state lastTopKey = ""
+  state printing = false
+  state printStart = 0
+  state lastPrintStep = 0
+  state printHaptic = false
+  state ledActive = false
+  state ledUntil = 0
+  state fingerId = -1
+  state ignoreFinger = -1
+  state dragActive = false
+  state dragMode = ""
+  state touchMoved = false
+  state pullX = 0
+  state pullY = 0
+  state pullRot = 0
+  state ripProg = 0
+  state downProg = 0
+  state ripDir = 1
+  state lastRipStep = 0
+  state tensionWarned = false
+  state snapping = false
+  state snapStart = 0
+  state snapFromX = 0
+  state snapFromY = 0
+  state snapFromRot = 0
+  state snapFromRip = 0
+  state snapFromDown = 0
+  state tearing = false
+  state tearStart = 0
+  state tearStartX = 0
+  state tearStartY = 0
+  state tearStartRot = 0
+  state tearVelX = 0
+  state tearVel = 0
+  state tearSpin = 0
+  state screenView = "settings"
+  state settingsTab = "style"
+  state draftTitle = ""
+  state draftBody = ""
+  state torn = {}
+  state grip = {}
+  let casePalettes = {
+    retro: {caseColors: ["#ece5d5","#dcd3bf","#c5ba9f"], caseBorder: "#8c8169", caseLid: "#d2c8b2", caseEngraving: "#332d22", caseMuted: "#695f4d", keyColors: ["#f2ece0","#dfd7c5","#cbc1ab"], keyBorder: "#8a7f68", keyText: "#2c261c", slotCol: "#1a1714", teethCol: "#9e998e", outerBg: "#bfb59e"},
+    graphite: {caseColors: ["#333840","#252930","#1a1d22"], caseBorder: "#121519", caseLid: "#2b2f36", caseEngraving: "#d8dde2", caseMuted: "#adb2b8", keyColors: ["#484f59","#32373f","#24282e"], keyBorder: "#181b21", keyText: "#e4e6ec", slotCol: "#090a0d", teethCol: "#7d848e", outerBg: "#15181c"},
+    brushed: {caseColors: ["#e3e7ec","#ccd2da","#b2bac4"], caseBorder: "#6d7580", caseLid: "#c4cbd2", caseEngraving: "#232830", caseMuted: "#4e555e", keyColors: ["#ebeff3","#d3d8e0","#b8c0ca"], keyBorder: "#828b94", keyText: "#25262a", slotCol: "#1b2024", teethCol: "#8a929c", outerBg: "#b6bec8"},
+    walnut: {caseColors: ["#5e3e28","#472e1d","#311f13"], caseBorder: "#23150c", caseLid: "#432a1b", caseEngraving: "#efe1c6", caseMuted: "#c6b08e", keyColors: ["#6d4c36","#4e3423","#382417"], keyBorder: "#25180f", keyText: "#f6e8cd", slotCol: "#150e08", teethCol: "#b59362", outerBg: "#26180f"},
+    obsidian: {caseColors: ["#1a1d22","#111317","#090a0d"], caseBorder: "#2d323c", caseLid: "#181b21", caseEngraving: "#dce1ea", caseMuted: "#8d96a6", keyColors: ["#262b33","#181b21","#0f1115"], keyBorder: "#343843", keyText: "#e6ebf0", slotCol: "#040506", teethCol: "#596170", outerBg: "#060709"},
+    theme: {caseColors: [mix(surface, foreground, 0.06), surface, mix(surface, background, 0.30)], caseBorder: border, caseLid: surface, caseEngraving: foreground, caseMuted: muted, keyColors: [mix(surface, foreground, 0.04), surface, mix(surface, background, 0.25)], keyBorder: border, keyText: foreground, slotCol: mix(background, "#000000", 0.6), teethCol: alpha(foreground, 0.55), outerBg: background}
+  }
+  let casePalette = get(casePalettes, caseFinish, casePalettes.retro)
+  let paperPalettes = {
+    white: {paperBg: "#f8f6f0", paperEdge: "#d6d0c4", paperInk: "#1d2024", paperMuted: "#626872", paperRule: "#b8b2a6"},
+    kraft: {paperBg: "#f3e6c8", paperEdge: "#cbb88f", paperInk: "#2b2014", paperMuted: "#6e5a40", paperRule: "#bfa87e"},
+    sakura: {paperBg: "#fdebf0", paperEdge: "#dfbcc8", paperInk: "#361824", paperMuted: "#7a4e60", paperRule: "#d4a6b6"},
+    mint: {paperBg: "#e6f5ed", paperEdge: "#b4d6c4", paperInk: "#152b20", paperMuted: "#496e5b", paperRule: "#9cc4af"},
+    theme: {paperBg: mix(surface, "#ffffff", 0.14), paperEdge: border, paperInk: foreground, paperMuted: muted, paperRule: alpha(border, 0.9)}
+  }
+  let paperPalette = get(paperPalettes, paperStyle, paperPalettes.white)
+  let isMonolith = outerStyle == "monolith"
+  let outerBg = isMonolith ? casePalette.outerBg : background
+  let shownShopLabel = trim(shopLabel) || "RECEIPT POS"
+  let innerW = max(120, (tileWidth ?? 210) - 20)
+  let innerH = max(160, (tileHeight ?? 290) - 20)
+  let isWide = innerW >= 270
+  let headH = clamp(innerH * 0.275, 72, 84)
+  let paperAreaH = max(90, innerH - headH)
+  let paperW = clamp(isWide ? innerW * 0.76 : innerW - 16, 126, innerW - 14)
+  let paperH = min(paperAreaH - 2, 218)
+  let tearThreshold = clamp(paperAreaH * 0.34, 48, 76)
+  let sideThreshold = clamp(paperW * 0.56, 86, 130)
+  let tearOptionLabels = {down: str.tearDown, side: str.tearSide, both: str.tearBoth}
+  let paperTearHint = tearMode == "side" ? str.tearHintSide : (tearMode == "both" ? str.tearHintBoth : str.tearHint)
+
+  let animating = printing || snapping || tearing || ledActive
+  let nowT = animating ? time : 0
+  // Keep active rate here instead of 0: when !animating, time is unread so FrameClock parks in awaitTimeRead
+  // after 3 frames (~100ms). Returning 0 clamps to 1 FPS (tick = 1s) and stalls the next tear until due passes.
+  fps: modes.saver == true ? 15 : (tearing || snapping ? 60 : 30)
+
+  let printProg = printing ? clamp((nowT - printStart) / 0.36, 0, 1) : 1
+  let stepU = floor(printProg * 8) / 8 * 0.35 + printProg * 0.65
+
+  let snapU = snapping ? clamp((nowT - snapStart) / 0.20, 0, 1) : 1
+  let snapRem = snapping ? pow(1 - snapU, 3) : 0
+  let effPullX = snapping ? snapFromX * snapRem : pullX
+  let effPullY = snapping ? snapFromY * snapRem : pullY
+  let effPullRot = snapping ? snapFromRot * snapRem : pullRot
+  let effRipProg = snapping ? snapFromRip * snapRem : ripProg
+  let effDownProg = snapping ? snapFromDown * snapRem : downProg
+
+  let tearDt = tearing ? max(0, nowT - tearStart) : 0
+  let curTearX = tearStartX + tearVelX * tearDt
+  let curTearY = tearStartY + tearVel * tearDt + 725 * tearDt * tearDt
+  let curTearRot = tearStartRot + tearSpin * tearDt
+  let ledLit = (ledActive && nowT < ledUntil) || printing || dragActive
+  let downStretch = !tearing && (dragMode == "down" || (snapping && effRipProg <= 0.02)) ? max(0, effPullY) : 0
+
+  let allowed = n.available == true
+  let items = allowed ? (n.items ?? []) : []
+  let notifCount = len(items)
+  let noteCount = len(notes)
+  let isNotif = mode == "notifs"
+  let activeCount = isNotif ? notifCount : noteCount
+  let activeIdx = clamp(isNotif ? notifIdx : noteIdx, 0, max(0, activeCount - 1))
+  let curNotif = items[activeIdx]
+  let entry = notes[activeIdx] ?? ""
+  let fields = split(entry, "|")
+  let noteTitle = replace(replace(fields[1] ?? "", "%7C", "|"), "%25", "%")
+  let receiptNum = isNotif ? receiptSeq : (num(fields[0], receiptSeq))
+  let receipt = {
+    kind: mode, key: isNotif ? curNotif.key : entry, present: activeCount > 0,
+    clearable: curNotif.clearable == true, serial: pad(receiptNum, 4, "0"),
+    meta: isNotif ? (curNotif.time != null ? fmtTime(curNotif.time, "HH:mm") : "—") : str.noteMeta,
+    header: upper(isNotif ? (curNotif.app ?? "") : (noteTitle || str.untitled)),
+    title: isNotif ? (curNotif.title ?? "") : "",
+    body: isNotif ? (curNotif.text ?? "") : join(drop(fields, 2), "|")
+  }
+  let shown = tearing ? torn : (fingerId >= 0 ? grip : receipt)
+  let hasItem = shown.present == true
+  let canTear = hasItem || allowed || !isNotif
+  let barcodeBars = hasItem && showBarcode ? range(36).map(j => 0.25 + 0.55 * hash(shown.key, j)) : []
+  let presets = {retro80: "retro|white|theme", theme: "theme|theme|theme", studio: "brushed|white|monolith", walnut: "walnut|kraft|monolith", sakura: "retro|sakura|theme", noir: "obsidian|white|monolith"}
+  let combo = join([caseFinish, paperStyle, outerStyle], "|")
+  let presetName = find(keys(presets), k => get(presets, k) == combo) ?? "custom"
+
+  on n first {
+    let topKey = value.items[0].key ?? ""
+    if topKey != "" && topKey != lastTopKey && old != null && isNotif && fingerId < 0 && !tearing && !any(old.items ?? [], item => item.key == topKey) {
+      notifIdx = 0; receiptSeq = receiptSeq + 1
+      let tNow = time
+      printing = true; printStart = tNow; lastPrintStep = 0; printHaptic = false
+      ledActive = true; ledUntil = tNow + 0.45
+    }
+    lastTopKey = topKey
+  }
+
+  when tearing && (curTearY > paperAreaH + 60 || abs(curTearX) > innerW + paperW * 0.55 || tearDt > 0.65) {
+    if torn.present && torn.kind == "notifs" && torn.key != "" {
+      if torn.clearable { notification("dismiss", torn.key) }
+      else { notifIdx = (notifIdx + 1) % max(1, notifCount) }
+    } else if torn.kind == "notes" && torn.present {
+      let tornIndex = indexOf(notes, torn.key)
+      if tornIndex >= 0 {
+        tornArchive = [torn.key] + take(tornArchive, 9)
+        notes = remove(notes, tornIndex)
+        noteIdx = min(noteIdx, max(0, len(notes) - 1))
+      }
+    } else if !torn.present {
+      receiptSeq = receiptSeq + 1
+    }
+    let tNow = time
+    tearing = false; torn = {}
+    printing = true; printStart = tNow; lastPrintStep = 0; printHaptic = false
+    ledActive = true; ledUntil = tNow + 0.45
+  }
+  when printing && printHaptic && floor(printProg * 4) > lastPrintStep {
+    haptic("light")
+    lastPrintStep = floor(printProg * 4)
+  }
+  when printing && (nowT - printStart) >= 0.36 {
+    printing = false; printHaptic = false
+  }
+  when snapping && (nowT - snapStart) >= 0.20 {
+    snapping = false; pullX = 0; pullY = 0; pullRot = 0; ripProg = 0; downProg = 0
+  }
+  when ledActive && nowT >= ledUntil {
+    ledActive = false
+  }
+  component PanelKey(action, caption, lit = false) {
+    Box {
+      height: 26; align: center; radius: 4; border: 1; borderColor: casePalette.keyBorder
+      background: linear(0, 0, 0, 1, casePalette.keyColors)
+      onTap: {
+        if !tearing && fingerId < 0 {
+          haptic("light")
+          if action == "compose" { screenView = "compose"; screen() }
+          else {
+            if action == "feed" {
+              if isNotif { notifIdx = (activeIdx + 1) % max(1, notifCount) }
+              else { noteIdx = (activeIdx + 1) % max(1, noteCount) }
+            } else { mode = action }
+            let tNow = time
+            printing = true; printStart = tNow; lastPrintStep = 0; printHaptic = true
+            ledActive = true; ledUntil = tNow + 0.45
+            pullX = 0; pullY = 0; pullRot = 0; ripProg = 0; downProg = 0; snapping = false
+            dragMode = ""; lastRipStep = 0
+            if soundEnabled { sound(sfxPrint) }
+          }
+        }
+      }
+      Canvas {
+        if lit { rect(width / 2 - 6, height - 4, 12, 2, radius: 1, fill: "#278455") }
+      }
+      Text { text: caption; align: center; maxLines: 1; font: mono; bold: true; fontSize: action == "compose" ? 15 : (action == "feed" && !isWide ? 14 : (isWide ? 9 : 8)); color: casePalette.keyText }
+    }
+  }
+
+  Column {
+    fill: true; padding: 10; gap: 0; background: outerBg; align: center
+    Box {
+      fill: width; height: headH; align: top; radius: 8; clip: true
+      background: linear(0, 0, 0, 1, casePalette.caseColors)
+      border: 1; borderColor: casePalette.caseBorder
+      Canvas {
+        rect(3, 4, width - 6, height - 16, radius: 6, fill: casePalette.caseLid, stroke: alpha(casePalette.caseBorder, 0.6))
+        let ventCount = isWide ? 7 : 3
+        let ventW = ventCount * 6 + 4
+        let ventX = (width - ventW) / 2
+        rect(ventX, 5, ventW, 5, radius: 2, fill: mix(casePalette.caseLid, casePalette.caseBorder, 0.35))
+        for i in range(ventCount) {
+          rect(ventX + 3 + i * 6, 6, 4, 2, radius: 1, fill: alpha(casePalette.caseMuted, 0.65))
+        }
+        let slotX = (width - paperW) / 2 - 4
+        rect(slotX, height - 9, paperW + 8, 9, radius: 2, fill: casePalette.slotCol)
+        let teeth = ceil((paperW + 8) / 5)
+        let toothW = (paperW + 8) / teeth
+        for i in range(teeth) {
+          let tx = slotX + i * toothW
+          path([[tx,height-7],[tx+toothW,height-7],[tx+toothW/2,height-3]], closed: true, fill: casePalette.teethCol)
+        }
+      }
+      Column {
+        fill: width; padding: [6, 11, 6, 0]; gap: 3
+        Row {
+          height: 22; fill: width; gap: 3; align: center
+          Box { width: 5; height: 5; radius: 3; background: "#4ee08e" }
+          Text { text: str.power; font: mono; fontSize: 7; color: casePalette.caseMuted }
+          Box { width: 5; height: 5; radius: 3; background: ledLit ? "#ffb347" : casePalette.caseBorder }
+          Text { text: str.prt; font: mono; fontSize: 7; color: casePalette.caseMuted }
+          Text { text: shownShopLabel; weight: 1; maxLines: 1; bold: true; font: mono; fontSize: isWide ? 10 : 8; color: casePalette.caseEngraving }
+          Text { text: "${activeCount > 0 ? activeIdx + 1 : 0}/${activeCount}"; font: mono; fontSize: 8; color: casePalette.keyText; background: casePalette.keyColors[1]; radius: 2 }
+          Box {
+            width: 22; height: 22; align: center; radius: 4; background: casePalette.keyColors[0]
+            border: 1; borderColor: casePalette.keyBorder
+            onTap: { screenView = "settings"; screen() }
+            Text { text: "⚙"; align: center; fontSize: 13; color: casePalette.keyText }
+          }
+        }
+        Row {
+          fill: width; gap: 3
+          PanelKey { action: "notifs"; weight: 1; lit: isNotif; caption: (isWide ? str.ntf : str.ntfShort) + (notifCount > 0 ? " " + notifCount : "") }
+          PanelKey { action: "notes"; weight: 1; lit: !isNotif; caption: (isWide ? str.note : str.noteShort) + (noteCount > 0 ? " " + noteCount : "") }
+          PanelKey { action: "feed"; width: isWide ? 58 : 34; caption: isWide ? str.feed : "⇣" }
+          PanelKey { action: "compose"; width: 28; caption: "+" }
+        }
+      }
+    }
+    Box {
+      fill: width; weight: 1; clip: true; align: top
+      onTouch: {
+        if ignoreFinger >= 0 && !any(touches, p => p.id == ignoreFinger) { ignoreFinger = -1 }
+        let f = fingerId < 0 ? find(touches, p => p.id != ignoreFinger) : find(touches, p => p.id == fingerId)
+        if fingerId < 0 && f != null && !tearing {
+          grip = receipt; fingerId = f.id; touchMoved = false
+        } else if fingerId >= 0 && f != null {
+          let dx = f.x - f.startX
+          let dy = f.y - f.startY
+          if dx * dx + dy * dy > 64 { touchMoved = true }
+          if (grip.present || allowed || grip.kind == "notes") && dragMode == "" {
+            if tearMode == "down" && dy > 4 { dragMode = "down" }
+            else if tearMode == "side" && abs(dx) > 6 { dragMode = "side" }
+            else if tearMode == "both" {
+              if abs(dx) > 8 && abs(dx) >= abs(dy) * 1.15 { dragMode = "side" }
+              else if dy > 6 { dragMode = "down" }
+            }
+          }
+          if dragMode != "" {
+            dragActive = true; snapping = false; printing = false; printHaptic = false
+          }
+          if dragMode == "down" {
+            pullX = 0; pullRot = 0; ripProg = 0
+            let rawPull = max(0, dy)
+            downProg = clamp(rawPull / tearThreshold, 0, 1)
+            pullY = downProg * 14
+            if !tensionWarned && downProg >= 0.72 { haptic("light"); tensionWarned = true }
+          } else if dragMode == "side" {
+            downProg = 0
+            ripDir = dx >= 0 ? 1 : -1
+            let rawSide = abs(dx)
+            ripProg = clamp(rawSide / sideThreshold, 0, 1)
+            pullRot = -ripDir * ripProg * 9.5
+            let angle = pullRot * pi / 180
+            let hx = ripDir > 0 ? (-paperW / 2 + 2 + (paperW - 4) * ripProg) : (paperW / 2 - 2 - (paperW - 4) * ripProg)
+            let hy = -paperH * 0.5
+            pullX = hx - (hx * cos(angle) - hy * sin(angle))
+            pullY = hy - (hx * sin(angle) + hy * cos(angle))
+            let ripStep = floor(ripProg * 3.2)
+            if ripStep > lastRipStep && ripProg < 1 { haptic("light"); lastRipStep = ripStep }
+          }
+          if downProg >= 1 || ripProg >= 1 {
+            let tNow = time
+            let side = dragMode == "side"
+            haptic("strong")
+            if soundEnabled { sound(sfxTear) }
+            torn = grip; tearing = true; tearStart = tNow
+            tearStartX = side ? pullX : 0; tearStartY = pullY; tearStartRot = side ? pullRot : 0
+            tearVelX = side ? ripDir * 400 : 0; tearVel = side ? 150 : 240
+            tearSpin = side ? -ripDir * 72 : ((f.x - innerW / 2) >= 0 ? 28 : -28)
+            pullX = 0; pullY = 0; pullRot = 0; ripProg = 0; downProg = 0
+            ignoreFinger = f.id; fingerId = -1; grip = {}; touchMoved = false; dragActive = false
+            dragMode = ""; tensionWarned = false; lastRipStep = 0
+          }
+        } else if fingerId >= 0 && f == null {
+          if dragActive && ((dragMode == "down" && downProg >= 0.78) || (dragMode == "side" && ripProg >= 0.76)) {
+            let tNow = time
+            let side = dragMode == "side"
+            haptic("strong")
+            if soundEnabled { sound(sfxTear) }
+            torn = grip; tearing = true; tearStart = tNow
+            tearStartX = side ? pullX : 0; tearStartY = pullY; tearStartRot = side ? pullRot : 0
+            tearVelX = side ? ripDir * 400 : 0; tearVel = side ? 150 : 240
+            tearSpin = side ? -ripDir * 72 : 28
+            pullX = 0; pullY = 0; pullRot = 0; ripProg = 0; downProg = 0
+          } else {
+            if dragActive {
+              let tNow = time
+              snapping = true; snapStart = tNow
+              snapFromX = pullX; snapFromY = pullY; snapFromRot = pullRot
+              snapFromRip = ripProg; snapFromDown = downProg
+              pullX = 0; pullY = 0; pullRot = 0; ripProg = 0; downProg = 0
+            }
+            if !touchMoved {
+              if grip.kind == "notes" { haptic("light"); screenView = "compose"; screen() }
+              else if !allowed || grip.present {
+                haptic("light"); notification("open", allowed ? grip.key : "")
+              }
+            }
+          }
+          fingerId = -1; grip = {}; touchMoved = false; dragActive = false
+          dragMode = ""; tensionWarned = false; lastRipStep = 0
+        }
+      }
+
+      Box {
+        width: paperW; height: paperH + downStretch; align: top
+        offset: [tearing ? curTearX : effPullX, tearing ? curTearY : (downStretch > 0 ? 0 : effPullY) - (1 - stepU) * paperH * 0.92]
+        rotation: tearing ? curTearRot : effPullRot
+        opacity: tearing ? clamp(1 - max(curTearY - tearThreshold, abs(curTearX) - paperW * 0.25) / max(80, paperAreaH), 0, 1) : 1
+        Canvas {
+          let edgeN = max(2, floor((width - 4) / 6) * 2)
+          let paperEnd = paperH + downStretch
+          let sideRipping = ((dragActive && dragMode == "side") || snapping) && effRipProg > 0.02
+          let topEdge = tearing
+            ? range(edgeN + 1).map(j => [2 + j * (width - 4) / edgeN, (j % 2) * 3.5])
+            : sideRipping
+              ? range(edgeN + 1).map(j => [2 + j * (width - 4) / edgeN, (ripDir > 0 ? j / edgeN <= effRipProg : j / edgeN >= 1 - effRipProg) ? 1 + (j % 2) * 3 : 0])
+              : [[2, 0], [width - 2, 0]]
+          let bottomEdge = range(edgeN + 1).map(j => [width - 2 - j * (width - 4) / edgeN, paperEnd - 5 - (j % 2) * 3])
+          let outline = topEdge + bottomEdge
+          translate(1, 3) { path(outline, closed: true, fill: alpha("#000000", 0.28)) }
+          path(outline, closed: true, fill: paperPalette.paperBg, stroke: paperPalette.paperEdge)
+          if !tearing && !sideRipping {
+            rect(2, 0, width - 4, 7, fill: linear(0, 0, 0, 7, [alpha("#000000", 0.24), transparent]))
+          }
+          if downStretch > 1 {
+            for j in range(floor((width - 8) / 6)) {
+              line(4 + j * 6, 4, 7 + j * 6, 4, stroke: alpha(paperPalette.paperInk, clamp(effDownProg, 0.25, 1)))
+            }
+          }
+          if hasItem && showBarcode {
+            let barY = paperEnd - (showHint ? 44 : 33)
+            let pitch = (width - 36) / 36
+            for j in range(36) {
+              rect(18+j*pitch, barY, pitch * barcodeBars[j], 12, fill: paperPalette.paperInk)
+            }
+            text(shown.serial, width / 2, barY + 16, size: 7, align: center, font: mono, color: paperPalette.paperMuted)
+          }
+          if canTear && showHint { text(paperTearHint, width / 2, paperEnd - 17, size: 8, align: center, font: mono, color: paperPalette.paperMuted) }
+        }
+        Column {
+          fill: width; height: max(45, paperH - (hasItem && showBarcode ? 36 : 9) - (canTear && showHint ? 14 : 0)) + downStretch; clip: true
+          padding: [10, 8 + downStretch, 10, 2]; gap: paperH < 125 ? 1 : 3
+          Row {
+            fill: width; gap: 3
+            Text { text: "#" + shown.serial; weight: 1; font: mono; fontSize: 9; color: paperPalette.paperMuted }
+            Text { text: shown.meta; width: 34; font: mono; align: end; fontSize: 9; color: paperPalette.paperMuted }
+          }
+          Canvas { fill: width; height: 2; for i in range(ceil(width / 6)) { line(i*6,1,i*6+3,1,stroke: paperPalette.paperRule) } }
+          if hasItem {
+            Text { text: shown.header; bold: true; maxLines: 1; font: mono; fontSize: 11; color: paperPalette.paperInk }
+            if shown.title != "" { Text { text: shown.title; bold: true; maxLines: 1; fontSize: 11; color: paperPalette.paperInk } }
+            Text { text: shown.body; font: mono; fontSize: isWide ? 11.5 : 10.5; maxLines: isWide ? 4 : 3; color: paperPalette.paperInk }
+          } else {
+            Text { text: isNotif ? (allowed ? str.emptyNotifs : str.noAccess) : str.emptyNotes; bold: true; font: mono; fontSize: 12; color: paperPalette.paperInk }
+            Text { text: isNotif ? (allowed ? str.standby : str.grant) : str.add; font: mono; fontSize: 10; color: paperPalette.paperMuted }
+          }
+        }
+      }
+    }
+  }
+  component Choice(group, choice, caption, selected = false) {
+    Box {
+      align: center; padding: [8, 3]; radius: 5; border: 1
+      borderColor: selected ? accent : border; background: selected ? accent : surface
+      Text { text: caption; fontSize: 13; align: center; color: selected ? background : foreground }
+      onTap: {
+        if group == "tab" { settingsTab = choice == "paperTab" ? "paper" : choice }
+        else if group == "preset" {
+          let saved = split(choice == "custom" ? (savedCustom || combo) : get(presets, choice), "|")
+          caseFinish = saved[0]; paperStyle = saved[1]; outerStyle = saved[2]
+        } else if group == "case" { caseFinish = choice; savedCustom = join([choice,paperStyle,outerStyle], "|") }
+        else if group == "paper" { paperStyle = choice; savedCustom = join([caseFinish,choice,outerStyle], "|") }
+        else if group == "outer" { outerStyle = choice; savedCustom = join([caseFinish,paperStyle,choice], "|") }
+        else if group == "reset" { shopLabel = "" }
+        else if group == "sound" {
+          soundEnabled = !soundEnabled
+          if soundEnabled { sound(sfxPrint) }
+        }
+        else if group == "barcode" { showBarcode = !showBarcode }
+        else if group == "hint" { showHint = !showHint }
+        else if group == "tearMode" { tearMode = choice }
+        else if group == "close" { close() }
+        else if group == "settings" { screenView = "settings" }
+        else if group == "clearArchive" { tornArchive = [] }
+        else if group == "access" { notification("open", "") }
+        else if group == "clearNotifs" { notification("clear") }
+        else if group == "print" && (trim(draftTitle) != "" || trim(draftBody) != "") {
+          let safeTitle = replace(replace(take(trim(draftTitle), 28), "%", "%25"), "|", "%7C")
+          notes = [join([receiptSeq, safeTitle, take(trim(draftBody), 160)], "|")] + notes
+          receiptSeq = receiptSeq + 1
+          mode = "notes"; noteIdx = 0
+          let tNow = time
+          printing = true; printStart = tNow; lastPrintStep = 0; printHaptic = true
+          ledActive = true; ledUntil = tNow + 0.45
+          if soundEnabled { sound(sfxPrint) }
+          draftTitle = ""; draftBody = ""; close()
+        } else if group == "jump" || group == "reprint" {
+          if group == "reprint" {
+            tornArchive = filter(tornArchive, rec => rec != choice)
+            notes = [choice] + notes
+          }
+          noteIdx = max(0, indexOf(notes, choice)); mode = "notes"
+          let tNow = time
+          printing = true; printStart = tNow; lastPrintStep = 0; printHaptic = true
+          ledActive = true; ledUntil = tNow + 0.45
+          if soundEnabled { sound(sfxPrint) }
+          close()
+        } else if group == "delete" {
+          let deletedIndex = indexOf(notes, choice)
+          if deletedIndex >= 0 {
+            notes = remove(notes, deletedIndex)
+            noteIdx = clamp(noteIdx - (deletedIndex < noteIdx ? 1 : 0), 0, max(0, len(notes)-1))
+          }
+        }
+      }
+    }
+  }
+
+  component Options(group, options, current) {
+    Row {
+      fill: width; gap: 5
+      for opt in options { Choice { group: group; choice: opt; caption: group == "tearMode" ? get(tearOptionLabels, opt) : get(str,opt); selected: opt == current; weight: 1 } }
+    }
+  }
+  component Heading(label) {
+    Text { text: label; bold: true; color: foreground; fontSize: 15 }
+  }
+  component SwitchRow(group, label, active) {
+    Row {
+      align: center; fill: width
+      Text { text: label; color: foreground; weight: 1 }
+      Choice { group: group; choice: ""; caption: active ? str.enabled : str.disabled; selected: active; width: 70 }
+    }
+  }
+  component NoteRow(record, archived) {
+    Row {
+      fill: width; align: center; gap: 4
+      Text {
+        text: replace(replace(split(record,"|")[1] ?? "", "%7C", "|"), "%25", "%") || join(drop(split(record,"|"),2),"|")
+        maxLines: 2; weight: 1; color: foreground
+      }
+      Choice { group: archived ? "reprint" : "jump"; choice: record; caption: archived ? str.reprint : str.jump; width: archived ? 92 : 84 }
+      if !archived { Choice { group: "delete"; choice: record; caption: str.del; width: 72 } }
+    }
+  }
+
+  screen {
+    title: screenView == "compose" ? str.compose : str.settings
+    Column {
+      fill: true; padding: 14; gap: 10
+      if screenView == "compose" {
+        Column {
+          weight: 1; fill: width; scroll: true; gap: 10
+          Box {
+            fill: width; padding: 8; radius: 6; border: 1; borderColor: border
+            Input { text: draftTitle; placeholder: str.titleHint; underline: false; onChange: draftTitle = take(value,28) }
+          }
+          Box {
+            fill: width; padding: 8; radius: 6; border: 1; borderColor: border
+            Input { text: draftBody; placeholder: str.bodyHint; lines: 4; underline: false; onChange: draftBody = take(value,160) }
+          }
+          Choice { group: "print"; choice: ""; caption: str.printNote; fill: width; selected: trim(draftTitle) != "" || trim(draftBody) != "" }
+          Heading { label: str.note }
+          if noteCount == 0 { Text { text: str.emptyNotes; color: muted } }
+          for rec in notes key rec { NoteRow { record: rec; archived: false } }
+          Heading { label: str.archive }
+          if len(tornArchive) == 0 { Text { text: str.emptyArchive; color: muted } }
+          for rec in tornArchive key rec { NoteRow { record: rec; archived: true } }
+          if len(tornArchive) > 0 { Choice { group: "clearArchive"; choice: ""; caption: str.clearArchive; fill: width } }
+        }
+        Row {
+          fill: width
+          Choice { group: "settings"; choice: ""; caption: str.settings; weight: 1 }
+          Choice { group: "close"; choice: ""; caption: str.cancel; weight: 1 }
+        }
+      } else {
+        Options { group: "tab"; options: ["style","paperTab","printer"]; current: settingsTab == "paper" ? "paperTab" : settingsTab }
+        Column {
+          fill: width; weight: 1; scroll: true; gap: 9
+          if settingsTab == "style" {
+            Heading { label: str.presets }
+            Options { group: "preset"; options: ["retro80","theme","studio"]; current: presetName }
+            Options { group: "preset"; options: ["walnut","sakura","noir"]; current: presetName }
+            Choice { group: "preset"; choice: "custom"; caption: str.custom; selected: presetName == "custom"; fill: width }
+            Heading { label: str.outer }
+            Options { group: "outer"; options: ["theme","monolith"]; current: outerStyle }
+            Heading { label: str.chassis }
+            Options { group: "case"; options: ["retro","graphite","brushed"]; current: caseFinish }
+            Options { group: "case"; options: ["theme","walnut","obsidian"]; current: caseFinish }
+            Row {
+              fill: width; align: center
+              Text { text: str.header; weight: 1; bold: true }
+              Text { text: shownShopLabel; width: 110; align: end; font: mono; fontSize: 11; color: muted }
+            }
+            Row {
+              fill: width; align: center
+              Box {
+                weight: 1; border: 1; radius: 5; borderColor: border; padding: 8
+                Input { text: shopLabel; placeholder: "RECEIPT POS"; underline: false; onChange: shopLabel = take(value,14) }
+              }
+              Choice { group: "reset"; choice: ""; caption: str.reset; width: 76 }
+            }
+          } else if settingsTab == "paper" {
+            Heading { label: str.paper }
+            Options { group: "paper"; options: ["white","kraft","sakura"]; current: paperStyle }
+            Options { group: "paper"; options: ["mint","theme"]; current: paperStyle }
+            SwitchRow { group: "sound"; label: str.soundLabel; active: soundEnabled }
+            Text { text: str.volume; style: small; color: muted }
+            SwitchRow { group: "barcode"; label: str.barcode; active: showBarcode }
+            SwitchRow { group: "hint"; label: str.hint; active: showHint }
+          } else {
+            Heading { label: str.tearGesture }
+            Options { group: "tearMode"; options: ["down", "side", "both"]; current: tearMode }
+            if !allowed { Choice { group: "access"; choice: ""; caption: str.access; fill: width } }
+            else { Choice { group: "clearNotifs"; choice: ""; caption: str.clearNotifs; fill: width } }
+            Column {
+              fill: width; padding: 12; gap: 6; radius: 8; background: surface
+              Heading { label: str.about }
+              Text { text: str.guide }
+              Text { text: str.thanks; color: muted }
+              Text { text: str.credits; font: mono; fontSize: 11 }
+            }
+          }
+        }
+        Choice { group: "close"; choice: ""; caption: str.done; fill: width; selected: true }
+      }
+    }
+  }
+}

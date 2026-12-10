@@ -1,0 +1,392 @@
+widget "facts" {
+  size: 6x3
+  minSize: 3x2
+  meta {
+    description: "Shows a random fact every 60 seconds, with a live countdown bar, bookmarks, and recent fact history."
+    version: "1.0"
+    license: "MIT"
+    category: "fun"
+    owl: 24
+  }
+
+  source now = clock every 1s
+  source fact = http("https://uselessfacts.jsph.pl/api/v2/facts/random?language=en") every 60s json timeout 10s status
+
+  state history = [] persist
+  state saved = [] persist
+  state fetchedAt = 0
+  state tab = "recent"
+  state copiedId = ""
+
+  let liveFact = fact != null && fact.ok && fact.out.text != null ? {
+    id: fact.out.id ?? trim(fact.out.text),
+    text: trim(replace(fact.out.text, "\n", " ")),
+    source: trim(fact.out.source ?? "")
+  } : null
+  let current = liveFact ?? (len(history) > 0 ? history[0] : null)
+  let isSaved = current != null && any(saved, s => s.id == current.id)
+  let offline = fact != null && !fact.ok
+
+  let elapsed = fetchedAt > 0 && now != null ? clamp(now - fetchedAt, 0, 60) : 0
+  let remaining = max(0, 60 - elapsed)
+
+  let compact = (tileHeight ?? 999) < 175 || (tileWidth ?? 999) < 220
+  let textLen = current != null ? len(current.text) : 0
+  let factFontSize = compact
+    ? (textLen > 140 ? 12 : 14)
+    : (textLen > 200 ? 13 : (textLen > 120 ? 15 : 17))
+
+  let visibleList = tab == "saved" ? saved : history
+
+  on fact first {
+    if value != null && value.ok && value.out.text != null {
+      if now != null { fetchedAt = now }
+      copiedId = ""
+      let item = {
+        id: value.out.id ?? trim(value.out.text),
+        text: trim(replace(value.out.text, "\n", " ")),
+        source: trim(value.out.source ?? "")
+      }
+      if !any(history, h => h.id == item.id) {
+        history = ([item] + history).take(50)
+      }
+    }
+  }
+
+  onTap: screen()
+
+  Column {
+    fill: true
+    gap: 6
+
+    Row {
+      align: center
+      gap: 6
+
+      Text { text: "random fact"; style: label; color: accent }
+      Text { text: "·"; style: label; color: muted }
+      Text {
+        text: offline ? "offline" : "${remaining}s"
+        style: label
+        color: offline ? yellow : muted
+        maxLines: 1
+      }
+      Spacer { weight: 1 }
+
+      if current != null {
+        Text {
+          text: isSaved ? "★" : "☆"
+          style: small
+          color: isSaved ? yellow : muted
+          padding: [6, 2]
+          radius: 4 * corners
+          onTap: {
+            haptic("light")
+            if isSaved {
+              saved = saved.filter(s => s.id != current.id)
+            } else {
+              saved = ([current] + saved).take(100)
+            }
+          }
+        }
+      }
+
+      Text {
+        text: "↻"
+        style: body
+        color: muted
+        padding: [6, 2]
+        radius: 4 * corners
+        onTap: {
+          haptic("light")
+          refresh()
+        }
+      }
+    }
+
+    Column {
+      weight: 1
+      justify: center
+
+      if current != null {
+        Text {
+          text: current.text
+          fontSize: factFontSize
+          fontWeight: 500
+          color: foreground
+          maxLines: compact ? 4 : 6
+        }
+      } else {
+        Text {
+          text: fact == null ? "fetching a fact…" : "couldn't load a fact — tap ↻"
+          style: body
+          color: muted
+          maxLines: 3
+        }
+      }
+    }
+
+    Column {
+      gap: 4
+
+      Row {
+        align: center
+        gap: 8
+
+        Text {
+          text: current != null && current.source != "" ? current.source : "uselessfacts"
+          style: label
+          color: muted
+          weight: 1
+          maxLines: 1
+        }
+        if len(saved) > 0 {
+          Text { text: "★ ${len(saved)}"; style: label; color: muted }
+        }
+        Text { text: "history ›"; style: label; color: muted }
+      }
+
+      Progress {
+        value: elapsed
+        max: 60
+        height: 2
+        fill: width
+        color: offline ? yellow : accent
+        track: alpha(border, 0.4)
+        animate value: tween(900ms, "linear")
+      }
+    }
+  }
+
+  screen {
+    title: "random facts"
+
+    Column {
+      fill: true
+      gap: 12
+
+      Column {
+        padding: 14
+        gap: 10
+        background: alpha(surface, 0.7)
+        border: 1
+        borderColor: border
+        radius: 8 * corners
+
+        Row {
+          align: center
+          gap: 8
+
+          Text { text: "current fact"; style: label; color: accent; weight: 1 }
+          Text {
+            text: offline ? "offline" : "next in ${remaining}s"
+            style: label
+            color: offline ? yellow : muted
+          }
+        }
+
+        if current != null {
+          Text {
+            text: current.text
+            fontSize: 18
+            fontWeight: 500
+            color: foreground
+            maxLines: 12
+          }
+        } else {
+          Text {
+            text: fact == null ? "fetching a fact…" : "offline — pull down or tap new fact"
+            style: body
+            color: muted
+          }
+        }
+
+        Progress {
+          value: elapsed
+          max: 60
+          height: 3
+          fill: width
+          color: offline ? yellow : accent
+          track: alpha(border, 0.4)
+          animate value: tween(900ms, "linear")
+        }
+
+        if current != null && current.source != "" {
+          Text { text: "source: ${current.source}"; style: small; color: muted; maxLines: 1 }
+        }
+
+        Row {
+          gap: 8
+          wrap: true
+
+          Button {
+            text: "↻ new fact"
+            color: accent
+            onTap: {
+              haptic("light")
+              refresh()
+            }
+          }
+
+          if current != null {
+            Button {
+              text: isSaved ? "★ saved" : "☆ save"
+              color: isSaved ? yellow : muted
+              onTap: {
+                haptic("light")
+                if isSaved {
+                  saved = saved.filter(s => s.id != current.id)
+                } else {
+                  saved = ([current] + saved).take(100)
+                }
+              }
+            }
+
+            Button {
+              text: copiedId == current.id ? "✓ copied" : "copy"
+              color: copiedId == current.id ? green : muted
+              onTap: {
+                copy(current.text)
+                copiedId = current.id
+                haptic("light")
+              }
+            }
+
+            Button {
+              text: "share"
+              color: muted
+              onTap: share(current.text)
+            }
+          }
+        }
+      }
+
+      Row {
+        align: center
+        gap: 8
+
+        Text {
+          text: "recent (${len(history)})"
+          style: small
+          color: tab == "recent" ? accent : muted
+          bold: tab == "recent"
+          padding: [10, 6]
+          radius: 6 * corners
+          background: tab == "recent" ? alpha(accent, 0.16) : transparent
+          border: 1
+          borderColor: tab == "recent" ? accent : border
+          onTap: tab = "recent"
+        }
+
+        Text {
+          text: "saved (${len(saved)})"
+          style: small
+          color: tab == "saved" ? accent : muted
+          bold: tab == "saved"
+          padding: [10, 6]
+          radius: 6 * corners
+          background: tab == "saved" ? alpha(accent, 0.16) : transparent
+          border: 1
+          borderColor: tab == "saved" ? accent : border
+          onTap: tab = "saved"
+        }
+
+        Spacer { weight: 1 }
+
+        if tab == "recent" && len(history) > 1 {
+          Text {
+            text: "clear"
+            style: small
+            color: muted
+            padding: [6, 4]
+            onTap: history = current != null ? [current] : []
+          }
+        }
+      }
+
+      Column {
+        weight: 1
+        scroll: true
+        onPull: refresh()
+        gap: 8
+
+        if len(visibleList) == 0 {
+          Text {
+            text: tab == "saved" ? "no saved facts yet — tap ☆ on any fact to bookmark it." : "facts you see will collect here."
+            style: small
+            color: muted
+            padding: [8, 4]
+          }
+        }
+
+        for item in visibleList key item.id {
+          let itemSaved = any(saved, s => s.id == item.id)
+
+          Column {
+            padding: 12
+            gap: 6
+            background: alpha(surface, 0.45)
+            border: 1
+            borderColor: border
+            radius: 8 * corners
+
+            Text {
+              text: item.text
+              style: body
+              color: foreground
+              maxLines: 10
+            }
+
+            Row {
+              align: center
+              gap: 10
+
+              Text {
+                text: item.source != "" ? item.source : "uselessfacts"
+                style: label
+                color: muted
+                weight: 1
+                maxLines: 1
+              }
+
+              Text {
+                text: copiedId == item.id ? "✓ copied" : "copy"
+                style: label
+                color: copiedId == item.id ? green : muted
+                padding: [4, 2]
+                onTap: {
+                  copy(item.text)
+                  copiedId = item.id
+                  haptic("light")
+                }
+              }
+
+              Text {
+                text: "share"
+                style: label
+                color: muted
+                padding: [4, 2]
+                onTap: share(item.text)
+              }
+
+              Text {
+                text: itemSaved ? "★" : "☆"
+                style: body
+                color: itemSaved ? yellow : muted
+                padding: [4, 2]
+                onTap: {
+                  haptic("light")
+                  if itemSaved {
+                    saved = saved.filter(s => s.id != item.id)
+                  } else {
+                    saved = ([item] + saved).take(100)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

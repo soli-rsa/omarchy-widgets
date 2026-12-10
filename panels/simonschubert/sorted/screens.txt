@@ -1,0 +1,3 @@
+# The folders, three apps new since yesterday among them, then the watch & listen folder open (scripts/store-previews.sh).
+wait = 0; folder = ""; drawn = 0; seen = {"a:org.schabi.newpipe/.MainActivity": 1796619600, "a:org.breezyweather/.ui.main.MainActivity": 1796630400, "a:de.grobox.liberario/de.grobox.transportr.map.MapActivity": 1796634000}
+folder = "media"; drawn = 0

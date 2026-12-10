@@ -1,0 +1,4 @@
+widget "x" {
+  meta { owl: 30 }
+  Button { text: "lock"; onTap: launcher("lock") }
+}

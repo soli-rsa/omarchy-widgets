@@ -1,5 +1,5 @@
 app "tetris" {
-  meta { owl: 10; description: "Touch Tetris with theme colors, ghost pieces, seven-bag randomizer and saved best score"; version: "1.4"; license: "MIT"; category: "games" }
+  meta { owl: 13; description: "Touch Tetris with theme colors, ghost pieces, seven-bag randomizer and saved best score"; version: "1.5"; license: "MIT"; category: "games" }
   // The header below is the title: no title row, and the keys run on under the navigation bar.
   title: ""
   edge: true
@@ -78,6 +78,9 @@ app "tetris" {
   state cleared = 0
   state best = 0 persist
   state event = {seq: 0, kind: ""}
+  // How far the finger has gone since the last step of a swipe, and which way.
+  state swipeX = 0
+  state swipeY = 0
   let level = 1 + floor(cleared / 10)
   let blocks = shapes[piece][turn]
   let cells = blocks.map(b => {x: px + b.x, y: py + b.y})
@@ -180,6 +183,38 @@ app "tetris" {
         fill: true
         Canvas {
           fill: true
+          // Swipes, straight on the board: sideways the piece goes with the finger, cell by cell; down it
+          // soft-drops the same way; up turns it; a quick flick down drops it all the way. A tap turns it too.
+          onPress: {
+            swipeX = 0
+            swipeY = 0
+          }
+          onDrag: {
+            if playing {
+              swipeX = swipeX + dx
+              swipeY = swipeY + dy
+              if abs(swipeX) > abs(swipeY) && abs(swipeX) >= 24 {
+                event = {seq: event.seq + 1, kind: swipeX > 0 ? "right" : "left"}
+                swipeX = 0
+              } else if swipeY >= 24 && swipeY > abs(swipeX) {
+                event = {seq: event.seq + 1, kind: "down"}
+                swipeY = 0
+              }
+            }
+          }
+          onDragEnd: {
+            if playing {
+              if swipeY <= -28 && abs(swipeY) > abs(swipeX) {
+                event = {seq: event.seq + 1, kind: "rotate"}
+                haptic()
+              } else if vy > 900 && abs(swipeX) < 80 {
+                event = {seq: event.seq + 1, kind: "hard"}
+                haptic()
+              }
+            }
+            swipeX = 0
+            swipeY = 0
+          }
           onTap: event = {seq: event.seq + 1, kind: "rotate"}
           // Fit the board inside the space left ABOVE the controls.
           let unit = max(1, min((width - 2) / 10, (height - 2) / 20))
@@ -212,7 +247,7 @@ app "tetris" {
               padding: 16
               gap: 14
               Text { text: over ? "GAME OVER" : started ? "PAUSED" : "READY?"; fontSize: 27; bold: true; color: accent; align: center }
-              Text { text: over ? "${score} points" : "Tap the board to rotate.\nUse the buttons to move and drop."; align: center; fontSize: 12; color: foreground }
+              Text { text: over ? "${score} points" : "Swipe ← → to move, ↓ to drop,\n↑ to turn; tap to turn too."; align: center; fontSize: 12; color: foreground }
               Text { text: "SCORE ${score}  ·  HIGH SCORE ${best}"; align: center; fontSize: 12; color: accent }
               Button {
                 text: over ? "PLAY AGAIN" : started ? "RESUME" : "PLAY"

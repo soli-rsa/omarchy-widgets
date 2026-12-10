@@ -1,0 +1,561 @@
+face "ai hub" {
+  page: 0
+
+  meta {
+    owl: 24
+    description: "A home page for your coding agents: tokens spent today, your chats with favorites and a long-press menu, the tmux terminals waiting to be reopened, and a theme that follows the launcher by default."
+    version: "1.1.1"
+    license: "MIT"
+    category: "dev"
+  }
+
+  requires { pacman: ["jq", "findutils", "tmux", "procps-ng", "sqlite"] }
+
+  strings {
+    en {
+      tokens: "tokens today"
+      chats: "chats"
+      terminals: "terminals"
+      newChat: "new chat"
+      newTerm: "new terminal"
+      agents: "agents"
+      noChats: "no chats yet"
+      newOf: k => "new ${k}"
+      editOf: s => "edit “${s}”"
+      running: k => k == 1 ? "1 running" : "${k} running"
+      open: k => k == 1 ? "1 open" : "${k} open"
+      sessions: k => k == 1 ? "1 session" : "${k} sessions"
+      fav: "favorite"
+      unfav: "remove favorite"
+      copyId: "copy id"
+      del: "hide"
+      delSure: "hide? tap again"
+      restore: k => k == 0 ? "no hidden chats" : "restore hidden (${k})"
+      themeHead: "theme"
+      themeName: n => n == "system" ? "system (follows the launcher)" : n
+    }
+    pt {
+      tokens: "tokens hoje"
+      chats: "conversas"
+      terminals: "terminais"
+      newChat: "nova conversa"
+      newTerm: "novo terminal"
+      agents: "agentes"
+      noChats: "nenhuma conversa ainda"
+      newOf: k => k == "panel" ? "novo painel" : k == "face" ? "nova face" : k == "chat" ? "nova conversa" : "novo ${k}"
+      editOf: s => "editar “${s}”"
+      running: k => k == 1 ? "1 rodando" : "${k} rodando"
+      open: k => k == 1 ? "1 aberta" : "${k} abertas"
+      sessions: k => k == 1 ? "1 sessão" : "${k} sessões"
+      fav: "favoritar"
+      unfav: "tirar dos favoritos"
+      copyId: "copiar id"
+      del: "ocultar"
+      delSure: "ocultar? toque de novo"
+      restore: k => k == 0 ? "nenhuma conversa oculta" : "restaurar ocultas (${k})"
+      themeHead: "tema"
+      themeName: n => n == "system" ? "sistema (segue o launcher)" : n == "paper" ? "papel" : n == "forest" ? "floresta" : n == "sunset" ? "pôr do sol" : n
+    }
+    es {
+      tokens: "tokens hoy"
+      chats: "conversaciones"
+      terminals: "terminales"
+      newChat: "nueva conversación"
+      newTerm: "nueva terminal"
+      agents: "agentes"
+      noChats: "aún no hay conversaciones"
+      newOf: k => "nuevo ${k}"
+      editOf: s => "editar “${s}”"
+      running: k => k == 1 ? "1 activa" : "${k} activas"
+      open: k => k == 1 ? "1 abierta" : "${k} abiertas"
+      sessions: k => k == 1 ? "1 sesión" : "${k} sesiones"
+      fav: "favorito"
+      unfav: "quitar de favoritos"
+      copyId: "copiar id"
+      del: "ocultar"
+      delSure: "¿ocultar? toca otra vez"
+      restore: k => k == 0 ? "ninguna conversación oculta" : "restaurar ocultas (${k})"
+      themeHead: "tema"
+      themeName: n => n == "system" ? "sistema (sigue al launcher)" : n == "paper" ? "papel" : n == "forest" ? "bosque" : n == "sunset" ? "atardecer" : n
+    }
+    fr {
+      tokens: "tokens aujourd’hui"
+      chats: "conversations"
+      terminals: "terminaux"
+      newChat: "nouvelle conversation"
+      newTerm: "nouveau terminal"
+      agents: "agents"
+      noChats: "aucune conversation"
+      newOf: k => "nouveau ${k}"
+      editOf: s => "modifier « ${s} »"
+      running: k => k == 1 ? "1 active" : "${k} actives"
+      open: k => k == 1 ? "1 ouvert" : "${k} ouverts"
+      sessions: k => k == 1 ? "1 session" : "${k} sessions"
+      fav: "mettre en favori"
+      unfav: "retirer des favoris"
+      copyId: "copier l’id"
+      del: "masquer"
+      delSure: "masquer ? touchez encore"
+      restore: k => k == 0 ? "aucune conversation masquée" : "rétablir les masquées (${k})"
+      themeHead: "thème"
+      themeName: n => n == "system" ? "système (suit le launcher)" : n == "paper" ? "papier" : n == "forest" ? "forêt" : n == "sunset" ? "crépuscule" : n
+    }
+    de {
+      tokens: "Tokens heute"
+      chats: "Chats"
+      terminals: "Terminals"
+      newChat: "neuer Chat"
+      newTerm: "neues Terminal"
+      agents: "Agenten"
+      noChats: "noch keine Chats"
+      newOf: k => "neu: ${k}"
+      editOf: s => "„${s}“ bearbeiten"
+      running: k => "${k} aktiv"
+      open: k => k == 1 ? "1 offen" : "${k} offen"
+      sessions: k => k == 1 ? "1 Sitzung" : "${k} Sitzungen"
+      fav: "favorisieren"
+      unfav: "aus Favoriten entfernen"
+      copyId: "ID kopieren"
+      del: "ausblenden"
+      delSure: "ausblenden? nochmal tippen"
+      restore: k => k == 0 ? "keine ausgeblendeten Chats" : "Ausgeblendete zurückholen (${k})"
+      themeHead: "Design"
+      themeName: n => n == "system" ? "System (folgt dem Launcher)" : n == "paper" ? "Papier" : n == "forest" ? "Wald" : n == "sunset" ? "Sonnenuntergang" : n
+    }
+    it {
+      tokens: "token oggi"
+      chats: "chat"
+      terminals: "terminali"
+      newChat: "nuova chat"
+      newTerm: "nuovo terminale"
+      agents: "agenti"
+      noChats: "ancora nessuna chat"
+      newOf: k => "nuovo ${k}"
+      editOf: s => "modifica “${s}”"
+      running: k => k == 1 ? "1 attiva" : "${k} attive"
+      open: k => k == 1 ? "1 aperto" : "${k} aperti"
+      sessions: k => k == 1 ? "1 sessione" : "${k} sessioni"
+      fav: "preferito"
+      unfav: "togli dai preferiti"
+      copyId: "copia id"
+      del: "nascondi"
+      delSure: "nascondere? tocca ancora"
+      restore: k => k == 0 ? "nessuna chat nascosta" : "ripristina nascoste (${k})"
+      themeHead: "tema"
+      themeName: n => n == "system" ? "sistema (segue il launcher)" : n == "paper" ? "carta" : n == "forest" ? "foresta" : n == "sunset" ? "tramonto" : n
+    }
+    ru {
+      tokens: "токены сегодня"
+      chats: "чаты"
+      terminals: "терминалы"
+      newChat: "новый чат"
+      newTerm: "новый терминал"
+      agents: "агенты"
+      noChats: "чатов пока нет"
+      running: k => "работает: ${k}"
+      open: k => "открыто: ${k}"
+      sessions: k => "сессий: ${k}"
+      fav: "в избранное"
+      unfav: "убрать из избранного"
+      copyId: "копировать id"
+      del: "скрыть"
+      delSure: "скрыть? нажмите ещё раз"
+      restore: k => k == 0 ? "скрытых чатов нет" : "вернуть скрытые (${k})"
+      themeHead: "тема"
+      themeName: n => n == "system" ? "система (как в лаунчере)" : n == "paper" ? "бумага" : n == "forest" ? "лес" : n == "sunset" ? "закат" : n
+      newOf: k => "новый ${k}"
+      editOf: s => "правка «${s}»"
+    }
+  }
+
+  source now = clock every 30s
+
+  // Favorites, hidden chats and the theme live in one small file that the chats widget and this
+  // face both read, so a star or a theme set in one shows in the other at once. Nothing here
+  // touches the agents' own data: "delete" only hides a chat from the list.
+  source cfg = file("~/.config/omalauncher/ai-hub.json") json
+
+  // Today's tokens, from the agents' own session logs, so no API key is needed.
+  // Claude Code counts input + output + cache writes per message, each message once;
+  // each of Codex's sessions reports a running total, so its last line counts.
+  source ai = cmd("""
+    # "today" is the phone's own day: from local midnight, with the hours shifted to local time
+    t0=$(date -d 00:00 +%s)
+    d=$(date -d 00:00 '+%F %T')
+    s=$(date -u -d "@$t0" +%FT%T)
+    oh=$((10#$(date +%z | cut -c2-3))); [ "$(date +%z | cut -c1)" = - ] && oh=$((-oh))
+    claude=$(find ~/.claude/projects -name '*.jsonl' -newermt "$d" 2>/dev/null | xargs -r grep -h '"timestamp":"' 2>/dev/null | jq -sc --arg s "$s" --argjson oh "$oh" '
+      [.[] | select(.type == "assistant" and .message.usage != null and .timestamp >= $s)] | unique_by((.message.id // "") + (.requestId // "")) |
+      {tokens: (map(.message.usage | (.input_tokens // 0) + (.output_tokens // 0) + (.cache_creation_input_tokens // 0)) | add // 0),
+       sessions: (map(.sessionId) | unique | length),
+       hours: [range(24) as $h | map(select((((.timestamp[11:13] | tonumber) + $oh + 24) % 24) == $h) | .message.usage.output_tokens // 0) | add // 0]}')
+    [ -n "$claude" ] || claude='{"tokens":0,"sessions":0,"hours":[]}'
+    # codex and opencode each keep their own totals in SQLite, counted for threads touched today
+    cxdb=$(ls -t ~/.codex/state_*.sqlite 2>/dev/null | head -1)
+    codex='{"tokens":0,"sessions":0}'
+    if [ -n "$cxdb" ]; then
+      codex=$(sqlite3 -readonly "$cxdb" "select json_object('tokens',coalesce(sum(tokens_used),0),'sessions',count(*))
+        from threads where archived=0 and max(updated_at,recency_at) >= $t0;" 2>/dev/null)
+      [ -n "$codex" ] || codex='{"tokens":0,"sessions":0}'
+    fi
+    ocdb=~/.local/share/opencode/opencode.db
+    oc='{"tokens":0,"sessions":0}'
+    if [ -f "$ocdb" ]; then
+      oc=$(sqlite3 -readonly "$ocdb" "select json_object('tokens',coalesce(sum(tokens_input+tokens_output+tokens_cache_write),0),'sessions',count(*))
+        from session_v2 where parent_id is null and time_updated/1000 >= $t0;" 2>/dev/null)
+      [ -n "$oc" ] || oc='{"tokens":0,"sessions":0}'
+    fi
+    running=$(( $(pgrep -x claude | wc -l) + $(pgrep -x codex | wc -l) + $(pgrep -x opencode | wc -l) ))
+    printf '{"claude":%s,"codex":%s,"opencode":%s,"running":%s}\n' "$claude" "$codex" "$oc" "$running"
+  """) every 2m json timeout 30s
+
+  // The chats themselves: see the "chats" widget for how these logs are read.
+  source h = cmd("""
+    now=$(date +%s); day=$(date -d 00:00 +%s)
+    cl='[]'
+    if [ -f ~/.claude/history.jsonl ]; then
+      mt=$(find ~/.claude/projects -name '*.jsonl' -printf '%f %T@\n' 2>/dev/null | jq -Rsc '
+        split("\n") | map(select(length > 0) | split(" ") | {key: (.[0] | sub("\\.jsonl$"; "")), value: (.[1] | tonumber | floor)}) | from_entries')
+      [ -n "$mt" ] || mt='{}'
+      cl=$(jq -sc --argjson mt "$mt" --arg home "$HOME" '
+        def short: gsub("\\s+"; " ") | sub("^ +"; "") | sub(" +$"; "");
+        def head: split(". Read README.md")[0] | split("\n")[0] | .[0:150];
+        [.[] | select(.display != null and .sessionId != null)]
+        | group_by(.sessionId)
+        | map(
+            (sort_by(.timestamp)) as $ps
+            | ([$ps[].display | short]) as $t
+            | ([$t[] | select(startswith("Read README.md") or startswith("I want to change the ") or startswith("/") | not)]) as $real
+            | ($t[0] | ascii_downcase) as $t0
+            | (if ($t0 | test("home-screen widget|widget \"")) then "widget"
+               elif ($t0 | test("app strip|strip \"")) then "strip"
+               elif ($t0 | test("panel")) then "panel"
+               elif ($t0 | test("face")) then "face"
+               elif ($t0 | test("key bar|keybar")) then "keybar"
+               elif ($t0 | test("an app|app \"")) then "app"
+               else "chat" end) as $kind
+            | (if ($t[0] | startswith("I want to change the "))
+               then (($t[0] | capture("\"(?<n>[^\"]+)\"") // {n: ""}).n) else "" end) as $subject
+            | {
+                agent: "claude", id: $ps[0].sessionId, dir: ($ps[0].project // $home),
+                n: ($ps | length), start: ($ps[0].timestamp / 1000 | floor),
+                last: (($mt[$ps[0].sessionId] // ($ps[-1].timestamp / 1000)) | floor),
+                kind: $kind, subject: $subject,
+                label: (if ($real | length) > 0 then ($real[0] | head) else "" end)
+              })' ~/.claude/history.jsonl)
+    fi
+    # codex and opencode keep their threads in SQLite files of their own
+    cxdb=$(ls -t ~/.codex/state_*.sqlite 2>/dev/null | head -1)
+    cx='[]'
+    if [ -n "$cxdb" ]; then
+      cx=$(sqlite3 -readonly "$cxdb" "select json_group_array(json_object(
+        'agent','codex','id',id,'dir',cwd,'n',0,'kind','chat','subject','',
+        'start',created_at,'last',max(updated_at,recency_at),
+        'label',substr(coalesce(nullif(title,''),nullif(first_user_message,''),''),1,150)))
+        from threads where archived=0;" 2>/dev/null)
+      [ -n "$cx" ] || cx='[]'
+    fi
+    ocdb=~/.local/share/opencode/opencode.db
+    oc='[]'
+    if [ -f "$ocdb" ]; then
+      oc=$(sqlite3 -readonly "$ocdb" "select json_group_array(json_object(
+        'agent','opencode','id',id,'dir',directory,'n',0,'kind','chat','subject','',
+        'start',time_created/1000,'last',time_updated/1000,
+        'label',substr(coalesce(nullif(title,''),slug),1,150)))
+        from session_v2 where parent_id is null and time_archived is null;" 2>/dev/null)
+      [ -n "$oc" ] || oc='[]'
+    fi
+    jq -nc --argjson cl "$cl" --argjson cx "$cx" --argjson oc "$oc" --argjson now "$now" --arg home "$HOME" '
+      ($cl + $cx + $oc) | map(select(.id != "")) | sort_by(-.last)
+      | {total: length, live: ([.[] | select(.last > $now - 300)] | length),
+         dir: (.[0].dir // $home), sessions: (.[0:30])}'
+  """) every 60s json timeout 30s
+
+  // tmux keeps a terminal alive after its window closes, so it can be reopened.
+  source t = cmd("""
+    ls=$(tmux ls -F '{"name":"#{session_name}","activity":#{session_activity},"attached":#{session_attached}}' 2>/dev/null)
+    panes=$(tmux list-panes -a -F '{"name":"#{session_name}","dir":"#{pane_current_path}","cmd":"#{pane_current_command}"}' 2>/dev/null)
+    wins=$(pgrep -c -x foot 2>/dev/null || echo 0)
+    p=$(printf '%s' "$panes" | jq -sc '.' 2>/dev/null)
+    [ -n "$p" ] || p='[]'
+    printf '%s' "$ls" | jq -sc --argjson p "$p" --argjson wins "${wins:-0}" --arg home "$HOME" '
+      ([$p[] | {key: .name, value: {dir: .dir, cmd: .cmd}}] | from_entries) as $m
+      | map(. + {attached: (.attached != 0), dir: ($m[.name].dir // $home), cmd: ($m[.name].cmd // "bash")})
+      | sort_by(-.activity)
+      | {count: length, windows: $wins, sessions: .}'
+  """) every 1m json timeout 20s
+
+  state menu = ""          // the chat whose long-press menu is open
+  state sure = ""          // the chat waiting for a second tap to be deleted
+  state gear = false       // the settings menu
+
+  // The theme: "system" uses the launcher's own colors, so it follows it by default; the others
+  // are fixed palettes: background, card, text, muted text, accent, live.
+  // ids of the chats that have a claude, codex or opencode process open right now
+  source runs = cmd("ps -eo args | grep -oE '[0-9a-f]{8}-[0-9a-f-]{27}|ses_[A-Za-z0-9]+' | sort -u | jq -R . | jq -sc ." ) every 1m json timeout 10s
+  let runIds = runs ?? []
+  let pals = {
+    midnight: [#0f1220, #1a1e33, #e6e9f5, #7c84a8, #7aa2f7, #9ece6a],
+    paper: [#f6f3ec, #e9e4d8, #26231d, #8a8372, #b4531f, #3f7d3a],
+    forest: [#0f1a14, #1a2a20, #dfeee2, #7fa089, #6fcf97, #c3e88d],
+    sunset: [#1d1320, #2d1c30, #f6e8ee, #a58597, #ff8a5c, #ffd166]
+  }
+  let themeName = cfg.theme ?? "system"
+  let pal = pals[themeName]
+  let sys = pal == null
+  let cBg = sys ? background : pal[0]
+  let cFg = sys ? foreground : pal[2]
+  let cMuted = sys ? muted : pal[3]
+  let cAccent = sys ? accent : pal[4]
+  let cLive = sys ? green : pal[5]
+  let cPop = sys ? surface : pal[1]
+  let cEdge = sys ? border : alpha(cMuted, 0.4)
+  // the panels: the launcher's glass in "system", a solid card in the others
+  let cPanel = sys ? alpha(background, tileOpacity) : pal[1]
+  let cRow = sys ? alpha(foreground, 0.06) : alpha(pal[2], 0.08)
+
+  let all = h.sessions ?? []
+  let favs = cfg.favs ?? []
+  let hidden = cfg.hidden ?? []
+  let visible = all.filter(c => !contains(hidden, c.id))
+  let chats = flatten([visible.filter(c => contains(favs, c.id)), visible.filter(c => !contains(favs, c.id))])
+  let total = (h.total ?? 0) - (len(all) - len(visible))
+  let liveN = len(visible.filter(c => contains(runIds, c.id) || c.last > now - 300))
+  let newest = first(visible)
+  let terms = t.sessions ?? []
+  let tokens = (ai.claude.tokens ?? 0) + (ai.codex.tokens ?? 0) + (ai.opencode.tokens ?? 0)
+  let hours = ai.claude.hours ?? []
+  let stamp = fmtTime(now, "HHmm")
+
+  component Card(label, value, note, tint = foreground) {
+    Column {
+      gap: 1
+      padding: [12, 10]
+      radius: 12 * corners
+      background: cPanel
+      frost: sys ? tileFrost : 0
+      Text { text: label; style: label; color: cMuted }
+      Text { text: value; style: title; color: tint }
+      Text { text: note; fontSize: 11; color: cMuted; maxLines: 1 }
+    }
+  }
+
+  background: sys ? linear(0, 0, 0, 1, [alpha(background, 0.82), alpha(background, 0.45)]) : cBg
+
+  Column {
+    gap: 10
+    padding: [14, 8]
+
+    Row {
+      align: bottom
+      gap: 8
+      Text { text: "ai hub"; style: huge; color: cFg; weight: 1 }
+      Text { text: fmtTime(now, "EEE d MMM · HH:mm"); style: small; color: cMuted }
+      Box {
+        width: 40
+        Text { text: "⚙"; fontSize: 20; color: alpha(cFg, 0.75); padding: [8, 4]; onTap: gear = true }
+        Popup {
+          visible: gear
+          onDismiss: gear = false
+          align: end
+          background: cPop
+          border: 1
+          borderColor: cEdge
+          radius: 10 * corners
+          Column {
+            width: 260
+            padding: 6
+            gap: 2
+            Text { text: str.themeHead; fontSize: 11; color: cMuted; padding: [8, 2] }
+            for n in ["system", "midnight", "paper", "forest", "sunset"] key n {
+              Row {
+                gap: 8
+                align: center
+                padding: [8, 6]
+                onTap: {
+                  gear = false
+                  run("f=~/.config/omalauncher/ai-hub.json; [ -s $f ] || echo '{}' > $f; jq --arg t ${sh(n)} '.theme = $t' $f > $f.tmp && mv $f.tmp $f; for w in 00-ai-hub 40-chats; do owl-send ~/.config/omalauncher/widgets/$w.owl refresh; done 2>/dev/null")
+                }
+                Text { text: themeName == n ? "✓" : ""; fontSize: 12; color: cAccent; width: 14 }
+                Text { text: str.themeName(n); fontSize: 13; color: cFg }
+              }
+            }
+            Text { text: str.restore(len(hidden)); fontSize: 13; color: len(hidden) > 0 ? cFg : cMuted; padding: [8, 8]
+              onTap: {
+                gear = false
+                run("f=~/.config/omalauncher/ai-hub.json; [ -s $f ] || echo '{}' > $f; jq '.hidden = []' $f > $f.tmp && mv $f.tmp $f; for w in 00-ai-hub 40-chats; do owl-send ~/.config/omalauncher/widgets/$w.owl refresh; done 2>/dev/null")
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // tokens spent today, with claude's output per hour behind it
+    Column {
+      gap: 4
+      padding: [12, 10]
+      radius: 12 * corners
+      background: cPanel
+      frost: sys ? tileFrost : 0
+      Row {
+        align: bottom
+        gap: 8
+        Text { text: str.tokens; style: label; color: cMuted; weight: 1 }
+        if (ai.running ?? 0) > 0 { Text { text: str.running(ai.running); fontSize: 11; color: cLive } }
+      }
+      Text { text: fmtNum(tokens, {compact: true}); style: huge; color: cAccent }
+      Sparkline { values: hours; color: cAccent; area: true; fill: width; height: 36 }
+      Row {
+        gap: 12
+        Text { text: "claude ${fmtNum(ai.claude.tokens ?? 0, {compact: true})}"; fontSize: 11; color: cMuted }
+        if (ai.codex.tokens ?? 0) > 0 { Text { text: "codex ${fmtNum(ai.codex.tokens, {compact: true})}"; fontSize: 11; color: cMuted } }
+        if (ai.opencode.tokens ?? 0) > 0 { Text { text: "opencode ${fmtNum(ai.opencode.tokens, {compact: true})}"; fontSize: 11; color: cMuted } }
+      }
+    }
+
+    Row {
+      gap: 10
+      Card {
+        label: str.chats
+        value: "${total}"
+        note: liveN > 0 ? str.running(liveN) : str.sessions(total)
+        tint: liveN > 0 ? cLive : cFg
+        weight: 1
+      }
+      Card {
+        label: str.terminals
+        value: "${t.count ?? 0}"
+        note: str.open(t.windows ?? 0)
+        tint: cFg
+        weight: 1
+      }
+    }
+
+    // the chats themselves: a tap puts you back in one, a long press opens the menu
+    Column {
+      weight: 1
+      gap: 6
+      padding: [12, 10]
+      radius: 12 * corners
+      background: cPanel
+      frost: sys ? tileFrost : 0
+      Row {
+        align: center
+        gap: 8
+        Text { text: str.chats; style: label; color: cMuted; weight: 1 }
+        Text {
+          text: str.newChat
+          fontSize: 11
+          color: cAccent
+          padding: [6, 2]
+          onTap: {
+            if newest != null && newest.agent == "codex" {
+              terminal("cd ${sh(h.dir)} && codex", "codex")
+            } else {
+              terminal("cd ${sh(h.dir)} && claude", "claude")
+            }
+          }
+        }
+      }
+      Column {
+        lazy: true
+        weight: 1
+        gap: 5
+        for c in chats key c.id {
+          Box {
+            Row {
+              gap: 8
+              align: center
+              padding: [8, 6]
+              radius: 8 * corners
+              background: cRow
+              onTap: {
+                if c.agent == "codex" {
+                  terminal("cd ${sh(c.dir)} && codex resume ${sh(c.id)}", "codex")
+                } else if c.agent == "opencode" {
+                  terminal("cd ${sh(c.dir)} && opencode --session ${sh(c.id)}", "opencode")
+                } else {
+                  terminal("cd ${sh(c.dir)} && claude --resume ${sh(c.id)}", "claude")
+                }
+              }
+              onLongPress: { sure = ""; menu = c.id; haptic() }
+              if contains(favs, c.id) { Text { text: "★"; fontSize: 12; color: cAccent } }
+              let text = c.label != "" ? c.label : c.subject != "" ? str.editOf(c.subject) : str.newOf(c.kind)
+              Text { text: text; fontSize: 12; maxLines: 1; weight: 1; color: cFg }
+              if contains(runIds, c.id) || c.last > now - 300 { Text { text: "●"; fontSize: 10; color: cLive } }
+              Text { text: fmtAgo(c.last, now); fontSize: 10; color: (contains(runIds, c.id) || c.last > now - 300) ? cLive : cMuted }
+            }
+            Popup {
+              visible: menu == c.id
+              onDismiss: { menu = ""; sure = "" }
+              background: cPop
+              border: 1
+              borderColor: cEdge
+              radius: 10 * corners
+              Column {
+                width: 240
+                padding: 6
+                gap: 2
+                Text {
+                  text: contains(favs, c.id) ? str.unfav : str.fav
+                  fontSize: 14; color: cFg; padding: [10, 8]
+                  onTap: {
+                    menu = ""
+                    run("f=~/.config/omalauncher/ai-hub.json; [ -s $f ] || echo '{}' > $f; jq --arg id ${sh(c.id)} '.favs = (if ((.favs // []) | index($id)) then (.favs - [$id]) else ((.favs // []) + [$id]) end)' $f > $f.tmp && mv $f.tmp $f; for w in 00-ai-hub 40-chats; do owl-send ~/.config/omalauncher/widgets/$w.owl refresh; done 2>/dev/null")
+                  }
+                }
+                Text { text: str.copyId; fontSize: 14; color: cFg; padding: [10, 8]; onTap: { copy(c.id); menu = "" } }
+                Text {
+                  text: sure == c.id ? str.delSure : str.del
+                  fontSize: 14; color: red; padding: [10, 8]
+                  onTap: {
+                    if sure == c.id {
+                      menu = ""
+                      sure = ""
+                      run("f=~/.config/omalauncher/ai-hub.json; [ -s $f ] || echo '{}' > $f; jq --arg id ${sh(c.id)} '.hidden = (((.hidden // []) + [$id]) | unique) | .favs = ((.favs // []) - [$id])' $f > $f.tmp && mv $f.tmp $f; for w in 00-ai-hub 40-chats; do owl-send ~/.config/omalauncher/widgets/$w.owl refresh; done 2>/dev/null")
+                    } else {
+                      sure = c.id
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if len(chats) == 0 {
+          Text { text: str.noChats; style: small; color: cMuted }
+        }
+      }
+    }
+
+    // terminals waiting to be reopened
+    if len(terms) > 0 {
+      Row {
+        gap: 6
+        scroll: true
+        for s in take(terms, 8) key s.name {
+          Row {
+            gap: 5
+            align: center
+            padding: [10, 6]
+            radius: 8 * corners
+            background: cPanel
+            frost: sys ? tileFrost : 0
+            onTap: terminal("tmux attach -t ${sh(s.name)}", s.name)
+            Text { text: s.name; fontSize: 12; color: s.attached ? cLive : cFg }
+            Text { text: s.cmd; fontSize: 10; color: cMuted }
+          }
+        }
+      }
+    }
+
+    Row {
+      gap: 8
+      Button { text: str.newTerm; color: cAccent; onTap: terminal("tmux new -A -s ${sh(stamp)}", stamp); weight: 1 }
+      Button { text: str.agents; color: cMuted; onTap: launcher("agents"); weight: 1 }
+    }
+
+    Spacer { height: screenInset }
+  }
+}

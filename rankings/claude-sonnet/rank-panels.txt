@@ -1,0 +1,15 @@
+# The store's panels, best first, with their Elo, as tools/rank.py --panels rates them; CI publishes
+# them in this order after order.txt's pins, and puts panels not in it yet in the middle.
+# Generated, don't edit.
+simonschubert/spectrum  # 1716
+simonschubert/day-ahead  # 1696
+simonschubert/sorted  # 1690
+simonschubert/bloom  # 1600
+dep/logical  # 1500
+thefifedawg/reclight-index  # 1472
+thefifedawg/reclight-transport  # 1468
+simonschubert/fan  # 1424
+simonschubert/riffle  # 1392
+thefifedawg/reclight-deck  # 1365
+simonschubert/letters  # 1343
+simonschubert/hive  # 1335

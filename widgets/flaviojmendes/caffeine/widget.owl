@@ -1,0 +1,1360 @@
+widget "caffeine" {
+  size: 3x4
+  minSize: 2x2
+
+  meta {
+    owl: 23
+    description: "Caffeine tracker with personalized half-life based on gender, height, weight and age, quick coffee & energy drink logging, and live decay curve."
+    version: "1.0.1"
+    license: "MIT"
+    category: "productivity"
+  }
+
+  source now = clock every 10s
+
+  // Body profile (persisted)
+  state gender = "male" persist       // "male", "female", "other"
+  state age = 28 persist              // years
+  state heightCm = 175 persist        // cm
+  state weightKg = 75 persist         // kg
+  state imperial = false persist      // display height/weight in ft-in / lb
+  state metabolism = 0 persist        // -1 (fast), 0 (normal), 1.5 (slow)
+  state bedtimeMin = 1380 persist     // target bedtime in minutes from midnight (23:00)
+
+  // Logged drinks: [{id, name, kind, mg, t}]
+  state drinks = [] persist
+  state nextId = 1 persist
+
+  // Screen UI state
+  state tab = "tracker"               // "tracker" or "profile"
+  state offsetMin = 0                 // minutes ago when logging a drink
+  state showTimePicker = false
+  state timeText = ""
+  state showCustom = false
+  state customName = ""
+  state customMg = 120
+  state customKind = "coffee"
+
+  // Personalized pharmacokinetics from gender, height, weight, age
+  let heightM = max(heightCm / 100, 1.0)
+  let bmi = weightKg / (heightM * heightM)
+  let tbwMale = max(2.447 - 0.09156 * age + 0.1074 * heightCm + 0.3362 * weightKg, 18)
+  let tbwFemale = max(-2.097 + 0.1069 * heightCm + 0.2466 * weightKg, 16)
+  let tbw = gender == "male" ? tbwMale : (gender == "female" ? tbwFemale : (tbwMale + tbwFemale) / 2)
+
+  let baseHalfLife = gender == "male" ? 4.8 : (gender == "female" ? 5.2 : 5.0)
+  let ageAdj = clamp((age - 30) * 0.02, -0.3, 1.0)
+  let bmiAdj = clamp((bmi - 22) * 0.06, -0.3, 1.2)
+  let halfLife = round(clamp(baseHalfLife + ageAdj + bmiAdj + metabolism, 3.0, 9.0), 1)
+  let halfLifeSec = halfLife * 3600
+
+  // Safe daily guideline (~5.7 mg/kg up to 400 mg)
+  let dailyLimit = clamp(round(weightKg * 5.7), 150, 400)
+  let sleepThreshold = 50
+
+  // Recent active drinks (last 48h)
+  let tNow = now ?? 0
+  let recent = drinks.filter(d => tNow - d.t <= 172800 && d.t <= tNow + 3600).sortBy(d => -d.t)
+  let activeMg = sum(recent, d => d.t <= tNow ? d.mg * pow(0.5, (tNow - d.t) / halfLifeSec) : 0) ?? 0
+  let activeRound = round(activeMg)
+  let plasmaMgL = tbw > 0 ? activeMg / tbw : 0
+
+  let todayKey = fmtTime(tNow, "yyyy-MM-dd")
+  let todayDrinks = recent.filter(d => fmtTime(d.t, "yyyy-MM-dd") == todayKey)
+  let todayMg = round(sum(todayDrinks, d => d.mg) ?? 0)
+  let limitPct = clamp(todayMg / dailyLimit * 100, 0, 100)
+
+  // Decay forecast samples (every 15 min for 24h) to find sleep-clear time
+  let sleepStep = find(range(1, 97), i => (sum(recent, d => d.t <= tNow + i * 900 ? d.mg * pow(0.5, (tNow + i * 900 - d.t) / halfLifeSec) : 0) ?? 0) <= sleepThreshold)
+  let sleepClearAt = activeMg <= sleepThreshold ? null : (sleepStep != null ? tNow + sleepStep * 900 : null)
+  let sleepHours = activeMg <= sleepThreshold ? null : (sleepStep != null ? sleepStep * 0.25 : null)
+  let sleepText = activeMg <= sleepThreshold ? "now" : (sleepClearAt != null ? fmtTime(sleepClearAt, "HH:mm") : ">24h")
+
+  // Half-life milestone from now
+  let halfAt = tNow + halfLifeSec
+  let halfMg = round(activeMg * 0.5)
+
+  // Tile curve: 0h to +12h in 25 steps (every 30 min)
+  let tilePoints = range(25).map(i => {
+    h: i * 0.5,
+    t: tNow + i * 1800,
+    mg: sum(recent, d => d.t <= tNow + i * 1800 ? d.mg * pow(0.5, (tNow + i * 1800 - d.t) / halfLifeSec) : 0) ?? 0
+  })
+
+  // Screen curve: -3h to +13h in 65 steps (every 15 min)
+  let screenPoints = range(65).map(i => {
+    h: i * 0.25 - 3,
+    t: tNow + (i * 0.25 - 3) * 3600,
+    mg: sum(recent, d => d.t <= tNow + (i * 0.25 - 3) * 3600 ? d.mg * pow(0.5, (tNow + (i * 0.25 - 3) * 3600 - d.t) / halfLifeSec) : 0) ?? 0
+  })
+
+  // Status & colors
+  let dim = alpha(foreground, 0.65)
+  let faint = alpha(foreground, 0.14)
+  let levelColor = activeRound == 0 ? dim : (activeRound > dailyLimit ? red : (activeRound > dailyLimit * 0.65 ? orange : (activeRound > 100 ? accent : green)))
+  let statusWord = activeRound == 0 ? "none" : (activeRound > dailyLimit ? "very high" : (activeRound > dailyLimit * 0.65 ? "high" : (activeRound > sleepThreshold ? "active" : "low")))
+
+  // Sleep readiness & bedtime projection (weight-normalized)
+  let bedtimeStr = "${pad(floor(bedtimeMin / 60), 2, "0")}:${pad(bedtimeMin % 60, 2, "0")}"
+  let bedParsed = parseTime(bedtimeStr, "HH:mm") ?? tNow
+  let nextBedtime = bedParsed >= tNow - 1800 ? bedParsed : bedParsed + 86400
+  let bedDeltaHr = (nextBedtime - tNow) / 3600
+  let bedtimeMg = round(sum(recent, d => d.t <= nextBedtime ? d.mg * pow(0.5, (nextBedtime - d.t) / halfLifeSec) : 0) ?? 0)
+
+  let mgPerKg = activeMg / max(weightKg, 35)
+  let bedMgPerKg = bedtimeMg / max(weightKg, 35)
+  let sleepTrouble = clamp(round(mgPerKg / 2.8 * 100), 0, 100)
+  let sleepVerdict = mgPerKg <= 0.35 ? "great to sleep" : (mgPerKg <= 0.7 ? "ok to sleep" : (mgPerKg <= 1.4 ? "mild trouble" : (mgPerKg <= 2.8 ? "trouble sleeping" : "hard to sleep")))
+  let sleepTileWord = mgPerKg <= 0.7 ? "ok to sleep" : (mgPerKg <= 1.4 ? "mild sleep risk" : (mgPerKg <= 2.8 ? "sleep trouble" : "hard to sleep"))
+  let sleepColor = mgPerKg <= 0.7 ? green : (mgPerKg <= 1.4 ? yellow : (mgPerKg <= 2.8 ? orange : red))
+  let sleepDetail = mgPerKg <= 0.35 ? "Negligible caffeine active — deep sleep unaffected." : (mgPerKg <= 0.7 ? "Low trace left — most people fall asleep fine." : (mgPerKg <= 1.4 ? "May delay falling asleep and reduce deep sleep." : (mgPerKg <= 2.8 ? "Noticeable alertness — restless or lighter sleep likely." : "Strong stimulation — high risk of insomnia or poor REM.")))
+
+  let bedVerdict = bedMgPerKg <= 0.7 ? "ok to sleep" : (bedMgPerKg <= 1.4 ? "mild trouble" : (bedMgPerKg <= 2.8 ? "trouble sleeping" : "hard to sleep"))
+  let bedColor = bedMgPerKg <= 0.7 ? green : (bedMgPerKg <= 1.4 ? yellow : (bedMgPerKg <= 2.8 ? orange : red))
+
+  // Caffeine crash detection & forecast (12h peak & drop rate)
+  let pastPeak = max(range(25).map(i => sum(recent, d => d.t <= tNow - i * 1800 ? d.mg * pow(0.5, (tNow - i * 1800 - d.t) / halfLifeSec) : 0) ?? 0)) ?? 0
+  let dropPerHr = activeMg * (1 - pow(0.5, 1 / halfLife))
+  let droppedFromPeak = max(pastPeak - activeMg, 0)
+  let crashStep = activeMg >= 110 && pastPeak >= 140 ? find(range(1, 41), i => (sum(recent, d => d.t <= tNow + i * 900 ? d.mg * pow(0.5, (tNow + i * 900 - d.t) / halfLifeSec) : 0) ?? 0) <= pastPeak * 0.55) : null
+  let crashAt = crashStep != null ? tNow + crashStep * 900 : null
+  let crashNow = pastPeak >= 140 && droppedFromPeak >= 60 && activeMg >= 30 && activeMg <= pastPeak * 0.65
+  let crashComing = !crashNow && (activeMg >= 140 || (pastPeak >= 140 && activeMg > pastPeak * 0.65))
+  let crashWinding = !crashNow && !crashComing && pastPeak >= 140 && activeMg < 30
+  let crashBadge = crashNow ? "crash window" : (crashComing ? (crashAt != null ? "crash ~${fmtTime(crashAt, "HH:mm")}" : "crash later") : (crashWinding ? "winding down" : "low risk"))
+  let crashColor = crashNow ? orange : (crashComing ? yellow : (crashWinding ? dim : green))
+  let crashDetail = crashNow ? "Dropped ${round(droppedFromPeak)} mg from ${round(pastPeak)} mg peak — adenosine rebound fatigue likely now." : (crashComing ? "Peak ${round(pastPeak)} mg, dropping ~${round(dropPerHr)} mg/h — energy dip likely ${crashAt != null ? "around ${fmtTime(crashAt, "HH:mm")}" : "in ~${fixed(halfLife * 0.8, 1)}h"}." : (crashWinding ? "Earlier ${round(pastPeak)} mg peak has cleared — lingering fatigue is normal." : "Low or steady intake — no caffeine crash expected."))
+
+  // Preset drinks
+  let presets = [
+    {name: "Espresso", kind: "coffee", mg: 65, sub: "single shot"},
+    {name: "Coffee", kind: "coffee", mg: 95, sub: "240 ml cup"},
+    {name: "Double Latte", kind: "coffee", mg: 130, sub: "2 shots"},
+    {name: "Cold Brew", kind: "coffee", mg: 180, sub: "350 ml"},
+    {name: "Energy can", kind: "energy", mg: 80, sub: "250 ml"},
+    {name: "Large energy can", kind: "energy", mg: 160, sub: "500 ml"},
+    {name: "Strong Energy", kind: "energy", mg: 200, sub: "high caf"},
+    {name: "Green Tea", kind: "tea", mg: 35, sub: "240 ml cup"}
+  ]
+
+  // Imperial formatting helpers
+  let totalInches = round(heightCm / 2.54)
+  let feet = floor(totalInches / 12)
+  let inches = totalInches % 12
+  let weightLb = round(weightKg * 2.20462)
+  let heightDisplay = imperial ? "${feet}'${inches}\"" : "${heightCm} cm"
+  let weightDisplay = imperial ? "${weightLb} lb" : "${weightKg} kg"
+  let trimmedTime = trim(timeText)
+  let parsedRaw = trimmedTime == "" ? null : (parseTime(trimmedTime, "HH:mm") ?? parseTime(trimmedTime, "H:mm") ?? parseTime(upper(trimmedTime), "h:mm a") ?? parseTime(upper(trimmedTime), "h:mma"))
+  let parsedTime = parsedRaw == null ? null : (parsedRaw > tNow + 300 ? parsedRaw - 86400 : parsedRaw)
+  let logTime = parsedTime != null ? parsedTime : (tNow - offsetMin * 60)
+  let logAgoMin = max(round((tNow - logTime) / 60), 0)
+  let logIsYesterday = fmtTime(logTime, "yyyy-MM-dd") != todayKey
+  let logTimeInvalid = trimmedTime != "" && parsedRaw == null
+  let logTimeLabel = logAgoMin == 0 ? "at ${fmtTime(logTime, "HH:mm")} (now)" : "${logIsYesterday ? "yesterday" : "at"} ${fmtTime(logTime, "HH:mm")} (${logAgoMin >= 60 ? "${floor(logAgoMin / 60)}h" : ""}${logAgoMin >= 60 && logAgoMin % 60 > 0 ? " " : ""}${logAgoMin % 60 > 0 ? "${logAgoMin % 60}m" : ""} ago)"
+
+  // Responsive tile sizing
+  let w = tileWidth ?? 210
+  let h = tileHeight ?? 280
+  let compact = h < 170
+  let verySmall = h < 120
+  let narrow = w < 175
+  let wide = w >= 300
+
+  onTap: screen()
+
+  component PresetCard(item) {
+    Column {
+      gap: 2
+      padding: [10, 9]
+      radius: 6 * corners
+      background: surface
+      border: 1
+      borderColor: item.kind == "energy" ? alpha(yellow, 0.35) : (item.kind == "tea" ? alpha(green, 0.35) : alpha(accent, 0.3))
+      onTap: {
+        haptic("light")
+        let entry = {id: nextId, name: item.name, kind: item.kind, mg: item.mg, t: logTime}
+        nextId = nextId + 1
+        drinks = ([entry] + drinks.filter(d => tNow - d.t <= 172800)).take(40)
+      }
+      Row {
+        fill: width
+        align: center
+        gap: 4
+        Text { text: item.name; style: small; bold: true; maxLines: 1; weight: 1 }
+        Text {
+          text: item.kind == "energy" ? "⚡" : (item.kind == "tea" ? "✦" : "●")
+          style: small
+          color: item.kind == "energy" ? yellow : (item.kind == "tea" ? green : accent)
+        }
+      }
+      Row {
+        fill: width
+        align: center
+        gap: 4
+        Text { text: "${item.mg} mg"; style: small; color: item.kind == "energy" ? yellow : (item.kind == "tea" ? green : accent); bold: true }
+        Text { text: "· ${item.sub}"; style: small; color: dim; maxLines: 1; weight: 1 }
+      }
+    }
+  }
+
+  component OffsetChip(label, mins) {
+    Text {
+      text: label
+      style: small
+      color: parsedTime == null && offsetMin == mins ? background : dim
+      bold: parsedTime == null && offsetMin == mins
+      padding: [8, 5]
+      radius: 4 * corners
+      background: parsedTime == null && offsetMin == mins ? accent : background
+      onTap: {
+        haptic("light")
+        timeText = ""
+        offsetMin = mins
+      }
+    }
+  }
+
+  component GenderChip(label, val) {
+    Text {
+      text: label
+      style: small
+      align: center
+      weight: 1
+      color: gender == val ? background : dim
+      bold: gender == val
+      padding: [10, 7]
+      radius: 5 * corners
+      background: gender == val ? accent : background
+      onTap: {
+        haptic("light")
+        gender = val
+      }
+    }
+  }
+
+  component MetabChip(label, val) {
+    Text {
+      text: label
+      style: small
+      align: center
+      weight: 1
+      color: metabolism == val ? background : dim
+      bold: metabolism == val
+      padding: [8, 6]
+      radius: 5 * corners
+      background: metabolism == val ? accent : background
+      onTap: {
+        haptic("light")
+        metabolism = val
+      }
+    }
+  }
+
+  // ==================== HOME-SCREEN TILE ====================
+  Column {
+    fill: true
+    gap: verySmall ? 2 : 6
+    justify: spaceBetween
+
+    // Header
+    Row {
+      fill: width
+      align: center
+      gap: 6
+      Text { text: "caffeine"; style: label; color: dim; weight: 1; maxLines: 1 }
+      Text {
+        text: "t½ ${fixed(halfLife, 1)}h"
+        style: small
+        color: accent
+        padding: [6, 2]
+        radius: 3 * corners
+        background: alpha(accent, 0.16)
+        maxLines: 1
+      }
+    }
+
+    // Active caffeine readout
+    Row {
+      fill: width
+      align: bottom
+      gap: 8
+      Column {
+        gap: 0
+        weight: 1
+        Text {
+          spans: [
+            {text: "${activeRound}", fontSize: verySmall ? 24 : (narrow ? 32 : 38), bold: true, color: levelColor},
+            {text: " mg", fontSize: verySmall ? 12 : 14, color: dim}
+          ]
+          maxLines: 1
+        }
+        if !verySmall {
+          Text {
+            spans: [
+              {text: crashNow ? "⚡ " : "● ", color: crashNow ? orange : sleepColor},
+              {text: crashNow ? "crash window · ok ${sleepText}" : (mgPerKg <= 0.7 ? (todayMg > 0 ? "ok to sleep · today ${todayMg}" : "ok to sleep · tap to log") : "${sleepTileWord} · ok ${sleepText}"), color: dim}
+            ]
+            style: small
+            maxLines: 1
+          }
+        }
+      }
+      if wide && !verySmall {
+        Column {
+          gap: 1
+          align: end
+          Text { text: statusWord; style: small; color: levelColor; bold: true }
+          Text { text: "${fixed(plasmaMgL, 1)} mg/L"; style: small; color: dim }
+        }
+      }
+    }
+
+    // Half-life decay curve on tile
+    if !compact {
+      Canvas {
+        fill: width
+        weight: 1
+        let padL = 2
+        let padR = 2
+        let padT = 10
+        let padB = 14
+        let pw = max(width - padL - padR, 10)
+        let ph = max(height - padT - padB, 10)
+        let peakTile = max(max(tilePoints.map(p => p.mg)) ?? 0, 120)
+        let maxY = ceil(peakTile / 50) * 50
+
+        // 50mg sleep threshold line
+        let thY = padT + ph - clamp(sleepThreshold / maxY, 0, 1) * ph
+        line(padL, thY, padL + pw, thY, stroke: alpha(green, 0.35), width: 1)
+
+        // Baseline
+        line(padL, padT + ph, padL + pw, padT + ph, stroke: faint, width: 1)
+
+        // Decay curve + gradient area
+        let pts = tilePoints.map(p => [padL + (p.h / 12) * pw, padT + ph - clamp(p.mg / maxY, 0, 1) * ph])
+        let areaPts = [[padL, padT + ph]] + pts + [[padL + pw, padT + ph]]
+        if activeRound > 0 {
+          path(areaPts, closed: true, fill: linear(0, padT, 0, padT + ph, [alpha(levelColor, 0.32), alpha(levelColor, 0.02)]))
+          path(pts, stroke: levelColor, width: 2, cap: round)
+
+          // Current dot at x = 0h
+          let nowY = padT + ph - clamp(activeMg / maxY, 0, 1) * ph
+          circle(padL + 3, nowY, 3.5, fill: levelColor)
+
+          // Half-life marker (+1 t½)
+          let hlX = padL + clamp(halfLife / 12, 0, 1) * pw
+          let hlY = padT + ph - clamp((activeMg * 0.5) / maxY, 0, 1) * ph
+          line(hlX, hlY, hlX, padT + ph, stroke: alpha(accent, 0.45), width: 1)
+          circle(hlX, hlY, 3, fill: accent)
+          text("½", hlX, max(hlY - 8, 6), size: 9, color: accent, align: center, bold: true)
+        } else {
+          // Subtle illustrative half-life guide curve when empty
+          let demoPts = range(25).map(i => [padL + (i / 24) * pw, padT + ph - pow(0.5, (i * 0.5) / halfLife) * ph * 0.65])
+          path(demoPts, stroke: alpha(foreground, 0.16), width: 1.5, cap: round)
+          let hlX = padL + clamp(halfLife / 12, 0, 1) * pw
+          let hlY = padT + ph - 0.5 * ph * 0.65
+          circle(hlX, hlY, 2.5, fill: alpha(accent, 0.5))
+        }
+
+        // Bottom time axis labels
+        text("now", padL, height - 5, size: 9, color: dim, align: start)
+        text("+${round(halfLife)}h", padL + clamp(halfLife / 12, 0.18, 0.78) * pw, height - 5, size: 9, color: accent, align: center)
+        text("+12h", padL + pw, height - 5, size: 9, color: dim, align: end)
+      }
+    }
+
+    // Quick-log buttons on tile
+    if !verySmall {
+      Row {
+        fill: width
+        gap: 6
+        Text {
+          text: wide ? "+ coffee 95" : "+ coffee"
+          style: small
+          align: center
+          weight: 1
+          color: foreground
+          padding: [6, 6]
+          radius: 4 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(accent, 0.35)
+          maxLines: 1
+          onTap: {
+            haptic("light")
+            let entry = {id: nextId, name: "Coffee", kind: "coffee", mg: 95, t: tNow}
+            nextId = nextId + 1
+            drinks = ([entry] + drinks.filter(d => tNow - d.t <= 172800)).take(40)
+          }
+        }
+        Text {
+          text: wide ? "+ energy 160" : "+ energy"
+          style: small
+          align: center
+          weight: 1
+          color: foreground
+          padding: [6, 6]
+          radius: 4 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(green, 0.45)
+          maxLines: 1
+          onTap: {
+            haptic("light")
+            let entry = {id: nextId, name: "Large energy can", kind: "energy", mg: 160, t: tNow}
+            nextId = nextId + 1
+            drinks = ([entry] + drinks.filter(d => tNow - d.t <= 172800)).take(40)
+          }
+        }
+      }
+    }
+  }
+
+  // ==================== FULL-SCREEN VIEW ====================
+  screen {
+    title: "caffeine tracker"
+
+    Column {
+      fill: true
+      gap: 12
+      padding: 16
+      scroll: true
+
+      // Top Tab Switcher
+      Row {
+        fill: width
+        gap: 8
+        Text {
+          text: "tracker"
+          style: body
+          align: center
+          weight: 1
+          bold: tab == "tracker"
+          color: tab == "tracker" ? background : dim
+          padding: [12, 8]
+          radius: 6 * corners
+          background: tab == "tracker" ? accent : surface
+          onTap: { haptic("light"); tab = "tracker" }
+        }
+        Text {
+          text: "profile (${gender == "male" ? "M" : (gender == "female" ? "F" : "X")} · ${age}y)"
+          style: body
+          align: center
+          weight: 1
+          bold: tab == "profile"
+          color: tab == "profile" ? background : dim
+          padding: [12, 8]
+          radius: 6 * corners
+          background: tab == "profile" ? accent : surface
+          onTap: { haptic("light"); tab = "profile" }
+        }
+      }
+
+      if tab == "tracker" {
+        // 1. Live Status & Half-Life Summary Card
+        Column {
+          fill: width
+          gap: 10
+          padding: [14, 14]
+          background: surface
+          radius: 8 * corners
+
+          Row {
+            fill: width
+            align: center
+            gap: 8
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: "ACTIVE IN BODY"; style: label; color: dim }
+              Text {
+                spans: [
+                  {text: "${activeRound}", fontSize: 38, bold: true, color: levelColor},
+                  {text: " mg", fontSize: 16, color: dim}
+                ]
+              }
+            }
+            Column {
+              gap: 4
+              align: end
+              Text {
+                text: statusWord
+                style: small
+                bold: true
+                color: levelColor
+                padding: [10, 4]
+                radius: 4 * corners
+                background: alpha(levelColor, 0.16)
+              }
+              Text { text: "~${fixed(plasmaMgL, 1)} mg/L plasma"; style: small; color: dim }
+            }
+          }
+
+          // Three key metrics: Half-Life, Daily Intake, Sleep Ready
+          Row {
+            fill: width
+            gap: 8
+            Column {
+              weight: 1
+              gap: 2
+              padding: [10, 8]
+              background: background
+              radius: 6 * corners
+              Text { text: "half-life"; style: small; color: dim }
+              Text { text: "${fixed(halfLife, 1)} h"; style: title; color: accent }
+              Text { text: activeRound > 0 ? "½ @ ${fmtTime(halfAt, "HH:mm")}" : "personalized"; style: small; color: dim; maxLines: 1 }
+            }
+            Column {
+              weight: 1
+              gap: 2
+              padding: [10, 8]
+              background: background
+              radius: 6 * corners
+              Text { text: "today"; style: small; color: dim }
+              Text { text: "${todayMg} mg"; style: title; color: todayMg > dailyLimit ? red : foreground }
+              Text { text: "limit ${dailyLimit} mg"; style: small; color: dim; maxLines: 1 }
+            }
+            Column {
+              weight: 1
+              gap: 2
+              padding: [10, 8]
+              background: background
+              radius: 6 * corners
+              Text { text: "< 50 mg"; style: small; color: dim }
+              Text { text: sleepText; style: title; color: activeRound <= sleepThreshold ? green : yellow; maxLines: 1 }
+              Text { text: sleepHours != null ? "in ${fixed(sleepHours, 1)}h" : "sleep ready"; style: small; color: dim; maxLines: 1 }
+            }
+          }
+
+          // Daily limit progress bar
+          Column {
+            fill: width
+            gap: 4
+            Row {
+              fill: width
+              Text { text: "daily limit (${round(limitPct)}%)"; style: small; color: dim; weight: 1 }
+              Text { text: "${todayMg} / ${dailyLimit} mg"; style: small; color: todayMg > dailyLimit ? red : dim }
+            }
+            Progress {
+              value: limitPct
+              max: 100
+              fill: width
+              height: 6
+              color: todayMg > dailyLimit ? red : (limitPct > 75 ? orange : accent)
+              track: background
+            }
+          }
+        }
+
+        // 2. Sleep Readiness & Caffeine Crash Card
+        Column {
+          fill: width
+          gap: 10
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+
+          Row {
+            fill: width
+            align: center
+            gap: 6
+            Text { text: "SLEEP & CRASH"; style: label; color: dim; weight: 1 }
+            Text { text: "bed"; style: small; color: dim }
+            Text {
+              text: "−"
+              style: small
+              color: foreground
+              padding: [6, 2]
+              radius: 4 * corners
+              background: background
+              onTap: { haptic("light"); bedtimeMin = (bedtimeMin - 30) % 1440 }
+            }
+            Text { text: bedtimeStr; style: small; bold: true; color: magenta }
+            Text {
+              text: "+"
+              style: small
+              color: foreground
+              padding: [6, 2]
+              radius: 4 * corners
+              background: background
+              onTap: { haptic("light"); bedtimeMin = (bedtimeMin + 30) % 1440 }
+            }
+          }
+
+          // Sleep outlook box
+          Column {
+            fill: width
+            gap: 6
+            padding: [10, 9]
+            background: background
+            radius: 6 * corners
+
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Text { text: "Sleep right now"; style: small; bold: true; weight: 1 }
+              Text {
+                text: sleepVerdict
+                style: small
+                bold: true
+                color: sleepColor
+                padding: [8, 2]
+                radius: 4 * corners
+                background: alpha(sleepColor, 0.16)
+              }
+            }
+
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Progress {
+                value: sleepTrouble
+                max: 100
+                weight: 1
+                height: 5
+                color: sleepColor
+                track: surface
+              }
+              Text { text: "${sleepTrouble}% impact"; style: small; color: sleepColor }
+            }
+
+            Text { text: sleepDetail; style: small; color: dim }
+
+            Row {
+              fill: width
+              align: center
+              gap: 6
+              Text {
+                spans: [
+                  {text: "At ${bedtimeStr} bedtime: ", color: dim},
+                  {text: "~${bedtimeMg} mg · ${bedVerdict}", color: bedColor, bold: true}
+                ]
+                style: small
+                weight: 1
+              }
+            }
+          }
+
+          // Crash outlook box
+          Column {
+            fill: width
+            gap: 4
+            padding: [10, 9]
+            background: background
+            radius: 6 * corners
+
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Text { text: "Caffeine crash"; style: small; bold: true; weight: 1 }
+              Text {
+                text: crashBadge
+                style: small
+                bold: true
+                color: crashColor
+                padding: [8, 2]
+                radius: 4 * corners
+                background: alpha(crashColor, 0.16)
+              }
+            }
+
+            Text { text: crashDetail; style: small; color: dim }
+          }
+        }
+
+        // 2. Half-Life Decay Curve Card (-2h to +14h)
+        Column {
+          fill: width
+          gap: 8
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+
+          Row {
+            fill: width
+            align: center
+            Text { text: "HALF-LIFE DECAY CURVE"; style: label; color: dim; weight: 1 }
+            Text { text: "t½ = ${fixed(halfLife, 1)}h"; style: small; color: accent }
+          }
+
+          Canvas {
+            fill: width
+            height: 165
+            let padL = 34
+            let padR = 10
+            let padT = 14
+            let padB = 22
+            let pw = max(width - padL - padR, 20)
+            let ph = max(height - padT - padB, 20)
+            let peakVal = max(max(screenPoints.map(p => p.mg)) ?? 0, 150)
+            let maxY = ceil(peakVal / 50) * 50
+
+            // Horizontal grid lines & Y-axis labels (0, mid, max)
+            line(padL, padT, padL + pw, padT, stroke: faint, width: 1)
+            line(padL, padT + ph * 0.5, padL + pw, padT + ph * 0.5, stroke: faint, width: 1)
+            line(padL, padT + ph, padL + pw, padT + ph, stroke: faint, width: 1)
+            text("${maxY}", padL - 6, padT, size: 10, color: dim, align: end)
+            text("${round(maxY / 2)}", padL - 6, padT + ph * 0.5, size: 10, color: dim, align: end)
+            text("0", padL - 6, padT + ph, size: 10, color: dim, align: end)
+
+            // 50mg sleep threshold line
+            let thY = padT + ph - clamp(sleepThreshold / maxY, 0, 1) * ph
+            line(padL, thY, padL + pw, thY, stroke: alpha(green, 0.45), width: 1)
+            text("50mg", padL + pw, thY - 7, size: 9, color: green, align: end)
+
+            // "Now" vertical marker (at h = 0, which is 3 / 16 across)
+            let nowX = padL + (3 / 16) * pw
+            line(nowX, padT, nowX, padT + ph, stroke: alpha(foreground, 0.35), width: 1)
+
+            // Bedtime vertical marker if within chart window
+            if bedDeltaHr >= -2.5 && bedDeltaHr <= 12.8 {
+              let bedX = padL + ((bedDeltaHr + 3) / 16) * pw
+              line(bedX, padT, bedX, padT + ph, stroke: alpha(magenta, 0.55), width: 1)
+              text("bed", bedX, padT - 6, size: 9, color: magenta, align: center, bold: true)
+            }
+
+            // Decay curve
+            let pts = screenPoints.map(p => [padL + ((p.h + 3) / 16) * pw, padT + ph - clamp(p.mg / maxY, 0, 1) * ph])
+            let areaPts = [[padL, padT + ph]] + pts + [[padL + pw, padT + ph]]
+
+            if len(recent) > 0 {
+              path(areaPts, closed: true, fill: linear(0, padT, 0, padT + ph, [alpha(levelColor, 0.32), alpha(levelColor, 0.02)]))
+              path(pts, stroke: levelColor, width: 2.5, cap: round)
+
+              // Current value dot
+              let nowY = padT + ph - clamp(activeMg / maxY, 0, 1) * ph
+              circle(nowX, nowY, 4.5, fill: levelColor)
+              circle(nowX, nowY, 2, fill: background)
+
+              // +1 half-life marker
+              if activeRound > 5 {
+                let hlX = padL + clamp((3 + halfLife) / 16, 0, 1) * pw
+                let hlY = padT + ph - clamp((activeMg * 0.5) / maxY, 0, 1) * ph
+                line(hlX, hlY, hlX, padT + ph, stroke: alpha(accent, 0.55), width: 1)
+                circle(hlX, hlY, 4, fill: accent)
+                text("½ · ${halfMg}mg", hlX + 6, max(hlY - 12, 8), size: 9, color: accent, align: start, bold: true)
+
+                // +2 half-lives marker (25%) if inside window
+                if 3 + halfLife * 2 <= 15.5 {
+                  let hl2X = padL + ((3 + halfLife * 2) / 16) * pw
+                  let hl2Y = padT + ph - clamp((activeMg * 0.25) / maxY, 0, 1) * ph
+                  circle(hl2X, hl2Y, 3, fill: alpha(accent, 0.7))
+                  text("¼", hl2X + 4, max(hl2Y - 10, 8), size: 9, color: dim, align: start)
+                }
+              }
+            } else {
+              // Illustrative decay curve for 1 cup of coffee when no drinks logged
+              let demoPts = range(65).map(i => [padL + (i / 64) * pw, padT + ph - clamp((i * 0.25 - 3 >= 0 ? 95 * pow(0.5, (i * 0.25 - 3) / halfLife) : 0) / maxY, 0, 1) * ph])
+              path(demoPts, stroke: alpha(foreground, 0.2), width: 1.5, cap: round)
+              text("log a drink below to see your live curve", padL + pw / 2, padT + ph / 2 - 12, size: 11, color: dim, align: center)
+            }
+
+            // X-axis clock ticks (-3h, now, +4h, +8h, +13h)
+            text(fmtTime(tNow - 10800, "HH:mm"), padL, height - 6, size: 9, color: dim, align: start)
+            text("now", nowX, height - 6, size: 9, color: foreground, align: center, bold: true)
+            text(fmtTime(tNow + 14400, "HH:mm"), padL + (7 / 16) * pw, height - 6, size: 9, color: dim, align: center)
+            text(fmtTime(tNow + 28800, "HH:mm"), padL + (11 / 16) * pw, height - 6, size: 9, color: dim, align: center)
+            text(fmtTime(tNow + 46800, "HH:mm"), padL + pw, height - 6, size: 9, color: dim, align: end)
+          }
+        }
+
+        // 3. Log Coffee / Energy Drink Card (with "when")
+        Column {
+          fill: width
+          gap: 10
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+
+          Row {
+            fill: width
+            align: center
+            gap: 8
+            Text { text: "LOG A DRINK"; style: label; color: dim; weight: 1 }
+            Text {
+              text: logTimeLabel
+              style: small
+              color: accent
+              bold: true
+              onTap: { haptic("light"); showTimePicker = !showTimePicker }
+            }
+          }
+
+          // When did you have it?
+          Flow {
+            gap: 5
+            OffsetChip { label: "now"; mins: 0 }
+            OffsetChip { label: "-30m"; mins: 30 }
+            OffsetChip { label: "-1h"; mins: 60 }
+            OffsetChip { label: "-2h"; mins: 120 }
+            OffsetChip { label: "-3h"; mins: 180 }
+            Text {
+              text: showTimePicker ? "time ▴" : (parsedTime != null ? "${fmtTime(logTime, "HH:mm")} ▾" : "set time ▾")
+              style: small
+              color: showTimePicker || parsedTime != null ? background : foreground
+              bold: showTimePicker || parsedTime != null
+              padding: [8, 5]
+              radius: 4 * corners
+              background: showTimePicker || parsedTime != null ? accent : alpha(foreground, 0.1)
+              onTap: { haptic("light"); showTimePicker = !showTimePicker }
+            }
+          }
+
+          if showTimePicker {
+            Column {
+              fill: width
+              gap: 8
+              padding: [10, 10]
+              background: background
+              radius: 6 * corners
+
+              Row {
+                fill: width
+                align: center
+                gap: 8
+                Input {
+                  text: timeText
+                  placeholder: "time of day (e.g. 08:30 or 2:30pm)"
+                  weight: 1
+                  onChange: timeText = value
+                  onSubmit: showTimePicker = false
+                }
+                if trimmedTime != "" {
+                  Text {
+                    text: "reset"
+                    style: small
+                    color: dim
+                    padding: [8, 5]
+                    radius: 4 * corners
+                    background: surface
+                    onTap: { haptic("light"); timeText = ""; offsetMin = 0 }
+                  }
+                }
+              }
+
+              if logTimeInvalid {
+                Text { text: "enter time as HH:mm (e.g. 08:30) or h:mm pm"; style: small; color: yellow }
+              }
+
+              // Step by hours or 15 min
+              Row {
+                fill: width
+                gap: 6
+                Text {
+                  text: "−1h"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: foreground
+                  padding: [6, 5]
+                  radius: 4 * corners
+                  background: surface
+                  onTap: {
+                    haptic("light")
+                    let next = max(logTime - 3600, tNow - 86400)
+                    timeText = fmtTime(next, "HH:mm")
+                    offsetMin = max(round((tNow - next) / 60), 0)
+                  }
+                }
+                Text {
+                  text: "−15m"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: foreground
+                  padding: [6, 5]
+                  radius: 4 * corners
+                  background: surface
+                  onTap: {
+                    haptic("light")
+                    let next = max(logTime - 900, tNow - 86400)
+                    timeText = fmtTime(next, "HH:mm")
+                    offsetMin = max(round((tNow - next) / 60), 0)
+                  }
+                }
+                Text {
+                  text: "+15m"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: logAgoMin > 0 ? foreground : alpha(foreground, 0.3)
+                  padding: [6, 5]
+                  radius: 4 * corners
+                  background: surface
+                  onTap: {
+                    haptic("light")
+                    let next = min(logTime + 900, tNow)
+                    if tNow - next <= 60 {
+                      timeText = ""
+                      offsetMin = 0
+                    } else {
+                      timeText = fmtTime(next, "HH:mm")
+                      offsetMin = max(round((tNow - next) / 60), 0)
+                    }
+                  }
+                }
+                Text {
+                  text: "+1h"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: logAgoMin > 0 ? foreground : alpha(foreground, 0.3)
+                  padding: [6, 5]
+                  radius: 4 * corners
+                  background: surface
+                  onTap: {
+                    haptic("light")
+                    let next = min(logTime + 3600, tNow)
+                    if tNow - next <= 60 {
+                      timeText = ""
+                      offsetMin = 0
+                    } else {
+                      timeText = fmtTime(next, "HH:mm")
+                      offsetMin = max(round((tNow - next) / 60), 0)
+                    }
+                  }
+                }
+              }
+
+              // Quick clock times
+              Row {
+                fill: width
+                gap: 6
+                for clockSlot in ["07:00", "09:00", "12:00", "15:00", "18:00"] {
+                  Text {
+                    text: clockSlot
+                    style: small
+                    align: center
+                    weight: 1
+                    color: trimmedTime == clockSlot ? background : dim
+                    bold: trimmedTime == clockSlot
+                    padding: [4, 5]
+                    radius: 4 * corners
+                    background: trimmedTime == clockSlot ? accent : surface
+                    onTap: {
+                      haptic("light")
+                      timeText = clockSlot
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // Preset drinks grid
+          Grid {
+            columns: 2
+            gap: 8
+            fill: width
+            for item in presets {
+              PresetCard { item: item }
+            }
+          }
+
+          // Custom drink toggle + form
+          Row {
+            fill: width
+            align: center
+            padding: [0, 2]
+            onTap: { haptic("light"); showCustom = !showCustom }
+            Text { text: showCustom ? "▾ custom drink" : "▸ custom drink (set exact mg)"; style: small; color: accent; weight: 1 }
+          }
+
+          if showCustom {
+            Column {
+              fill: width
+              gap: 8
+              padding: [10, 10]
+              background: background
+              radius: 6 * corners
+
+              Row {
+                fill: width
+                gap: 6
+                Text {
+                  text: "coffee"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: customKind == "coffee" ? background : dim
+                  padding: [8, 5]
+                  radius: 4 * corners
+                  background: customKind == "coffee" ? accent : surface
+                  onTap: customKind = "coffee"
+                }
+                Text {
+                  text: "energy"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: customKind == "energy" ? background : dim
+                  padding: [8, 5]
+                  radius: 4 * corners
+                  background: customKind == "energy" ? yellow : surface
+                  onTap: customKind = "energy"
+                }
+                Text {
+                  text: "tea / other"
+                  style: small
+                  align: center
+                  weight: 1
+                  color: customKind == "tea" ? background : dim
+                  padding: [8, 5]
+                  radius: 4 * corners
+                  background: customKind == "tea" ? green : surface
+                  onTap: customKind = "tea"
+                }
+              }
+
+              Input {
+                text: customName
+                placeholder: "drink name (e.g. energy shot)"
+                onChange: customName = value
+              }
+
+              Row {
+                fill: width
+                align: center
+                gap: 8
+                Text { text: "caffeine"; style: small; color: dim; weight: 1 }
+                Text { text: "${customMg} mg"; style: body; bold: true; color: accent }
+              }
+
+              Slider {
+                value: customMg
+                min: 10
+                max: 350
+                step: 5
+                live: true
+                height: 28
+                fill: width
+                color: accent
+                track: surface
+                onChange: customMg = round(value)
+              }
+
+              Button {
+                text: "add ${customName != "" ? customName : (customKind == "energy" ? "Energy Drink" : "Coffee")} (${customMg} mg)"
+                onTap: {
+                  haptic("medium")
+                  let label = trim(customName) != "" ? trim(customName) : (customKind == "energy" ? "Energy Drink" : (customKind == "tea" ? "Tea" : "Coffee"))
+                  let entry = {id: nextId, name: label, kind: customKind, mg: customMg, t: logTime}
+                  nextId = nextId + 1
+                  drinks = ([entry] + drinks.filter(d => tNow - d.t <= 172800)).take(40)
+                  customName = ""
+                  showCustom = false
+                }
+              }
+            }
+          }
+        }
+
+        // 4. Recent Drinks History
+        Column {
+          fill: width
+          gap: 8
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+
+          Row {
+            fill: width
+            align: center
+            Text { text: "RECENT INTAKE (${len(recent)})"; style: label; color: dim; weight: 1 }
+            if len(recent) > 0 {
+              Text {
+                text: "clear all"
+                style: small
+                color: red
+                onTap: { haptic(); drinks = [] }
+              }
+            }
+          }
+
+          if len(recent) == 0 {
+            Text { text: "No drinks logged in the last 48 hours. Tap a preset above to track coffee or an energy drink."; style: small; color: dim }
+          } else {
+            for d in recent key d.id {
+              let rem = d.t <= tNow ? d.mg * pow(0.5, (tNow - d.t) / halfLifeSec) : d.mg
+              let remPct = d.mg > 0 ? round(rem / d.mg * 100) : 0
+              Row {
+                fill: width
+                align: center
+                gap: 8
+                padding: [10, 8]
+                background: background
+                radius: 6 * corners
+
+                Column {
+                  gap: 2
+                  weight: 1
+                  Row {
+                    gap: 6
+                    align: center
+                    Text { text: d.name; bold: true; maxLines: 1 }
+                    Text { text: "${d.mg} mg"; style: small; color: d.kind == "energy" ? yellow : (d.kind == "tea" ? green : accent) }
+                  }
+                  Text {
+                    text: "${fmtTime(d.t, "HH:mm")} (${fmtAgo(d.t, tNow)} ago) · ${round(rem)} mg left (${remPct}%)"
+                    style: small
+                    color: dim
+                    maxLines: 1
+                  }
+                }
+
+                // Adjust drink time (-15m earlier)
+                Text {
+                  text: "-15m"
+                  style: small
+                  color: dim
+                  padding: [6, 4]
+                  radius: 4 * corners
+                  background: surface
+                  onTap: {
+                    haptic("light")
+                    drinks = drinks.map(x => x.id == d.id ? merge(x, {t: x.t - 900}) : x)
+                  }
+                }
+
+                // Remove drink
+                Text {
+                  text: "✕"
+                  style: small
+                  color: red
+                  padding: [6, 4]
+                  radius: 4 * corners
+                  background: alpha(red, 0.12)
+                  onTap: {
+                    haptic("light")
+                    drinks = drinks.filter(x => x.id != d.id)
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else {
+        // ==================== PROFILE TAB ====================
+        // Calculated pharmacokinetics summary
+        Column {
+          fill: width
+          gap: 10
+          padding: [14, 14]
+          background: surface
+          radius: 8 * corners
+
+          Row {
+            fill: width
+            align: center
+            Text { text: "YOUR CAFFEINE MODEL"; style: label; color: dim; weight: 1 }
+            Text {
+              text: imperial ? "imperial" : "metric"
+              style: small
+              color: accent
+              padding: [8, 4]
+              radius: 4 * corners
+              background: alpha(accent, 0.16)
+              onTap: { haptic("light"); imperial = !imperial }
+            }
+          }
+
+          Row {
+            fill: width
+            gap: 8
+            Column {
+              weight: 1
+              gap: 2
+              padding: [10, 8]
+              background: background
+              radius: 6 * corners
+              Text { text: "half-life"; style: small; color: dim }
+              Text { text: "${fixed(halfLife, 1)} h"; style: title; color: accent }
+            }
+            Column {
+              weight: 1
+              gap: 2
+              padding: [10, 8]
+              background: background
+              radius: 6 * corners
+              Text { text: "daily limit"; style: small; color: dim }
+              Text { text: "${dailyLimit} mg"; style: title; color: foreground }
+            }
+            Column {
+              weight: 1
+              gap: 2
+              padding: [10, 8]
+              background: background
+              radius: 6 * corners
+              Text { text: "body water"; style: small; color: dim }
+              Text { text: "${fixed(tbw, 1)} L"; style: title; color: green }
+            }
+          }
+
+          Text {
+            text: "BMI ${fixed(bmi, 1)} · Half-life and distribution volume adjust automatically from gender, height, weight and age."
+            style: small
+            color: dim
+          }
+        }
+
+        // Gender
+        Column {
+          fill: width
+          gap: 8
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+          Text { text: "GENDER"; style: label; color: dim }
+          Row {
+            fill: width
+            gap: 8
+            GenderChip { label: "Male"; val: "male" }
+            GenderChip { label: "Female"; val: "female" }
+            GenderChip { label: "Other"; val: "other" }
+          }
+        }
+
+        // Age, Height, Weight controls
+        Column {
+          fill: width
+          gap: 14
+          padding: [14, 14]
+          background: surface
+          radius: 8 * corners
+
+          // Age
+          Column {
+            fill: width
+            gap: 4
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Text { text: "AGE"; style: label; color: dim; weight: 1 }
+              Text { text: "−"; style: body; padding: [8, 2]; radius: 4 * corners; background: background; onTap: { haptic("light"); age = max(age - 1, 14) } }
+              Text { text: "${age} yrs"; style: body; bold: true; width: 68; align: center }
+              Text { text: "+"; style: body; padding: [8, 2]; radius: 4 * corners; background: background; onTap: { haptic("light"); age = min(age + 1, 95) } }
+            }
+            Slider {
+              value: age
+              min: 14
+              max: 95
+              step: 1
+              live: true
+              height: 28
+              fill: width
+              color: accent
+              track: background
+              onChange: age = round(value)
+            }
+          }
+
+          // Height
+          Column {
+            fill: width
+            gap: 4
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Text { text: "HEIGHT"; style: label; color: dim; weight: 1 }
+              Text { text: "−"; style: body; padding: [8, 2]; radius: 4 * corners; background: background; onTap: { haptic("light"); heightCm = max(heightCm - 1, 130) } }
+              Text { text: heightDisplay; style: body; bold: true; width: 68; align: center }
+              Text { text: "+"; style: body; padding: [8, 2]; radius: 4 * corners; background: background; onTap: { haptic("light"); heightCm = min(heightCm + 1, 220) } }
+            }
+            Slider {
+              value: heightCm
+              min: 130
+              max: 220
+              step: 1
+              live: true
+              height: 28
+              fill: width
+              color: accent
+              track: background
+              onChange: heightCm = round(value)
+            }
+          }
+
+          // Weight
+          Column {
+            fill: width
+            gap: 4
+            Row {
+              fill: width
+              align: center
+              gap: 8
+              Text { text: "WEIGHT"; style: label; color: dim; weight: 1 }
+              Text { text: "−"; style: body; padding: [8, 2]; radius: 4 * corners; background: background; onTap: { haptic("light"); weightKg = max(weightKg - 1, 35) } }
+              Text { text: weightDisplay; style: body; bold: true; width: 68; align: center }
+              Text { text: "+"; style: body; padding: [8, 2]; radius: 4 * corners; background: background; onTap: { haptic("light"); weightKg = min(weightKg + 1, 180) } }
+            }
+            Slider {
+              value: weightKg
+              min: 35
+              max: 180
+              step: 1
+              live: true
+              height: 28
+              fill: width
+              color: accent
+              track: background
+              onChange: weightKg = round(value)
+            }
+          }
+        }
+
+        // Metabolism / CYP1A2 sensitivity
+        Column {
+          fill: width
+          gap: 8
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+          Text { text: "METABOLISM SPEED"; style: label; color: dim }
+          Row {
+            fill: width
+            gap: 8
+            MetabChip { label: "Fast (-1h)"; val: -1 }
+            MetabChip { label: "Normal"; val: 0 }
+            MetabChip { label: "Slow (+1.5h)"; val: 1.5 }
+          }
+          Text {
+            text: "Genetics, nicotine, or medications can speed up or slow down CYP1A2 caffeine clearance."
+            style: small
+            color: dim
+          }
+        }
+
+        // Target bedtime
+        Column {
+          fill: width
+          gap: 6
+          padding: [14, 12]
+          background: surface
+          radius: 8 * corners
+          Row {
+            fill: width
+            align: center
+            gap: 8
+            Text { text: "TARGET BEDTIME"; style: label; color: dim; weight: 1 }
+            Text { text: "−30m"; style: small; padding: [8, 4]; radius: 4 * corners; background: background; onTap: { haptic("light"); bedtimeMin = (bedtimeMin - 30) % 1440 } }
+            Text { text: bedtimeStr; style: body; bold: true; color: magenta; width: 54; align: center }
+            Text { text: "+30m"; style: small; padding: [8, 4]; radius: 4 * corners; background: background; onTap: { haptic("light"); bedtimeMin = (bedtimeMin + 30) % 1440 } }
+          }
+          Text {
+            text: "Used to project how much caffeine will still be active when you try to sleep."
+            style: small
+            color: dim
+          }
+        }
+
+        Button { text: "back to tracker"; onTap: { haptic("light"); tab = "tracker" } }
+      }
+    }
+  }
+}

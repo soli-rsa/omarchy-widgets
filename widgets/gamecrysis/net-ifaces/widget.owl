@@ -1,0 +1,139 @@
+widget "net ifaces" {
+  size: 6x4
+  minSize: 4x3
+
+  meta {
+    owl: 16
+    description: "Shows network interfaces and their IPv4 addresses, with a quick ping/TCP check"
+    version: "1.8.1"
+    license: "MIT"
+    category: "system"
+  }
+
+  requires { pacman: ["bash", "coreutils", "iproute2", "iputils"] }
+
+  strings {
+    en {
+      network: "NETWORK"
+      interfaces: n => "${n} IF"
+      empty: "no data"
+      noIpv4: "no ipv4"
+      check: "CHK"
+      hostPlaceholder: "host / ip"
+      ping: "PING"
+      tcp: "TCP"
+      result: "result"
+      hostMissing: "host?"
+    }
+    ru {
+      network: "СЕТЬ"
+      interfaces: n => "${n} интерф."
+      empty: "нет данных"
+      noIpv4: "нет ipv4"
+      check: "ПРОВ"
+      hostPlaceholder: "хост / ip"
+      ping: "PING"
+      tcp: "TCP"
+      result: "результат"
+      hostMissing: "хост?"
+    }
+  }
+
+  state host = ""
+  state port = "443"
+
+  source raw = cmd("ip -j addr show 2>/dev/null || echo '[]'") every 30s
+  source check = cmd("cat /tmp/net-ifaces-check.txt 2>/dev/null || true") every 1h
+
+  let items = (parseJson(raw) ?? []).filter(i => i.ifname != "lo" && i.ifname != "dummy0" && !startsWith(i.ifname, "epdg"))
+
+  Column {
+    gap: 5
+
+    Row {
+      align: center
+      gap: 8
+      Box { width: 6; height: 6; radius: 3; background: accent }
+      Text { text: str.network; style: label; color: muted; font: mono }
+      Spacer { weight: 1 }
+      Text { text: str.interfaces(len(items)); style: label; color: alpha(accent, 0.9); font: mono }
+    }
+
+    Canvas {
+      height: 2
+      fill: width
+      rect(0, 0, width, height, radius: 1, fill: linear(0, 0, width, 0, [alpha(accent, 0.95), alpha(magenta, 0.35), alpha(accent, 0.0)]))
+    }
+
+    Column {
+      gap: 3
+      weight: 1
+      scroll: true
+      if len(items) == 0 {
+        Text { text: str.empty; style: small; color: muted; font: mono }
+      } else {
+        for i, idx in items {
+          let addrs = (i.addr_info ?? []).filter(a => a.family == "inet").map(a => "${a.local}/${a.prefixlen}")
+          let hasIp = len(addrs) > 0
+          Box {
+            padding: 5
+            radius: 8
+            background: alpha(foreground, idx % 2 == 0 ? 0.04 : 0.02)
+            Row {
+              align: center
+              gap: 8
+              Box { width: 3; height: 14; radius: 2; background: hasIp ? alpha(accent, 0.85) : alpha(muted, 0.25) }
+              Text { text: i.ifname ?? "?"; style: small; bold: true; color: foreground; width: 88; maxLines: 1 }
+              Text {
+                text: hasIp ? join(addrs, "  ") : str.noIpv4
+                style: label
+                color: hasIp ? alpha(foreground, 0.82) : muted
+                font: mono
+                weight: 1
+                maxLines: 1
+              }
+            }
+          }
+        }
+      }
+    }
+
+    Box {
+      padding: 6
+      radius: 8
+      background: alpha(foreground, 0.035)
+      Column {
+        gap: 4
+        Row {
+          align: center
+          gap: 6
+          Text { text: str.check; style: label; color: muted; font: mono; width: 36 }
+          Input { text: host; placeholder: str.hostPlaceholder; weight: 1; onChange: host = value }
+          Input { text: port; placeholder: "443"; width: 54; onChange: port = value }
+        }
+        Row {
+          align: center
+          gap: 6
+          Button {
+            text: str.ping
+            color: accent
+            onTap: run("sh -c 'h=\"$1\"; [ -n \"$h\" ] || { echo host? > /tmp/net-ifaces-check.txt; exit 0; }; ping -c 1 -W 2 \"$h\" 2>&1 | tail -n 2 > /tmp/net-ifaces-check.txt' _ ${sh(host)}")
+          }
+          Button {
+            text: str.tcp
+            color: muted
+            onTap: run("sh -c 'h=\"$1\"; p=\"$2\"; [ -n \"$h\" ] || { echo host? > /tmp/net-ifaces-check.txt; exit 0; }; [ -n \"$p\" ] || p=443; if timeout 2 bash -c \"exec 3<>/dev/tcp/\\$1/\\$2\" _ \"$h\" \"$p\" 2>/tmp/net-ifaces-check.err; then echo \"tcp $h:$p open\"; else echo \"tcp $h:$p closed\"; fi > /tmp/net-ifaces-check.txt' _ ${sh(host)} ${sh(port)}")
+          }
+          Text {
+            text: check == "" ? str.result : check == "host?" ? str.hostMissing : check
+            style: label
+            color: check == "" ? muted : foreground
+            font: mono
+            weight: 1
+            maxLines: 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,940 @@
+// 8-bit app folder: a pixel-art folder with the first app icons on its front and its name in a pixel font.
+// Tap opens the folder full screen as a grid of apps; EDIT there renames it and adds or removes apps.
+// 1x1 shows just the folder with 4 icons; bigger tiles show up to 9 and the name.
+widget "folder" {
+  meta { owl: 13; description: "An 8-bit app folder: a pixel folder with its apps' icons; tap opens a grid to launch, rename, sort and edit them; [+] adds another folder"; version: "1.1.0"; license: "MIT"; category: "productivity" }
+  size: 2x2
+  minSize: 1x1
+  padding: 0
+  background: transparent
+
+  requires { pacman: ["coreutils", "grep", "sed"] }
+
+  source d = android.drawer
+
+  state name = "APPS" persist
+  state picks = [] persist          // drawer keys of the apps in the folder, in the order added
+  state editing = false
+  state q = ""
+  state draft = null
+  state arranging = false           // the open folder's icons move by dragging, after a long press
+  state dragKey = null
+  state dragX = 0
+  state dragY = 0
+  state made = null                 // the number of the folder [+] just made, or null
+  state iconsOpen = false           // the emblem picker open in the editor
+  state emblem = "none" persist     // id of the emblem in EMB, or "none"
+  state showApps = true persist     // app icons on the folder's front
+  state folderColor = "theme" persist   // id of the folder's color in FCOL
+
+  let all = d.apps ?? []
+  let shown = picks.map(k => all.find(a => a.key == k)).filter(a => a != null)
+  // arrange mode: cells of 112 with gaps of 8, four to a row across the screen's padded width; while an icon is
+  // dragged, the others take the places they'd have if it were dropped where the finger is
+  let cellW = ((screenWidth ?? 360) - 48) / 4
+  let pitchX = cellW + 8
+  let shownKeys = shown.map(a => a.key)
+  let dragI = dragKey == null ? -1 : indexOf(shownKeys, dragKey)
+  let dropJ = dragI < 0 ? -1 : clamp(max(0, floor(dragI / 4) + round(dragY / 120)) * 4 + clamp(dragI % 4 + round(dragX / pitchX), 0, 3), 0, len(shownKeys) - 1)
+  let restKeys = dragI < 0 ? shownKeys : remove(shownKeys, dragI)
+  let previewKeys = dragI < 0 ? shownKeys : flatten([take(restKeys, dropJ), [dragKey], drop(restKeys, dropJ)])
+  // drawn in this order, so the dragged icon is on top
+  let drawOrder = dragI < 0 ? shown : flatten([shown.filter(a => a.key != dragKey), shown.filter(a => a.key == dragKey)])
+  let results = q == "" ? flatten([shown, all.filter(a => !contains(picks, a.key))]) : rank(all, q)
+
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  // folder colors: muted, close to the theme, so the app icons on it stay the bright part
+  let FCOL = [
+    {id: "theme", name: "THEME", c: accent},
+    {id: "red", name: "RED", c: red},
+    {id: "orange", name: "ORANGE", c: orange},
+    {id: "yellow", name: "YELLOW", c: yellow},
+    {id: "green", name: "GREEN", c: green},
+    {id: "cyan", name: "CYAN", c: cyan},
+    {id: "blue", name: "BLUE", c: blue},
+    {id: "purple", name: "PURPLE", c: purple},
+    {id: "magenta", name: "PINK", c: magenta},
+    {id: "brown", name: "BROWN", c: brown},
+    {id: "gray", name: "GRAY", c: mix(foreground, background, 0.35)},
+    {id: "white", name: "WHITE", c: mix(white, foreground, 0.2)}
+  ]
+  let FC = FCOL.find(fc => fc.id == folderColor) ?? FCOL[0]
+  let INK = mix(background, black, 0.6)     // outline: the theme background, darkened
+  let FRONT = mix(FC.c, background, 0.4)
+  let BACK = mix(FC.c, background, 0.55)
+  let HI = mix(FRONT, #ffffff, 0.3)
+  let SH = mix(FRONT, #000000, 0.3)
+  let PAPER = mix(foreground, background, 0.3)
+
+  // the folder as a 14×11 sprite, for the screen's header
+  let FOLD = [
+    ".oooo.........",
+    "obbbbo........",
+    "obbbbbooooooo.",
+    "obbbbbbbbbbbbo",
+    "oooooooooooooo",
+    "ohhhhhhhhhhhho",
+    "offffffffffffo",
+    "offffffffffffo",
+    "offffffffffsso",
+    "osssssssssssso",
+    "oooooooooooooo"
+  ]
+
+  // emblems for the main areas of life, 12×12: o outline, a body, h highlight, s shade, d dark detail,
+  // w light detail, b and k second colors; all from the theme, so they follow it
+  let EMB = [
+    {id: "money", name: "MONEY", c: yellow, art: [
+      "...oooooo...",
+      ".oohhaaaaoo.",
+      ".ohaaadaaso.",
+      "ohaaaddddaso",
+      "ohaadadaaaso",
+      "ohaaadddaaso",
+      "ohaaaadadaso",
+      "ohaaddddaaso",
+      "ohaaaadaaaso",
+      ".oaaaaaasso.",
+      ".oossssssoo.",
+      "...oooooo..."
+    ]},
+    {id: "gov", name: "GOV", c: mix(foreground, background, 0.15), art: [
+      ".....oo.....",
+      "...oohhoo...",
+      ".oohhhaaaoo.",
+      "oooooooooooo",
+      ".ohaaaaaaso.",
+      ".oooooooooo.",
+      ".oaoaooaoao.",
+      ".oaoaooaoao.",
+      ".oaoaooaoao.",
+      ".oooooooooo.",
+      "ohhhhhhhhhso",
+      "oooooooooooo"
+    ]},
+    {id: "safe", name: "SAFE", c: mix(foreground, background, 0.45), w: yellow, art: [
+      "oooooooooooo",
+      "ohhhhhhhhhao",
+      "ohooooooooso",
+      "ohoaaaaaaoso",
+      "ohoaawwaaoso",
+      "ohoawddwaoso",
+      "ohoawddwaoso",
+      "ohoaawwaaoso",
+      "ohoaaaaaaoso",
+      "ohooooooooso",
+      "oooooooooooo",
+      ".oo......oo."
+    ]},
+    {id: "work", name: "WORK", c: brown, art: [
+      "....oooo....",
+      "...o....o...",
+      "...o....o...",
+      "oooooooooooo",
+      "ohhhhhhhhhao",
+      "ohaaaaaaaaso",
+      "ohaaaaaaaaso",
+      "ooooowwooooo",
+      "ohaaawwaaaso",
+      "ohaaaaaaaaso",
+      "osssssssssso",
+      "oooooooooooo"
+    ]},
+    {id: "chat", name: "CHAT", c: blue, art: [
+      "............",
+      ".oooooooooo.",
+      "ohhhhhhhhhao",
+      "ohaaaaaaaaso",
+      "ohawaawaawso",
+      "ohawaawaawso",
+      "ohaaaaaaaaso",
+      "osssssssssso",
+      "ooaaoooooooo",
+      ".oaao.......",
+      ".oao........",
+      ".oo........."
+    ]},
+    {id: "games", name: "GAMES", c: purple, b: red, art: [
+      "............",
+      "............",
+      "............",
+      ".oooooooooo.",
+      "ohhaaaaaaaso",
+      "ohawaaaaabso",
+      "ohwwwaabaaso",
+      "ohawaaaaaaso",
+      "ossoooooosso",
+      ".oo......oo.",
+      "............",
+      "............"
+    ]},
+    {id: "music", name: "MUSIC", c: magenta, art: [
+      "......oo....",
+      "......oaoo..",
+      "......oaaao.",
+      "......oaooao",
+      "......oao.ao",
+      "......oao.o.",
+      "......oao...",
+      "...ooooao...",
+      "..ohhaaaao..",
+      "..ohaaaaso..",
+      "..osssssso..",
+      "...oooooo..."
+    ]},
+    {id: "photo", name: "PHOTO", c: mix(foreground, background, 0.3), d: mix(background, black, 0.4), art: [
+      "............",
+      "............",
+      "...oooo.....",
+      "ooooaaoooooo",
+      "ohhhoooohhho",
+      "ohaowwddoaso",
+      "ohaowdddoaso",
+      "ohaoddddoaso",
+      "ohaaooooaaso",
+      "osssssssssso",
+      "oooooooooooo",
+      "............"
+    ]},
+    {id: "shop", name: "SHOP", c: magenta, k: mix(magenta, white, 0.4), d: mix(background, black, 0.4), art: [
+      "....kkkk....",
+      "...k....k...",
+      "...k....k...",
+      ".oooooooooo.",
+      ".ohdhhhhdso.",
+      ".ohaaaaaaso.",
+      ".ohaaaaaaso.",
+      ".ohaaaaaaso.",
+      ".ohaaaaaaso.",
+      ".ohaaaaaaso.",
+      ".osssssssso.",
+      ".oooooooooo."
+    ]},
+    {id: "food", name: "FOOD", c: orange, b: green, k: mix(orange, black, 0.55), art: [
+      "............",
+      "...oooooo...",
+      ".oohhaaaaoo.",
+      "ohaawaaawaso",
+      "osssssssssso",
+      "obbbbbbbbbbo",
+      "okkkkkkkkkko",
+      "okkkkkkkkkko",
+      "ohaaaaaaaaso",
+      "osssssssssso",
+      ".oooooooooo.",
+      "............"
+    ]},
+    {id: "travel", name: "TRAVEL", c: cyan, b: mix(cyan, black, 0.25), art: [
+      "............",
+      "............",
+      "oo..........",
+      "oao.........",
+      "oaaoooooooo.",
+      "oaaawawawaao",
+      "ossssssssso.",
+      ".oooobbooo..",
+      "...obbo.....",
+      "..obbo......",
+      "..ooo.......",
+      "............"
+    ]},
+    {id: "health", name: "HEALTH", c: red, art: [
+      "............",
+      ".oooo..oooo.",
+      "ohhaaooaaaso",
+      "ohwaaaaaaaso",
+      "ohaaaaaaaaso",
+      "oaaaaaaaaaso",
+      ".oaaaaaaaso.",
+      "..oaaaaaso..",
+      "...oaaaso...",
+      "....oaso....",
+      ".....oo.....",
+      "............"
+    ]},
+    {id: "med", name: "MED", c: red, w: #f4f4f4, art: [
+      "...oooooo...",
+      "...ohaaso...",
+      "...ohaaso...",
+      "oooohaasoooo",
+      "ohhhhaaaaaso",
+      "ohaaaaaaaaso",
+      "ohaaaaaaaaso",
+      "osssaaaassso",
+      "oooohaasoooo",
+      "...ohaaso...",
+      "...osssso...",
+      "...oooooo..."
+    ]},
+    {id: "home", name: "HOME", c: mix(foreground, background, 0.2), b: red, d: mix(orange, black, 0.45), w: yellow, art: [
+      ".....oo.....",
+      "....obbo....",
+      "...obbbbo...",
+      "..obbbbbbo..",
+      ".obbbbbbbbo.",
+      "oooooooooooo",
+      ".ohaaaaaaso.",
+      ".ohddaawwso.",
+      ".ohddaawwso.",
+      ".ohddaaaaso.",
+      ".ohddaaaaso.",
+      ".oooooooooo."
+    ]},
+    {id: "baby", name: "BABY", c: magenta, b: mix(orange, yellow, 0.5), art: [
+      ".....oo.....",
+      "....obbo....",
+      "....obbo....",
+      "...oooooo...",
+      "..ohhaaaso..",
+      "..osssssso..",
+      "..owwwwwwo..",
+      "..owwwwwdo..",
+      "..owwwwwwo..",
+      "..owwwwwdo..",
+      "..owwwwwwo..",
+      "..oooooooo.."
+    ]},
+    {id: "study", name: "STUDY", c: green, art: [
+      ".oooooooooo.",
+      ".oshaaaaaao.",
+      ".osaaaaaaao.",
+      ".osawwwwwao.",
+      ".osaaaaaaao.",
+      ".osawwwaaao.",
+      ".osaaaaaaao.",
+      ".osaaaaaaao.",
+      ".osaaaaaaao.",
+      ".oswwwwwwwo.",
+      ".oooooooooo.",
+      "............"
+    ]},
+    {id: "tools", name: "TOOLS", c: mix(foreground, background, 0.35), b: brown, art: [
+      "............",
+      ".oooooooooo.",
+      ".ohhhhhhhso.",
+      ".oaaaaaaaso.",
+      ".oooobboooo.",
+      "....obbo....",
+      "....obbo....",
+      "....obbo....",
+      "....obbo....",
+      "....obbo....",
+      "....oooo....",
+      "............"
+    ]},
+    {id: "gear", name: "GEAR", c: mix(foreground, background, 0.3), art: [
+      ".....oo.....",
+      "..ooohhooo..",
+      ".ohhohhohso.",
+      ".ohahaahaso.",
+      ".oohahhasoo.",
+      "ohhahoosasso",
+      "ohhahoosasso",
+      ".oohassasoo.",
+      ".ohasaasaso.",
+      ".ossossosso.",
+      "..ooossooo..",
+      ".....oo....."
+    ]},
+    {id: "video", name: "VIDEO", c: blue, d: mix(background, black, 0.4), art: [
+      "...o...o....",
+      "....o.o.....",
+      "oooooooooooo",
+      "ohhhhhhhhhso",
+      "ohddddddddso",
+      "ohdddwddddso",
+      "ohdddwwdddso",
+      "ohdddwwwddso",
+      "ohdddwwdddso",
+      "ohdddwddddso",
+      "osssssssssso",
+      "oooooooooooo"
+    ]},
+    {id: "sport", name: "SPORT", c: red, w: mix(foreground, background, 0.2), art: [
+      "............",
+      "..ooo..ooo..",
+      "..oho..oho..",
+      "oooao..oaooo",
+      "ohoaooooaoho",
+      "oaoaowwoaoao",
+      "oaoaowwoaoao",
+      "osoaooooaoso",
+      "oooao..oaooo",
+      "..oso..oso..",
+      "..ooo..ooo..",
+      "............"
+    ]},
+    {id: "ball", name: "BALL", c: mix(white, foreground, 0.15), d: mix(white, background, 0.62), art: [
+      "...oooooo...",
+      ".ooaddddaoo.",
+      ".ohaaddaaso.",
+      "ohaaaaaaaaso",
+      "odaaaaaaaado",
+      "oddaaddaaddo",
+      "odaaddddaado",
+      "ohaaaddaaaso",
+      "ohaaaaaaaaso",
+      ".oddaaaaddo.",
+      ".oodssssdoo.",
+      "...oooooo..."
+    ]},
+    {id: "star", name: "FAVES", c: yellow, art: [
+      ".....oo.....",
+      "....ohao....",
+      "....ohao....",
+      "ooooohaooooo",
+      "ohhhhhaaaaso",
+      ".ohhaaaaaso.",
+      "..ohaaaaso..",
+      "..ohaaaaso..",
+      ".ohaaooaaso.",
+      ".ohao..oaso.",
+      "oho......oso",
+      "oo........oo"
+    ]},
+    {id: "cart", name: "CART", c: blue, k: mix(foreground, background, 0.35), d: mix(foreground, background, 0.6), art: [
+      "............",
+      "kkk.........",
+      "..k.........",
+      "..kkoooooooo",
+      "...ohwhwhwho",
+      "...oawawawao",
+      "....oawawao.",
+      "....ooooooo.",
+      ".....k...k..",
+      "....kkkkkkk.",
+      "...oddo.oddo",
+      "....oo...oo."
+    ]},
+    {id: "hobby", name: "HOBBY", c: mix(orange, brown, 0.5), p: {r: red, g: green, y: yellow, u: blue}, art: [
+      "............",
+      "...oooooo...",
+      ".ooaaaaaaoo.",
+      "ohaarraggaso",
+      "ohaarraggaso",
+      "ohaaaaaaaaso",
+      "ohayyaaaaaso",
+      "ohayyaauuaso",
+      ".ohaaaauuso.",
+      "..osssssso..",
+      "...oooooo...",
+      "............"
+    ]},
+    {id: "pics", name: "PICS", c: brown, b: mix(blue, white, 0.25), p: {g: green, y: yellow}, art: [
+      "............",
+      "oooooooooooo",
+      "oaaaaaaaaaao",
+      "oabbbbbbyyao",
+      "oabbbbbbyyao",
+      "oabbbgbbbbao",
+      "oabbgggbgbao",
+      "oabgggggggao",
+      "oaggggggggao",
+      "oaaaaaaaaaao",
+      "oooooooooooo",
+      "............"
+    ]},
+    {id: "robin", name: "ROBIN", c: brown, d: INK, k: mix(foreground, background, 0.35), w: mix(white, foreground, 0.1), p: {r: orange}, art: [
+      "............",
+      "..oooo......",
+      ".ohaaao...oo",
+      ".ordaaaoooao",
+      "kkrrraaaaaao",
+      ".orrrrasssao",
+      ".orrrraasso.",
+      "..orrraaaso.",
+      "..owwwwwaso.",
+      "...owwwwoo..",
+      ".....k.k....",
+      "....kk.kk..."
+    ]}
+  ]
+  let EMBP = EMB.map(e => merge(e, {pal: merge({o: INK, a: e.c, h: mix(e.c, white, 0.4), s: mix(e.c, black, 0.3), d: e.d ?? mix(e.c, black, 0.55), w: e.w ?? #f4f4f4, b: e.b ?? e.c, k: e.k ?? mix(e.c, black, 0.4)}, e.p ?? {})}))
+  let em = EMBP.find(e => e.id == emblem)
+  // the emblems in the editor's order, related ones together
+  let ORDER = ["money", "gov", "safe", "work", "tools", "gear", "home", "baby", "food", "shop", "cart", "health", "med",
+    "sport", "ball", "games", "hobby", "music", "photo", "pics", "video", "chat", "travel", "study", "star", "robin"]
+  let ALLE = ORDER.map(i => EMBP.find(e => e.id == i)).filter(e => e != null)
+
+  // [+] makes another folder, on its own from then on: this widget's code copied as the next free folder-N.owl,
+  // named "folder N", empty. The code is found by the mark owl-folder-widget (the newest file that has it), so it
+  // works whatever this file is called, from the store too.
+  let NEW_FOLDER = 'cd ~/.config/omalauncher/widgets && src=$(ls -t -- $(grep -l "owl-folder-widget" -- *.owl) | head -n1) && [ -n "$src" ] && n=2 && while [ -e "folder-$n.owl" ]; do n=$((n+1)); done && sed "0,/^widget \"[^\"]*\"/s//widget \"folder $n\"/" "$src" > "folder-$n.owl" && echo "$n"'
+
+  let ARROW_UP = ["...o...", "..ooo..", ".ooooo.", "ooooooo"]
+  let ARROW_DOWN = ["ooooooo", ".ooooo.", "..ooo..", "...o..."]
+  let ARROW_RIGHT = ["o...", "oo..", "ooo.", "oooo", "ooo.", "oo..", "o..."]
+
+  onTap: { made = null; editing = false; arranging = false; dragKey = null; q = ""; draft = null; screen() }
+
+  // an app's icon as the drawer draws it: its own, its silhouette, or its initials on a badge
+  component AppIcon(a, sz) {
+    Box {
+      size: sz
+      align: center
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? sz * 0.7 : sz; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; font: pixelFont; fontSize: sz * 0.26; color: accent }
+      }
+    }
+  }
+
+  // an emblem drawn sz dp square
+  component Emblem(e, sz) {
+    Canvas {
+      width: sz
+      height: sz
+      sprite(e.art, 0, 0, sz / 12, palette: e.pal)
+    }
+  }
+
+  // one app in the open folder: a pixel-framed icon and its name
+  component AppCell(a) {
+    Column {
+      weight: 1
+      align: center
+      gap: 6
+      height: 112
+      padding: [2, 8]
+      onTap: open(a.key)
+      onLongPress: { haptic(); arranging = true }
+      Box {
+        size: 64
+        align: center
+        background: alpha(surface, 0.6)
+        border: 2
+        borderColor: BACK
+        radius: 0
+        AppIcon { a: a; sz: 48 }
+      }
+      Text { text: upper(a.name); font: pixelFont; fontSize: 7; align: center; maxLines: 2; minLines: 2; fill: width }
+    }
+  }
+
+  // an app in arrange mode, placed by its offset in the stack: it follows the finger, the others make room
+  component DragCell(a) {
+    Column {
+      width: cellW
+      height: 112
+      align: center
+      gap: 6
+      padding: [2, 8]
+      offset: dragKey == a.key
+        ? [(dragI % 4) * pitchX + dragX, floor(dragI / 4) * 120 + dragY]
+        : [(indexOf(previewKeys, a.key) % 4) * pitchX, floor(indexOf(previewKeys, a.key) / 4) * 120]
+      animate offset: spring()
+      scale: dragKey == a.key ? 1.12 : 1
+      animate scale: spring()
+      onDrag: { dragKey = a.key; dragX = dragX + dx; dragY = dragY + dy }
+      onDragEnd: {
+        let order = previewKeys
+        dragKey = null
+        dragX = 0
+        dragY = 0
+        picks = order
+        haptic()
+      }
+      Box {
+        size: 64
+        align: center
+        background: alpha(surface, 0.6)
+        border: 2
+        borderColor: dragKey == a.key ? foreground : accent
+        radius: 0
+        AppIcon { a: a; sz: 48 }
+      }
+      Text { text: upper(a.name); font: pixelFont; fontSize: 7; align: center; maxLines: 2; minLines: 2; fill: width }
+    }
+  }
+
+  // a row in EDIT: tap to put the app in the folder or take it out
+  component PickRow(a, on) {
+    Row {
+      fill: width
+      align: center
+      gap: 12
+      padding: [8, 6]
+      background: on ? alpha(accent, 0.14) : transparent
+      onTap: {
+        if on {
+          picks = picks.filter(k => k != a.key)
+        } else {
+          picks = flatten([picks, [a.key]])
+        }
+      }
+      let i = indexOf(picks, a.key)
+      let sorting = on && q == ""
+      AppIcon { a: a; sz: 36 }
+      Text { text: a.name; weight: 1; maxLines: 1 }
+      // move up and down in the folder's order: the first ones are the ones on the tile
+      Box {
+        visible: sorting
+        size: 36
+        align: center
+        opacity: i > 0 ? 1 : 0.25
+        onTap: { if i > 0 { let k = picks[i - 1]; picks = set(set(picks, i - 1, a.key), i, k) } }
+        Canvas { width: 14; height: 8; sprite(ARROW_UP, 0, 0, 2, palette: {o: accent}) }
+      }
+      Box {
+        visible: sorting
+        size: 36
+        align: center
+        opacity: i < len(picks) - 1 ? 1 : 0.25
+        onTap: { if i < len(picks) - 1 { let k = picks[i + 1]; picks = set(set(picks, i + 1, a.key), i, k) } }
+        Canvas { width: 14; height: 8; sprite(ARROW_DOWN, 0, 0, 2, palette: {o: accent}) }
+      }
+      Text { text: on ? "[X]" : "[+]"; font: pixelFont; fontSize: 10; color: on ? accent : muted }
+    }
+  }
+
+  // ── the tile ──
+  Box {
+    fill: true
+    padding: 5
+    background: alpha(background, 0.35)
+    frost: 1
+    Canvas {
+      fill: true
+      let s = min(width, height)
+      let tiny = s < 90 && max(width, height) < s * 1.5
+      let wide = !tiny && width > height * 1.8
+      let p = max(2, floor(s / (tiny ? 24 : 34)))
+      let label = upper(name)
+      let iconsOn = showApps && len(shown) > 0
+      let badge = em != null && iconsOn
+      let lx0 = badge ? 1.8 : 0
+      let fs = wide
+        ? max(6, floor(min(p * 3, (width * 0.5 - 2 * p) / max(4, len(label) + lx0))))
+        : max(6, floor(min(p * 2.6, (width - 2 * p) / max(4, len(label) + lx0))))
+      let labelH = tiny || wide ? 0 : fs + 3 * p
+      // the folder's box, on whole art pixels
+      let areaW = wide ? width * 0.5 : width
+      let areaH = height - labelH
+      let fw = floor(min(areaW - 2 * p, (areaH - 2 * p) * 1.25) / p) * p
+      let fh = floor(min(areaH - 2 * p, fw / 1.15) / p) * p
+      let fx = floor((areaW - fw) / 2 / p) * p
+      // the folder and its name as one block, centered, so a tall tile has no gap between them
+      let fy = floor((areaH - fh - (labelH > 0 ? p : 0)) / 2 / p) * p
+      let tabH = tiny ? 2 : 3
+      let frontY = fy + (tiny ? 4 : 7) * p
+      let tabW = round(fw * 0.42 / p) * p
+
+      // shadow, back with its tab, a sheet of paper, then the front
+      rect(fx + p, fy + fh, fw, p, color: alpha(INK, 0.6))
+      rect(fx, fy, tabW, (tabH + 1) * p, color: INK)
+      rect(fx, fy + tabH * p, fw, fh - tabH * p, color: INK)
+      rect(fx + p, fy + (tabH + 1) * p, fw - 2 * p, fh - (tabH + 2) * p, color: BACK)
+      rect(fx + p, fy + p, tabW - 2 * p, (tabH + 1) * p, color: BACK)
+      rect(fx + p, fy + p, tabW - 2 * p, p, color: mix(BACK, #ffffff, 0.15))
+      if !tiny {
+        rect(fx + 3 * p, fy + 5 * p, fw - 6 * p, 3 * p, color: INK)
+        rect(fx + 4 * p, fy + 6 * p, fw - 8 * p, 2 * p, color: PAPER)
+      }
+      rect(fx, frontY, fw, fy + fh - frontY, color: INK)
+      rect(fx + p, frontY + p, fw - 2 * p, fy + fh - frontY - 2 * p, color: FRONT)
+      rect(fx + p, frontY + p, fw - 2 * p, p, color: HI)
+      rect(fx + fw - 2 * p, frontY + 2 * p, p, fy + fh - frontY - 3 * p, color: SH)
+      rect(fx + p, fy + fh - 2 * p, fw - 2 * p, p, color: SH)
+
+      // the apps on the front: 2×2 on a small folder, 3×3 on a big one
+      let ix = fx + 2 * p
+      let iy = frontY + 2 * p
+      let iw = fw - 5 * p
+      let ih = fy + fh - 2 * p - iy
+      let cols = tiny || min(iw, ih) < 110 ? 2 : 3
+      let cell = floor(min(iw, ih) / cols)
+      let gap = max(2, round(cell * 0.08))
+      let isz = cell - gap
+      let ox = ix + (iw - (cols * cell - gap)) / 2
+      let oy = iy + (ih - (cols * cell - gap)) / 2
+      if !iconsOn && em != null {
+        // the emblem, big on the front
+        let q = max(1, floor(min(iw, ih) * 0.8 / 12))
+        let ex = round((fx + fw / 2 - 6 * q) / p) * p
+        let ey = round(((frontY + fy + fh) / 2 - 6 * q) / p) * p
+        sprite(em.art, ex + q, ey + q, q, palette: {o: alpha(INK, 0.5)})
+        sprite(em.art, ex, ey, q, palette: em.pal)
+      } else if len(shown) == 0 {
+        // an empty folder: a pixel plus
+        let cx = round((fx + fw / 2) / p) * p
+        let cy = round(((frontY + fy + fh) / 2) / p) * p
+        rect(cx - 3 * p, cy - p, 6 * p, 2 * p, color: SH)
+        rect(cx - p, cy - 3 * p, 2 * p, 6 * p, color: SH)
+      }
+      for a, i in iconsOn ? take(shown, cols * cols) : [] {
+        let cx = ox + (i % cols) * cell
+        let cy = oy + floor(i / cols) * cell
+        if a.hasIcon && !d.monochrome {
+          image(a.icon, cx, cy, isz, isz)
+        } else if a.hasIcon {
+          rect(cx, cy, isz, isz, color: surface)
+          image(a.mask, cx + isz * 0.15, cy + isz * 0.15, isz * 0.7, isz * 0.7, color: accent)
+        } else {
+          rect(cx, cy, isz, isz, color: surface)
+          text(take(a.initials, 2), cx + isz / 2, cy + isz / 2, size: isz * 0.32, align: center, color: accent, font: pixelFont)
+        }
+      }
+
+      // the name: under the folder, or beside it on a wide tile
+      if !tiny {
+        let lx = wide ? areaW + (width - areaW) / 2 : width / 2
+        let ly = wide ? height / 2 : fy + fh + p + labelH / 2
+        let sh = max(1, round(fs / 8))
+        // with the emblem before it, the name moves right by half the emblem and its gap
+        let bq = fs * 1.2 / 12
+        let tx = badge ? lx + fs * 0.85 : lx
+        if badge {
+          sprite(em.art, round(tx - len(label) * fs / 2 - fs * 1.7), round(ly - fs * 0.6), bq, palette: em.pal)
+        }
+        text(label, tx + sh, ly + sh, size: fs, align: center, color: INK, font: pixelFont)
+        text(label, tx, ly, size: fs, align: center, color: foreground, font: pixelFont)
+        if wide {
+          let count = len(shown) == 1 ? "1 APP" : "${len(shown)} APPS"
+          let cs = max(7, round(fs * 0.7))
+          let csh = max(1, round(cs / 8))
+          text(count, lx + csh, ly + fs * 1.9 + csh, size: cs, align: center, color: INK, font: pixelFont)
+          text(count, lx, ly + fs * 1.9, size: cs, align: center, color: mix(accent, foreground, 0.35), font: pixelFont)
+        }
+      }
+    }
+  }
+
+  // ── the folder, opened ──
+  screen {
+    title: lower(name)
+    Column {
+      fill: true
+      gap: 12
+      padding: [12, 10]
+
+      Row {
+        fill: width
+        align: center
+        gap: 12
+        if em != null {
+          Emblem { e: em; sz: 36 }
+        } else {
+          Canvas {
+            width: 42
+            height: 33
+            sprite(FOLD, 0, 0, 3, palette: {o: INK, b: BACK, f: FRONT, h: HI, s: SH})
+          }
+        }
+        Text { text: upper(name); font: pixelFont; fontSize: 14; weight: 1; maxLines: 1 }
+        Text {
+          visible: !editing && !arranging
+          text: "[+]"
+          font: pixelFont
+          fontSize: 10
+          color: accent
+          padding: [8, 10]
+          onTap: { haptic(); made = run(NEW_FOLDER) }
+        }
+        Text {
+          text: editing || arranging ? "[DONE]" : "[EDIT]"
+          font: pixelFont
+          fontSize: 10
+          color: accent
+          padding: [8, 10]
+          onTap: {
+            if arranging {
+              arranging = false
+              dragKey = null
+            } else if editing {
+              if draft != null && trim(draft) != "" { name = trim(draft) }
+              draft = null
+              q = ""
+              editing = false
+            } else {
+              editing = true
+            }
+          }
+        }
+      }
+
+      Text {
+        visible: made != null && made != "" && !editing && !arranging
+        text: "FOLDER ${made} IS ON HOME"
+        font: pixelFont
+        fontSize: 8
+        color: accent
+        align: center
+        fill: width
+      }
+      Text {
+        visible: arranging && !editing
+        text: "DRAG ICONS TO MOVE THEM"
+        font: pixelFont
+        fontSize: 8
+        color: muted
+        align: center
+        fill: width
+      }
+
+      if !editing {
+        if len(shown) == 0 {
+          Column {
+            weight: 1
+            fill: width
+            align: center
+            justify: center
+            gap: 16
+            Text { text: "EMPTY FOLDER"; font: pixelFont; fontSize: 12; color: muted; align: center }
+            Row { Text {
+              text: "[+ ADD APPS]"
+              font: pixelFont
+              fontSize: 11
+              color: accent
+              padding: [12, 10]
+              border: 2
+              borderColor: BACK
+              radius: 0
+              onTap: editing = true
+            } }
+          }
+        } else {
+          if arranging {
+            Column {
+              weight: 1
+              fill: width
+              scroll: true
+              Box {
+                fill: width
+                height: ceil(len(shown) / 4) * 120
+                align: topStart
+                for a in drawOrder key a.key { DragCell { a: a } }
+              }
+            }
+          } else {
+            Grid {
+              columns: 4
+              lazy: true
+              weight: 1
+              fill: width
+              gap: 8
+              for a in shown key a.key { AppCell { a: a } }
+            }
+          }
+        }
+      } else {
+        Column {
+          fill: width
+          gap: 4
+          Text { text: "NAME"; font: pixelFont; fontSize: 8; color: muted }
+          Input {
+            text: name
+            placeholder: "folder name"
+            onChange: draft = value
+            onSubmit: { if trim(value) != "" { name = trim(value) }; draft = null }
+          }
+        }
+        Row {
+          fill: width
+          align: center
+          padding: [0, 4]
+          onTap: showApps = !showApps
+          Text { text: "APP ICONS ON TILE"; font: pixelFont; fontSize: 8; color: muted; weight: 1 }
+          Text { text: showApps ? "[ON]" : "[OFF]"; font: pixelFont; fontSize: 10; color: showApps ? accent : muted; padding: [8, 6] }
+        }
+        Column {
+          fill: width
+          gap: 6
+          Row {
+            fill: width
+            align: center
+            gap: 10
+            padding: [10, 8]
+            border: 2
+            radius: 0
+            borderColor: alpha(BACK, 0.6)
+            background: iconsOpen ? alpha(accent, 0.1) : transparent
+            onTap: iconsOpen = !iconsOpen
+            Canvas {
+              width: 14
+              height: 14
+              if iconsOpen {
+                sprite(ARROW_DOWN, 0, 3, 2, palette: {o: accent})
+              } else {
+                sprite(ARROW_RIGHT, 3, 0, 2, palette: {o: accent})
+              }
+            }
+            Text { text: "ICON · ${em != null ? em.name : "NONE"}"; font: pixelFont; fontSize: 8; color: foreground; weight: 1; maxLines: 1 }
+            if em != null {
+              Emblem { e: em; sz: 24 }
+            } else {
+              Canvas { width: 28; height: 22; sprite(FOLD, 0, 0, 2, palette: {o: INK, b: BACK, f: FRONT, h: HI, s: SH}) }
+            }
+          }
+          if iconsOpen {
+            Grid {
+              columns: 6
+              gap: 6
+              fill: width
+              Box {
+                fill: width
+                height: 48
+                align: center
+                border: 2
+                radius: 0
+                borderColor: em == null ? accent : alpha(BACK, 0.6)
+                background: em == null ? alpha(accent, 0.14) : transparent
+                onTap: emblem = "none"
+                Canvas { width: 28; height: 22; sprite(FOLD, 0, 0, 2, palette: {o: INK, b: BACK, f: FRONT, h: HI, s: SH}) }
+              }
+              for e in ALLE key e.id {
+                Box {
+                  fill: width
+                  height: 48
+                  align: center
+                  border: 2
+                  radius: 0
+                  borderColor: emblem == e.id ? accent : alpha(BACK, 0.6)
+                  background: emblem == e.id ? alpha(accent, 0.14) : transparent
+                  onTap: emblem = e.id
+                  Emblem { e: e; sz: 30 }
+                }
+              }
+            }
+          }
+        }
+        Column {
+          fill: width
+          gap: 6
+          Text { text: "COLOR · ${FC.name}"; font: pixelFont; fontSize: 8; color: muted }
+          Grid {
+            columns: 6
+            gap: 6
+            fill: width
+            for fc in FCOL key fc.id {
+              Box {
+                fill: width
+                height: 40
+                border: FC.id == fc.id ? 3 : 2
+                radius: 0
+                borderColor: FC.id == fc.id ? foreground : INK
+                background: mix(fc.c, background, 0.4)
+                onTap: { haptic(); folderColor = fc.id }
+              }
+            }
+          }
+        }
+        Column {
+          fill: width
+          gap: 4
+          Text { text: "APPS · ${len(shown)} IN FOLDER"; font: pixelFont; fontSize: 8; color: muted }
+          Input { placeholder: "search apps"; onChange: q = value }
+        }
+        Column {
+          lazy: true
+          weight: 1
+          fill: width
+          gap: 0
+          for a in results key a.key { PickRow { a: a; on: contains(picks, a.key) } }
+        }
+      }
+    }
+  }
+}

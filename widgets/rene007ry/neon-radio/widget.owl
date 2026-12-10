@@ -1,0 +1,214 @@
+widget "neon radio" {
+  size: 6x3
+  minSize: 4x3
+  meta { description: "A music player in a neon sunset style, like an 80s radio station: album art, track info, progress and playback controls"; version: "1.0.1"; license: "MIT"; category: "media"; owl: 23 }
+  // the level bars and progress move only while something plays
+  fps: has && m.playing == true ? (modes.saver ? 10 : 20) : 1
+
+  source modes = android.modes
+  source m = android.media
+
+  let has = m != null && m.title != null
+  let allowed = m == null || m.available != false
+  let dur = num(m.duration, 0)
+  let pos = dur > 0 ? clamp(num(m.position, 0), 0, dur) : num(m.position, 0)
+  let narrow = (tileWidth ?? 400) < 300
+  let art = clamp((tileHeight ?? 180) - 28, 56, 150)
+
+  let pink = "#ff2fa3"
+  let peach = "#ffb36a"
+  let violet = "#6b2cff"
+  let aqua = "#45f6ff"
+  let ink = "#140a1f"
+  let cream = "#fff6fb"
+
+  // Tapping opens the player that's playing. Without notification access,
+  // media("open") shows the setting that grants it.
+  onTap: media("open")
+
+  component Badge(text, tint) {
+    Box {
+      padding: [8, 3]
+      radius: 4 * corners
+      background: alpha(tint, 0.18)
+      border: 1
+      borderColor: alpha(tint, 0.55)
+      Text { text: upper(text); style: label; color: tint; fontWeight: 800; letterSpacing: 1.2; maxLines: 1 }
+    }
+  }
+
+  component Control(kind, big = false) {
+    Box {
+      size: big ? 42 : 34
+      radius: (big ? 21 : 17) * corners
+      background: kind == "toggle" ? pink : alpha(cream, 0.08)
+      border: 1
+      borderColor: kind == "toggle" ? alpha(peach, 0.8) : alpha(cream, 0.18)
+      align: center
+      onTap: media(kind)
+      Canvas {
+        let cx = width / 2
+        let cy = height / 2
+        let d = min(width, height)
+        let fg = kind == "toggle" ? ink : cream
+        if kind == "toggle" {
+          if m.playing == true {
+            rect(cx - d * 0.16, cy - d * 0.2, d * 0.11, d * 0.4, radius: d * 0.03, fill: fg)
+            rect(cx + d * 0.05, cy - d * 0.2, d * 0.11, d * 0.4, radius: d * 0.03, fill: fg)
+          } else {
+            path([[cx - d * 0.12, cy - d * 0.22], [cx + d * 0.22, cy], [cx - d * 0.12, cy + d * 0.22]], closed: true, fill: fg)
+          }
+        } else {
+          let dir = kind == "next" ? 1 : -1
+          path([[cx - d * 0.2 * dir, cy - d * 0.22], [cx + d * 0.1 * dir, cy], [cx - d * 0.2 * dir, cy + d * 0.22]], closed: true, fill: fg)
+          rect(dir > 0 ? cx + d * 0.1 : cx - d * 0.2, cy - d * 0.22, d * 0.1, d * 0.44, radius: d * 0.03, fill: fg)
+        }
+      }
+    }
+  }
+
+  component Clock(s) {
+    Text { text: s == null ? "" : "${floor(s / 60)}:${pad(floor(s % 60), 2, "0")}"; style: label; color: alpha(cream, 0.72); font: mono; maxLines: 1; width: len("${floor(s / 60)}") * 7 + 22 }
+  }
+
+  component Art(src, d) {
+    Box {
+      size: d
+      radius: 10 * corners
+      clip: true
+      border: 1
+      borderColor: alpha(peach, 0.45)
+      align: center
+      if src != null {
+        Image { src: src; fit: cover; fill: true }
+      } else {
+        Canvas {
+          rect(0, 0, width, height, fill: linear(0, 0, width, height, [alpha(violet, 0.9), alpha(pink, 0.8), alpha(peach, 0.7)]))
+          circle(width * 0.78, height * 0.28, min(width, height) * 0.18, fill: alpha(peach, 0.9))
+          rect(0, height * 0.68, width, height * 0.32, fill: alpha(ink, 0.28))
+          text("♪", width / 2, height * 0.54, size: d * 0.42, align: center, color: alpha(cream, 0.95))
+        }
+      }
+    }
+  }
+
+  component Bars() {
+    Canvas {
+      width: 18
+      height: 14
+      for i in range(4) {
+        let h = 3 + (sin(time * (5.2 + i * 1.6) + i * 1.8) * 0.5 + 0.5) * (height - 3)
+        rect(i * 4.5, height - h, 3, h, radius: 1, fill: i % 2 == 0 ? pink : aqua)
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    radius: 16 * corners
+    clip: true
+    background: linear(0, 0, 1, 1, ["#2a0a4a", "#7a1c7d", "#d63b8f", "#ff8a5b"])
+    border: 1
+    borderColor: alpha(peach, 0.35)
+
+    // decorative sunset glow
+    Canvas {
+      let sunX = width * 0.82
+      let sunY = height * 0.28
+      circle(sunX, sunY, min(width, height) * 0.22, fill: alpha(peach, 0.22))
+      circle(sunX, sunY, min(width, height) * 0.14, fill: alpha("#ffd38a", 0.18))
+      // horizon lines
+      for i in range(5) {
+        let y = height * 0.72 + i * 8
+        rect(width * 0.45, y, width * 0.55, 1, fill: alpha(cream, 0.06))
+      }
+    }
+
+    Column {
+      padding: [14, 12]
+      gap: 10
+      Row {
+        align: center
+        gap: 8
+        Badge { text: "sunset"; tint: peach }
+        if !narrow {
+          Badge { text: "fm"; tint: aqua }
+        }
+        Spacer { weight: 1 }
+        if has && m.playing == true {
+          Bars { }
+        }
+        Text { text: has && m.playing == true ? "ON AIR" : "RADIO"; style: label; color: alpha(cream, 0.78); fontWeight: 800; letterSpacing: 1.6; maxLines: 1 }
+      }
+
+      if !allowed {
+        Column {
+          weight: 1
+          justify: center
+          gap: 6
+          Text { text: "NO SIGNAL"; style: title; color: cream; fontWeight: 800; letterSpacing: 1 }
+          Text { text: "Allow notification access so the widget can see what's playing. Tap to open the setting."; style: small; color: alpha(cream, 0.78); maxLines: 3 }
+        }
+      } else {
+        if !has {
+          Row {
+            weight: 1
+            align: center
+            gap: 14
+            Art { src: null; d: art }
+            Column {
+              weight: 1
+              gap: 4
+              Text { text: "NOTHING PLAYING"; style: title; color: cream; fontWeight: 800; maxLines: 2; letterSpacing: 0.5 }
+              Text { text: "Start music in any app and this station comes alive."; style: small; color: alpha(cream, 0.76); maxLines: 2 }
+              Spacer { height: 4 }
+              Row {
+                gap: 6
+                Badge { text: "tap to open"; tint: pink }
+              }
+            }
+          }
+        } else {
+          Row {
+            weight: 1
+            align: center
+            gap: 14
+            if !narrow {
+              Art { src: m.art; d: art }
+            }
+            Column {
+              weight: 1
+              gap: 3
+              Text { text: upper(m.app ?? "music"); style: label; color: aqua; fontWeight: 800; letterSpacing: 1.4; maxLines: 1 }
+              Text { text: m.title; style: title; color: cream; fontWeight: 800; maxLines: narrow ? 2 : 1 }
+              Text { text: [m.artist, narrow ? null : m.album].filter(x => x != null).join("  //  "); style: small; color: alpha(cream, 0.76); maxLines: 1 }
+              Spacer { weight: 1 }
+              if dur > 0 {
+                if m.canSeek == true {
+                  Slider { value: pos; max: dur; color: pink; track: alpha(cream, 0.16); onChange: media("seek", value) }
+                } else {
+                  Progress { value: pos; max: dur; color: pink; track: alpha(cream, 0.16); height: 6; animate value: tween(900ms, "linear") }
+                }
+                Row {
+                  align: center
+                  gap: 4
+                  Clock { s: pos }
+                  Spacer { weight: 1 }
+                  Clock { s: dur }
+                }
+              }
+              Row {
+                align: center
+                gap: 8
+                Spacer { weight: 1 }
+                Control { kind: "previous" }
+                Control { kind: "toggle"; big: true }
+                Control { kind: "next" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

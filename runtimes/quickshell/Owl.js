@@ -3692,7 +3692,7 @@ Scene3d.prototype = {
 
 // ---------------------------------------------------------------- compiler
 
-var LEVEL = 29
+var LEVEL = 30
 var MAX_NODES = 500
 var MAX_SCREEN_NODES = 1000
 var MAX_ASSET_BYTES = 2097152
@@ -3887,6 +3887,8 @@ var RTL_LEVEL = 27
 // owl 29: an Input in a font of its own; the phone's calls and contacts, its text messages, and the clipboard's
 // text on a tap. The desktop has none of them: the sources stay empty and the actions do nothing.
 ;["Input.font", "android.calls", "calls", "paste", "android.sms", "sms"].forEach(function(k) { SINCE[k] = 29 })
+// owl 30: launcher("lock") locks the screen on the phone; the desktop does nothing with it.
+SINCE["launcher(\"lock\")"] = 30
 // The handlers where reading the clipboard, placing a call, sending a text or deleting calls can come from.
 var PASTE_HANDLERS = ["onTap", "onLongPress"]
 var CALL_HANDLERS = ["onTap", "onLongPress"]
@@ -5266,9 +5268,9 @@ Compiler.prototype = {
       if (first !== null && w.words.indexOf(first) < 0 && !(w.numbers && javaDouble(first) !== null)) this.fail(w.message, c.pos)
       var form = first !== null && w.forms.hasOwnProperty(first) ? w.forms[first] : null
       if (form && (c.args.length < form[0] || c.args.length > form[1])) this.fail("it's " + form[2], c.pos)
-      // A word newer than its action, like notification("reply"), needs the level it came with.
-      this.since(c.name + "(\"" + first + "\")", c.pos)
     }
+    // A word newer than its action, like notification("reply") or launcher("lock"), needs the level it came with.
+    if (first !== null) this.since(c.name + "(\"" + first + "\")", c.pos)
     this.since(c.name, c.pos)
     // notification(...) with one value or three is a word from owl 13, even when the word isn't written out.
     if (c.name === "notification" && c.args.length !== 2) this.since("notification(\"action\")", c.pos)

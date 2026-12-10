@@ -1,0 +1,789 @@
+app "CineArchive" {
+  meta { owl: 24; version: "1.5"; license: "MIT"; category: "media"; description: "Your personal film library from your public Letterboxd RSS feed: recent films, shelves, double features, diary and stats." }
+  title: ""
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="45" fill="#191714"/>
+    <rect x="44" y="54" width="168" height="148" fill="#70232F"/>
+    <path fill="#B49A5D" d="M44 54h168v22H44zm0 126h168v22H44z"/>
+    <path fill="#191714" d="M55 60h15v10H55zm32 0h15v10H87zm32 0h15v10h-15zm32 0h15v10h-15zm32 0h15v10h-15zM55 186h15v10H55zm32 0h15v10H87zm32 0h15v10h-15zm32 0h15v10h-15zm32 0h15v10h-15z"/>
+    <path fill="#E5D9BE" d="M110 94l57 34-57 34z"/>
+  </svg>"""
+  state tab = "now"
+  state selected = null
+  state spoilers = false
+  state compact = false persist
+  state texture = true persist
+  state shelf = {} persist
+  state customShelves = [] persist
+  state creatingShelf = false
+  state editingShelf = ""
+  state shelfDraft = ""
+  state collection = ""
+  state menuOpen = false
+  state shelfMenu = false
+  state managingShelves = false
+  state doubleBill = [] persist
+  state programTitle = "" persist
+  state programNote = "" persist
+  state query = ""
+  state decade = null
+  state minimum = null
+  state showFilters = false
+  back: selected != null
+  onBack: { selected = null; spoilers = false; managingShelves = false }
+
+  state language = "" persist
+  let english = language == "en" || (language == "" && !startsWith(lang(), "pt"))
+  let diaryDateFormat = english ? "MM/dd/yyyy" : "dd/MM/yyyy"
+  let syncDateFormat = english ? "MM/dd HH:mm" : "dd/MM HH:mm"
+  let pt = {
+    tagline: "Sua cinemateca pessoal",
+    cached: "Cache de",
+    waiting: "Aguardando sincronização",
+    unavailable: "Feed indisponível. Confira o username e se o perfil é público.",
+    response: "O Letterboxd respondeu HTTP",
+    retry: "Tente atualizar.",
+    offline: "Sem conexão com o Letterboxd. Tente atualizar.",
+    invalidFeed: "O Letterboxd não retornou um feed RSS válido.",
+    unrated: "Sem avaliação",
+    noPoster: "Pôster indisponível",
+    settings: "Ajustes",
+    username: "Username do Letterboxd",
+    usernameHint: "seu_username",
+    saveUser: "Salvar username",
+    refresh: "Atualizar RSS",
+    disconnect: "Desconectar",
+    usernameRule: "Use letras, números ou sublinhado.",
+    language: "Idioma",
+    now: "Em cartaz",
+    catalog: "Catálogo",
+    shelf: "Prateleira",
+    doubleBill: "Sessão Dupla",
+    diary: "Diário",
+    stats: "Estatísticas",
+    filmLink: "Filme no Letterboxd ↗",
+    reviewLink: "Crítica original ↗",
+    saveFilm: "Guardar na prateleira",
+    closeShelves: "Fechar prateleiras",
+    manageShelves: "Organizar em prateleiras",
+    addToProgram: "Adicionar à Sessão Dupla",
+    viewProgram: "Ver na Sessão Dupla ↗",
+    programFull: "Sessão Dupla completa ↗",
+    removeFilm: "Retirar da prateleira",
+    review: "Crítica",
+    noReview: "Nenhuma crítica publicada neste registro.",
+    spoilers: "Revelar crítica com spoilers",
+    usingCache: " Exibindo o cache.",
+    back: "‹ Voltar",
+    noDatedFilms: "Nenhuma sessão com data neste feed.",
+    waitingDiary: "Aguardando o diário do Letterboxd…",
+    shelfTitle: "Prateleira de Sessões",
+    catalogTitle: "Catálogo de sessões recentes",
+    shelfHint: "Nome da prateleira",
+    createShelf: "Criar prateleira",
+    saveName: "Salvar nome",
+    cancel: "Cancelar",
+    duplicateShelf: "Já existe uma prateleira com esse nome.",
+    shelfLength: "Use até 40 caracteres.",
+    allShelves: "Todas as prateleiras",
+    newShelf: "+ Nova prateleira",
+    renameShelf: "Renomear prateleira",
+    search: "Buscar por título",
+    hideFilters: "Ocultar filtros",
+    filters: "Filtros",
+    clear: "Limpar",
+    oneEntry: "1 sessão",
+    entryPlural: "sessões",
+    decade: "Década",
+    allDecades: "Todas",
+    minRating: "Nota mínima",
+    anyRating: "Qualquer",
+    emptyShelf: "Guarde um filme nos detalhes para começar.",
+    fileUnder: "Nos detalhes de um filme, guarde-o e selecione",
+    noFilms: "Nenhuma sessão disponível.",
+    noMatches: "Nenhuma sessão corresponde à busca e aos filtros.",
+    doubleHelp: "Abra um filme guardado e toque em Adicionar à Sessão Dupla.",
+    goShelf: "Ir para a prateleira ›",
+    programTitle: "Título do programa",
+    firstFilm: "PRIMEIRO FILME",
+    secondFilm: "SEGUNDO FILME",
+    removeFromProgram: "Retirar da sessão",
+    pickFilm: "Escolher filme",
+    reverse: "Inverter ordem",
+    programNote: "Nota do programa",
+    diaryTitle: "Diário de Cinema",
+    noActivity: "Nenhuma atividade disponível.",
+    noDate: "Data indisponível",
+    statsScope: "Sessões com data no RSS recente.",
+    uniqueFilms: "Filmes distintos",
+    average: "Média",
+    oneRating: "1 nota",
+    ratings: "notas",
+    decadeChart: "Filmes por década",
+    noYear: "Nenhum ano disponível.",
+    setup: "Informe o username de um perfil público do Letterboxd.",
+    visual: "Preferências visuais",
+    compact: "Pôsteres compactos",
+    large: "Pôsteres amplos",
+    grainOn: "Grão ligado",
+    grainOff: "Grão desligado",
+    midnight: "Sessão da Meia-Noite",
+    rewatch35: "Rever em 35 mm"
+  }
+  let en = {
+    tagline: "Your Personal Cinematheque",
+    cached: "Cached on",
+    waiting: "Waiting to sync",
+    unavailable: "Feed unavailable. Check the username and make sure the profile is public.",
+    response: "Letterboxd returned HTTP",
+    retry: "Try refreshing.",
+    offline: "Could not connect to Letterboxd. Try refreshing.",
+    invalidFeed: "Letterboxd did not return a valid RSS feed.",
+    unrated: "Unrated",
+    noPoster: "Poster unavailable",
+    settings: "Settings",
+    username: "Letterboxd username",
+    usernameHint: "your_username",
+    saveUser: "Save username",
+    refresh: "Refresh RSS",
+    disconnect: "Disconnect",
+    usernameRule: "Use letters, numbers or underscores.",
+    language: "Language",
+    now: "Now Showing",
+    catalog: "Catalog",
+    shelf: "Shelf",
+    doubleBill: "Double Feature",
+    diary: "Diary",
+    stats: "Statistics",
+    filmLink: "Film on Letterboxd ↗",
+    reviewLink: "Original review ↗",
+    saveFilm: "Save to shelf",
+    closeShelves: "Close shelves",
+    manageShelves: "Organize into shelves",
+    addToProgram: "Add to Double Feature",
+    viewProgram: "View Double Feature ↗",
+    programFull: "Double Feature is full ↗",
+    removeFilm: "Remove from shelf",
+    review: "Review",
+    noReview: "No review was published for this entry.",
+    spoilers: "Reveal review with spoilers",
+    usingCache: " Showing cached data.",
+    back: "‹ Back",
+    noDatedFilms: "No dated entries in this feed.",
+    waitingDiary: "Waiting for the Letterboxd diary…",
+    shelfTitle: "Screening Shelf",
+    catalogTitle: "Recently Watched Catalog",
+    shelfHint: "Shelf name",
+    createShelf: "Create shelf",
+    saveName: "Save name",
+    cancel: "Cancel",
+    duplicateShelf: "A shelf with that name already exists.",
+    shelfLength: "Use up to 40 characters.",
+    allShelves: "All shelves",
+    newShelf: "+ New shelf",
+    renameShelf: "Rename shelf",
+    search: "Search by title",
+    hideFilters: "Hide filters",
+    filters: "Filters",
+    clear: "Clear",
+    oneEntry: "1 entry",
+    entryPlural: "entries",
+    decade: "Decade",
+    allDecades: "All",
+    minRating: "Minimum rating",
+    anyRating: "Any",
+    emptyShelf: "Save a film from its details to get started.",
+    fileUnder: "Open a film, save it, then select",
+    noFilms: "No entries available.",
+    noMatches: "No entries match your search and filters.",
+    doubleHelp: "Open a saved film and tap Add to Double Feature.",
+    goShelf: "Go to shelf ›",
+    programTitle: "Program title",
+    firstFilm: "FIRST FILM",
+    secondFilm: "SECOND FILM",
+    removeFromProgram: "Remove from program",
+    pickFilm: "Choose a film",
+    reverse: "Reverse order",
+    programNote: "Program note",
+    diaryTitle: "Cinema Diary",
+    noActivity: "No activity available.",
+    noDate: "Date unavailable",
+    statsScope: "Dated entries in the recent RSS feed.",
+    uniqueFilms: "Unique films",
+    average: "Average",
+    oneRating: "1 rating",
+    ratings: "ratings",
+    decadeChart: "Films by decade",
+    noYear: "No release years available.",
+    setup: "Enter the username of a public Letterboxd profile.",
+    visual: "Appearance",
+    compact: "Compact posters",
+    large: "Large posters",
+    grainOn: "Grain on",
+    grainOff: "Grain off",
+    midnight: "Midnight Screening",
+    rewatch35: "Rewatch in 35 mm"
+  }
+  let ui = english ? en : pt
+
+  state username = "" persist
+  state draft = username
+  state cache = {} persist
+  let candidate = lower(trim(draft))
+  let validName = match(candidate, '^[a-z0-9_]{1,32}$') != null
+  source clockNow = clock every 1m
+  source rss = http(username == "" ? null : "https://letterboxd.com/${enc(username)}/rss/") every 30m timeout 15s status
+
+  // Parse the Letterboxd RSS projection. Keep descriptions separate from XML metadata.
+  let body = rss.out ?? ""
+  let feedOwner = lower(split(split(split(body, "<item>")[0], "<link>https://letterboxd.com/")[1] ?? "", "/")[0])
+  let feedMatches = feedOwner == username && username != ""
+  let feedOk = rss.ok && contains(body, "<rss ") && contains(body, "</channel>") && contains(body, "</rss>")
+  let items = feedOk ? split(body, "<item>").drop(1).map(part => split(part, "</item>")[0]) : []
+  let fields = ["title", "link", "pubDate", "letterboxd:filmTitle", "letterboxd:filmYear", "letterboxd:memberRating", "letterboxd:watchedDate"]
+  let headers = items.map(item => split(item, "<description>")[0])
+  let data = headers.map(head => fields.map(tag => split(split(head, "<" + tag + ">")[1] ?? "", "</" + tag + ">")[0]))
+  let descriptions = items.map(item => split(split(item, "<description><![CDATA[")[1] ?? "", "]]></description>")[0])
+  let entities = [["&quot;", '"'], ["&#34;", '"'], ["&#039;", "'"], ["&#39;", "'"], ["&apos;", "'"], ["&nbsp;", " "], ["&lt;", "<"], ["&gt;", ">"], ["&amp;", "&"]]
+  let decoded = data.map(row => [reduce(entities, (s, pair) => replace(s, pair[0], pair[1]), trim(row[0])), reduce(entities, (s, pair) => replace(s, pair[0], pair[1]), trim(row[3]))])
+  let slugs = data.map(row => match(row[1], '^https://letterboxd[.]com/(?:[a-zA-Z0-9_-]+/)?film/([a-zA-Z0-9_-]+)(?:/[0-9]+)?/?$')[0])
+  let dates = data.map(row => [parseTime(trim(row[6]), "yyyy-MM-dd", "UTC"), parseTime(trim(row[2]))])
+  let posters = descriptions.map(html => replace(match(html, '<img[^>]*[ ]src=["\x27]https://a[.]ltrbxd[.]com/([^"\x27<> ]+)["\x27]')[0] ?? "", "&amp;", "&"))
+
+  let reviewHtml = descriptions.map((html, i) => slugs[i] == null ? "" : replace(replace(replace(replace(html, "</p>", "\n\n"), "<br />", "\n"), "<br/>", "\n"), "<br>", "\n"))
+  let reviews = reviewHtml.map(html => trim(reduce(entities, (s, pair) => replace(s, pair[0], pair[1]), reduce(matchAll(html, '<[^>]+>'), (s, tag) => replace(s, tag, ""), html))))
+
+  let entriesFromFeed = data.map((row, i) => {
+    id: i,
+    title: decoded[i][1] || decoded[i][0],
+    film: decoded[i][1] != "" && slugs[i] != null,
+    year: num(row[4], 0),
+    rating: row[5] == "" ? null : num(row[5]),
+    date: dates[i][0],
+    published: dates[i][1] ?? 0,
+    path: match(row[1], '^https://letterboxd[.]com/([a-zA-Z0-9_/-]+)$')[0],
+    slug: slugs[i],
+    poster: posters[i],
+    review: startsWith(reviews[i], "Watched on ") && !contains(reviews[i], "\n") && !contains(headers[i], "letterboxd-review-") ? "" : reviews[i],
+    spoiler: contains(row[0], "(contains spoilers)")
+  }).filter(item => item.title != "")
+  let watchedFromFeed = entriesFromFeed.filter(item => item.film && item.date != null).sortBy(item => -item.published).sortBy(item => -item.date)
+
+  let accepted = feedMatches && feedOk ? body : ""
+  on accepted first {
+    if value != "" {
+      cache = {owner: username, at: clockNow ?? 0, items: entriesFromFeed}
+    }
+  }
+
+  on clockNow first {
+    if cache.owner == username && cache.at == 0 { cache = set(cache, "at", clockNow) }
+  }
+
+  let saved = cache.owner == username ? cache : {}
+  let activities = saved.items ?? []
+  let watched = activities.filter(item => item.film && item.date != null).sortBy(item => -item.published).sortBy(item => -item.date)
+  let syncLabel = saved.at > 0 ? ui.cached + " " + fmtTime(saved.at, syncDateFormat) : ui.waiting
+  let problem = rss == null || username == "" ? "" : !rss.ok ? (rss.code == 404 ? ui.unavailable : rss.code > 0 ? "${ui.response} ${rss.code}. ${ui.retry}" : ui.offline) : (!feedOk || !feedMatches) ? ui.invalidFeed : ""
+  // The settings form clears account-scoped data before changing the source URL.
+
+  let coal = #191714
+  let wine = #70232F
+  let cream = #E5D9BE
+  let gold = #B49A5D
+  let olive = #3B4842
+
+  component Heading(label) {
+    Column {
+      gap: 7
+      Text { text: label; font: serif; fontSize: 25; color: cream }
+      Spacer { fill: width; height: 1; background: gold; opacity: 0.45 }
+    }
+  }
+  component Stars(rating, small = false) {
+    Text {
+      text: rating == null ? (small ? "—" : ui.unrated) : take("★★★★★", floor(rating)) + (rating % 1 >= 0.5 ? "½" : "")
+      font: sans; color: gold; fontSize: small ? 11 : 15; maxLines: 1
+    }
+  }
+  component Poster(film, wide, tall, card = false) {
+    Box {
+      width: wide; height: tall; align: center; background: olive; clip: true
+      border: 1; borderColor: alpha(gold, 0.45); radius: 0
+      Text { text: film.poster == "" ? (card ? "35 mm" : ui.noPoster) : ""; color: cream; font: serif; fontSize: 12; align: center }
+      if film.poster != "" {
+        Image { src: "https://a.ltrbxd.com/${film.poster}"; fit: card ? "cover" : "contain"; fill: true; label: film.title }
+      }
+    }
+  }
+  component Action(label, selected = false, inset = 10) {
+    Text {
+      text: label; font: sans; fontSize: 12; bold: true; color: cream
+      padding: [inset, 9]; background: selected ? wine : olive
+      animate background: tween(160ms, "ease")
+      radius: 0
+    }
+  }
+
+  let diary = activities.sortBy(item => -item.published)
+  let rated = watched.filter(item => item.rating != null)
+  let distinctFilms = values(groupBy(watched, item => item.slug)).map(group => group[0])
+  let decades = entries(groupBy(distinctFilms.filter(item => item.year > 0), item => floor(item.year / 10) * 10)).sortBy(bucket => num(bucket.key))
+  let collectionNames = customShelves + ["Giallo", "Sessão da Meia-Noite", "Rever em 35 mm"]
+  // Keep stored names stable while translating only the built-in shelf labels.
+  let shelfLabels = {"Sessão da Meia-Noite": ui.midnight, "Rever em 35 mm": ui.rewatch35}
+  let shelfDisplay = get(shelfLabels, collection, collection)
+  let newShelfName = trim(shelfDraft)
+  let duplicateShelf = any(collectionNames, name => name != editingShelf && lower(name) == lower(newShelfName))
+  let validShelfName = newShelfName != "" && len(newShelfName) <= 40 && !duplicateShelf
+  let shelfFilms = values(shelf).reverse().filter(item => collection == "" || contains(item.collections, collection))
+  let catalog = watched.filter(item =>
+    contains(lower(item.title), lower(trim(query))) &&
+    (decade == null || (item.year > 0 && floor(item.year / 10) * 10 == decade)) &&
+    (minimum == null || (item.rating != null && item.rating >= minimum)))
+  let sections = [{id: "now", label: ui.now}, {id: "recent", label: ui.catalog}, {id: "shelf", label: ui.shelf}, {id: "double", label: ui.doubleBill}, {id: "diary", label: ui.diary}, {id: "stats", label: ui.stats}, {id: "settings", label: ui.settings}]
+  let page = username == "" && contains(["now", "recent", "diary", "stats"], tab) ? "setup" : tab
+  let sectionTitle = sections.find(section => section.id == (page == "setup" ? "settings" : page)).label
+  let featured = selected ?? watched[0]
+
+  component FilmDetails(film) {
+    let posterHeight = compact ? 220 : min(340, (screenWidth ?? 360) * 0.89)
+    let shelfEntry = get(shelf, film.slug)
+    let inProgram = any(doubleBill, entry => entry.slug == film.slug)
+    Column {
+      gap: 12; fill: width
+      Box {
+        fill: width; align: center
+        Poster { film: film; wide: posterHeight * 2 / 3; tall: posterHeight }
+      }
+      Text { text: film.title; font: serif; fontWeight: 700; fontSize: 33; color: cream }
+      Row {
+        gap: 10; align: center
+        if film.year > 0 { Text { text: "${film.year}"; font: mono; color: cream; fontSize: 13 } }
+        Stars { rating: film.rating }
+        if film.date != null {
+          Text { text: fmtTime(film.date, diaryDateFormat, "UTC"); font: mono; color: cream; fontSize: 11 }
+        }
+      }
+      if film.slug != null || film.path != null {
+        Flow {
+          gap: 12
+          if film.slug != null {
+            Text { text: ui.filmLink; color: gold; font: sans; fontSize: 13; padding: [0, 7]; onTap: url("https://letterboxd.com/film/${film.slug}/") }
+          }
+          if film.path != null && film.review != "" {
+            Text { text: ui.reviewLink; color: gold; font: sans; fontSize: 13; padding: [0, 7]; onTap: url("https://letterboxd.com/${film.path}") }
+          }
+        }
+      }
+      if film.slug != null {
+        if shelfEntry == null {
+          Box {
+            onTap: shelf = set(shelf, film.slug, merge(film, {collections: []}))
+            Action { label: ui.saveFilm; selected: true }
+          }
+        } else {
+          Box {
+            onTap: managingShelves = !managingShelves
+            Action { label: managingShelves ? ui.closeShelves : ui.manageShelves; selected: managingShelves }
+          }
+          if managingShelves {
+            for name in collectionNames key name {
+              Text {
+                text: (contains(shelfEntry.collections, name) ? "✓  " : "○  ") + get(shelfLabels, name, name)
+                font: sans; fontSize: 14; color: cream; background: alpha(olive, 0.55); padding: [10, 8]; fill: width
+                onTap: {
+                  let tags = shelfEntry.collections
+                  let updated = contains(tags, name) ? tags.filter(tag => tag != name) : tags + [name]
+                  shelf = set(shelf, film.slug, set(shelfEntry, "collections", updated))
+                }
+              }
+            }
+          }
+          if !inProgram && len(doubleBill) < 2 {
+            Text { text: ui.addToProgram; color: gold; font: sans; fontSize: 13; padding: [0, 7]; onTap: doubleBill = doubleBill + [film] }
+          } else {
+            Text {
+              text: inProgram ? ui.viewProgram : ui.programFull
+              color: gold; font: sans; fontSize: 13; padding: [0, 7]
+              onTap: { tab = "double"; selected = null; spoilers = false; managingShelves = false }
+            }
+          }
+          Text { text: ui.removeFilm; color: gold; font: sans; fontSize: 13; padding: [0, 7]; onTap: shelf = remove(shelf, film.slug) }
+        }
+      }
+      Heading { label: ui.review }
+      if film.review == "" {
+        Text { text: ui.noReview; color: cream; font: serif; fontSize: 17 }
+      } else if film.spoiler && !spoilers {
+        Text { text: ui.spoilers; color: cream; background: wine; padding: 10; font: sans; fontSize: 14; onTap: spoilers = true }
+      } else {
+        Text { text: film.review; fill: width; maxLines: 400; color: cream; font: serif; fontSize: 18 }
+      }
+    }
+  }
+
+  Column {
+    fill: true; background: coal; gap: 0
+    Box {
+      fill: width; background: wine
+      if texture {
+        Canvas {
+          fill: width; height: 94
+          for i in range(180) {
+            circle(hash(i, 1) * width, hash(i, 2) * height, 0.35 + hash(i, 3) * 0.5, color: alpha(cream, 0.12))
+          }
+        }
+      }
+      Column {
+        fill: width; padding: [16, 12]; gap: 4
+        Text { text: "CineArchive"; font: serif; fontWeight: 700; letterSpacing: -0.7; fontSize: 37; color: cream }
+        Text { text: ui.tagline; font: serif; italic: true; fontSize: 15; color: cream }
+      }
+    }
+    Spacer { fill: width; height: 1; background: gold }
+    Box {
+      fill: width; padding: [16, 7]
+      Text {
+        text: "☰   " + sectionTitle; font: sans; bold: true; fontSize: 14; color: cream
+        padding: [10, 8]; background: olive; fill: width; onTap: menuOpen = !menuOpen
+      }
+      Popup {
+        visible: menuOpen; onDismiss: menuOpen = false
+        background: coal; border: 1; borderColor: gold; radius: 0; gap: 4
+        Column {
+          width: 220; padding: 4; gap: 2
+          for section in sections key section.id {
+            Text {
+              text: section.label; font: sans; fontSize: 14; color: cream; padding: [12, 9]; fill: width
+              background: section.label == sectionTitle ? wine : coal
+              onTap: { tab = section.id; selected = null; spoilers = false; managingShelves = false; menuOpen = false }
+            }
+          }
+        }
+      }
+    }
+    if username != "" {
+      Row {
+        fill: width; padding: [16, 4]; gap: 10; align: center
+        Text { text: "@${username}"; weight: 1; font: mono; color: gold; fontSize: 11; maxLines: 1 }
+        Text { text: syncLabel; font: sans; color: cream; fontSize: 11 }
+      }
+      if problem != "" {
+        Text { text: problem + (saved.at > 0 ? ui.usingCache : ""); fill: width; background: wine; color: cream; padding: [16, 8]; font: sans; fontSize: 13 }
+      }
+    }
+
+    if selected != null || page == "now" {
+      Column {
+        fill: width; weight: 1; scroll: true; onPull: refresh(); padding: [16, 12, 16, 24]; gap: 14
+        if selected != null {
+          Text { text: ui.back; color: gold; font: sans; fontSize: 14; padding: [0, 6]; onTap: { selected = null; spoilers = false; managingShelves = false } }
+        } else {
+          Heading { label: ui.now }
+        }
+        if featured != null {
+          FilmDetails { film: featured }
+        } else if problem == "" {
+          Text { text: saved.owner == username ? ui.noDatedFilms : ui.waitingDiary; color: cream; font: serif; fontSize: 18 }
+        }
+      }
+    } else if page == "recent" || page == "shelf" {
+      let inShelf = page == "shelf"
+      let films = inShelf ? shelfFilms : catalog
+      let gridWidth = (screenWidth ?? 360) - 32
+      let columnCount = (screenWidth ?? 360) >= 580 ? 4 : 3
+      let cardWidth = (gridWidth - 9 * (columnCount - 1)) / columnCount - 10
+      let coverWidth = compact ? min(cardWidth, 74) : cardWidth
+      Column {
+        fill: width; weight: 1; padding: [16, 12]; gap: 12
+        Heading { label: inShelf ? ui.shelfTitle : ui.catalogTitle }
+        if inShelf {
+          if creatingShelf {
+            Input {
+              text: shelfDraft; placeholder: ui.shelfHint; color: cream; focus: true
+              onChange: shelfDraft = value
+            }
+            Row {
+              gap: 6
+              Box {
+                onTap: {
+                  if validShelfName {
+                    if editingShelf == "" {
+                      customShelves = [newShelfName] + customShelves
+                    } else {
+                      customShelves = customShelves.map(name => name == editingShelf ? newShelfName : name)
+                      let affected = values(shelf).filter(item => contains(item.collections, editingShelf))
+                      shelf = reduce(affected, (result, item) =>
+                        set(result, item.slug, set(item, "collections", item.collections.map(name => name == editingShelf ? newShelfName : name))), shelf)
+                    }
+                    collection = newShelfName
+                    creatingShelf = false
+                    editingShelf = ""
+                    shelfDraft = ""
+                  }
+                }
+                Action { label: editingShelf == "" ? ui.createShelf : ui.saveName; selected: validShelfName }
+              }
+              Box {
+                onTap: { creatingShelf = false; editingShelf = ""; shelfDraft = "" }
+                Action { label: ui.cancel }
+              }
+            }
+            if duplicateShelf || len(newShelfName) > 40 {
+              Text { text: duplicateShelf ? ui.duplicateShelf : ui.shelfLength; color: gold; font: sans; fontSize: 13 }
+            }
+          } else {
+            Row {
+              fill: width; gap: 6
+              Box {
+                weight: 1
+                Text {
+                  text: (collection == "" ? ui.allShelves : shelfDisplay) + "  ▾"
+                  color: cream; font: sans; fontSize: 13; padding: [10, 9]; fill: width; background: olive; maxLines: 1
+                  onTap: shelfMenu = !shelfMenu
+                }
+                Popup {
+                  visible: shelfMenu; onDismiss: shelfMenu = false; gap: 4
+                  background: coal; border: 1; borderColor: gold; radius: 0
+                  Column {
+                    width: 220; height: min(232, (len(collectionNames) + 1) * 38 + 8)
+                    lazy: true; padding: 4; gap: 2
+                    for name in [""] + collectionNames key name {
+                      Text {
+                        text: name == "" ? ui.allShelves : get(shelfLabels, name, name); font: sans; fontSize: 13; color: cream
+                        fill: width; padding: [10, 8]; background: collection == name ? wine : coal
+                        onTap: { collection = name; shelfMenu = false }
+                      }
+                    }
+                  }
+                }
+              }
+              Box {
+                width: 146
+                onTap: { editingShelf = ""; shelfDraft = ""; creatingShelf = true }
+                Action { label: ui.newShelf; selected: true }
+              }
+            }
+            if contains(customShelves, collection) {
+              Text {
+                text: ui.renameShelf; font: sans; color: gold; fontSize: 13; padding: [0, 4]
+                onTap: { editingShelf = collection; shelfDraft = collection; creatingShelf = true }
+              }
+            }
+          }
+        } else {
+          Input { text: query; placeholder: ui.search; color: cream; onChange: query = value }
+          Row {
+            fill: width; scroll: true; gap: 5
+            Box {
+              onTap: showFilters = !showFilters
+              Action { label: showFilters ? ui.hideFilters : ui.filters; selected: showFilters }
+            }
+            if decade != null || minimum != null || query != "" {
+              Box {
+                onTap: { decade = null; minimum = null; query = "" }
+                Action { label: ui.clear }
+              }
+            }
+            Text {
+              text: len(films) == 1 ? ui.oneEntry : "${len(films)} ${ui.entryPlural}"; font: mono; fontSize: 11; color: gold; padding: [5, 9]
+            }
+          }
+          if showFilters {
+            Text { text: ui.decade; color: gold; font: sans; fontSize: 12 }
+            Row {
+              fill: width; scroll: true; gap: 5
+              for year in [null] + decades.map(bucket => num(bucket.key)) {
+                Box {
+                  onTap: decade = year
+                  Action { label: year == null ? ui.allDecades : str(year); selected: decade == year }
+                }
+              }
+            }
+            Text { text: ui.minRating; color: gold; font: sans; fontSize: 12 }
+            Row {
+              fill: width; scroll: true; gap: 5
+              for rating in [null, 1, 2, 3, 3.5, 4, 4.5, 5] {
+                Box {
+                  onTap: minimum = rating
+                  Action { label: rating == null ? ui.anyRating : "${rating} ★"; selected: minimum == rating }
+                }
+              }
+            }
+          }
+        }
+        if len(films) == 0 {
+          Text {
+            text: inShelf ? (collection == "" ? ui.emptyShelf : ui.fileUnder + " “" + shelfDisplay + "”.") : (len(watched) == 0 ? ui.noFilms : ui.noMatches)
+            color: cream; font: serif; fontSize: 18
+          }
+        }
+        Grid {
+          columns: columnCount; gap: 9; lazy: true; weight: 1
+          for film in films key (inShelf ? film.slug : film.id) {
+            Column {
+              gap: 5; padding: 5; background: alpha(olive, 0.47); fill: width
+              onTap: { selected = film; spoilers = false; managingShelves = false }
+              Box {
+                fill: width; align: center
+                Poster { film: film; wide: coverWidth; tall: coverWidth * 3 / 2; card: true }
+              }
+              Text { text: film.title; font: serif; fontSize: 14; color: cream; minLines: 2; maxLines: 2 }
+              Text { text: film.year > 0 ? str(film.year) : "—"; font: mono; color: cream; fontSize: 11 }
+              Stars { rating: film.rating; small: true }
+            }
+          }
+        }
+      }
+    } else if page == "double" {
+      let programWidth = ((screenWidth ?? 360) - 44) / 2
+      Column {
+        fill: width; weight: 1; scroll: true; padding: [16, 12, 16, 24]; gap: 14
+        Heading { label: ui.doubleBill }
+        if len(doubleBill) < 2 {
+          Text { text: ui.doubleHelp; color: cream; font: serif; fontSize: 16 }
+          Text { text: ui.goShelf; color: gold; font: sans; fontSize: 13; padding: [0, 5]; onTap: tab = "shelf" }
+        }
+        Input { text: programTitle; placeholder: ui.programTitle; color: cream; onChange: programTitle = take(value, 100) }
+        Row {
+          fill: width; gap: 12
+          for slot in range(2) {
+            let film = doubleBill[slot]
+            Column {
+              weight: 1; gap: 6
+              Text { text: slot == 0 ? ui.firstFilm : ui.secondFilm; font: mono; color: gold; fontSize: 11 }
+              if film != null {
+                Box {
+                  onTap: { selected = film; spoilers = false; managingShelves = false }
+                  Poster { film: film; wide: programWidth; tall: programWidth * 3 / 2; card: true }
+                }
+                Text { text: film.title; font: serif; fontSize: 17; color: cream; maxLines: 2; minLines: 2 }
+                Text { text: ui.removeFromProgram; font: sans; fontSize: 13; color: gold; padding: [0, 5]; onTap: doubleBill = remove(doubleBill, slot) }
+              } else {
+                Box {
+                  fill: width; height: programWidth * 3 / 2; align: center
+                  background: alpha(olive, 0.4); border: 1; borderColor: alpha(gold, 0.5); radius: 0
+                  onTap: tab = "shelf"
+                  Text { text: ui.pickFilm; color: cream; font: serif; fontSize: 15 }
+                }
+              }
+            }
+          }
+        }
+        if len(doubleBill) == 2 {
+          Text { text: ui.reverse; color: gold; font: sans; fontSize: 13; padding: [0, 5]; onTap: doubleBill = reverse(doubleBill) }
+        }
+        Input { text: programNote; placeholder: ui.programNote; color: cream; lines: 4; onChange: programNote = take(value, 500) }
+      }
+    } else if page == "diary" {
+      Column {
+        fill: width; weight: 1; padding: [16, 12]; gap: 10
+        Heading { label: ui.diaryTitle }
+        if len(diary) == 0 { Text { text: ui.noActivity; color: cream; font: serif; fontSize: 18 } }
+        Column {
+          lazy: true; weight: 1; gap: 8; onPull: refresh()
+          for film in diary key film.id {
+            Row {
+              fill: width; gap: 10; align: center; padding: [10, 9]; background: alpha(olive, 0.49)
+              onTap: {
+                if film.film { selected = film; spoilers = false; managingShelves = false }
+                else if film.path != null { url("https://letterboxd.com/${film.path}") }
+              }
+              Column {
+                weight: 1; gap: 4
+                Text { text: film.title; font: serif; fontSize: 17; color: cream; maxLines: 2 }
+                Text { text: film.date != null ? fmtTime(film.date, diaryDateFormat, "UTC") : film.published > 0 ? fmtTime(film.published, diaryDateFormat) : ui.noDate; font: mono; color: cream; fontSize: 11 }
+              }
+              if film.film { Stars { rating: film.rating; small: true } }
+              else { Text { text: "↗"; color: gold; font: sans; fontSize: 14 } }
+            }
+          }
+        }
+      }
+    } else if page == "stats" {
+      Column {
+        fill: width; weight: 1; scroll: true; padding: [16, 12, 16, 24]; gap: 14
+        Heading { label: ui.stats }
+        Text { text: ui.statsScope; color: cream; font: sans; fontSize: 14 }
+        Row {
+          fill: width; gap: 8
+          Column {
+            weight: 1; padding: 12; background: wine
+            Text { text: str(len(distinctFilms)); color: cream; font: serif; fontSize: 34 }
+            Text { text: ui.uniqueFilms; color: cream; font: sans; fontSize: 12 }
+          }
+          Column {
+            weight: 1; padding: 12; background: olive
+            Text { text: len(rated) > 0 ? "${fixed(avg(rated, item => item.rating), 1)}/5" : "—"; color: cream; font: serif; fontSize: 34 }
+            Text { text: ui.average + " · " + (len(rated) == 1 ? ui.oneRating : "${len(rated)} ${ui.ratings}"); color: cream; font: sans; fontSize: 12 }
+          }
+        }
+        Heading { label: ui.decadeChart }
+        if len(decades) == 0 { Text { text: ui.noYear; color: cream; font: serif; fontSize: 17 } }
+        for bucket in decades key bucket.key {
+          Row {
+            fill: width; gap: 10; align: center
+            Text { text: "${bucket.key}"; color: cream; font: mono; width: 45; fontSize: 13 }
+            Progress { value: len(bucket.value); max: len(distinctFilms); color: gold; track: olive; weight: 1; height: 6 }
+            Text { text: str(len(bucket.value)); color: cream; font: mono; width: 30; align: end; fontSize: 13 }
+          }
+        }
+      }
+    } else {
+      Column {
+        fill: width; weight: 1; scroll: true; padding: [16, 12, 16, 24]; gap: 14
+        Heading { label: ui.settings }
+        if username == "" { Text { text: ui.setup; font: serif; color: cream; fontSize: 18 } }
+
+      Text { text: ui.username; font: sans; color: gold; fontSize: 13 }
+      Input { text: username; placeholder: ui.usernameHint; color: cream; onChange: draft = value
+        onSubmit: {
+          draft = value
+          if validName {
+            if username != candidate { cache = {}; username = candidate }
+            refresh()
+          }
+        }
+      }
+      Flow {
+        gap: 8
+        Text { text: ui.saveUser; color: cream; background: wine; padding: [10, 8]; font: sans; bold: true; fontSize: 13
+          onTap: {
+            if validName {
+              if username != candidate { cache = {}; username = candidate }
+              refresh()
+            }
+          }
+        }
+        if username != "" {
+          Text { text: ui.refresh; color: cream; background: olive; padding: [10, 8]; font: sans; bold: true; fontSize: 13; onTap: refresh() }
+          Text { text: ui.disconnect; color: gold; padding: [10, 8]; font: sans; fontSize: 13; onTap: { username = ""; draft = ""; cache = {} } }
+        }
+      }
+      if trim(draft) != "" && !validName {
+        Text { text: ui.usernameRule; font: sans; color: cream; fontSize: 13 }
+      }
+
+        Heading { label: ui.language }
+        Row {
+          gap: 8
+          Text {
+            text: "Português (Brasil)"; color: cream; background: english ? olive : wine
+            padding: [10, 8]; font: sans; fontSize: 13; bold: true; onTap: language = "pt-BR"
+          }
+          Text {
+            text: "English"; color: cream; background: english ? wine : olive
+            padding: [10, 8]; font: sans; fontSize: 13; bold: true; onTap: language = "en"
+          }
+        }
+        Heading { label: ui.visual }
+        Flow {
+          gap: 8
+          Box { onTap: compact = !compact; Action { label: compact ? ui.compact : ui.large; selected: compact } }
+          Box { onTap: texture = !texture; Action { label: texture ? ui.grainOn : ui.grainOff; selected: texture } }
+        }
+      }
+    }
+  }
+}

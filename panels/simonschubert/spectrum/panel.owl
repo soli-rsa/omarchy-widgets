@@ -1,0 +1,259 @@
+panel "spectrum" {
+  // An app drawer sorted by colour: each icon's main colour, red through orange, yellow, green, blue and violet, then
+  // the grey ones from white to black, so the grid reads as a rainbow. Each row is washed in its icons' colours, and
+  // the slim strip on the edge is the whole drawer in small: touch or run a thumb down it to jump to a colour.
+  // For when you remember an app by its colour more than by its name. Needs launcher 1.18 for the colours; before
+  // that, and for icons not loaded yet, the apps sit A to Z at the end.
+  meta { description: "Your apps sorted by the colour of their icons, so the drawer reads as a rainbow: red to violet, then white to black. Run a thumb down the colour strip on the edge to jump to a colour"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
+  asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  strings {
+    en { settings: "settings"; pin: "add to home"; info: "app info"; uninstall: "uninstall"; remove: "remove"; edit: "edit"; voice: "edit by voice"; share: "share"; open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one" }
+    de { settings: "einstellungen"; pin: "zum startbildschirm hinzufügen"; info: "app-info"; uninstall: "deinstallieren"; remove: "entfernen"; edit: "bearbeiten"; voice: "per sprache bearbeiten"; share: "teilen"; open: "öffnen"; ask: "fragen"; askAgent: (bin, text) => "${bin} fragen: ${text}"; noAgent: "einen agenten fragen · einen installieren" }
+    es { settings: "configuración"; pin: "agregar a inicio"; info: "info de la app"; uninstall: "desinstalar"; remove: "quitar"; edit: "editar"; voice: "editar por voz"; share: "compartir"; open: "abrir"; ask: "preguntar"; askAgent: (bin, text) => "preguntar a ${bin}: ${text}"; noAgent: "preguntar a un agente · instalar uno" }
+    fr { settings: "paramètres"; pin: "ajouter à l'accueil"; info: "infos de l'appli"; uninstall: "désinstaller"; remove: "retirer"; edit: "modifier"; voice: "modifier à la voix"; share: "partager"; open: "ouvrir"; ask: "demander"; askAgent: (bin, text) => "demander à ${bin} : ${text}"; noAgent: "demander à un agent · en installer un" }
+    it { settings: "impostazioni"; pin: "aggiungi alla home"; info: "info app"; uninstall: "disinstalla"; remove: "rimuovi"; edit: "modifica"; voice: "modifica a voce"; share: "condividi"; open: "apri"; ask: "chiedi"; askAgent: (bin, text) => "chiedi a ${bin}: ${text}"; noAgent: "chiedi a un agente · installane uno" }
+    pt { settings: "configurações"; pin: "adicionar à tela inicial"; info: "informações do app"; uninstall: "desinstalar"; remove: "remover"; edit: "editar"; voice: "editar por voz"; share: "compartilhar"; open: "abrir"; ask: "perguntar"; askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"; noAgent: "perguntar a um agente · instalar um" }
+    ru { settings: "настройки"; pin: "добавить на главный экран"; info: "о приложении"; uninstall: "удалить"; remove: "убрать"; edit: "изменить"; voice: "изменить голосом"; share: "поделиться"; open: "открыть"; ask: "спросить"; askAgent: (bin, text) => "спросить ${bin}: ${text}"; noAgent: "спросить агента · установить агента" }
+    tr { settings: "ayarlar"; pin: "ana ekrana ekle"; info: "uygulama bilgisi"; uninstall: "kaldır"; remove: "çıkar"; edit: "düzenle"; voice: "sesle düzenle"; share: "paylaş"; open: "aç"; ask: "sor"; askAgent: (bin, text) => "${bin} ile sor: ${text}"; noAgent: "bir ajana sor · önce ajan yükle" }
+    id { settings: "setelan"; pin: "tambah ke layar utama"; info: "info aplikasi"; uninstall: "uninstal"; remove: "hapus"; edit: "edit"; voice: "edit dengan suara"; share: "bagikan"; open: "buka"; ask: "tanya"; askAgent: (bin, text) => "tanya ${bin}: ${text}"; noAgent: "tanya agen · instal satu" }
+    zh { settings: "设置"; pin: "添加到主屏幕"; info: "应用信息"; uninstall: "卸载"; remove: "移除"; edit: "编辑"; voice: "语音编辑"; share: "分享"; open: "打开"; ask: "提问"; askAgent: (bin, text) => "问 ${bin}：${text}"; noAgent: "问智能体 · 先装一个" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  // The row the grid glides to (launcher 1.18), -1 once a finger is on the grid, so the same colour can be picked again.
+  state jump = -1
+  // The fingers on the colour strip, from onTouch.
+  state fingers = []
+  state menu = ""
+  state pick = null
+
+  let typed = trim(query)
+  let searching = typed != ""
+  let W = (screenWidth ?? 400) - 52
+  let cols = clamp(floor(W / 74), 4, 7)
+  let cell = floor(W / cols)
+  let icon = min(56, cell - 18)
+  let rowH = icon + 42
+  // The grid's room: a panel's screenHeight is its own height, above the prompt bar, less the row with settings.
+  let viewH = max(rowH * 3, (screenHeight ?? 800) - 56)
+
+  // Red first: the reds just short of 360° join the ones past 0°. Then the greys, light to dark, then the apps
+  // the launcher has no colour for yet, A to Z.
+  let place = a => a.color == null ? 3000 : a.hue == null ? 2000 + (1 - (a.light ?? 0.5)) * 100 : (a.hue + 12) % 360 + (a.light ?? 0.5) * 0.01
+  let sorted = d.apps.sortBy(a => lower(a.name)).sortBy(place)
+  let rows = chunk(sorted, cols)
+  // Each row's colours, for its wash and its slot on the strip; a lone icon is spread across both ends.
+  let tones = rows.map(r => [r.map(a => a.color ?? surface)].map(c => len(c) == 1 ? c + c : c)[0])
+  let washes = tones.map(t => linear(0, 0, 1, 0, t.map(c => alpha(c, 0.24))))
+
+  // The strip: one slot per row, as tall as fits, centred beside the grid.
+  let slot = clamp(floor((viewH - 40) / max(1, len(rows))), 6, 30)
+  let scrubbing = len(fingers) > 0 && len(rows) > 0
+  let fy = scrubbing ? fingers[0].y / slot - 0.5 : -99
+  let at = scrubbing ? clamp(round(fy, 0), 0, len(rows) - 1) : -1
+
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+
+  on typed { pick = null }
+  on at {
+    if value >= 0 {
+      haptic("light")
+      jump = max(0, value - 1)
+    }
+  }
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  opacity: 0.97
+  keyboard: false
+  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The launcher's settings, as the stock drawer's button has them; the dot says system updates are waiting.
+  component SettingsButton() {
+    Box {
+      size: 44
+      radius: 22 * corners
+      background: surface
+      align: center
+      onTap: launcher("settings")
+      Image { src: gear; size: 22; tint: accent; label: str.settings }
+      Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
+    }
+  }
+
+  // An icon; silhouettes (monochrome icons) take the icon's own colour, so the rainbow stays.
+  component Face(a, s) {
+    Box {
+      size: s
+      align: center
+      radius: s / 2 * corners
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.62 : s; tint: d.monochrome ? (a.color ?? accent) : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s / 3; color: a.color ?? accent }
+      }
+      if a.dot {
+        Box { align: topEnd; size: s; Box { size: max(8, s / 7); radius: max(4, s / 14); background: accent; border: 2; borderColor: background } }
+      }
+    }
+  }
+
+  component Menu(a) {
+    Popup {
+      visible: menu == a.key
+      position: below
+      onDismiss: menu = ""
+      width: 220
+      gap: 0
+      for w in a.actions {
+        Text { text: get(str, w, w); fontSize: 15; fill: width; padding: [14, 12]; onTap: { menu = ""; appAction(w, a.key) } }
+      }
+    }
+  }
+
+  component Cell(a) {
+    Column {
+      width: cell
+      align: center
+      gap: 6
+      opacity: a.paused ? 0.4 : 1
+      onTap: open(a.key)
+      onLongPress: { haptic(); menu = a.key }
+      Face { a: a; s: icon }
+      Text { text: a.name; fontSize: 11; align: center; maxLines: 1; fill: width; padding: [0, 3]; color: foreground }
+      if menu == a.key {
+        Menu { a: a }
+      }
+    }
+  }
+
+  Column {
+    gap: 0
+    Row { fill: width; gap: 0; padding: [0, 12, 12, 0]; Spacer { weight: 1 }; SettingsButton { } }
+    if searching {
+      Column {
+        weight: 1
+        fill: width
+        gap: 0
+        padding: [8, 0, 8, 0]
+        Column {
+          lazy: true
+          reverse: true
+          weight: 1
+          fill: width
+          gap: 0
+          for a, i in hits key a.key {
+            Row {
+              fill: width
+              gap: 14
+              padding: [10, 8]
+              align: center
+              radius: 12 * corners
+              border: i == chosen ? 2 : 0
+              borderColor: accent
+              opacity: a.paused ? 0.4 : 1
+              onTap: open(a.key)
+              Face { a: a; s: 44 }
+              Text { text: a.name; style: body; maxLines: 1; weight: 1 }
+              Box { size: 10; radius: 5; background: a.color ?? transparent }
+            }
+          }
+        }
+        Row {
+          fill: width
+          gap: 10
+          padding: [14, 12]
+          border: chosen == -1 ? 2 : 0
+          borderColor: accent
+          radius: 12 * corners
+          onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+          Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+          Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+        }
+      }
+    } else {
+      Row {
+        weight: 1
+        fill: width
+        gap: 0
+        padding: [8, 0, 0, 0]
+        // The grid: a list the launcher scrolls, as smooth as its own drawer, and pulled down from the top it closes.
+        Column {
+          lazy: true
+          weight: 1
+          fill: height
+          gap: 0
+          scroll: jump
+          onPress: { if jump >= 0 { jump = -1 } }
+          for r, i in rows key r[0].key {
+            Box {
+              fill: width
+              height: rowH
+              padding: [0, 3]
+              Row {
+                fill: true
+                gap: 0
+                align: center
+                radius: 18 * corners
+                background: washes[i]
+                border: i == at ? 2 : 0
+                borderColor: foreground
+                for a in r key a.key { Cell { a: a } }
+              }
+            }
+          }
+        }
+        // The whole drawer in small: a slot per row in its colours. Under a thumb they swell out toward it.
+        Box {
+          width: 36
+          fill: height
+          align: center
+          Column {
+            width: 36
+            height: slot * len(rows)
+            gap: 0
+            onTouch: fingers = touches
+            // A tap jumps there too, and isn't taken as a tap beside the grid, which would close the drawer.
+            onTap: {
+              haptic("light")
+              jump = max(0, clamp(floor(y / slot), 0, len(rows) - 1) - 1)
+            }
+            for t, i in tones {
+              Box {
+                width: 36; height: slot; align: center
+                Box {
+                  width: 10
+                  height: slot
+                  background: linear(0, 0, 0, 1, [t[0], last(t)])
+                  radius: i == at ? 5 : 0
+                  offset: [scrubbing ? -14 * pow(max(0, 1 - pow((i - fy) / 3, 2)), 2) : 0, 0]
+                  scale: scrubbing ? 1 + 0.5 * pow(max(0, 1 - pow((i - fy) / 3, 2)), 2) : 1
+                  animate offset: spring(0.75, 700)
+                  animate scale: spring(0.75, 700)
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

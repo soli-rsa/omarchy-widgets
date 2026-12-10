@@ -1,0 +1,464 @@
+app "disk usage" {
+  meta { owl: 24; description: "See what fills the storage: a treemap and a list of folders, for Linux and for the phone folders shared with it"; version: "1.0"; license: "MIT"; category: "system" }
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#1A1B26"/><circle cx="128" cy="136" r="96" fill="#000" fill-opacity="0.25"/><path d="M129.8 58.0A70 70 0 0 1 153.7 193.1L141.2 161.5A36 36 0 0 0 128.9 92.0Z" fill="#7AA2F7"/><path d="M150.2 194.4A70 70 0 0 1 62.9 153.7L94.5 141.2A36 36 0 0 0 139.4 162.1Z" fill="#9ECE6A"/><path d="M61.6 150.2A70 70 0 0 1 77.2 79.8L101.9 103.2A36 36 0 0 0 93.9 139.4Z" fill="#E0AF68"/><path d="M79.8 77.2A70 70 0 0 1 126.2 58.0L127.1 92.0A36 36 0 0 0 103.2 101.9Z" fill="#F7768E"/><path d="M130.6 30.0A98 98 0 0 1 225.8 134.0L201.9 132.5A74 74 0 0 0 129.9 54.0Z" fill="#A9C1FF"/><path d="M225.4 139.1A98 98 0 0 1 192.9 201.4L177.0 183.4A74 74 0 0 0 201.5 136.4Z" fill="#A9C1FF"/><path d="M159.1 220.9A98 98 0 0 1 73.9 209.7L87.2 189.7A74 74 0 0 0 151.5 198.2Z" fill="#C3E88D"/><path d="M35.1 159.1A98 98 0 0 1 35.1 96.9L57.8 104.5A74 74 0 0 0 57.8 151.5Z" fill="#F2CC8F"/><circle cx="128" cy="128" r="30" fill="#24283B"/><circle cx="128" cy="128" r="12" fill="#C0CAF5"/></svg>"""
+  requires { pacman: ["python", "util-linux"] }
+
+  strings {
+    en {
+      title: "disk"
+      usedBy: "  used by Linux"
+      scanning: "scanning…"
+      rescan: "↻ rescan"
+      phoneStorage: (used, total, free) => "phone storage: ${used} of ${total} used, ${free} free"
+      ofUsed: t => " of ${t} used"
+      freeShared: (f, s) => "${f} free · ${s} in shared folders"
+      free: f => "${f} free"
+      nDirs: (k, s) => k == 1 ? "1 folder" : "${s} folders"
+      nFiles: (k, s) => k == 1 ? "1 file" : "${s} files"
+      error: e => "error: ${e}"
+      scanned: (ago, took) => "scanned ${ago == "now" ? "just now" : ago + " ago"} in ${took} s"
+      noFolders: "No phone folders shared"
+      noFoldersHint: "Android shows Linux only the folders you open to it. Add them in the launcher's settings › permissions (for example the storage root, DCIM, Download), and their map appears here."
+      openSettings: "open settings"
+      phone: "phone"
+      empty: "empty"
+      openFiles: "open in files"
+      termHere: "terminal here"
+      copyPath: "copy path"
+      pyMore: "%d more"
+      pySmall: "small items"
+      pyFiles: "files"
+    }
+    ru {
+      title: "диск"
+      usedBy: "  занимает Linux"
+      scanning: "сканирую…"
+      rescan: "↻ пересканировать"
+      phoneStorage: (used, total, free) => "память телефона: занято ${used} из ${total}, свободно ${free}"
+      ofUsed: t => " из ${t} занято"
+      freeShared: (f, s) => "свободно ${f} · в открытых папках ${s}"
+      free: f => "свободно ${f}"
+      nDirs: (k, s) => "${s} ${k % 10 == 1 && k % 100 != 11 ? "папка" : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? "папки" : "папок"}"
+      nFiles: (k, s) => "${s} ${k % 10 == 1 && k % 100 != 11 ? "файл" : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? "файла" : "файлов"}"
+      error: e => "ошибка: ${e}"
+      scanned: (ago, took) => "просканировано ${ago == "now" ? "только что" : ago + " назад"} за ${took} с"
+      noFolders: "Папки телефона недоступны"
+      noFoldersHint: "Android показывает Linux только те папки, которые вы ему открыли. Добавьте их в настройках лаунчера › разрешения (например, корень памяти, DCIM, Download), и здесь появится их карта."
+      openSettings: "открыть настройки"
+      phone: "телефон"
+      empty: "пусто"
+      openFiles: "открыть в файлах"
+      termHere: "терминал здесь"
+      copyPath: "копировать путь"
+      pyMore: "ещё %d"
+      pySmall: "мелочь"
+      pyFiles: "файлы"
+    }
+  }
+
+  state tab = "linux" persist
+  state where = {linux: "/", android: ""}
+  state menu = ""
+
+  // the scanner and the treemap layout: `scan linux|android` writes ~/.cache/owl-diskuse,
+  // `view <root> <path> <w> <h>` prints the folder's contents and their rectangles as JSON
+  let py = """
+    import os, sys, json, time, subprocess
+    C = os.path.expanduser('~/.cache/owl-diskuse')
+    os.makedirs(C, exist_ok=True)
+    def P(n): return os.path.join(C, n)
+    def rd(n, d=None):
+        try:
+            with open(P(n)) as f: return json.load(f)
+        except Exception: return d
+    def wr(n, o):
+        t = P(n) + '.tmp'
+        with open(t, 'w') as f: json.dump(o, f)
+        os.replace(t, P(n))
+    def alive(pid):
+        try: os.kill(pid, 0); return True
+        except Exception: return False
+
+    def scan(root):
+        st = rd(root + '.json', {})
+        if st.get('state') == 'scanning' and alive(st.get('pid', 0)): return
+        prev = st.get('count') or 0
+        t0 = time.time(); n = 0; tot = 0; last = 0
+        base = {'state': 'scanning', 'pid': os.getpid(), 'started': int(t0), 'prev': prev,
+                'time': st.get('time'), 'total': st.get('total')}
+        wr(root + '.json', dict(base, count=0, bytes=0, at=''))
+        out = open(P(root + '.tsv.tmp'), 'w')
+        def tick(at):
+            nonlocal last
+            if time.time() - last > 0.4:
+                last = time.time(); wr(root + '.json', dict(base, count=n, bytes=tot, at=at))
+        try:
+            if root == 'linux':
+                p = subprocess.Popen(['du', '-x', '-B1', '/'], stdout=subprocess.PIPE,
+                                     stderr=subprocess.DEVNULL, text=True, errors='replace')
+                for line in p.stdout:
+                    s, _, path = line.rstrip('\n').partition('\t')
+                    out.write(s + '\tD\t' + path + '\n'); n += 1
+                    if path == '/': tot = int(s)
+                    tick(path)
+                p.wait()
+            else:
+                from concurrent.futures import ThreadPoolExecutor
+                r = subprocess.run(['omalauncher', 'folders'], capture_output=True, text=True)
+                if r.returncode != 0: raise Exception(r.stderr.strip() or 'folders failed')
+                folders = [f['name'] for f in json.loads(r.stdout or '[]')]
+                ent = {}
+                def ls(p):
+                    r = subprocess.run(['omalauncher', 'ls', p], capture_output=True, text=True)
+                    try: return p, json.loads(r.stdout or '[]')
+                    except Exception: return p, []
+                level = list(folders)
+                for f in folders: ent[f] = [True, 0]
+                with ThreadPoolExecutor(6) as ex:
+                    while level:
+                        nxt = []
+                        for p, items in ex.map(ls, level):
+                            for it in items:
+                                q = p + '/' + it['name']
+                                if it.get('dir'): ent[q] = [True, 0]; nxt.append(q)
+                                else: ent[q] = [False, int(it.get('size') or 0)]; tot += ent[q][1]
+                                n += 1
+                            tick(p)
+                        level = nxt
+                for q in sorted(ent, key=lambda k: -k.count('/')):
+                    if '/' in q: ent[q.rsplit('/', 1)[0]][1] += ent[q][1]
+                for q, (d, s) in ent.items():
+                    out.write('%d\t%s\t%s\n' % (s, 'D' if d else 'F', q))
+                tot = sum(ent[f][1] for f in folders)
+            out.close(); os.replace(P(root + '.tsv.tmp'), P(root + '.tsv'))
+            wr(root + '.json', {'state': 'done', 'time': int(time.time()), 'took': round(time.time() - t0),
+                                'count': n, 'total': tot})
+        except Exception as e:
+            wr(root + '.json', dict(base, state='error', error=str(e)[:200]))
+
+    def squarify(vals, x, y, w, h):
+        tot = sum(vals); res = []
+        if tot <= 0: return [(x, y, 0, 0)] * len(vals)
+        k = w * h / tot; vals = [v * k for v in vals]
+        while vals:
+            if w <= 0.5 or h <= 0.5:
+                res += [(x, y, 0, 0)] * len(vals); break
+            sh = min(w, h); row = [vals[0]]; i = 1
+            def worst(r):
+                s = sum(r); return max(sh * sh * max(r) / (s * s), s * s / (sh * sh * min(r)))
+            while i < len(vals) and worst(row + [vals[i]]) <= worst(row):
+                row.append(vals[i]); i += 1
+            s = sum(row)
+            if w >= h:
+                cw = s / h; yy = y
+                for v in row: res.append((x, yy, cw, v / cw)); yy += v / cw
+                x += cw; w -= cw
+            else:
+                rh = s / w; xx = x
+                for v in row: res.append((xx, y, v / rh, rh)); xx += v / rh
+                y += rh; h -= rh
+            vals = vals[i:]
+        return res
+
+    def view(root, cwd, W, H, more='%d more', small='small items', files='files'):
+        W = max(int(W), 50); H = max(int(H), 50)
+        st = rd(root + '.json', {})
+        if not os.path.exists(P(root + '.tsv')):
+            print(json.dumps({'ready': False})); return
+        kids = {}; size = {}
+        with open(P(root + '.tsv'), errors='replace') as f:
+            for line in f:
+                p = line.rstrip('\n').split('\t', 2)
+                if len(p) < 3: continue
+                s, t, q = int(p[0]), p[1], p[2]
+                size[q] = s
+                par = os.path.dirname(q) if root == 'linux' else (q.rsplit('/', 1)[0] if '/' in q else '')
+                if par != q: kids.setdefault(par, []).append((q, s, t == 'D'))
+        def children(d, files=True):
+            c = list(kids.get(d, []))
+            if root == 'linux' and files:
+                try:
+                    for e in os.scandir(d):
+                        try:
+                            if e.is_dir(follow_symlinks=False): continue
+                            c.append((e.path, e.stat(follow_symlinks=False).st_blocks * 512, False))
+                        except Exception: pass
+                except Exception: pass
+            return sorted([x for x in c if x[1] > 0], key=lambda x: -x[1])
+        total = size.get(cwd, 0)
+        ch = children(cwd)
+        if total <= 0: total = sum(x[1] for x in ch)
+        name = lambda q: os.path.basename(q) or q
+        items = []
+        for i, (q, s, d) in enumerate(ch[:300]):
+            items.append({'i': i, 'name': name(q), 'path': q, 'size': s, 'dir': d,
+                          'pct': round(s * 100 / total, 1) if total else 0})
+        if len(ch) > 300:
+            items.append({'i': 300, 'name': more.replace('%d', str(len(ch) - 300)), 'path': '', 'size': sum(x[1] for x in ch[300:]),
+                          'dir': False, 'pct': 0, 'more': True})
+        # colors: directories by rank, files grey
+        ci = 0
+        for it in items:
+            if it['dir']: it['c'] = ci % 8; ci += 1
+            else: it['c'] = -1
+        # treemap of the biggest, the rest as one block
+        mapped = [it for it in items if it['size'] >= total * 0.002][:60]
+        rest = sum(it['size'] for it in items) - sum(it['size'] for it in mapped)
+        blocks = mapped + ([{'name': small, 'path': '', 'size': rest, 'dir': False, 'c': -2, 'pct': 0}] if rest > 0 else [])
+        rects = squarify([b['size'] for b in blocks], 0, 0, W, H)
+        tiles = []; subs = []
+        for b, (x, y, w, h) in zip(blocks, rects):
+            if w < 1 or h < 1: continue
+            t = {'name': b['name'], 'path': b['path'], 'dir': b['dir'], 'size': b['size'], 'c': b['c'],
+                 'x': round(x, 1), 'y': round(y, 1), 'w': round(w, 1), 'h': round(h, 1)}
+            chars = int((w - 8) / 6.6)
+            lab = b['name'] if len(b['name']) <= chars else (b['name'][:max(chars - 1, 0)] + '…')
+            t['label'] = lab if chars >= 3 and h >= 16 else ''
+            t['head'] = False
+            if b['dir'] and w >= 40 and h >= 44:
+                t['head'] = True
+                sub = children(b['path'], files=(root != 'linux'))[:24]
+                if root == 'linux':
+                    rem = b['size'] - sum(x[1] for x in kids.get(b['path'], []))
+                    if rem > 0: sub.append(('', rem, False))
+                    sub.sort(key=lambda x: -x[1])
+                sub = [x for x in sub if x[1] >= b['size'] * 0.004]
+                if sub:
+                    for (q, s, d), (sx, sy, sw, sh_) in zip(sub, squarify([x[1] for x in sub], x + 2, y + 17, w - 4, h - 19)):
+                        if sw < 1 or sh_ < 1: continue
+                        nm = name(q) if q else files; k = int((sw - 6) / 6)
+                        lb = (nm if len(nm) <= k else nm[:max(k - 1, 0)] + '…') if k >= 3 and sh_ >= 15 else ''
+                        subs.append({'path': q, 'dir': d, 'c': b['c'], 'x': round(sx, 1), 'y': round(sy, 1),
+                                     'w': round(sw, 1), 'h': round(sh_, 1), 'label': lb, 'size': s})
+            tiles.append(t)
+        try:
+            v = os.statvfs('/'); disk = {'total': v.f_blocks * v.f_frsize, 'free': v.f_bavail * v.f_frsize}
+        except Exception: disk = None
+        print(json.dumps({'ready': True, 'path': cwd, 'total': total, 'items': items, 'tiles': tiles,
+                          'subs': subs, 'disk': disk, 'count': len(ch)}, ensure_ascii=False))
+
+    a = sys.argv[1:]
+    if a and a[0] == 'scan': scan(a[1])
+    elif a and a[0] == 'view': view(a[1], a[2], a[3], a[4], *a[6:9])
+  """
+
+  source lst = file("~/.cache/owl-diskuse/linux.json") json
+  source ast = file("~/.cache/owl-diskuse/android.json") json
+  source folders = cmd("omalauncher folders") every 1m json
+  source sys = android.system every 30s
+  source now = clock every 30s
+
+  let linuxTab = tab == "linux"
+  let st = linuxTab ? lst : ast
+  let cwd = get(where, tab, linuxTab ? "/" : "")
+  let parts = split(cwd, "/").filter(s => s != "")
+  let parent = (linuxTab ? "/" : "") + join(take(parts, len(parts) - 1), "/")
+  let mapW = int((screenWidth ?? 360) - 24)
+  let mapH = int(clamp((screenHeight ?? 700) * 0.4, 180, 440))
+  source v = cmd("python3 -c ${sh(py)} view ${sh(tab)} ${sh(cwd)} ${int(mapW)} ${int(mapH)} ${int(st.time ?? 0)} ${sh(str.pyMore)} ${sh(str.pySmall)} ${sh(str.pyFiles)}") every 10m json timeout 30s
+  let ready = v != null && v.ready && v.path == cwd
+  let items = ready ? v.items : []
+  let scanning = st.state == "scanning"
+  let pal = [blue, green, yellow, magenta, cyan, orange, purple, red]
+  let crumbs = range(len(parts)).map(i => {name: parts[i], path: (linuxTab ? "/" : "") + join(take(parts, i + 1), "/")})
+
+  // the first time a tab opens there's nothing scanned yet: scan it
+  when v != null && v.ready == false && !scanning && st.state != "error" { run("setsid -f python3 -c ${sh(py)} scan ${sh(tab)} >/dev/null 2>&1") }
+
+  // folders granted or taken away: map the phone's side again
+  on folders { if len(value ?? []) != len(old ?? []) && ast.state != "scanning" { run("setsid -f python3 -c ${sh(py)} scan android >/dev/null 2>&1") } }
+
+  title: len(parts) > 0 ? parts[len(parts) - 1] : str.title
+  back: cwd != (linuxTab ? "/" : "")
+  onBack: where = set(where, tab, parent)
+
+  component Tab(label, on) {
+    Text {
+      text: label; align: center; bold: on
+      color: on ? background : foreground
+      background: on ? accent : surface
+      padding: [0, 8]; radius: 8 * corners
+    }
+  }
+
+  component Bar(value, tint) {
+    Progress { value: clamp(value, 0, 1) * 100; color: tint; track: alpha(muted, 0.25); fill: width; height: 6 }
+  }
+
+  Column {
+    fill: true
+    padding: [12, 0]
+    gap: 10
+
+    Row {
+      gap: 8
+      Box { weight: 1; onTap: { tab = "linux"; menu = "" }; Tab { label: "Linux"; on: linuxTab } }
+      Box { weight: 1; onTap: { tab = "android"; menu = "" }; Tab { label: "Android"; on: !linuxTab } }
+    }
+
+    // summary: what's taken, the phone's storage, when it was scanned
+    Column {
+      gap: 6
+      padding: 10
+      background: surface
+      radius: 8 * corners
+      if linuxTab {
+        let disk = v.disk ?? {}
+        Row {
+          align: center
+          Text { spans: [{text: fmtBytes(lst.total), bold: true, fontSize: 20}, {text: str.usedBy, color: muted}]; weight: 1 }
+          Text { text: scanning ? str.scanning : str.rescan; color: accent; style: small; onTap: if !scanning { run("setsid -f python3 -c ${sh(py)} scan ${sh(tab)} >/dev/null 2>&1") } }
+        }
+        Bar { value: disk.total ? (disk.total - disk.free) / disk.total : 0; tint: accent }
+        Text {
+          text: str.phoneStorage(fmtBytes((disk.total ?? 0) - (disk.free ?? 0)), fmtBytes(disk.total), fmtBytes(disk.free))
+          style: small; color: muted
+        }
+      } else {
+        let s = sys.storage ?? {}
+        Row {
+          align: center
+          Text { spans: [{text: fmtBytes(s.used), bold: true, fontSize: 20}, {text: str.ofUsed(fmtBytes(s.total)), color: muted}]; weight: 1 }
+          if len(folders ?? []) > 0 {
+            Text { text: scanning ? str.scanning : str.rescan; color: accent; style: small; onTap: if !scanning { run("setsid -f python3 -c ${sh(py)} scan ${sh(tab)} >/dev/null 2>&1") } }
+          }
+        }
+        Bar { value: s.total ? s.used / s.total : 0; tint: accent }
+        Text {
+          text: len(folders ?? []) > 0 ? str.freeShared(fmtBytes(s.free), fmtBytes(ast.total)) : str.free(fmtBytes(s.free))
+          style: small; color: muted
+        }
+      }
+      if scanning {
+        if (st.prev ?? 0) > 0 { Progress { value: min(st.count / st.prev * 100, 99); animate value: spring() } }
+        Text { text: "${linuxTab ? str.nDirs(st.count, fmtNum(st.count)) : str.nFiles(st.count, fmtNum(st.count))} · ${st.at ?? ""}"; style: small; color: muted; maxLines: 1 }
+      } else if st.state == "error" {
+        Text { text: str.error(st.error); style: small; color: red }
+      } else if st.time != null && (linuxTab || len(folders ?? []) > 0) {
+        Text { text: str.scanned(fmtAgo(st.time, now), st.took); style: small; color: muted }
+      }
+    }
+
+    if !linuxTab && len(folders ?? []) == 0 {
+      // Android lets Linux see only folders the user opened to it
+      Column {
+        gap: 8
+        padding: 12
+        background: surface
+        radius: 8 * corners
+        Text { text: str.noFolders; bold: true }
+        Text {
+          text: str.noFoldersHint
+          style: small; color: muted
+        }
+        Button { text: str.openSettings; onTap: launcher("settings") }
+      }
+    } else {
+      // where we are: tap a part of the path to go up to it
+      Row {
+        scroll: true
+        gap: 4
+        align: center
+        Text { text: linuxTab ? "/" : str.phone; color: len(parts) == 0 ? foreground : accent; bold: len(parts) == 0; onTap: where = set(where, tab, linuxTab ? "/" : "") }
+        for c, i in crumbs {
+          Text { text: "›"; color: muted }
+          Text { text: c.name; color: i == len(crumbs) - 1 ? foreground : accent; bold: i == len(crumbs) - 1; onTap: where = set(where, tab, c.path) }
+        }
+        Spacer { width: 8 }
+        Text { text: ready ? fmtBytes(v.total) : "…"; color: muted }
+      }
+
+      // the treemap: a block per item, sized by what it takes; folders show what's inside them
+      Box {
+        width: mapW
+        height: mapH
+        background: alpha(surface, 0.6)
+        radius: 6 * corners
+        clip: true
+        if ready && len(v.tiles) > 0 {
+          Canvas {
+            width: mapW
+            height: mapH
+            for t in v.tiles {
+              rect(t.x + 1, t.y + 1, t.w - 2, t.h - 2, radius: 4 * corners,
+                   fill: t.c >= 0 ? alpha(pal[t.c], 0.3) : t.c == -1 ? alpha(muted, 0.35) : alpha(muted, 0.15))
+            }
+            for s in v.subs {
+              rect(s.x + 1, s.y + 1, s.w - 2, s.h - 2, radius: 2 * corners, fill: alpha(pal[s.c], s.dir ? 0.85 : 0.5))
+            }
+            for s in v.subs {
+              if s.label != "" {
+                text(s.label, s.x + 4, s.y + (s.h >= 32 ? 10 : s.h / 2), size: 10, bold: s.dir, color: background)
+                if s.h >= 32 && s.w >= 44 { text(fmtBytes(s.size), s.x + 4, s.y + 23, size: 9, color: alpha(background, 0.75)) }
+              }
+            }
+            for t in v.tiles {
+              if t.head && t.w >= 100 { text(fmtBytes(t.size), t.x + t.w - 6, t.y + 10, size: 10, align: end, color: muted) }
+              if t.label != "" {
+                if t.head {
+                  text(t.label, t.x + 5, t.y + 10, size: 11, bold: true, color: foreground)
+                } else if t.h >= 34 {
+                  text(t.label, t.x + 5, t.y + t.h / 2 - 7, size: 11, bold: t.dir, color: foreground)
+                  text(fmtBytes(t.size), t.x + 5, t.y + t.h / 2 + 8, size: 10, color: muted)
+                } else {
+                  text(t.label, t.x + 5, t.y + t.h / 2, size: 10, color: foreground)
+                }
+              }
+            }
+          }
+        } else if ready {
+          Text { text: str.empty; color: muted; align: center }
+        } else {
+          Text { text: scanning ? str.scanning : "…"; color: muted; align: center }
+        }
+        Box {
+          width: mapW
+          height: mapH
+          onTap: {
+            let hit = (v.tiles ?? []).find(t => t.dir && x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h)
+            if hit != null && ready { where = set(where, tab, hit.path); menu = "" }
+          }
+        }
+      }
+
+      // the same items as a list, biggest first; long-press for more
+      Column {
+        lazy: true
+        weight: 1
+        gap: 2
+        for it in items key it.path + it.name {
+          Box {
+            onTap: if it.dir { where = set(where, tab, it.path); menu = "" }
+            onLongPress: if it.path != "" { menu = it.path }
+            radius: 6 * corners
+            Column {
+              gap: 4
+              padding: [6, 7]
+              Row {
+                align: center
+                gap: 8
+                Box { width: 10; height: 10; radius: 5; background: it.c >= 0 ? pal[it.c] : muted }
+                Text { text: it.dir ? "${it.name}/" : it.name; bold: it.dir; maxLines: 1; weight: 1 }
+                Text { text: "${fixed(it.pct, 1)}%"; style: small; color: muted }
+                Text { text: fmtBytes(it.size); width: 64; align: end }
+              }
+              Bar { value: it.pct / 100; tint: it.c >= 0 ? alpha(pal[it.c], 0.8) : muted }
+            }
+            Popup {
+              visible: menu == it.path && it.path != ""
+              onDismiss: menu = ""
+              Column {
+                gap: 0
+                if linuxTab {
+                  Text { text: str.openFiles; padding: [14, 10]; onTap: { menu = ""; run("omarchy-files ${sh(it.dir ? it.path : cwd)}") } }
+                  Text { text: str.termHere; padding: [14, 10]; onTap: { menu = ""; terminal("cd ${sh(it.dir ? it.path : cwd)} && exec bash") } }
+                }
+                Text { text: str.copyPath; padding: [14, 10]; onTap: { menu = ""; copy(it.path) } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

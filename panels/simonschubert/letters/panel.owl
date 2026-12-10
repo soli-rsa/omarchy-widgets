@@ -1,0 +1,242 @@
+panel "letters" {
+  meta { description: "An app drawer by first letter: tap a letter for its apps, the ones you used last along the top, and search as you type"; version: "1.0"; license: "MIT"; category: "drawer"; owl: 27 }
+  // The launcher's gear, as the stock drawer draws it; currentColor takes the accent.
+  asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
+  strings {
+    en { settings: "settings"; recent: "recent"; letters: "letters"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "open"; ask: "ask"; askAgent: (bin, text) => "ask ${bin}: ${text}"; noAgent: "ask an agent · install one" }
+    de { settings: "einstellungen"; recent: "zuletzt"; letters: "buchstaben"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "öffnen"; ask: "fragen"; askAgent: (bin, text) => "${bin} fragen: ${text}"; noAgent: "einen agenten fragen · einen installieren" }
+    es { settings: "configuración"; recent: "recientes"; letters: "letras"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "abrir"; ask: "preguntar"; askAgent: (bin, text) => "preguntar a ${bin}: ${text}"; noAgent: "preguntar a un agente · instalar uno" }
+    fr { settings: "paramètres"; recent: "récentes"; letters: "lettres"; apps: (n) => n == 1 ? "1 appli" : "${n} applis"; open: "ouvrir"; ask: "demander"; askAgent: (bin, text) => "demander à ${bin} : ${text}"; noAgent: "demander à un agent · en installer un" }
+    it { settings: "impostazioni"; recent: "recenti"; letters: "lettere"; apps: (n) => n == 1 ? "1 app" : "${n} app"; open: "apri"; ask: "chiedi"; askAgent: (bin, text) => "chiedi a ${bin}: ${text}"; noAgent: "chiedi a un agente · installane uno" }
+    pt { settings: "configurações"; recent: "recentes"; letters: "letras"; apps: (n) => n == 1 ? "1 app" : "${n} apps"; open: "abrir"; ask: "perguntar"; askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"; noAgent: "perguntar a um agente · instalar um" }
+    ru { settings: "настройки"; recent: "недавние"; letters: "буквы"; apps: (n) => "приложений: ${n}"; open: "открыть"; ask: "спросить"; askAgent: (bin, text) => "спросить ${bin}: ${text}"; noAgent: "спросить агента · установить агента" }
+    tr { settings: "ayarlar"; recent: "son kullanılanlar"; letters: "harfler"; apps: (n) => "${n} uygulama"; open: "aç"; ask: "sor"; askAgent: (bin, text) => "${bin} ile sor: ${text}"; noAgent: "bir ajana sor · önce ajan yükle" }
+    id { settings: "setelan"; recent: "terbaru"; letters: "huruf"; apps: (n) => "${n} aplikasi"; open: "buka"; ask: "tanya"; askAgent: (bin, text) => "tanya ${bin}: ${text}"; noAgent: "tanya agen · instal satu" }
+    zh { settings: "设置"; recent: "最近使用"; letters: "字母"; apps: (n) => "${n} 个应用"; open: "打开"; ask: "提问"; askAgent: (bin, text) => "问 ${bin}：${text}"; noAgent: "问智能体 · 先装一个" }
+  }
+  source d = android.drawer
+  source ag = android.agents
+  source now = clock every 1m
+  // The letter whose apps show, "" for the letters themselves.
+  state letter = ""
+  state menu = ""
+  // The result picked with the arrow or Tab keys, -1 for the ask row; null follows the ranking.
+  state pick = null
+
+  let cols = max(1, floor(((screenWidth ?? 400) - 24) / 76))
+  let typed = trim(query)
+  let searching = typed != ""
+  // Each app with its first letter, capitalized; digits and signs go under #.
+  let tagged = d.apps.map(a => [upper(sub(trim(a.name), 0, 1))].map(c => {a: a, l: match(c, '\p{L}') == null ? "#" : c})[0])
+  let groups = groupBy(tagged.sortBy(t => lower(t.a.name)), t => t.l)
+  let letters = keys(groups).sortBy(l => l == "#" ? "~" : l)
+  let shown = (get(groups, letter, [])).map(t => t.a)
+  let recent = d.apps.filter(a => a.last != null).sortBy(a => -a.last).take(cols)
+  let hits = searching ? rank(d.apps, typed) : []
+  let opens = len(hits) > 0 && strongMatch(hits[0], typed)
+  let chosen = pick ?? (opens ? 0 : -1)
+  let agent = ag.default
+
+  on typed { pick = null }
+  onKey: {
+    if searching {
+      pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
+    }
+  }
+  opacity: 0.97
+  // Browsed by letter more than searched: the keyboard comes up only once the bar is tapped.
+  keyboard: false
+  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  onSubmit: {
+    if searching {
+      if chosen >= 0 {
+        open(hits[chosen].key)
+      } else if agent == null {
+        launcher("agents")
+      } else {
+        ask(value)
+      }
+    }
+  }
+
+  // The launcher's settings, as the stock drawer's button has them; the dot says system updates are waiting.
+  component SettingsButton() {
+    Box {
+      size: 44
+      radius: 22 * corners
+      background: surface
+      align: center
+      onTap: launcher("settings")
+      Image { src: gear; size: 22; tint: accent; label: str.settings }
+      Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
+    }
+  }
+
+  component AppIcon(a, s) {
+    Box {
+      size: s
+      align: center
+      radius: s / 2 * corners
+      background: a.hasIcon && !d.monochrome ? transparent : surface
+      if a.hasIcon {
+        Image { src: a.icon; size: d.monochrome ? s * 0.7 : s; tint: d.monochrome ? accent : null; label: a.label }
+      } else {
+        Text { text: a.initials; fontSize: s / 3; color: accent }
+      }
+      if a.dot {
+        Box { align: topEnd; size: s; Box { size: 10; radius: 5; background: accent; border: 2; borderColor: background } }
+      }
+    }
+  }
+
+  // The app's long-press menu: the words of appAction, as the stock drawer offers them.
+  component Menu(a) {
+    Popup {
+      visible: menu == a.key
+      position: above
+      onDismiss: menu = ""
+      width: 200
+      gap: 0
+      for w in a.actions {
+        Text { text: w; fontSize: 15; fill: width; padding: [12, 12]; onTap: { menu = ""; appAction(w, a.key) } }
+      }
+    }
+  }
+
+  component Cell(a, picked) {
+    Column {
+      weight: 1
+      align: center
+      gap: 6
+      padding: [4, 8]
+      radius: 8 * corners
+      border: picked ? 2 : 0
+      borderColor: accent
+      opacity: a.paused ? 0.4 : 1
+      onTap: open(a.key)
+      onLongPress: { haptic(); menu = a.key }
+      AppIcon { a: a; s: 52 }
+      Text { text: a.name; fontSize: 12; align: center; maxLines: 1; fill: width }
+      if menu == a.key {
+        Menu { a: a }
+      }
+    }
+  }
+
+  // A letter's apps as a list: the icon, the name, and when it was last opened.
+  component Line(a) {
+    Row {
+      fill: width
+      align: center
+      gap: 14
+      padding: [8, 16]
+      radius: 8 * corners
+      opacity: a.paused ? 0.4 : 1
+      onTap: open(a.key)
+      onLongPress: { haptic(); menu = a.key }
+      AppIcon { a: a; s: 44 }
+      Text { text: a.name; fontSize: 17; weight: 1; maxLines: 1 }
+      Text { text: a.last != null ? fmtAgo(a.last, now) : ""; color: muted; fontSize: 12 }
+      if menu == a.key {
+        Menu { a: a }
+      }
+    }
+  }
+
+  component LetterKey(l, big) {
+    Column {
+      weight: big ? 1 : 0
+      width: big ? null : 40
+      height: big ? 72 : 40
+      align: center
+      justify: center
+      gap: 0
+      radius: 8 * corners
+      background: l == letter ? accent : surface
+      onTap: { haptic("light"); letter = l }
+      Text { text: l; fill: width; align: center; fontSize: big ? 28 : 18; fontWeight: 600; color: l == letter ? background : foreground }
+      if big {
+        Text { text: str.apps(len(get(groups, l, []))); fill: width; align: center; fontSize: 11; color: muted }
+      }
+    }
+  }
+
+  Column {
+    gap: 10
+    padding: [12, 12, 12, 0]
+    Row { fill: width; gap: 0; Spacer { weight: 1 }; SettingsButton { } }
+    if searching {
+      Column {
+        lazy: true
+        reverse: true
+        weight: 1
+        fill: width
+        gap: 0
+        for row, r in chunk(hits, cols) key row[0].key {
+          Row {
+            fill: width
+            gap: 0
+            for a, i in row key a.key { Cell { a: a; picked: r * cols + i == chosen } }
+            for s in range(0, cols - len(row)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+      Row {
+        fill: width
+        gap: 6
+        padding: [12, 10]
+        border: chosen == -1 ? 2 : 0
+        borderColor: accent
+        radius: 8 * corners
+        onTap: { if agent == null { launcher("agents") } else { ask(typed) } }
+        Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+        Text { text: agent == null ? str.noAgent : str.askAgent(agent.bin, typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+      }
+    } else if letter == "" || len(shown) == 0 {
+      if len(recent) > 0 {
+        Text { text: str.recent; color: muted; padding: [4, 0] }
+        Row {
+          fill: width
+          gap: 0
+          for a in recent key a.key { Cell { a: a; picked: false } }
+          for s in range(0, cols - len(recent)) { Spacer { weight: 1 } }
+        }
+      }
+      Text { text: str.letters; color: muted; padding: [4, 0] }
+      Column {
+        scroll: true
+        weight: 1
+        fill: width
+        gap: 8
+        for row in chunk(letters, 4) {
+          Row {
+            fill: width
+            gap: 8
+            for l in row { LetterKey { l: l; big: true } }
+            for s in range(0, 4 - len(row)) { Spacer { weight: 1 } }
+          }
+        }
+      }
+    } else {
+      Row {
+        fill: width
+        align: center
+        gap: 6
+        Text { text: "‹"; fontSize: 28; color: accent; padding: [6, 10]; onTap: letter = "" }
+        Row {
+          scroll: true
+          weight: 1
+          gap: 6
+          for l in letters { LetterKey { l: l; big: false } }
+        }
+      }
+      Column {
+        lazy: true
+        weight: 1
+        fill: width
+        gap: 2
+        for a in shown key a.key { Line { a: a } }
+      }
+    }
+  }
+}

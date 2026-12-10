@@ -1,0 +1,4268 @@
+face "agent-workspace" {
+  // A home page for a local opencode setup: service, version, sessions,
+  // plugins, usage, agents, skills, models and the files worth editing,
+  // with plugin and skill management, a default model, and a session one
+  // tap away. The session button opens the TUI in a real Terminal; back
+  // keeps it alive in the background, and Stop ends it. Sans carries the
+  // structure, mono only the data.
+
+    meta { owl: 29; description: "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with plugin and skill management, a default model, a session one tap away, and a stop that ends it"; version: "1.0.1"; license: "MIT"; category: "dev" }
+
+  requires { pacman: ["opencode", "python", "findutils"] }
+
+  statusBar: !showStatusBar
+  page: 0
+  padding: 0
+  background: frosted ? alpha(background, 0.6) : radial(0.18, 0.04, 1.3, [mix(background, surface, 0.42), background])
+  // Frame budget: 12 in the Terminal, 10 while a spinner is showing (the
+  // config loading, or a session working in the background), 1 otherwise.
+  // Tweens rise after a tap on their own; battery saver drops both to 5.
+  fps: running ? (modes.saver ? 5 : 12) : (ws == null || (started && !running) ? (modes.saver ? 5 : 10) : 1)
+
+  state started = false
+  state running = false
+  state chosen = ""
+  state dir = ""
+  state generation = 0
+  state startTab = "overview" persist
+  state tab = startTab
+  state q = ""
+  state sq = ""
+  state pressed = false
+  state barPressed = false
+  state fontPressed = false
+  state sessionBarOpen = false
+  state termBump = 0 persist
+  state showActions = false
+  state pluginMenu = ""
+  state pluginAsk = ""
+  state pluginAdd = false
+  state pluginSpec = ""
+  state pluginMsg = ""
+  state skillMenu = ""
+  state skillAsk = ""
+  state skillAdd = false
+  state skillName = ""
+  state skillDesc = ""
+  state skillMsg = ""
+  state sessionMenu = ""
+  state sessionAsk = ""
+  state sessionMsg = ""
+  state modelMsg = ""
+  state serviceAsk = false
+  state serviceMsg = ""
+  state restoreAsk = false
+  state restoreMsg = ""
+  state mq = ""
+  state fq = ""
+  state continueLast = false
+  state expandedAgent = ""
+  state frosted = true persist
+  state projects = [] persist
+  state projBrowse = "/root" persist
+  state projPicking = false
+  state cockpitOpen = false
+  state secSessions = true persist
+  state secProjects = true persist
+  state secConfig = true persist
+  state secService = true persist
+  state secUsage = true persist
+  state secActions = true persist
+  state showCounts = true persist
+  state showStatusBar = false persist
+
+  let workspacePy = """
+  '''Everything the opencode config workspace shows, as one small JSON object.
+
+  Embedded in the agent-workspace face, this runs on the idle page. It reads the config files under
+  ~/.config/opencode and asks the opencode CLI for what is loaded, so the page
+  shows the live setup, not a copy: version, service, plugins, agents, skills,
+  models, last week's usage and the files worth editing. Every failure becomes
+  an empty value instead of an error, so the page still draws when opencode is
+  down.
+  '''
+
+  import json
+  import os
+  import re
+  import subprocess
+  import time
+
+  HOME = os.path.expanduser("~")
+  CFG = os.path.join(HOME, ".config", "opencode")
+
+
+  def run(cmd, timeout=3):
+      try:
+          out = subprocess.run(
+              cmd, shell=True, text=True, capture_output=True, timeout=timeout
+          )
+          return out.stdout or ""
+      except Exception:
+          return ""
+
+
+  def read(path):
+      try:
+          with open(path, encoding="utf-8") as f:
+              return f.read()
+      except Exception:
+          return ""
+
+
+  def read_json(path):
+      try:
+          return json.loads(read(path))
+      except Exception:
+          return {}
+
+
+  def read_jsonc(path):
+      text = read(path)
+      try:
+          return json.loads(text)
+      except Exception:
+          # The only comments in these files are whole-line //, and the schema
+          # URLs live inside strings, so this stays out of their way.
+          text = re.sub(r"(?m)^\s*//.*$", "", text)
+          text = re.sub(r",(\s*[}\]])", r"\1", text)
+          try:
+              return json.loads(text)
+          except Exception:
+              return {}
+
+
+  def version():
+      out = run("opencode --version").strip()
+      out = out.replace("opencode", "").strip()
+      return out.lstrip("v").strip()
+
+
+  def service():
+      out = run("opencode service status").strip()
+      match = re.search(r"https?://\S+", out)
+      return match.group(0) if match else ""
+
+
+  def package_base(spec):
+      '''The package name without its scope and version: @scope/opencode-x@1 -> opencode-x.'''
+      name = spec.strip()
+      if "@" in name[1:]:
+          name = name[: name.rfind("@")]
+      name = name.rsplit("/", 1)[-1]
+      if name.startswith("opencode-plugin-"):
+          name = name[len("opencode-plugin-") :]
+      return name
+
+
+  def match_spec(plugin_id, specs):
+      for spec in specs:
+          base = package_base(spec)
+          if plugin_id == spec or plugin_id == base:
+              return spec
+          if plugin_id.endswith("." + base):
+              return spec
+      return ""
+
+
+  def plugin_note(plugin_id):
+      if plugin_id == "opencode-dcp":
+          return "prunes context · ask at the limit", os.path.join(CFG, "dcp.jsonc")
+      if plugin_id == "opencode-notifier":
+          return "phone notifications and sound", os.path.join(CFG, "opencode-notifier.json")
+      if plugin_id == "opencode-agent-browser":
+          return (
+              "local browser automation plugin",
+              os.path.join(CFG, "plugins", "opencode-agent-browser", "index.ts"),
+          )
+      if plugin_id == "knikolov.simple-memory":
+          return "remembers across sessions", ""
+      return "installed plugin", ""
+
+
+  def disabled_plugins():
+      data = read_json(os.path.join(CFG, "plugins.disabled.json"))
+      rows = data.get("plugins", []) if isinstance(data, dict) else []
+      return [row for row in rows if isinstance(row, dict) and row.get("id")]
+
+
+  def plugins():
+      specs = read_json(os.path.join(CFG, "opencode.json")).get("plugins", []) or []
+      specs = [str(spec) for spec in specs if isinstance(spec, str)]
+      active = {}
+      lines = run("opencode plugin list").splitlines()
+      for line in lines[1:]:
+          line = line.rstrip()
+          if not line.strip():
+              continue
+          parts = re.split(r"\s{2,}", line.strip(), maxsplit=2)
+          if len(parts) < 2:
+              continue
+          plugin_id = parts[0].strip()
+          version = parts[1].strip()
+          source = parts[2].strip() if len(parts) > 2 else ""
+          note, config = plugin_note(plugin_id)
+          spec = match_spec(plugin_id, specs)
+          plugin = {
+              "id": plugin_id,
+              "version": version,
+              "source": source,
+              "note": note,
+              "config": config,
+              "enabled": True,
+              "kind": "local" if version == "local" else "package",
+              "spec": spec,
+          }
+          if plugin["config"] and not os.path.exists(plugin["config"]):
+              plugin["config"] = ""
+          active[plugin_id] = plugin
+
+      for row in disabled_plugins():
+          plugin_id = str(row.get("id", "")).strip()
+          if not plugin_id or plugin_id in active:
+              continue
+          note, config = plugin_note(plugin_id)
+          note = str(row.get("note", "")) or note
+          config = config or str(row.get("config", ""))
+          if config and not os.path.exists(config):
+              config = ""
+          source = str(row.get("source", ""))
+          if row.get("kind") == "local":
+              source = os.path.join(CFG, "plugins.disabled", os.path.basename(source or plugin_id))
+          active[plugin_id] = {
+              "id": plugin_id,
+              "version": str(row.get("version", "")) or "—",
+              "source": source,
+              "note": note,
+              "config": config,
+              "enabled": False,
+              "kind": str(row.get("kind", "package")),
+              "spec": str(row.get("spec", "")),
+          }
+
+      rows = list(active.values())
+      rows.sort(key=lambda p: (not p["enabled"], p["id"]))
+      return rows
+
+
+  def agents():
+      try:
+          items = json.loads(run("opencode debug agents") or "[]")
+      except Exception:
+          items = []
+      rows = []
+      for agent in items:
+          rows.append(
+              {
+                  "id": str(agent.get("id", "")),
+                  "name": str(agent.get("name", agent.get("id", ""))),
+                  "mode": str(agent.get("mode", "")),
+                  "hidden": bool(agent.get("hidden", False)),
+                  "description": str(agent.get("description", "")).strip(),
+                  "perms": len(agent.get("permissions", []) or []),
+              }
+          )
+      rows.sort(key=lambda a: (a["hidden"], a["name"].lower()))
+      return rows
+
+
+  def skills():
+      root = os.path.join(CFG, "skills")
+      rows = []
+      try:
+          names = sorted(os.listdir(root))
+      except Exception:
+          return rows
+      for name in names:
+          path = os.path.join(root, name, "SKILL.md")
+          text = read(path)
+          if not text:
+              continue
+          meta = frontmatter(text)
+          desc = re.sub(r"\s+", " ", str(meta.get("description", ""))).strip()
+          rows.append(
+              {
+                  "name": str(meta.get("name", name)).strip(),
+                  "folder": name,
+                  "description": desc,
+                  "path": path,
+              }
+          )
+      return rows
+
+
+  def frontmatter(text):
+      match = re.match(r"^---\s*\n(.*?)\n---", text, re.S)
+      if not match:
+          return {}
+      meta = {}
+      key = None
+      for line in match.group(1).splitlines():
+          if re.match(r"^\S", line) and ":" in line:
+              key, value = line.split(":", 1)
+              key = key.strip()
+              meta[key] = value.strip()
+          elif key and line[:1].isspace():
+              meta[key] = (str(meta.get(key)) + " " + line.strip()).strip()
+      for key, value in list(meta.items()):
+          if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+              meta[key] = value[1:-1]
+      return meta
+
+
+  def models():
+      rows = []
+      for line in run("opencode models").splitlines():
+          model = line.strip()
+          if not model or "/" not in model:
+              continue
+          provider, name = model.split("/", 1)
+          rows.append({"provider": provider, "name": name, "id": model})
+      rows.sort(key=lambda m: m["id"])
+      return rows
+
+
+  def usage(days=7):
+      '''The last days as opencode counts them; None when the CLI can't answer.'''
+      try:
+          data = json.loads(run(f"opencode stats --json --days {days}", timeout=6) or "{}")
+      except Exception:
+          return None
+      if not isinstance(data, dict) or not data:
+          return None
+      tokens = data.get("tokens") if isinstance(data.get("tokens"), dict) else {}
+      tools = data.get("tools") if isinstance(data.get("tools"), dict) else {}
+      totals = tools.get("totals") if isinstance(tools.get("totals"), dict) else {}
+
+      def number(value):
+          try:
+              return int(value or 0)
+          except Exception:
+              return 0
+
+      activity = data.get("activity") if isinstance(data.get("activity"), list) else []
+      steps_by_day = [number(day.get("steps")) if isinstance(day, dict) else 0 for day in activity]
+
+      return {
+          "days": days,
+          "sessions": number(data.get("sessions")),
+          "prompts": number(data.get("prompts")),
+          "tokensIn": number(tokens.get("input")),
+          "tokensOut": number(tokens.get("output")),
+          "toolCalls": number(totals.get("calls")),
+          "toolFailed": number(totals.get("failed")),
+          "activity": steps_by_day,
+      }
+
+
+  def files():
+      wanted = [
+          ("opencode.json", "main config"),
+          ("tui.json", "TUI theme"),
+          ("cli.json", "CLI theme"),
+          ("dcp.jsonc", "context pruning"),
+          ("opencode-notifier.json", "notifications"),
+          ("AGENTS.md", "global instructions"),
+          ("plugins/opencode-agent-browser/index.ts", "local browser plugin"),
+          ("skills/SOURCES.txt", "where the skills came from"),
+          ("opencode.json.bak", "backup"),
+          ("opencode.json.bak-dcp", "backup before DCP"),
+          ("opencode.json.agent-workspace.bak", "backup before managed change"),
+          ("opencode.json.oc-manage.bak", "backup before managed change (old)"),
+          ("opencode.json.before-restore", "backup before restore"),
+      ]
+      rows = []
+      for name, note in wanted:
+          path = os.path.join(CFG, name)
+          try:
+              stat = os.stat(path)
+          except Exception:
+              continue
+          rows.append(
+              {
+                  "name": name,
+                  "note": note,
+                  "path": path,
+                  "size": stat.st_size,
+                  "mtime": int(stat.st_mtime),
+              }
+          )
+      return rows
+
+
+  def main():
+      ver = version()
+      config = read_json(os.path.join(CFG, "opencode.json"))
+      tui = read_json(os.path.join(CFG, "tui.json"))
+      dcp = read_jsonc(os.path.join(CFG, "dcp.jsonc"))
+      notifier = read_json(os.path.join(CFG, "opencode-notifier.json"))
+
+      compress = dcp.get("compress", {}) if isinstance(dcp, dict) else {}
+      theme = tui.get("theme") or config.get("theme") or "system"
+      if isinstance(theme, dict):
+          theme = theme.get("name", "system")
+      update = config.get("update", config.get("autoupdate"))
+      if update is None:
+          update = ""
+      elif isinstance(update, bool):
+          update = "on" if update else "off"
+      elif update == "disable":
+          update = "off"
+
+      data = {
+          "ok": bool(ver),
+          "generated": int(time.time()),
+          "version": ver,
+          "service": service(),
+          "config": {
+              "theme": str(theme),
+              "update": str(update),
+              "model": str(config.get("model", "") or ""),
+              "plugins": len(config.get("plugins", []) or []),
+              "dcp": {
+                  "permission": str(compress.get("permission", "")),
+                  "min": str(compress.get("minContextLimit", "")),
+                  "max": str(compress.get("maxContextLimit", "")),
+              },
+              "notifier": {
+                  "sound": bool(notifier.get("sound", False)),
+                  "notification": bool(notifier.get("notification", False)),
+                  "command": bool((notifier.get("command") or {}).get("enabled", False)),
+              },
+          },
+          "files": files(),
+          "plugins": plugins(),
+          "agents": agents(),
+          "skills": skills(),
+          "models": models(),
+          "usage": usage(),
+      }
+      print(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+
+
+  if __name__ == "__main__":
+      main()
+  """
+  let managePy = """
+  '''Manage opencode plugins, skills and the default model for the config workspace.
+
+  Embedded in the agent-workspace face, this runs for every change,
+  so the risky parts stay in one place:
+
+    * a package plugin is deactivated by taking its spec out of opencode.json and
+      remembering it in plugins.disabled.json, so Activate can put it back;
+    * the local plugin is deactivated by moving its folder into plugins.disabled/;
+    * a skill is deleted by moving its folder into skills/.trash/, never by
+      removing it outright;
+    * every write to opencode.json keeps a backup next to it.
+
+  Commands:
+    plugin-disable ID
+    plugin-enable ID
+    plugin-add SPEC
+    plugin-remove ID
+    model-set PROVIDER/MODEL
+    config-restore
+    skill-add NAME [--description TEXT] [--edit]
+    skill-delete FOLDER
+  '''
+
+  import json
+  import os
+  import re
+  import shutil
+  import subprocess
+  import sys
+  import time
+
+  HOME = os.path.expanduser("~")
+  CFG = os.path.join(HOME, ".config", "opencode")
+  CONFIG = os.path.join(CFG, "opencode.json")
+  PLUGINS = os.path.join(CFG, "plugins")
+  DISABLED = os.path.join(CFG, "plugins.disabled")
+  REGISTRY = os.path.join(CFG, "plugins.disabled.json")
+  SKILLS = os.path.join(CFG, "skills")
+
+
+  def inside_cfg(path):
+      # True when path resolves inside ~/.config/opencode.
+      cfg = os.path.realpath(CFG)
+      target = os.path.realpath(path)
+      return target == cfg or target.startswith(cfg + os.sep)
+
+
+  def reject_dotdot(value, message="That path goes outside the opencode config folder."):
+      if ".." in str(value).replace("\\", "/").split("/"):
+          fail(message)
+
+  NOTES = {
+      "opencode-dcp": ("prunes context · ask at the limit", "dcp.jsonc"),
+      "opencode-notifier": ("phone notifications and sound", "opencode-notifier.json"),
+      "opencode-agent-browser": (
+          "local browser automation plugin",
+          "plugins/opencode-agent-browser/index.ts",
+      ),
+      "knikolov.simple-memory": ("remembers across sessions", ""),
+  }
+
+
+  def read_json(path, fallback):
+      try:
+          with open(path, encoding="utf-8") as f:
+              return json.load(f)
+      except Exception:
+          return fallback
+
+
+  def write_json(path, value):
+      os.makedirs(os.path.dirname(path), exist_ok=True)
+      tmp = path + ".tmp"
+      with open(tmp, "w", encoding="utf-8") as f:
+          json.dump(value, f, ensure_ascii=False, indent=2)
+          f.write("\n")
+      os.replace(tmp, path)
+
+
+  def save_config(config):
+      try:
+          shutil.copy2(CONFIG, CONFIG + ".agent-workspace.bak")
+      except Exception:
+          pass
+      write_json(CONFIG, config)
+
+
+  def load_config():
+      '''opencode.json as a map, or stop rather than rewrite a file that won't read.'''
+      config = read_json(CONFIG, None)
+      if not isinstance(config, dict):
+          fail("opencode.json could not be read as JSON; fix it before changing the config.")
+      return config
+
+
+  def config_specs():
+      config = load_config()
+      items = config.get("plugins", []) if isinstance(config, dict) else []
+      return [str(item) for item in items if isinstance(item, str)]
+
+
+  def package_base(spec):
+      '''The package name without its scope and version: @scope/opencode-x@1 -> opencode-x.'''
+      name = spec.strip()
+      if "@" in name[1:]:
+          name = name[: name.rfind("@")]
+      name = name.rsplit("/", 1)[-1]
+      if name.startswith("opencode-plugin-"):
+          name = name[len("opencode-plugin-") :]
+      return name
+
+
+  def match_spec(plugin_id, specs):
+      for spec in specs:
+          base = package_base(spec)
+          if plugin_id == spec or plugin_id == base:
+              return spec
+          if plugin_id.endswith("." + base):
+              return spec
+      return ""
+
+
+  def plugin_list():
+      '''id -> {version, source}, from the CLI; empty when it can't answer.'''
+      try:
+          out = subprocess.run(
+              ["opencode", "plugin", "list"],
+              text=True,
+              capture_output=True,
+              timeout=8,
+          ).stdout
+      except Exception:
+          return {}
+      rows = {}
+      for line in out.splitlines()[1:]:
+          parts = re.split(r"\s{2,}", line.strip(), maxsplit=2)
+          if len(parts) < 2:
+              continue
+          rows[parts[0].strip()] = {
+              "version": parts[1].strip(),
+              "source": parts[2].strip() if len(parts) > 2 else "",
+          }
+      return rows
+
+
+  def local_dirs():
+      try:
+          names = sorted(os.listdir(PLUGINS))
+      except Exception:
+          return []
+      return [name for name in names if os.path.isdir(os.path.join(PLUGINS, name))]
+
+
+  def find_local(plugin_id):
+      for name in local_dirs():
+          if name == plugin_id:
+              return os.path.join(PLUGINS, name)
+      listed = plugin_list().get(plugin_id, {})
+      source = listed.get("source", "")
+      if source and os.path.isdir(source) and os.path.dirname(source) == PLUGINS:
+          return source
+      return ""
+
+
+  def registry_read():
+      data = read_json(REGISTRY, {"plugins": []})
+      rows = data.get("plugins", []) if isinstance(data, dict) else []
+      return [row for row in rows if isinstance(row, dict) and row.get("id")]
+
+
+  def registry_write(rows):
+      if rows:
+          write_json(REGISTRY, {"plugins": rows})
+      else:
+          try:
+              os.remove(REGISTRY)
+          except FileNotFoundError:
+              pass
+
+
+  def registry_put(entry):
+      rows = [row for row in registry_read() if row.get("id") != entry["id"]]
+      rows.append(entry)
+      rows.sort(key=lambda row: str(row.get("id", "")).lower())
+      registry_write(rows)
+
+
+  def registry_get(plugin_id):
+      return next(
+          (row for row in registry_read() if row.get("id") == plugin_id), None
+      )
+
+
+  def registry_pop(plugin_id):
+      rows = registry_read()
+      entry = next((row for row in rows if row.get("id") == plugin_id), None)
+      if entry:
+          registry_write([row for row in rows if row.get("id") != plugin_id])
+      return entry
+
+
+  def note_for(plugin_id):
+      note, config = NOTES.get(plugin_id, ("", ""))
+      path = os.path.join(CFG, config) if config else ""
+      if path and not os.path.exists(path):
+          path = ""
+      return note, path
+
+
+  def reload_opencode():
+      try:
+          subprocess.run(
+              ["opencode", "reload"], capture_output=True, timeout=8
+          )
+      except Exception:
+          pass
+
+
+  def fail(message):
+      print(message)
+      sys.exit(1)
+
+
+  def plugin_disable(plugin_id):
+      plugin_id = plugin_id.strip()
+      if not plugin_id:
+          fail("No plugin id.")
+      active = plugin_list().get(plugin_id, {})
+      specs = config_specs()
+      spec = match_spec(plugin_id, specs)
+      note, config = note_for(plugin_id)
+
+      if spec:
+          config_data = load_config()
+          config_data["plugins"] = [item for item in specs if item != spec]
+          save_config(config_data)
+          registry_put(
+              {
+                  "id": plugin_id,
+                  "kind": "package",
+                  "spec": spec,
+                  "version": active.get("version", ""),
+                  "source": spec,
+                  "note": note,
+                  "config": "",
+              }
+          )
+          reload_opencode()
+          print(f"Deactivated {plugin_id}. Its package was left installed.")
+          return
+
+      local = find_local(plugin_id)
+      if local:
+          os.makedirs(DISABLED, exist_ok=True)
+          dest = os.path.join(DISABLED, os.path.basename(local))
+          if os.path.exists(dest):
+              fail(f"{plugin_id} is already in {DISABLED}.")
+          shutil.move(local, dest)
+          registry_put(
+              {
+                  "id": plugin_id,
+                  "kind": "local",
+                  "spec": "",
+                  "version": active.get("version", "local"),
+                  "source": local,
+                  "note": note,
+                  "config": "",
+              }
+          )
+          reload_opencode()
+          print(f"Deactivated {plugin_id}. Its folder moved to {dest}.")
+          return
+
+      disabled = next((row for row in registry_read() if row["id"] == plugin_id), None)
+      if disabled:
+          print(f"{plugin_id} is already deactivated.")
+          return
+      fail(f"No plugin named {plugin_id}.")
+
+
+  def plugin_enable(plugin_id):
+      plugin_id = plugin_id.strip()
+      entry = registry_get(plugin_id)
+      if not entry:
+          if plugin_id in plugin_list():
+              print(f"{plugin_id} is already active.")
+              return
+          fail(f"No deactivated plugin named {plugin_id}.")
+
+      kind = entry.get("kind", "")
+      if kind == "package":
+          spec = str(entry.get("spec", ""))
+          if not spec:
+              fail(f"{plugin_id} has no package spec to restore.")
+          config_data = load_config()
+          specs = config_specs()
+          if spec not in specs:
+              specs.append(spec)
+              config_data["plugins"] = specs
+              save_config(config_data)
+          registry_pop(plugin_id)
+          reload_opencode()
+          print(f"Activated {plugin_id}. opencode will load it again.")
+          return
+
+      source = str(entry.get("source", ""))
+      if not source:
+          source = os.path.join(PLUGINS, plugin_id)
+      disabled_path = os.path.join(DISABLED, os.path.basename(source))
+      if os.path.exists(disabled_path):
+          if os.path.exists(source):
+              fail(f"{source} already exists; {plugin_id} was not moved back.")
+          shutil.move(disabled_path, source)
+      elif not os.path.exists(source):
+          fail(f"Could not find the folder for {plugin_id} in {DISABLED} or {PLUGINS}.")
+      registry_pop(plugin_id)
+      reload_opencode()
+      print(f"Activated {plugin_id}. Its folder is back in {PLUGINS}.")
+
+
+  def plugin_add(spec):
+      spec = spec.strip()
+      if not spec:
+          fail("No package given.")
+      if spec.startswith("-") or not re.fullmatch(r"[A-Za-z0-9@/._:+~^#-]+", spec):
+          fail("That does not look like an npm package.")
+      existing = load_config()
+      existing_specs = existing.get("plugins", []) if isinstance(existing, dict) else []
+      if spec in existing_specs:
+          print(f"{spec} is already in opencode.json.")
+          return
+      try:
+          result = subprocess.run(
+              ["opencode", "plugin", "add", spec],
+              text=True,
+              capture_output=True,
+              timeout=25,
+          )
+      except subprocess.TimeoutExpired:
+          fail("Installing the plugin took too long.")
+      if result.returncode != 0:
+          fail((result.stderr or result.stdout or "opencode plugin add failed.").strip())
+      # A package that was only deactivated is now active again: drop its old record.
+      rows = registry_read()
+      kept = [
+          row
+          for row in rows
+          if not (
+              row.get("kind") == "package"
+              and package_base(str(row.get("spec", ""))) == package_base(spec)
+          )
+      ]
+      if len(kept) != len(rows):
+          registry_write(kept)
+      reload_opencode()
+      print(f"Added {spec}. opencode will load it on the next start.")
+
+
+  def plugin_remove(plugin_id):
+      plugin_id = plugin_id.strip()
+      reject_dotdot(plugin_id, "That plugin id goes outside the opencode config folder.")
+      active = plugin_list().get(plugin_id, {})
+      specs = config_specs()
+      spec = match_spec(plugin_id, specs)
+      entry = next((row for row in registry_read() if row["id"] == plugin_id), None)
+
+      if entry and entry.get("kind") == "local":
+          fail("Local plugins are deactivated, not removed here; move the folder to delete it.")
+      if not spec:
+          if entry and entry.get("kind") == "package":
+              spec = str(entry.get("spec", ""))
+          elif find_local(plugin_id):
+              fail("Local plugins are deactivated, not removed here; move the folder to delete it.")
+          elif active.get("version") == "local":
+              fail("Local plugins are deactivated, not removed here; move the folder to delete it.")
+      if not spec:
+          fail(f"No removable package plugin named {plugin_id}.")
+
+      in_config = spec in specs
+      if in_config:
+          config_data = load_config()
+          config_data["plugins"] = [item for item in specs if item != spec]
+          save_config(config_data)
+      if entry:
+          registry_pop(plugin_id)
+      if in_config:
+          reload_opencode()
+          print(f"Removed {plugin_id} from opencode.json. Its package files are left alone.")
+      else:
+          print(f"Forgot {plugin_id}, which was already out of opencode.json. Its package files are left alone.")
+
+
+  def model_set(model_id):
+      model_id = model_id.strip()
+      if (
+          not model_id
+          or model_id.startswith("-")
+          or not re.fullmatch(r"[A-Za-z0-9@/._:+~#-]+", model_id)
+      ):
+          fail("That is not a model id like provider/model.")
+      try:
+          out = subprocess.run(
+              ["opencode", "models"], text=True, capture_output=True, timeout=8
+          ).stdout
+      except Exception:
+          out = ""
+      known = [line.strip() for line in out.splitlines() if "/" in line]
+      if known and model_id not in known:
+          fail(f"{model_id} is not one of the models opencode reports.")
+      config_data = load_config()
+      if config_data.get("model") == model_id:
+          print(f"{model_id} is already the default.")
+          return
+      config_data["model"] = model_id
+      save_config(config_data)
+      reload_opencode()
+      print(f"Default model set to {model_id}.")
+
+
+  def config_restore():
+      backup = next(
+          (
+              p
+              for p in (CONFIG + ".agent-workspace.bak", CONFIG + ".oc-manage.bak")
+              if os.path.isfile(p)
+          ),
+          CONFIG + ".agent-workspace.bak",
+      )
+      if not os.path.isfile(backup):
+          fail("No managed backup to restore yet.")
+      data = read_json(backup, None)
+      if not isinstance(data, dict):
+          fail("The managed backup is not valid JSON; nothing was restored.")
+      try:
+          shutil.copy2(CONFIG, CONFIG + ".before-restore")
+      except Exception:
+          pass
+      write_json(CONFIG, data)
+      reload_opencode()
+      print(
+          "Restored opencode.json from its managed backup. "
+          "The old file is at opencode.json.before-restore."
+      )
+
+
+  def skill_slug(name):
+      slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
+      slug = re.sub(r"-{2,}", "-", slug)[:64].strip("-")
+      if not slug:
+          fail("Give the skill a name with letters or numbers.")
+      return slug
+
+
+  def skill_add(name, description, edit):
+      slug = skill_slug(name)
+      folder = os.path.join(SKILLS, slug)
+      path = os.path.join(folder, "SKILL.md")
+      if os.path.exists(folder):
+          fail(f"A skill named {slug} already exists.")
+      os.makedirs(folder, exist_ok=False)
+      description = description.strip() or "Describe when opencode should use this skill."
+      description = re.sub(r"\s+", " ", description)
+      description = re.sub(r'["\\]', "'", description)
+      title = slug.replace("-", " ").title()
+      text = (
+          "---\n"
+          f"name: {slug}\n"
+          f'description: "{description}"\n'
+          "---\n\n"
+          f"# {title}\n\n"
+          "Use this skill when the task calls for it. Replace this with the steps\n"
+          "opencode should follow, and add any files the skill needs next to this one.\n"
+      )
+      with open(path, "w", encoding="utf-8") as f:
+          f.write(text)
+      print(f"Created ~/.config/opencode/skills/{slug}/SKILL.md")
+      if edit:
+          try:
+              subprocess.Popen(
+                  ["omarchy-edit", path],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+                  start_new_session=True,
+              )
+          except Exception:
+              print("Open the file to edit its steps.")
+
+
+  def skill_delete(folder):
+      folder = folder.strip()
+      reject_dotdot(folder, "That is not a skill folder.")
+      if not folder or os.path.basename(folder) != folder or folder in (".", ".."):
+          fail("That is not a skill folder.")
+      source = os.path.join(SKILLS, folder)
+      if not inside_cfg(source) or os.path.dirname(os.path.realpath(source)) != os.path.realpath(SKILLS):
+          fail("That skill folder is outside the opencode config folder.")
+      if not os.path.isdir(source):
+          fail(f"No skill folder named {folder}.")
+      if not os.path.exists(os.path.join(source, "SKILL.md")):
+          fail(f"{folder} is not a skill; it has no SKILL.md.")
+      trash = os.path.join(SKILLS, ".trash")
+      os.makedirs(trash, exist_ok=True)
+      dest = os.path.join(trash, f"{folder}-{int(time.time())}")
+      shutil.move(source, dest)
+      print(f"Deleted {folder}. It is recoverable in skills/.trash/{os.path.basename(dest)}.")
+
+
+  def main():
+      args = sys.argv[1:]
+      usage = (
+          "usage: plugin-disable ID | plugin-enable ID | plugin-add SPEC\n"
+          "       plugin-remove ID | model-set PROVIDER/MODEL\n"
+          "       config-restore\n"
+          "       skill-add NAME [--description TEXT] [--edit]\n"
+          "       skill-delete FOLDER"
+      )
+      if not args:
+          fail(usage)
+      command, rest = args[0], args[1:]
+      if command == "plugin-disable" and len(rest) == 1:
+          plugin_disable(rest[0])
+      elif command == "plugin-enable" and len(rest) == 1:
+          plugin_enable(rest[0])
+      elif command == "plugin-add" and len(rest) == 1:
+          plugin_add(rest[0])
+      elif command == "plugin-remove" and len(rest) == 1:
+          plugin_remove(rest[0])
+      elif command == "model-set" and len(rest) == 1:
+          model_set(rest[0])
+      elif command == "config-restore" and not rest:
+          config_restore()
+      elif command == "skill-add" and rest:
+          name = rest[0]
+          description = ""
+          edit = False
+          i = 1
+          while i < len(rest):
+              if rest[i] == "--description" and i + 1 < len(rest):
+                  description = rest[i + 1]
+                  i += 2
+              elif rest[i] == "--edit":
+                  edit = True
+                  i += 1
+              else:
+                  fail(f"Unknown option {rest[i]}.")
+          skill_add(name, description, edit)
+      elif command == "skill-delete" and len(rest) == 1:
+          skill_delete(rest[0])
+      else:
+          fail(usage)
+
+
+  if __name__ == "__main__":
+      main()
+  """
+  let stopSh = """
+  # Stop the opencode TUI that the agent-workspace face started, and only that process.
+  #
+  # The face's terminal command writes "pid starttime" to
+  # /tmp/agent-workspace-session-<generation>.pid just before it execs opencode,
+  # and passes that generation here. A start after Stop uses a new file, so it
+  # can never be mistaken for the session this call is ending. This checks the
+  # pid is still that same process (same start time), is still an opencode TUI
+  # (never the shared `opencode serve` service), and leads its terminal's
+  # session, then asks it to quit and insists if it doesn't. A stale file, or a
+  # pid reused by something else, is left alone and just removed.
+
+  gen=$AGENT_WORKSPACE_GEN
+  case "$gen" in
+      ''|*[!0-9]*) exit 2 ;;
+  esac
+  pidfile=/tmp/agent-workspace-session-$gen.pid
+  pid=
+  start=
+  if [ -r "$pidfile" ]; then
+      read -r pid start < "$pidfile" 2>/dev/null || true
+  fi
+  rm -f "$pidfile" 2>/dev/null || true
+
+  case "$pid" in
+      ''|*[!0-9]*) exit 0 ;;
+  esac
+  case "$start" in
+      ''|*[!0-9]*) exit 0 ;;
+  esac
+  [ -r "/proc/$pid/stat" ] || exit 0
+
+  # Field 22 after the command name is the process start time, in clock ticks.
+  now=$(sed 's/.*) //' "/proc/$pid/stat" 2>/dev/null | cut -d' ' -f20)
+  [ "$now" = "$start" ] || exit 0
+
+  cmd=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
+  case "$cmd" in
+      *opencode*serve*) exit 0 ;;
+      *opencode*) ;;
+      *) exit 0 ;;
+  esac
+
+  # The face's terminal starts its command as a session leader (setsid -c).
+  sid=$(ps -o sid= -p "$pid" 2>/dev/null | tr -d ' ')
+  [ "$sid" = "$pid" ] || exit 0
+
+  kill "$pid" 2>/dev/null || exit 0
+
+  # Give the TUI a moment to quit cleanly, then insist, checking again that the
+  # pid is still opencode in case it was reused in the meantime.
+  i=0
+  while [ "$i" -lt 10 ] && kill -0 "$pid" 2>/dev/null; do
+      sleep 0.2
+      i=$((i + 1))
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+      cmd=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
+      case "$cmd" in
+          *opencode*serve*) exit 0 ;;
+          *opencode*) kill -9 "$pid" 2>/dev/null || true ;;
+      esac
+  fi
+  """
+  source now = clock every 1m
+  source modes = android.modes
+  source ws = cmd("python3 -c ${sh(workspacePy)}") every 30m json timeout 30s
+  source sess = cmd("opencode session list -n 250 --format json 2>/dev/null") every 30m json timeout 30s
+  source ocbin = cmd("command -v opencode >/dev/null 2>&1 && echo yes || true") every 30m
+  source projDirs = cmd("find ${sh(projBrowse)} -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' 2>/dev/null | sort") every 15m
+
+    
+  // The theme, not a palette: one ink, two steps back from it, one hairline,
+  // and a second neutral layer for panels. Mono is kept for data only.
+  let ink = foreground
+  let dim = alpha(foreground, 0.82)
+  let faint = alpha(foreground, 0.62)
+  let hair = alpha(foreground, 0.14)
+  let chip = alpha(foreground, 0.04)
+  let panel = frosted ? alpha(surface, 0.55) : surface
+  let panelFrost = frosted ? 24 : 0
+  let accentSoft = alpha(accent, 0.1)
+  let accentLine = alpha(accent, 0.3)
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1) * 1.15
+
+  // The embedded workspace script always answers with this shape; every
+  // field has a fallback so the page still draws when opencode is down.
+  let D = ws ?? {}
+  let ok = D.ok ?? false
+  let ocReady = ocbin != null && ocbin != ""
+  let projDirList = projDirs == null ? [] : lines(projDirs)
+  let projParentRaw = projBrowse == "/" ? "/" : join(split(projBrowse, "/").take(len(split(projBrowse, "/")) - 1), "/")
+  let projParent = projParentRaw == "" ? "/" : projParentRaw
+  let startTabs = ["overview", "sessions", "projects", "agents", "plugins", "skills", "models", "files"]
+  let ver = D.version ?? ""
+  let svc = D.service ?? ""
+  let cfg = D.config ?? {}
+  let dcpCfg = cfg.dcp ?? {}
+  let notifCfg = cfg.notifier ?? {}
+  let files = D.files ?? []
+  let plugins = D.plugins ?? []
+  let pluginsOn = plugins.filter(p => p.enabled ?? true)
+  let pluginsOff = plugins.filter(p => !(p.enabled ?? true))
+  let agents = D.agents ?? []
+  let skills = D.skills ?? []
+  let models = D.models ?? []
+  let usage = D.usage ?? {}
+  let usageOk = usage.days != null
+  let modelDefault = cfg.model ?? ""
+  let sessions = sess ?? []
+  let projSuggestions = unique(sessions.map(s => s.directory ?? "")).filter(d => d != "" && !contains(projects, d)).take(3)
+  let serviceUp = svc != ""
+  let refreshed = (D.generated ?? 0) > 0 ? fmtAgo(D.generated, now) : "—"
+  let found = q == "" ? skills : skills.filter(s => contains(lower(s.name), lower(q)) || contains(lower(s.description), lower(q)))
+  let foundSessions = sq == "" ? sessions : sessions.filter(s => contains(lower(s.title ?? ""), lower(sq)) || contains(lower(s.directory ?? ""), lower(sq)))
+  let foundModels = mq == "" ? models : models.filter(m => contains(lower(m.id), lower(mq)))
+  let foundModelProviders = unique(foundModels.map(m => m.provider))
+  let primaryAgents = agents.filter(a => a.mode == "primary" && !a.hidden)
+  let subAgents = agents.filter(a => a.mode == "subagent" && !a.hidden)
+  let internalAgents = agents.filter(a => a.hidden)
+  let configFiles = files.filter(f => !contains(lower(f.note), "backup"))
+  let backupFiles = files.filter(f => contains(lower(f.note), "backup"))
+  let foundConfigFiles = fq == "" ? configFiles : configFiles.filter(f => contains(lower(f.name), lower(fq)) || contains(lower(f.note), lower(fq)))
+  let foundBackupFiles = fq == "" ? backupFiles : backupFiles.filter(f => contains(lower(f.name), lower(fq)) || contains(lower(f.note), lower(fq)))
+  let hasManagedBackup = len(backupFiles.filter(f => contains(lower(f.name), "agent-workspace.bak") || contains(lower(f.name), "oc-manage.bak"))) > 0
+  let sessionsCapped = len(sessions) >= 250
+  let sessionsLabel = sessionsCapped ? "250+" : str(len(sessions))
+  let modelProviders = unique(models.map(m => m.provider))
+  // The terminal records the pid it becomes, so Stop can end just this TUI; the
+  // generation makes each start a fresh Terminal, never a stopped one.
+  let lastDir = len(sessions) > 0 ? (sessions[0].directory ?? "") : ""
+  let dcpText = dcpCfg.permission != "" ? "${dcpCfg.permission} · ${dcpCfg.min}–${dcpCfg.max}" : "—"
+  let notifText = "Sound ${notifCfg.sound ? "on" : "off"} · Phone ${notifCfg.command ? "on" : "off"}"
+  let tabTitle = tab == "overview" ? "Overview" : tab == "sessions" ? "Sessions" : tab == "agents" ? "Agents" : tab == "plugins" ? "Plugins" : tab == "skills" ? "Skills" : tab == "models" ? "Models" : tab == "projects" ? "Projects" : "Files"
+  let tabNote = tab == "overview" ? "The live setup, one tap from the editor." : tab == "sessions" ? "Resume, search, or delete a saved session." : tab == "agents" ? "Built-in agents and what they can do." : tab == "plugins" ? "What opencode loads at startup." : tab == "skills" ? "The capabilities opencode can reach for." : tab == "models" ? "The models this install can use, and its default." : tab == "projects" ? "Your project folders, one tap from a new session." : "The config behind all of it."
+
+  // One drawn chevron instead of a font glyph, used wherever a row goes on.
+  component Chevron(back = false, tint = faint, size = 12) {
+    Canvas {
+      width: size
+      height: size
+      let s = min(width, height)
+      let points = back ? [[s * 0.64, s * 0.22], [s * 0.36, s * 0.5], [s * 0.64, s * 0.78]] : [[s * 0.36, s * 0.22], [s * 0.64, s * 0.5], [s * 0.36, s * 0.78]]
+      path(points, stroke: tint, width: 1.6, cap: round)
+    }
+  }
+
+  // OpenCode's working spinner: braille frames stepping every 100ms. Only
+  // mounted while something is working (see fps), so idle costs nothing.
+  component Spinner(size = 14, tint = accent) {
+    Canvas {
+      width: size + 2
+      height: size + 2
+      let frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+      text(frames[floor(time * 10) % 10], 1, (size + 2) / 2, size: size, color: tint, font: mono)
+    }
+  }
+
+  component Nav(tabName, label, count = "") {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [11, 11]
+      radius: 8 * corners
+      background: tab == tabName ? accentSoft : alpha(ink, 0)
+      animate background: tween(180ms, "out")
+      onTap: {
+        tab = tabName
+        q = ""
+        sq = ""
+        mq = ""
+        fq = ""
+        sessionMenu = ""
+        sessionAsk = ""
+        haptic("light")
+      }
+      Text { text: label; font: sans; fontSize: 13; fontWeight: tab == tabName ? 600 : 400; color: tab == tabName ? ink : dim; weight: 1; maxLines: 1; animate color: tween(180ms, "out") }
+      if count != "" {
+        Text { text: count; font: mono; fontSize: 9; color: tab == tabName ? accent : faint; maxLines: 1; animate color: tween(180ms, "out") }
+      }
+    }
+  }
+
+  component Chip(tabName, label, count = "") {
+    Row {
+      align: center
+      gap: 6
+      padding: [9, 12]
+      radius: 14 * corners
+      background: tab == tabName ? accentSoft : alpha(ink, 0.03)
+      animate background: tween(180ms, "out")
+      border: 1
+      borderColor: tab == tabName ? accentLine : hair
+      onTap: {
+        tab = tabName
+        q = ""
+        sq = ""
+        mq = ""
+        fq = ""
+        sessionMenu = ""
+        sessionAsk = ""
+        haptic("light")
+      }
+      Text { text: label; font: sans; fontSize: 11; fontWeight: tab == tabName ? 600 : 400; color: tab == tabName ? ink : dim; maxLines: 1; animate color: tween(180ms, "out") }
+      if count != "" {
+        Text { text: count; font: mono; fontSize: 9; color: tab == tabName ? accent : faint; maxLines: 1; animate color: tween(180ms, "out") }
+      }
+    }
+  }
+
+  component SessionButton(compact = false) {
+    Row {
+      align: center
+      justify: center
+      padding: compact ? [11, 13] : [12, 16]
+      radius: 8 * corners
+      background: ink
+      scale: pressed ? 0.985 : 1
+      animate scale: tween(120ms, "out")
+      ripple: false
+      onPress: pressed = true
+      onRelease: pressed = false
+      onTap: {
+        if !started {
+          chosen = ""
+          dir = ""
+          started = true
+        }
+        continueLast = false
+        running = true
+        haptic("light")
+      }
+      Text {
+        text: compact ? (started ? "Resume" : "Start") : (started ? "Resume session" : "Start session")
+        font: sans
+        fontSize: compact ? 11 : 12
+        fontWeight: 600
+        color: background
+        maxLines: 1
+      }
+    }
+  }
+
+  // Ends the TUI from the terminal itself or from its background banner. The
+  // embedded stop script kills only the process this face recorded, then the state goes back
+  // to a first run; the generation it bumps makes the next start a new Terminal.
+  component StopSessionButton(compact = false) {
+    Row {
+      align: center
+      gap: 6
+      padding: compact ? [8, 9] : [12, 14]
+      radius: (compact ? 7 : 8) * corners
+      background: alpha(red, compact ? 0.08 : 0.18)
+      border: 1
+      borderColor: alpha(red, compact ? 0.25 : 0.55)
+      onTap: {
+        run("AGENT_WORKSPACE_GEN=${int(generation)} sh -c ${sh(stopSh)}")
+        sessionBarOpen = false
+        started = false
+        running = false
+        chosen = ""
+        dir = ""
+        continueLast = false
+        generation = generation + 1
+        haptic("medium")
+      }
+      Box { width: compact ? 6 : 8; height: compact ? 6 : 8; radius: 1; background: red }
+      Text { text: "Stop"; font: sans; fontSize: compact ? 10 : 12; fontWeight: compact ? 500 : 600; color: red; maxLines: 1 }
+    }
+  }
+
+  component Stat(label, figure, note = "") {
+    Column {
+      weight: 1
+      gap: 2
+      Text { text: label; font: sans; fontSize: 10; color: dim; maxLines: 1 }
+      Text { text: figure; font: mono; fontSize: 13; color: ink; fontWeight: 500; maxLines: 1 }
+      if note != "" {
+        Text { text: note; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      }
+    }
+  }
+
+  component SectionTitle(title, note = "") {
+    Row {
+      align: center
+      gap: 8
+      Text { text: title; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
+      if note != "" {
+        Text { text: note; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      }
+    }
+  }
+
+  component SessionRow(item) {
+    Row {
+      fill: width
+      align: center
+      gap: 12
+      padding: [0, 13]
+      onTap: {
+        started = true
+        chosen = item.id
+        dir = item.directory ?? ""
+        continueLast = false
+        running = true
+        haptic("light")
+      }
+      onLongPress: {
+        sessionMenu = item.id
+        sessionAsk = ""
+        haptic("medium")
+      }
+      if started && chosen == item.id {
+        Spinner { size: 12 }
+      } else {
+        Box { width: 6; height: 6; radius: 3; background: alpha(ink, 0.18) }
+      }
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: item.title ?? "Untitled session"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+      }
+      Text { text: item.updated != null ? fmtAgo(item.updated / 1000, now) : ""; font: mono; fontSize: 9; color: dim; maxLines: 1 }
+      Chevron { tint: faint; size: 11 }
+    }
+  }
+
+  component FileRow(f) {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [0, 10]
+      onTap: {
+        run("omarchy-edit ${sh(f.path)}")
+        haptic("light")
+      }
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: f.name; font: mono; fontSize: 11; color: ink; maxLines: 1 }
+        Text { text: f.note; font: sans; fontSize: 9; color: dim; maxLines: 1 }
+      }
+      Text { text: fmtBytes(f.size); font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      Text { text: fmtAgo(f.mtime, now); font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      Text { text: "Edit"; font: sans; fontSize: 10; color: accent; maxLines: 1 }
+    }
+  }
+
+  component AgentRow(a) {
+    Row {
+      fill: width
+      align: top
+      gap: 12
+      padding: [0, 12]
+      Row {
+        weight: 1
+        align: top
+        onTap: {
+          expandedAgent = expandedAgent == a.id ? "" : a.id
+          haptic("light")
+        }
+        Column {
+          weight: 1
+          gap: 3
+          Row {
+            gap: 8
+            align: center
+            Text { text: a.name; font: sans; fontSize: 13; fontWeight: 600; color: a.hidden ? dim : ink; maxLines: 1 }
+            if a.hidden {
+              Text { text: "internal"; font: sans; fontSize: 9; color: accent; padding: [6, 3]; radius: 4; background: accentSoft; maxLines: 1 }
+            }
+          }
+          if a.description != "" {
+            Text { text: a.description; font: sans; fontSize: 10; color: dim; maxLines: expandedAgent == a.id ? 14 : 2 }
+          }
+          Text { text: "${a.id} · ${a.perms} rules"; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+        }
+      }
+      Text {
+        text: "Copy id"
+        font: sans
+        fontSize: 10
+        color: accent
+        padding: [9, 11]
+        radius: 6 * corners
+        background: accentSoft
+        maxLines: 1
+        onTap: {
+          copy(a.id)
+          haptic("light")
+        }
+      }
+    }
+  }
+
+  component PluginRow(p) {
+    Row {
+      fill: width
+      align: top
+      gap: 12
+      padding: [0, 12]
+      Row {
+        weight: 1
+        align: top
+        onTap: {
+          if p.config != "" {
+            run("omarchy-edit ${sh(p.config)}")
+          } else {
+            copy(p.id)
+          }
+          haptic("light")
+        }
+        Column {
+          weight: 1
+          gap: 3
+        Row {
+          gap: 8
+          align: center
+          Text { text: p.id; font: sans; fontSize: 13; fontWeight: 600; color: (p.enabled ?? true) ? ink : dim; maxLines: 1 }
+          Text { text: p.version; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+          if !(p.enabled ?? true) {
+            Text { text: "off"; font: sans; fontSize: 9; color: accent; padding: [6, 3]; radius: 4; background: accentSoft; maxLines: 1 }
+          }
+        }
+          Text { text: p.note; font: sans; fontSize: 10; color: dim; maxLines: 1 }
+          if p.source != "" {
+            Text { text: p.source; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+          }
+        }
+      }
+      Text {
+        text: "Manage"
+        font: sans
+        fontSize: 9
+        color: accent
+        padding: [9, 11]
+        radius: 5 * corners
+        background: accentSoft
+        maxLines: 1
+        onTap: {
+          pluginMenu = p.id
+          pluginAsk = ""
+          pluginAdd = false
+          haptic("light")
+        }
+      }
+      if pluginMenu == p.id {
+        Popup {
+          visible: pluginAsk == ""
+          scale: pluginAsk == "" ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: { pluginMenu = ""; pluginAsk = "" }
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 6
+          Column {
+            gap: 0
+            width: 240
+            Text { text: p.id; font: sans; fontSize: 12; fontWeight: 600; color: ink; padding: [10, 10]; maxLines: 1 }
+            Text { text: p.note; font: sans; fontSize: 9; color: dim; padding: [0, 10, 10, 10]; maxLines: 2 }
+            if p.enabled ?? true {
+              Text {
+                text: "Deactivate"
+                font: sans
+                fontSize: 12
+                color: ink
+                padding: [11, 10]
+                maxLines: 1
+                onTap: {
+                  pluginMsg = run("python3 -c ${sh(managePy)} plugin-disable ${sh(p.id)} 2>&1")
+                  refresh()
+                  pluginMenu = ""
+                  haptic("light")
+                }
+              }
+            } else {
+              Text {
+                text: "Activate"
+                font: sans
+                fontSize: 12
+                fontWeight: 500
+                color: accent
+                padding: [11, 10]
+                maxLines: 1
+                onTap: {
+                  pluginMsg = run("python3 -c ${sh(managePy)} plugin-enable ${sh(p.id)} 2>&1")
+                  refresh()
+                  pluginMenu = ""
+                  haptic("light")
+                }
+              }
+            }
+            if p.config != "" {
+              Text {
+                text: "Edit config"
+                font: sans
+                fontSize: 12
+                color: ink
+                padding: [11, 10]
+                maxLines: 1
+                onTap: {
+                  run("omarchy-edit ${sh(p.config)}")
+                  pluginMenu = ""
+                  haptic("light")
+                }
+              }
+            }
+            Text {
+              text: "Copy id"
+              font: sans
+              fontSize: 12
+              color: ink
+              padding: [11, 10]
+              maxLines: 1
+              onTap: {
+                copy(p.id)
+                pluginMenu = ""
+                haptic("light")
+              }
+            }
+            if p.kind == "package" {
+              Text {
+                text: "Remove package"
+                font: sans
+                fontSize: 12
+                color: red
+                padding: [11, 10]
+                maxLines: 1
+                onTap: {
+                  pluginAsk = "remove"
+                  haptic("light")
+                }
+              }
+            }
+          }
+        }
+        Popup {
+          visible: pluginAsk == "remove"
+          scale: pluginAsk == "remove" ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: pluginAsk = ""
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 12
+          Column {
+            gap: 9
+            width: 280
+            Text { text: "Remove ${p.id}?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 2 }
+            Text { text: "It leaves opencode.json; the installed package files stay. You can add it back with Add plugin."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+            Row {
+              gap: 8
+              align: center
+              Text {
+                text: "Cancel"
+                font: sans
+                fontSize: 11
+                color: dim
+                padding: [9, 12]
+                radius: 7 * corners
+                background: chip
+                border: 1
+                borderColor: hair
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  pluginAsk = ""
+                  pluginMenu = ""
+                }
+              }
+              Text {
+                text: "Remove"
+                font: sans
+                fontSize: 11
+                fontWeight: 500
+                color: red
+                padding: [9, 12]
+                radius: 7 * corners
+                background: alpha(red, 0.1)
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  pluginMsg = run("python3 -c ${sh(managePy)} plugin-remove ${sh(p.id)} 2>&1")
+                  refresh()
+                  pluginAsk = ""
+                  pluginMenu = ""
+                  haptic("light")
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component SkillCard(s) {
+    Column {
+      fill: width
+      gap: 4
+      padding: [12, 12]
+      radius: 10 * corners
+      background: alpha(ink, 0.025)
+      frost: panelFrost
+      border: 1
+      borderColor: hair
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Row {
+          weight: 1
+          align: center
+          gap: 8
+          onTap: {
+            run("omarchy-edit ${sh(s.path)}")
+            haptic("light")
+          }
+          Text { text: s.name; font: sans; fontSize: 12; fontWeight: 600; color: ink; weight: 1; maxLines: 1 }
+          Text { text: "Open"; font: sans; fontSize: 9; color: faint; maxLines: 1 }
+        }
+        Text {
+          text: "Manage"
+          font: sans
+          fontSize: 9
+          color: accent
+          padding: [8, 10]
+          radius: 5 * corners
+          background: accentSoft
+          maxLines: 1
+          onTap: {
+            skillMenu = s.folder
+            skillAsk = ""
+            skillAdd = false
+            haptic("light")
+          }
+        }
+      }
+      if s.description != "" {
+        Text {
+          text: s.description
+          font: sans
+          fontSize: 9
+          color: dim
+          maxLines: 2
+          onTap: {
+            run("omarchy-edit ${sh(s.path)}")
+            haptic("light")
+          }
+        }
+      }
+      if skillMenu == s.folder {
+        Popup {
+          visible: skillAsk == ""
+          scale: skillAsk == "" ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: { skillMenu = ""; skillAsk = "" }
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 6
+          Column {
+            gap: 0
+            width: 250
+            Text { text: s.name; font: sans; fontSize: 12; fontWeight: 600; color: ink; padding: [10, 10]; maxLines: 1 }
+            if s.description != "" {
+              Text { text: s.description; font: sans; fontSize: 9; color: dim; padding: [0, 10, 10, 10]; maxLines: 3 }
+            }
+            Text {
+              text: "Open skill"
+              font: sans
+              fontSize: 12
+              color: ink
+              padding: [11, 10]
+              maxLines: 1
+              onTap: {
+                run("omarchy-edit ${sh(s.path)}")
+                skillMenu = ""
+                haptic("light")
+              }
+            }
+            Text {
+              text: "Copy path"
+              font: sans
+              fontSize: 12
+              color: ink
+              padding: [11, 10]
+              maxLines: 1
+              onTap: {
+                copy(s.path)
+                skillMenu = ""
+                haptic("light")
+              }
+            }
+            Text {
+              text: "Delete skill"
+              font: sans
+              fontSize: 12
+              color: red
+              padding: [11, 10]
+              maxLines: 1
+              onTap: {
+                skillAsk = "delete"
+                haptic("light")
+              }
+            }
+          }
+        }
+        Popup {
+          visible: skillAsk == "delete"
+          scale: skillAsk == "delete" ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: skillAsk = ""
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 12
+          Column {
+            gap: 9
+            width: 280
+            Text { text: "Delete ${s.name}?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 2 }
+            Text { text: "Its folder moves to skills/.trash, so it can be recovered from the file manager. It leaves opencode's skill list right away."; font: sans; fontSize: 10; color: dim; maxLines: 4 }
+            Row {
+              gap: 8
+              align: center
+              Text {
+                text: "Cancel"
+                font: sans
+                fontSize: 11
+                color: dim
+                padding: [9, 12]
+                radius: 7 * corners
+                background: chip
+                border: 1
+                borderColor: hair
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  skillAsk = ""
+                  skillMenu = ""
+                }
+              }
+              Text {
+                text: "Delete"
+                font: sans
+                fontSize: 11
+                fontWeight: 500
+                color: red
+                padding: [9, 12]
+                radius: 7 * corners
+                background: alpha(red, 0.1)
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  skillMsg = run("python3 -c ${sh(managePy)} skill-delete ${sh(s.folder)} 2>&1")
+                  refresh()
+                  skillAsk = ""
+                  skillMenu = ""
+                  haptic("light")
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component ModelRow(m) {
+    let isDefault = modelDefault != "" && m.id == modelDefault
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [0, 12]
+      radius: 8 * corners
+      background: alpha(ink, 0.025)
+      frost: panelFrost
+      border: 1
+      borderColor: isDefault ? accentLine : hair
+      Row {
+        weight: 1
+        align: center
+        gap: 10
+        padding: [11, 0]
+        onTap: {
+          copy(m.id)
+          haptic("light")
+        }
+        Text { text: m.name; font: mono; fontSize: 11; color: ink; weight: 1; maxLines: 1 }
+        Text { text: "Copy"; font: sans; fontSize: 9; color: accent; maxLines: 1 }
+      }
+      if isDefault {
+        Text { text: "Default"; font: sans; fontSize: 9; fontWeight: 500; color: accent; padding: [9, 11]; radius: 5 * corners; background: accentSoft; maxLines: 1 }
+      } else {
+        Text {
+          text: "Use"
+          font: sans
+          fontSize: 9
+          color: accent
+          padding: [9, 11]
+          radius: 5 * corners
+          background: accentSoft
+          maxLines: 1
+          onTap: {
+            modelMsg = run("python3 -c ${sh(managePy)} model-set ${sh(m.id)} 2>&1")
+            refresh()
+            haptic("light")
+          }
+        }
+      }
+    }
+  }
+
+  component ActionRow(label, detail, action) {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [0, 10]
+      onTap: {
+        if action == "edit-config" { run("omarchy-edit ~/.config/opencode/opencode.json") }
+        else if action == "edit-agents" { run("omarchy-edit ~/.config/opencode/AGENTS.md") }
+        else if action == "open-config" { run("omarchy-files ~/.config/opencode") }
+        else if action == "reload" { run("opencode reload") }
+        haptic("light")
+      }
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: label; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+        Text { text: detail; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      }
+      Chevron { tint: faint; size: 10 }
+    }
+  }
+
+  component SettingRow(label, value, file) {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [0, 11]
+      onTap: {
+        run("omarchy-edit ~/.config/opencode/${sh(file)}")
+        haptic("light")
+      }
+      Column {
+        weight: 1
+        gap: 1
+        Text { text: label; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+        Text { text: file; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      }
+      Text { text: value; font: mono; fontSize: 10; color: dim; maxLines: 1 }
+      Text { text: "Edit"; font: sans; fontSize: 9; color: accent; maxLines: 1 }
+    }
+  }
+
+  component ServicePanel() {
+    Column {
+      fill: width
+      radius: 12 * corners
+      background: panel
+      frost: panelFrost
+      border: 1
+      borderColor: hair
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        padding: [14, 12, 14, 10]
+        Box { width: 8; height: 8; radius: 4; background: serviceUp ? accent : faint }
+        Text { text: serviceUp ? "Service running" : "Service stopped"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+        Text { text: svc == "" ? "no service" : replace(svc, "http://", ""); font: mono; fontSize: 9; color: faint; weight: 1; maxLines: 1 ; onTap: { if serviceUp { copy(svc); haptic("light") } } }
+        Text {
+          text: "Restart"
+          font: sans
+          fontSize: 10
+          color: accent
+          padding: [8, 11]
+          radius: 6 * corners
+          background: accentSoft
+          maxLines: 1
+          onTap: {
+            serviceAsk = true
+            haptic("light")
+          }
+        }
+        if serviceAsk {
+        Popup {
+          visible: serviceAsk
+          scale: serviceAsk ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: serviceAsk = false
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 12
+          Column {
+            gap: 9
+            width: 286
+            Text { text: "Restart the service?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+            Text { text: "This restarts opencode's shared background service, not your TUI. A turn in progress may pause; configuration is reloaded on the way back."; font: sans; fontSize: 10; color: dim; maxLines: 4 }
+            Row {
+              gap: 8
+              align: center
+              Text {
+                text: "Cancel"
+                font: sans
+                fontSize: 11
+                color: dim
+                padding: [9, 12]
+                radius: 7 * corners
+                background: chip
+                border: 1
+                borderColor: hair
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  serviceAsk = false
+                  haptic("light")
+                }
+              }
+              Text {
+                text: "Restart"
+                font: sans
+                fontSize: 11
+                fontWeight: 500
+                color: accent
+                padding: [9, 12]
+                radius: 7 * corners
+                background: accentSoft
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  serviceMsg = run("opencode service restart 2>&1")
+                  refresh()
+                  serviceAsk = false
+                  haptic("medium")
+                }
+              }
+            }
+          }
+        }
+        }
+      }
+      if serviceMsg != "" {
+        Box { fill: width; height: 1; background: hair }
+        Row {
+          fill: width
+          align: top
+          gap: 10
+          padding: [11, 14]
+          Box { width: 2; height: 16; radius: 1; background: accent }
+          Text { text: serviceMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 3 }
+          Text {
+            text: "Dismiss"
+            font: sans
+            fontSize: 9
+            padding: [6, 9]
+            color: accent
+            maxLines: 1
+            onTap: {
+              serviceMsg = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Box { fill: width; height: 1; background: hair }
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        padding: [14, 10, 14, 10]
+        Text { text: "v${ver == "" ? "—" : ver} · ${cfg.theme ?? "—"} · updates ${cfg.update != "" ? cfg.update : "—"} · ${len(pluginsOn)} active plugins"; font: mono; fontSize: 10; color: dim; weight: 1; maxLines: 1 }
+      }
+      Box { fill: width; height: 1; background: hair }
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        padding: [14, 10, 14, 12]
+        Text { text: "Default model"; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
+        Text { text: modelDefault == "" ? "auto · opencode picks a model" : modelDefault; font: mono; fontSize: 10; color: dim; weight: 1; maxLines: 1 }
+        Text {
+          text: "Change"
+          font: sans
+          fontSize: 10
+          color: accent
+          padding: [9, 11]
+          radius: 6 * corners
+          background: accentSoft
+          maxLines: 1
+          onTap: {
+            tab = "models"
+            mq = ""
+            haptic("light")
+          }
+        }
+      }
+    }
+  }
+
+  component UsagePanel() {
+    Column {
+      fill: width
+      radius: 12 * corners
+      background: panel
+      frost: panelFrost
+      border: 1
+      borderColor: hair
+      Row {
+        fill: width
+        align: center
+        padding: [14, 12]
+        Stat { label: "Sessions · ${usage.days}d"; figure: str(usage.sessions ?? 0) }
+        Box { width: 1; height: 30; background: hair }
+        Stat { label: "Prompts"; figure: str(usage.prompts ?? 0) }
+        Box { width: 1; height: 30; background: hair }
+        Stat { label: "Tokens"; figure: (usage.tokensIn ?? 0) + (usage.tokensOut ?? 0) >= 1000 ? fmtBytes((usage.tokensIn ?? 0) + (usage.tokensOut ?? 0)) : str((usage.tokensIn ?? 0) + (usage.tokensOut ?? 0)); note: "in + out" }
+        Box { width: 1; height: 30; background: hair }
+        Stat { label: "Tools"; figure: fmtNum(usage.toolCalls ?? 0); note: "${usage.toolFailed ?? 0} failed" }
+      }
+      if len(usage.activity ?? []) > 0 {
+        Column {
+          fill: width
+          gap: 4
+          padding: [0, 14, 14, 12]
+          Sparkline { values: usage.activity; min: 0; area: true; color: accent; fill: width; height: 36 }
+          Text { text: "steps per day"; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+        }
+      }
+    }
+  }
+
+  component SessionsSection() {
+    Column {
+      fill: width
+      gap: 8
+      Row {
+        fill: width
+        align: center
+        justify: spaceBetween
+        SectionTitle { title: "Recent sessions" }
+        if len(sessions) > 0 {
+          Text {
+            text: "All sessions"
+            font: sans
+            fontSize: 10
+            color: accent
+            padding: [8, 10]
+            maxLines: 1
+            onTap: {
+              tab = "sessions"
+              haptic("light")
+            }
+          }
+        }
+      }
+      Column {
+        fill: width
+        padding: [16, 0]
+        radius: 12 * corners
+        background: panel
+        frost: panelFrost
+        border: 1
+        borderColor: hair
+        if len(sessions) == 0 {
+          Column {
+            gap: 3
+            padding: [0, 16]
+            Text { text: "No sessions yet"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+            Text { text: "Start one from the button above; it will show up here."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+          }
+        } else {
+          for s in sessions.take(wide ? 4 : 3) key s.id {
+            Box { fill: width; height: 1; background: hair }
+            SessionRow { item: s }
+          }
+        }
+      }
+    }
+  }
+
+  component SessionCard(item) {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [0, 12]
+      Row {
+        weight: 1
+        align: center
+        gap: 10
+        padding: [11, 0]
+        onTap: {
+          started = true
+          chosen = item.id
+          dir = item.directory ?? ""
+          continueLast = false
+          running = true
+          haptic("light")
+        }
+        onLongPress: {
+          sessionMenu = item.id
+          sessionAsk = ""
+          haptic("medium")
+        }
+        if started && chosen == item.id {
+          Spinner { size: 12 }
+        }
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: (item.title ?? "") == "" ? "Untitled session" : item.title; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+          Text { text: item.directory ?? "no folder"; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+        }
+        Text { text: item.updated != null ? fmtAgo(item.updated / 1000, now) : ""; font: mono; fontSize: 9; color: dim; maxLines: 1 }
+        Chevron { tint: faint; size: 10 }
+      }
+      Text {
+        text: "Manage"
+        font: sans
+        fontSize: 9
+        color: accent
+        padding: [9, 11]
+        radius: 5 * corners
+        background: accentSoft
+        maxLines: 1
+        onTap: {
+          sessionMenu = item.id
+          sessionAsk = ""
+          haptic("light")
+        }
+      }
+      if sessionMenu == item.id {
+        Popup {
+          visible: sessionAsk == ""
+          scale: sessionAsk == "" ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: { sessionMenu = ""; sessionAsk = "" }
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 6
+          Column {
+            gap: 0
+            width: 256
+            Text { text: (item.title ?? "") == "" ? "Untitled session" : item.title; font: sans; fontSize: 12; fontWeight: 600; color: ink; padding: [10, 10]; maxLines: 2 }
+            Text { text: item.id; font: mono; fontSize: 9; color: faint; padding: [0, 10, 10, 10]; maxLines: 1 }
+            Text {
+              text: "Copy id"
+              font: sans
+              fontSize: 12
+              color: ink
+              padding: [11, 10]
+              maxLines: 1
+              onTap: {
+                copy(item.id)
+                sessionMenu = ""
+                haptic("light")
+              }
+            }
+            if started && chosen == item.id {
+              Text { text: "This session is open in the terminal."; font: sans; fontSize: 10; color: dim; padding: [8, 10, 10, 10]; maxLines: 2 }
+            } else {
+              Text {
+                text: "Delete session"
+                font: sans
+                fontSize: 12
+                color: red
+                padding: [11, 10]
+                maxLines: 1
+                onTap: {
+                  sessionAsk = item.id
+                  haptic("light")
+                }
+              }
+            }
+          }
+        }
+        Popup {
+          visible: sessionAsk == item.id
+          scale: sessionAsk == item.id ? 1 : 0.96
+          animate scale: tween(160ms, "out")
+          onDismiss: sessionAsk = ""
+          background: surface
+          border: 1
+          borderColor: alpha(ink, 0.22)
+          radius: 10 * corners
+          padding: 12
+          Column {
+            gap: 9
+            width: 288
+            Text { text: "Delete this session?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+            Text { text: "Its child sessions go too, and this can't be undone. The rest of the history stays."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+            Row {
+              gap: 8
+              align: center
+              Text {
+                text: "Cancel"
+                font: sans
+                fontSize: 11
+                color: dim
+                padding: [9, 12]
+                radius: 7 * corners
+                background: chip
+                border: 1
+                borderColor: hair
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  sessionAsk = ""
+                  haptic("light")
+                }
+              }
+              Text {
+                text: "Delete"
+                font: sans
+                fontSize: 11
+                fontWeight: 500
+                color: red
+                padding: [9, 12]
+                radius: 7 * corners
+                background: alpha(red, 0.1)
+                weight: 1
+                maxLines: 1
+                onTap: {
+                  sessionMsg = run("opencode session delete ${sh(item.id)} 2>&1")
+                  refresh()
+                  sessionAsk = ""
+                  sessionMenu = ""
+                  haptic("medium")
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component SessionsView() {
+    Column {
+      weight: 1
+      fill: width
+      gap: 10
+      padding: [0, 0, 0, 24]
+
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Input {
+          text: sq
+          placeholder: "Search sessions"
+          font: sans
+          fontSize: 12
+          color: ink
+          background: chip
+          border: 1
+          borderColor: hair
+          radius: 8 * corners
+          padding: [11, 10]
+          underline: false
+          weight: 1
+          onChange: sq = value
+        }
+        if sq != "" {
+          Text {
+            text: "Clear"
+            font: sans
+            fontSize: 10
+            color: dim
+            padding: [9, 11]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              sq = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Text { text: "${len(foundSessions)} of ${sessionsLabel} sessions"; font: sans; fontSize: 10; color: dim; weight: 1; maxLines: 1 }
+        Text { text: wide ? "Tap a session to resume it" : "Tap to resume"; font: sans; fontSize: 9; color: faint; maxLines: 1 }
+      }
+      if sessionMsg != "" {
+        Row {
+          fill: width
+          align: top
+          gap: 10
+          padding: [10, 12]
+          radius: 9 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Box { width: 2; height: 16; radius: 1; background: accent }
+          Text { text: sessionMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
+          Text {
+            text: "Dismiss"
+            font: sans
+            fontSize: 9
+            padding: [6, 9]
+            color: accent
+            maxLines: 1
+            onTap: {
+              sessionMsg = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Column {
+        weight: 1
+        fill: width
+        scroll: true
+        onPull: refresh()
+        gap: 0
+        Column {
+          fill: width
+          padding: [16, 0]
+          radius: 12 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          if len(foundSessions) == 0 {
+            Column {
+              gap: 3
+              padding: [0, 16]
+              Text { text: sq == "" ? "No sessions yet" : "No sessions match"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: sq == "" ? "Start one from the button above; it will show up here." : "Clear the search to see the whole history again."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+            }
+          } else {
+            for s in foundSessions key s.id {
+              Box { fill: width; height: 1; background: hair }
+              SessionCard { item: s }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component ProjectRow(p) {
+    let name = p == "/" ? "/" : split(p, "/")[-1]
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [0, 12]
+      Column {
+        weight: 1
+        gap: 2
+        Text { text: name; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+        Text { text: p; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+      }
+      Text {
+        text: "Open"
+        font: sans
+        fontSize: 11
+        fontWeight: 600
+        color: accent
+        padding: [9, 12]
+        radius: 6 * corners
+        background: accentSoft
+        maxLines: 1
+        onTap: {
+          chosen = ""
+          dir = p
+          continueLast = false
+          started = true
+          running = true
+          haptic("light")
+        }
+      }
+      Text {
+        text: "Remove"
+        font: sans
+        fontSize: 10
+        color: dim
+        padding: [9, 10]
+        maxLines: 1
+        onTap: {
+          projects = projects.filter(q => q != p)
+          haptic("light")
+        }
+      }
+    }
+  }
+
+  component ProjectPicker() {
+    Popup {
+      visible: true
+      scale: 1
+      animate scale: tween(160ms, "out")
+      onDismiss: projPicking = false
+      background: surface
+      border: 1
+      borderColor: alpha(ink, 0.22)
+      radius: 10 * corners
+      padding: 12
+      Column {
+        gap: 9
+        width: 300
+        Text { text: "Choose a project folder"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+        Text { text: projBrowse; font: mono; fontSize: 10; color: dim; maxLines: 2 }
+        if len(projSuggestions) > 0 {
+          Text { text: "FROM RECENT SESSIONS"; font: mono; fontSize: 9; color: faint; padding: [6, 4, 2, 4]; maxLines: 1 }
+          for d in projSuggestions key d {
+            Row {
+              fill: width
+              align: center
+              gap: 10
+              padding: [8, 12]
+              onTap: {
+                if !contains(projects, d) { projects = projects + [d] }
+                projPicking = false
+                haptic("light")
+              }
+              Text { text: d; font: mono; fontSize: 10; color: ink; weight: 1; maxLines: 1 }
+              Text { text: "Add"; font: sans; fontSize: 11; fontWeight: 600; color: accent; maxLines: 1 }
+            }
+          }
+          Box { fill: width; height: 1; background: hair }
+        }
+        Column {
+          fill: width
+          height: 300
+          scroll: true
+          gap: 0
+          if projBrowse != "/" {
+            Row {
+              fill: width
+              align: center
+              gap: 10
+              padding: [10, 12]
+              onTap: {
+                projBrowse = projParent
+                haptic("light")
+              }
+              Text { text: ".."; font: mono; fontSize: 12; color: accent; maxLines: 1 }
+              Text { text: "Parent folder"; font: sans; fontSize: 12; color: dim; maxLines: 1 }
+            }
+          }
+          if len(projDirList) == 0 {
+            Text { text: "No subfolders here"; font: sans; fontSize: 11; color: faint; padding: [10, 12]; maxLines: 1 }
+          } else {
+            for d in projDirList key d {
+              Row {
+                fill: width
+                align: center
+                gap: 10
+                padding: [10, 12]
+                onTap: {
+                  projBrowse = projBrowse == "/" ? "/" + d : projBrowse + "/" + d
+                  haptic("light")
+                }
+                Text { text: d; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
+                Chevron { tint: faint; size: 11 }
+              }
+            }
+          }
+        }
+        Row {
+          gap: 8
+          align: center
+          Text {
+            text: "Cancel"
+            font: sans
+            fontSize: 11
+            color: dim
+            padding: [9, 12]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            weight: 1
+            maxLines: 1
+            onTap: projPicking = false
+          }
+          Text {
+            text: contains(projects, projBrowse) ? "Already added" : "Use this folder"
+            font: sans
+            fontSize: 11
+            fontWeight: 600
+            color: accent
+            padding: [9, 12]
+            radius: 7 * corners
+            background: accentSoft
+            weight: 1
+            maxLines: 1
+            onTap: {
+              if !contains(projects, projBrowse) { projects = projects + [projBrowse] }
+              projPicking = false
+              haptic("light")
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component ProjectsSection() {
+    Column {
+      fill: width
+      gap: 8
+      Row {
+        fill: width
+        align: center
+        justify: spaceBetween
+        SectionTitle { title: "Projects" }
+        Text {
+          text: "Add"
+          font: sans
+          fontSize: 10
+          color: accent
+          padding: [8, 10]
+          maxLines: 1
+          onTap: {
+            projPicking = true
+            haptic("light")
+          }
+        }
+      }
+      Column {
+        fill: width
+        padding: [16, 0]
+        radius: 12 * corners
+        background: panel
+        frost: panelFrost
+        border: 1
+        borderColor: hair
+        if len(projects) == 0 {
+          Column {
+            gap: 3
+            padding: [0, 16]
+            Text { text: "No projects yet"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+            Text { text: "Tap Add, choose a folder, then Open starts a session there."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+          }
+        } else {
+          for p in projects key p {
+            Box { fill: width; height: 1; background: hair }
+            ProjectRow { p: p }
+          }
+        }
+      }
+      if projPicking {
+        ProjectPicker { }
+      }
+    }
+  }
+
+  component ProjectsView() {
+    Column {
+      weight: 1
+      fill: width
+      scroll: true
+      onPull: refresh()
+      gap: 20
+      padding: [0, 0, 0, 24]
+      ProjectsSection { }
+      Text { text: "${len(projects)} project${len(projects) == 1 ? "" : "s"} saved on this phone"; font: sans; fontSize: 10; color: faint; maxLines: 1 }
+    }
+  }
+
+  component CockpitRow(label, key, on) {
+    Row {
+      fill: width
+      align: center
+      gap: 10
+      padding: [7, 12]
+      onTap: {
+        if key == "sessions" { secSessions = !secSessions }
+        else if key == "projects" { secProjects = !secProjects }
+        else if key == "config" { secConfig = !secConfig }
+        else if key == "service" { secService = !secService }
+        else if key == "usage" { secUsage = !secUsage }
+        else if key == "actions" { secActions = !secActions }
+        else if key == "counts" { showCounts = !showCounts }
+        else if key == "statusbar" { showStatusBar = !showStatusBar }
+        else if key == "frost" { frosted = !frosted }
+        haptic("light")
+      }
+      Text { text: label; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
+      Text { text: on ? "On" : "Off"; font: sans; fontSize: 11; fontWeight: 600; color: on ? accent : dim; maxLines: 1 }
+    }
+  }
+
+  component CockpitMenu() {
+    Popup {
+      visible: true
+      scale: 1
+      animate scale: tween(160ms, "out")
+      onDismiss: cockpitOpen = false
+      background: surface
+      border: 1
+      borderColor: alpha(ink, 0.22)
+      radius: 10 * corners
+      padding: 12
+      Column {
+        gap: 9
+        width: 292
+        Text { text: "Face cockpit"; font: sans; fontSize: 13; fontWeight: 600; color: ink; padding: [2, 4, 2, 4]; maxLines: 1 }
+        Text { text: "Overview sections and appearance. Saved on this phone."; font: sans; fontSize: 9; color: dim; padding: [0, 4, 4, 4]; maxLines: 1 }
+        Column {
+          fill: width
+          height: 380
+          scroll: true
+          gap: 4
+        Text { text: "OVERVIEW SECTIONS"; font: mono; fontSize: 9; color: faint; padding: [6, 4, 2, 4]; maxLines: 1 }
+        CockpitRow { label: "Recent sessions"; key: "sessions"; on: secSessions }
+        CockpitRow { label: "Projects"; key: "projects"; on: secProjects }
+        CockpitRow { label: "Config files"; key: "config"; on: secConfig }
+        CockpitRow { label: "Service"; key: "service"; on: secService }
+        CockpitRow { label: "Usage"; key: "usage"; on: secUsage }
+        CockpitRow { label: "Actions & settings"; key: "actions"; on: secActions }
+        CockpitRow { label: "Tab counts"; key: "counts"; on: showCounts }
+        CockpitRow { label: "Status bar"; key: "statusbar"; on: showStatusBar }
+        Box { fill: width; height: 1; background: hair }
+        Text { text: "APPEARANCE"; font: mono; fontSize: 9; color: faint; padding: [8, 4, 2, 4]; maxLines: 1 }
+        CockpitRow { label: "Frosted glass"; key: "frost"; on: frosted }
+        Row {
+          fill: width
+          align: center
+          gap: 10
+          padding: [7, 12]
+          Text { text: "Terminal text size"; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
+          
+          Text {
+            text: "-"
+            font: sans
+            fontSize: 12
+            color: dim
+            padding: [7, 11]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              termBump = termBump <= -1 ? 3 : termBump - 1
+              haptic("light")
+            }
+          }
+          Text { text: "${termBump > 0 ? "+" : ""}${termBump}"; font: mono; fontSize: 11; color: dim; maxLines: 1 }
+          Text {
+            text: "+"
+            font: sans
+            fontSize: 12
+            color: dim
+            padding: [7, 11]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              termBump = termBump >= 3 ? -1 : termBump + 1
+              haptic("light")
+            }
+          }
+        }
+        Row {
+          fill: width
+          align: center
+          gap: 10
+          padding: [7, 12]
+          Text { text: "Start tab"; font: sans; fontSize: 12; color: ink; weight: 1; maxLines: 1 }
+          Text {
+            text: startTab
+            font: mono
+            fontSize: 11
+            color: accent
+            maxLines: 1
+            onTap: {
+              let si = indexOf(startTabs, startTab)
+              startTab = startTabs[(si + 1) % len(startTabs)]
+              haptic("light")
+            }
+          }
+        }
+        }
+        Row {
+          gap: 8
+          align: center
+          Text {
+            text: "Copy summary"
+            font: sans
+            fontSize: 11
+            color: dim
+            padding: [9, 12]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            weight: 1
+            maxLines: 1
+            onTap: {
+              copy("opencode ${ver == "" ? "—" : ver} \u00b7 ${svc == "" ? "no service" : svc} \u00b7 model ${modelDefault == "" ? "auto" : modelDefault} \u00b7 ${len(plugins)} plugins \u00b7 ${len(skills)} skills \u00b7 ${len(projects)} projects")
+              haptic("light")
+            }
+          }
+          Text {
+            text: "Done"
+            font: sans
+            fontSize: 11
+            fontWeight: 600
+            color: accent
+            padding: [9, 12]
+            radius: 7 * corners
+            background: accentSoft
+            weight: 1
+            maxLines: 1
+            onTap: cockpitOpen = false
+          }
+        }
+      }
+    }
+  }
+
+  component ConfigSection() {
+    Column {
+      fill: width
+      gap: 8
+      Row {
+        fill: width
+        align: center
+        justify: spaceBetween
+        SectionTitle { title: "Config files" }
+        Text {
+          text: "All files"
+          font: sans
+          fontSize: 10
+          color: accent
+          padding: [8, 10]
+          maxLines: 1
+          onTap: {
+            tab = "files"
+            q = ""
+            haptic("light")
+          }
+        }
+      }
+      Column {
+        fill: width
+        padding: [16, 0]
+        radius: 12 * corners
+        background: panel
+        frost: panelFrost
+        border: 1
+        borderColor: hair
+        if len(configFiles) == 0 {
+          Text { text: "No config files found."; font: sans; fontSize: 10; color: dim; padding: [0, 16]; maxLines: 1 }
+        } else {
+          for f in configFiles.take(5) key f.path {
+            Box { fill: width; height: 1; background: hair }
+            FileRow { f: f }
+          }
+        }
+      }
+    }
+  }
+
+  component ActionsSection() {
+    Column {
+      fill: width
+      gap: 8
+      SectionTitle { title: "Actions" }
+      Column {
+        fill: width
+        padding: [16, 0]
+        radius: 12 * corners
+        background: panel
+        frost: panelFrost
+        border: 1
+        borderColor: hair
+        Box { fill: width; height: 1; background: hair }
+        ActionRow { label: "Edit opencode.json"; detail: "main config"; action: "edit-config" }
+        Box { fill: width; height: 1; background: hair }
+        ActionRow { label: "Edit AGENTS.md"; detail: "global instructions"; action: "edit-agents" }
+        Box { fill: width; height: 1; background: hair }
+        ActionRow { label: "Open config folder"; detail: "~/.config/opencode"; action: "open-config" }
+        Box { fill: width; height: 1; background: hair }
+        ActionRow { label: "Reload configuration"; detail: "opencode reload"; action: "reload" }
+      }
+    }
+  }
+
+  component SettingsSection() {
+    Column {
+      fill: width
+      gap: 8
+      SectionTitle { title: "Settings" }
+      Column {
+        fill: width
+        padding: [16, 0]
+        radius: 12 * corners
+        background: panel
+        frost: panelFrost
+        border: 1
+        borderColor: hair
+        Box { fill: width; height: 1; background: hair }
+        SettingRow { label: "Context pruning"; value: dcpText; file: "dcp.jsonc" }
+        Box { fill: width; height: 1; background: hair }
+        SettingRow { label: "Notifier"; value: notifText; file: "opencode-notifier.json" }
+      }
+    }
+  }
+
+  // Actions and Settings are rare-use; on the phone they start folded so
+  // Service and Usage sit closer. Wide always shows them (see Overview).
+  component OverviewMore(label) {
+    Row {
+      fill: width
+      align: center
+      gap: 8
+      padding: [10, 12]
+      radius: 9 * corners
+      background: alpha(ink, 0.03)
+      onTap: {
+        showActions = !showActions
+        haptic("light")
+      }
+      Text { text: label; font: sans; fontSize: 12; fontWeight: 500; color: dim; weight: 1; maxLines: 1 }
+      Chevron { tint: faint; size: 11; rotation: showActions ? -90 : 90 }
+    }
+  }
+
+  component Overview() {
+    Column {
+      weight: 1
+      fill: width
+      scroll: true
+      onPull: refresh()
+      gap: 20
+      padding: [0, 0, 0, 24]
+
+      if started && !running {
+        Row {
+          fill: width
+          align: center
+          gap: 8
+          padding: [9, 10]
+          radius: 10 * corners
+          background: alpha(accent, 0.08)
+          border: 1
+          borderColor: alpha(accent, 0.28)
+          Row {
+            weight: 1
+            align: center
+            gap: 10
+            padding: [6, 4]
+            onTap: {
+              running = true
+              haptic("light")
+            }
+            Spinner { size: 13 }
+            Text { text: "Session running in background"; font: sans; fontSize: 12; fontWeight: 500; color: ink; weight: 1; maxLines: 1 }
+            Text { text: "Resume"; font: sans; fontSize: 11; color: accent; maxLines: 1 }
+            Chevron { tint: accent; size: 10 }
+          }
+          StopSessionButton { compact: true }
+        }
+      }
+
+      if ws != null && !ocReady {
+        Column {
+          fill: width
+          gap: 8
+          padding: [16, 16]
+          radius: 10 * corners
+          background: alpha(accent, 0.1)
+          border: 1
+          borderColor: alpha(accent, 0.4)
+          Text { text: "Set up opencode first"; font: sans; fontSize: 12; fontWeight: 600; color: ink; maxLines: 1 }
+          Text { text: "This face shows a local opencode setup, and the opencode CLI isn't installed or isn't on PATH yet."; font: sans; fontSize: 11; color: dim; maxLines: 3 }
+          Text { text: "pacman -S opencode"; font: mono; fontSize: 11; color: accent; maxLines: 1 }
+          Text { text: "Then pull to refresh, or reopen the face."; font: sans; fontSize: 10; color: faint; maxLines: 1 }
+        }
+      } else if ws == null {
+        Row {
+          fill: width
+          align: center
+          gap: 10
+          padding: [14, 16]
+          radius: 10 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Spinner { }
+          Text { text: "Reading the opencode config"; font: sans; fontSize: 11; color: dim; maxLines: 1 }
+        }
+      } else if !ok {
+        Row {
+          fill: width
+          padding: [14, 16]
+          radius: 10 * corners
+          background: alpha(accent, 0.1)
+          border: 1
+          borderColor: alpha(accent, 0.4)
+          Text { text: "opencode is not answering · open a session to see why"; font: sans; fontSize: 11; color: ink; maxLines: 2 }
+        }
+      }
+
+      if !wide {
+        Row {
+          fill: width
+          align: center
+          gap: 8
+          Box { width: 7; height: 7; radius: 4; background: serviceUp ? accent : red }
+          Text { text: serviceUp ? "Service running" : "Service stopped"; font: sans; fontSize: 11; fontWeight: 500; color: serviceUp ? dim : red; maxLines: 1 }
+          Text { text: "v${ver == "" ? "—" : ver}"; font: mono; fontSize: 9; color: faint; maxLines: 1 }
+        }
+      }
+
+      if secSessions {
+        SessionsSection { }
+      }
+      if secProjects {
+        ProjectsSection { }
+      }
+
+      if wide {
+        Row {
+          fill: width
+          align: top
+          gap: 24
+          if secConfig {
+            Column {
+              weight: 3
+              gap: 20
+              ConfigSection { }
+            }
+          }
+          if secActions {
+            Column {
+              weight: 2
+              gap: 20
+              ActionsSection { }
+              SettingsSection { }
+            }
+          }
+        }
+      } else {
+        Column {
+          fill: width
+          gap: 20
+          if secConfig {
+            ConfigSection { }
+          }
+          if secActions {
+            if showActions {
+              ActionsSection { }
+              SettingsSection { }
+            }
+            OverviewMore { label: showActions ? "Show less" : "Actions & settings" }
+          }
+        }
+      }
+
+      if secService {
+        ServicePanel { }
+      }
+      if usageOk && secUsage { UsagePanel { } }
+    }
+  }
+
+  component AgentsView() {
+    Column {
+      weight: 1
+      fill: width
+      scroll: true
+      onPull: refresh()
+      gap: 14
+      padding: [0, 0, 0, 24]
+      Text { text: "Tap an agent to read it in full · Copy id gives the id for --agent."; font: sans; fontSize: 11; color: dim; maxLines: 2 }
+
+      if len(primaryAgents) > 0 {
+        SectionTitle { title: "Primary"; note: str(len(primaryAgents)) }
+        Column {
+          fill: width
+          padding: [16, 0]
+          radius: 12 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          for a in primaryAgents key a.id {
+            Box { fill: width; height: 1; background: hair }
+            AgentRow { a: a }
+          }
+        }
+      }
+
+      if len(subAgents) > 0 {
+        SectionTitle { title: "Subagents"; note: str(len(subAgents)) }
+        Column {
+          fill: width
+          padding: [16, 0]
+          radius: 12 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          for a in subAgents key a.id {
+            Box { fill: width; height: 1; background: hair }
+            AgentRow { a: a }
+          }
+        }
+      }
+
+      if len(internalAgents) > 0 {
+        SectionTitle { title: "Internal"; note: "hidden from the picker" }
+        Column {
+          fill: width
+          padding: [16, 0]
+          radius: 12 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          for a in internalAgents key a.id {
+            Box { fill: width; height: 1; background: hair }
+            AgentRow { a: a }
+          }
+        }
+      }
+
+      if len(agents) == 0 {
+        Column {
+          fill: width
+          gap: 3
+          padding: [16, 16]
+          radius: 10 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Text { text: "No agents reported"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+          Text { text: "Check that opencode is installed and its config loads."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+        }
+      }
+    }
+  }
+
+  component PluginsView() {
+    Column {
+      weight: 1
+      fill: width
+      gap: 14
+      padding: [0, 0, 0, 24]
+
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Text { text: "${len(pluginsOn)} active · ${len(pluginsOff)} off"; font: sans; fontSize: 11; color: dim; weight: 1; maxLines: 2 }
+        Row {
+          align: center
+          Text {
+            text: "Add plugin"
+            font: sans
+            fontSize: 10
+            fontWeight: 500
+            color: accent
+            padding: [8, 10]
+            radius: 7 * corners
+            background: accentSoft
+            maxLines: 1
+            onTap: {
+              pluginSpec = ""
+              pluginAdd = true
+              haptic("light")
+            }
+          }
+          if pluginAdd {
+          Popup {
+            visible: pluginAdd
+            scale: pluginAdd ? 1 : 0.96
+            animate scale: tween(160ms, "out")
+            onDismiss: { pluginAdd = false; pluginSpec = "" }
+            background: surface
+            border: 1
+            borderColor: alpha(ink, 0.22)
+            radius: 10 * corners
+            padding: 12
+            Column {
+              gap: 9
+              width: 292
+              Text { text: "Add a package plugin"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+              Text { text: "An npm package, as opencode plugin add takes it. opencode installs it and writes it to opencode.json."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+              Input {
+                text: pluginSpec
+                placeholder: "@scope/plugin@latest"
+                font: mono
+                fontSize: 11
+                color: ink
+                background: chip
+                border: 1
+                borderColor: hair
+                radius: 7 * corners
+                padding: [10, 9]
+                underline: false
+                focus: true
+                onChange: pluginSpec = value
+                onSubmit: {
+                  let spec = trim(pluginSpec)
+                  if spec != "" {
+                    pluginMsg = run("python3 -c ${sh(managePy)} plugin-add ${sh(spec)} 2>&1")
+                    refresh()
+                  }
+                  pluginAdd = false
+                  pluginSpec = ""
+                  haptic("light")
+                }
+              }
+              Row {
+                gap: 8
+                align: center
+                Text {
+                  text: "Cancel"
+                  font: sans
+                  fontSize: 11
+                  color: dim
+                  padding: [9, 12]
+                  radius: 7 * corners
+                  background: chip
+                  border: 1
+                  borderColor: hair
+                  weight: 1
+                  maxLines: 1
+                  onTap: {
+                    pluginAdd = false
+                    pluginSpec = ""
+                  }
+                }
+                Text {
+                  text: "Add plugin"
+                  font: sans
+                  fontSize: 11
+                  fontWeight: 500
+                  color: accent
+                  padding: [9, 12]
+                  radius: 7 * corners
+                  background: accentSoft
+                  weight: 1
+                  maxLines: 1
+                  onTap: {
+                    let spec = trim(pluginSpec)
+                    if spec != "" {
+                      pluginMsg = run("python3 -c ${sh(managePy)} plugin-add ${sh(spec)} 2>&1")
+                      refresh()
+                    }
+                    pluginAdd = false
+                    pluginSpec = ""
+                    haptic("light")
+                  }
+                }
+              }
+            }
+          }
+          }
+        }
+      }
+
+      if pluginMsg != "" {
+        Row {
+          fill: width
+          align: top
+          gap: 10
+          padding: [10, 12]
+          radius: 9 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Box { width: 2; height: 16; radius: 1; background: accent }
+          Text { text: pluginMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
+          Text {
+            text: "Dismiss"
+            font: sans
+            fontSize: 9
+            padding: [6, 9]
+            color: accent
+            maxLines: 1
+            onTap: {
+              pluginMsg = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+
+      Column {
+        weight: 1
+        fill: width
+        scroll: true
+        onPull: refresh()
+        gap: 14
+        SectionTitle { title: "Active plugins"; note: str(len(pluginsOn)) }
+        Column {
+          fill: width
+          padding: [16, 0]
+          radius: 12 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          if len(pluginsOn) == 0 {
+            Column {
+              gap: 3
+              padding: [0, 16]
+              Text { text: "No active plugins"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+              Text { text: "Add one with the package name above, or activate a deactivated one below."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+            }
+          } else {
+            for p in pluginsOn key p.id {
+              Box { fill: width; height: 1; background: hair }
+              PluginRow { p: p }
+            }
+          }
+        }
+
+        if len(pluginsOff) > 0 {
+          SectionTitle { title: "Deactivated"; note: str(len(pluginsOff)) }
+          Column {
+            fill: width
+            padding: [16, 0]
+            radius: 12 * corners
+            background: panel
+            frost: panelFrost
+            border: 1
+            borderColor: hair
+            for p in pluginsOff key p.id {
+              Box { fill: width; height: 1; background: hair }
+              PluginRow { p: p }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component SkillsView() {
+    Column {
+      weight: 1
+      fill: width
+      gap: 10
+
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Input {
+          text: q
+          placeholder: "Search skills"
+          font: sans
+          fontSize: 12
+          color: ink
+          background: chip
+          border: 1
+          borderColor: hair
+          radius: 8 * corners
+          padding: [11, 10]
+          underline: false
+          weight: 1
+          onChange: q = value
+        }
+        if q != "" {
+          Text {
+            text: "Clear"
+            font: sans
+            fontSize: 10
+            color: dim
+            padding: [9, 11]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              q = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Text { text: "${len(found)} of ${len(skills)} skills"; font: sans; fontSize: 10; color: dim; weight: 1; maxLines: 1 }
+        Row {
+          align: center
+          Text {
+            text: "New skill"
+            font: sans
+            fontSize: 10
+            fontWeight: 500
+            color: accent
+            padding: [6, 8]
+            radius: 6 * corners
+            background: accentSoft
+            maxLines: 1
+            onTap: {
+              skillName = ""
+              skillDesc = ""
+              skillAdd = true
+              haptic("light")
+            }
+          }
+          if skillAdd {
+          Popup {
+            visible: skillAdd
+            scale: skillAdd ? 1 : 0.96
+            animate scale: tween(160ms, "out")
+            onDismiss: { skillAdd = false; skillName = ""; skillDesc = "" }
+            background: surface
+            border: 1
+            borderColor: alpha(ink, 0.22)
+            radius: 10 * corners
+            padding: 12
+            Column {
+              gap: 9
+              width: 292
+              Text { text: "New skill"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+              Text { text: "Creates a SKILL.md with the description opencode matches on, then opens it in the editor."; font: sans; fontSize: 10; color: dim; maxLines: 3 }
+              Input {
+                text: skillName
+                placeholder: "skill-name"
+                font: mono
+                fontSize: 11
+                color: ink
+                background: chip
+                border: 1
+                borderColor: hair
+                radius: 7 * corners
+                padding: [10, 9]
+                underline: false
+                focus: true
+                onChange: skillName = value
+              }
+              Input {
+                text: skillDesc
+                placeholder: "when should opencode use it?"
+                font: sans
+                fontSize: 11
+                color: ink
+                background: chip
+                border: 1
+                borderColor: hair
+                radius: 7 * corners
+                padding: [10, 9]
+                underline: false
+                onChange: skillDesc = value
+                onSubmit: {
+                  let name = trim(skillName)
+                  if name != "" {
+                    skillMsg = run("python3 -c ${sh(managePy)} skill-add ${sh(name)} --description ${sh(trim(skillDesc))} --edit 2>&1")
+                    refresh()
+                  }
+                  skillAdd = false
+                  skillName = ""
+                  skillDesc = ""
+                  haptic("light")
+                }
+              }
+              Row {
+                gap: 8
+                align: center
+                Text {
+                  text: "Cancel"
+                  font: sans
+                  fontSize: 11
+                  color: dim
+                  padding: [9, 12]
+                  radius: 7 * corners
+                  background: chip
+                  border: 1
+                  borderColor: hair
+                  weight: 1
+                  maxLines: 1
+                  onTap: {
+                    skillAdd = false
+                    skillName = ""
+                    skillDesc = ""
+                  }
+                }
+                Text {
+                  text: "Create skill"
+                  font: sans
+                  fontSize: 11
+                  fontWeight: 500
+                  color: accent
+                  padding: [9, 12]
+                  radius: 7 * corners
+                  background: accentSoft
+                  weight: 1
+                  maxLines: 1
+                  onTap: {
+                    let name = trim(skillName)
+                    if name != "" {
+                      skillMsg = run("python3 -c ${sh(managePy)} skill-add ${sh(name)} --description ${sh(trim(skillDesc))} --edit 2>&1")
+                      refresh()
+                    }
+                    skillAdd = false
+                    skillName = ""
+                    skillDesc = ""
+                    haptic("light")
+                  }
+                }
+              }
+            }
+          }
+          }
+        }
+        Text {
+          text: "Open folder"
+          font: sans
+          fontSize: 10
+          color: accent
+          padding: [8, 10]
+          maxLines: 1
+          onTap: {
+            run("omarchy-files ~/.config/opencode/skills")
+            haptic("light")
+          }
+        }
+      }
+      if skillMsg != "" {
+        Row {
+          fill: width
+          align: top
+          gap: 10
+          padding: [10, 12]
+          radius: 9 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Box { width: 2; height: 16; radius: 1; background: accent }
+          Text { text: skillMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
+          Text {
+            text: "Dismiss"
+            font: sans
+            fontSize: 9
+            padding: [6, 9]
+            color: accent
+            maxLines: 1
+            onTap: {
+              skillMsg = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Column {
+        weight: 1
+        fill: width
+        scroll: true
+        onPull: refresh()
+        padding: [0, 0, 0, 24]
+        if len(found) == 0 {
+          Column {
+            gap: 3
+            padding: [16, 16]
+            radius: 10 * corners
+            background: panel
+            frost: panelFrost
+            border: 1
+            borderColor: hair
+            Text { text: q == "" ? "No skills installed" : "No skills match \"${q}\""; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+            Text { text: q == "" ? "Use New skill to make one, or add a skill folder under ~/.config/opencode/skills." : "Try a shorter word, or clear the search."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+          }
+        } else {
+          Grid {
+            columns: wide ? 2 : 1
+            gap: 8
+            for s in found key s.name {
+              SkillCard { s: s }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component ModelsView() {
+    Column {
+      weight: 1
+      fill: width
+      scroll: true
+      onPull: refresh()
+      gap: 14
+      padding: [0, 0, 0, 24]
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Input {
+          text: mq
+          placeholder: "Search models"
+          font: sans
+          fontSize: 12
+          color: ink
+          background: chip
+          border: 1
+          borderColor: hair
+          radius: 8 * corners
+          padding: [11, 10]
+          underline: false
+          weight: 1
+          onChange: mq = value
+        }
+        if mq != "" {
+          Text {
+            text: "Clear"
+            font: sans
+            fontSize: 10
+            color: dim
+            padding: [9, 11]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              mq = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Text { text: "${len(foundModels)} of ${len(models)} models · tap a name to copy it, Use to make it the default"; font: sans; fontSize: 11; color: dim; maxLines: 2 }
+      if modelMsg != "" {
+        Row {
+          fill: width
+          align: top
+          gap: 10
+          padding: [10, 12]
+          radius: 9 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Box { width: 2; height: 16; radius: 1; background: accent }
+          Text { text: modelMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
+          Text {
+            text: "Dismiss"
+            font: sans
+            fontSize: 9
+            padding: [6, 9]
+            color: accent
+            maxLines: 1
+            onTap: {
+              modelMsg = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      for p in foundModelProviders {
+        SectionTitle { title: p; note: str(len(foundModels.filter(m => m.provider == p))) }
+        Grid {
+          columns: wide ? 2 : 1
+          gap: 8
+          for m in foundModels.filter(m => m.provider == p) key m.id {
+            ModelRow { m: m }
+          }
+        }
+      }
+      if len(foundModels) == 0 {
+        Column {
+          fill: width
+          gap: 3
+          padding: [16, 16]
+          radius: 10 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Text { text: mq == "" ? "No models reported" : "No models match"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+          Text { text: mq == "" ? "Check the provider in opencode.json, then reload." : "Clear the search to see all models again."; font: sans; fontSize: 10; color: dim; maxLines: 2 }
+        }
+      }
+    }
+  }
+
+  component FilesView() {
+    Column {
+      weight: 1
+      fill: width
+      scroll: true
+      onPull: refresh()
+      gap: 14
+      padding: [0, 0, 0, 24]
+      Row {
+        fill: width
+        align: center
+        gap: 8
+        Input {
+          text: fq
+          placeholder: "Search config files"
+          font: sans
+          fontSize: 12
+          color: ink
+          background: chip
+          border: 1
+          borderColor: hair
+          radius: 8 * corners
+          padding: [11, 10]
+          underline: false
+          weight: 1
+          onChange: fq = value
+        }
+        if fq != "" {
+          Text {
+            text: "Clear"
+            font: sans
+            fontSize: 10
+            color: dim
+            padding: [9, 11]
+            radius: 7 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              fq = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      Row {
+        fill: width
+        wrap: true
+        gap: 7
+        Text {
+          text: "Open config folder"
+          font: sans
+          fontSize: 10
+          color: dim
+          padding: [8, 10]
+          radius: 7 * corners
+          background: chip
+          border: 1
+          borderColor: hair
+          maxLines: 1
+          onTap: {
+            run("omarchy-files ~/.config/opencode")
+            haptic("light")
+          }
+        }
+        Text {
+          text: "Reload configuration"
+          font: sans
+          fontSize: 10
+          color: dim
+          padding: [8, 10]
+          radius: 7 * corners
+          background: chip
+          border: 1
+          borderColor: hair
+          maxLines: 1
+          onTap: {
+            run("opencode reload")
+            haptic("light")
+          }
+        }
+      }
+
+      SectionTitle { title: "Configuration"; note: str(len(foundConfigFiles)) }
+      Column {
+        fill: width
+        padding: [16, 0]
+        radius: 12 * corners
+        background: panel
+        frost: panelFrost
+        border: 1
+        borderColor: hair
+        if len(foundConfigFiles) == 0 {
+          Text { text: fq == "" ? "No config files found." : "No config files match."; font: sans; fontSize: 10; color: dim; padding: [0, 16]; maxLines: 1 }
+        } else {
+          for f in foundConfigFiles key f.path {
+            Box { fill: width; height: 1; background: hair }
+            FileRow { f: f }
+          }
+        }
+      }
+
+      if restoreMsg != "" {
+        Row {
+          fill: width
+          align: top
+          gap: 10
+          padding: [10, 12]
+          radius: 9 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          Box { width: 2; height: 16; radius: 1; background: accent }
+          Text { text: restoreMsg; font: sans; fontSize: 10; color: ink; weight: 1; maxLines: 4 }
+          Text {
+            text: "Dismiss"
+            font: sans
+            fontSize: 9
+            padding: [6, 9]
+            color: accent
+            maxLines: 1
+            onTap: {
+              restoreMsg = ""
+              haptic("light")
+            }
+          }
+        }
+      }
+      if len(foundBackupFiles) > 0 {
+        SectionTitle { title: "Backups"; note: str(len(foundBackupFiles)) }
+        Column {
+          fill: width
+          padding: [16, 0]
+          radius: 12 * corners
+          background: panel
+          frost: panelFrost
+          border: 1
+          borderColor: hair
+          for f in foundBackupFiles key f.path {
+            Box { fill: width; height: 1; background: hair }
+            FileRow { f: f }
+          }
+        }
+        if hasManagedBackup {
+          Row {
+            fill: width
+            align: center
+            gap: 10
+            padding: [13, 14]
+            radius: 10 * corners
+            background: panel
+            frost: panelFrost
+            border: 1
+            borderColor: hair
+            Text { text: "Restore the last managed backup"; font: sans; fontSize: 11; fontWeight: 500; color: ink; weight: 1; maxLines: 1 }
+            Text {
+              text: "Restore"
+              font: sans
+              fontSize: 10
+              fontWeight: 500
+              color: accent
+              padding: [9, 11]
+              radius: 6 * corners
+              background: accentSoft
+              maxLines: 1
+              onTap: {
+                restoreAsk = true
+                haptic("light")
+              }
+            }
+            if restoreAsk {
+            Popup {
+              visible: restoreAsk
+              scale: restoreAsk ? 1 : 0.96
+              animate scale: tween(160ms, "out")
+              onDismiss: restoreAsk = false
+              position: above
+              background: surface
+              border: 1
+              borderColor: alpha(ink, 0.22)
+              radius: 10 * corners
+              padding: 12
+              Column {
+                gap: 9
+                width: 286
+                Text { text: "Restore opencode.json?"; font: sans; fontSize: 13; fontWeight: 600; color: ink; maxLines: 1 }
+                Text { text: "It replaces the current config with the backup taken before the last managed change. The current file is saved as opencode.json.before-restore. Deactivated plugins and deleted skills are not undone."; font: sans; fontSize: 10; color: dim; maxLines: 5 }
+                Row {
+                  gap: 8
+                  align: center
+                  Text {
+                    text: "Cancel"
+                    font: sans
+                    fontSize: 11
+                    color: dim
+                    padding: [9, 12]
+                    radius: 7 * corners
+                    background: chip
+                    border: 1
+                    borderColor: hair
+                    weight: 1
+                    maxLines: 1
+                    onTap: {
+                      restoreAsk = false
+                      haptic("light")
+                    }
+                  }
+                  Text {
+                    text: "Restore"
+                    font: sans
+                    fontSize: 11
+                    fontWeight: 500
+                    color: red
+                    padding: [9, 12]
+                    radius: 7 * corners
+                    background: alpha(red, 0.1)
+                    weight: 1
+                    maxLines: 1
+                    onTap: {
+                      restoreMsg = run("python3 -c ${sh(managePy)} config-restore 2>&1")
+                      refresh()
+                      restoreAsk = false
+                      haptic("medium")
+                    }
+                  }
+                }
+              }
+            }
+            }
+          }
+        }
+      }
+      Text { text: "service.json and the notifier state are managed by opencode."; font: sans; fontSize: 9; color: faint; maxLines: 2 }
+    }
+  }
+
+  if started && running {
+    // The real opencode, full page. Its controls float over the top-right
+    // corner as one small button; tap it and Workspace and Stop expand
+    // leftward from the button, tap it again and they fold away, so the
+    // terminal stays uncovered while you work. Back hides the tile but
+    // leaves the process running; Stop ends it.
+    Column {
+      fill: true
+      gap: 0
+      Box {
+        weight: 1
+        fill: width
+        Terminal { command: continueLast ? "cd ${sh(dir == "" ? "." : dir)} && echo $$ $(sed 's/.*) //' /proc/$$/stat | cut -d' ' -f20) > /tmp/agent-workspace-session-${int(generation)}.pid && exec opencode -c # agent-workspace ${int(generation)}" : chosen == "" ? "cd ${sh(dir == "" ? "." : dir)} && echo $$ $(sed 's/.*) //' /proc/$$/stat | cut -d' ' -f20) > /tmp/agent-workspace-session-${int(generation)}.pid && exec opencode # agent-workspace ${int(generation)}" : "cd ${sh(dir == "" ? "." : dir)} && echo $$ $(sed 's/.*) //' /proc/$$/stat | cut -d' ' -f20) > /tmp/agent-workspace-session-${int(generation)}.pid && exec opencode --session ${sh(chosen)} # agent-workspace ${int(generation)}"; fontSize: (wide ? 10 : 9) + termBump; fill: true }
+        Row {
+          fill: width
+          align: center
+          justify: end
+          gap: 8
+          padding: [10, 10]
+          if sessionBarOpen {
+            Row {
+              align: center
+              gap: 8
+              padding: [12, 14]
+              radius: 8 * corners
+              background: alpha(ink, 0.09)
+              border: 1
+              borderColor: alpha(ink, 0.2)
+              scale: pressed ? 0.985 : 1
+              animate scale: tween(120ms, "out")
+              ripple: false
+              onPress: pressed = true
+              onRelease: pressed = false
+              onTap: {
+                sessionBarOpen = false
+                running = false
+                refresh()
+                haptic("light")
+              }
+              Chevron { back: true; tint: ink; size: 11 }
+              Text { text: "Workspace"; font: sans; fontSize: 12; fontWeight: 500; color: ink; maxLines: 1 }
+            }
+            StopSessionButton { }
+            Row {
+              width: 44
+              height: 44
+              align: center
+              justify: center
+              radius: 12 * corners
+              background: alpha(surface, 0.85)
+              frost: panelFrost
+              border: 1
+              borderColor: alpha(ink, 0.22)
+              scale: fontPressed ? 0.92 : 1
+              animate scale: tween(120ms, "out")
+              ripple: false
+              onPress: fontPressed = true
+              onRelease: fontPressed = false
+              onTap: {
+                termBump = termBump >= 3 ? -1 : termBump + 1
+                haptic("light")
+              }
+              Text { text: "A"; font: mono; fontSize: 15; fontWeight: 600; color: ink; maxLines: 1 }
+            }
+          }
+          Row {
+            width: 44
+            height: 44
+            align: center
+            justify: center
+            radius: 12 * corners
+            background: alpha(surface, 0.85)
+            frost: panelFrost
+            border: 1
+            borderColor: alpha(ink, 0.22)
+            scale: barPressed ? 0.92 : 1
+            animate scale: tween(120ms, "out")
+            ripple: false
+            onPress: barPressed = true
+            onRelease: barPressed = false
+            onTap: {
+              sessionBarOpen = !sessionBarOpen
+              haptic("light")
+            }
+            Text { text: ">"; font: mono; fontSize: 16; fontWeight: 600; color: accent; maxLines: 1; rotation: sessionBarOpen ? 90 : 0; animate rotation: tween(180ms, "out") }
+          }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  } else if wide {
+    Row {
+      fill: true
+      gap: 0
+
+      // The sidebar: identity, sections, and the state of the service.
+      Column {
+        width: 228
+        fill: height
+        gap: 0
+        padding: [20, 22, 16, 16]
+        background: alpha(surface, 0.3)
+        frost: panelFrost
+
+        Row {
+          align: center
+          gap: 10
+          Column {
+            gap: 0
+            Row {
+              align: center
+              gap: 6
+              Text { text: "agent workspace"; font: sans; fontSize: 14; fontWeight: 600; color: ink; letterSpacing: -0.2; maxLines: 1 }
+              Box { width: 6; height: 12; radius: 1; background: accent }
+            }
+            Text { text: "opencode config"; font: sans; fontSize: 9; color: dim; maxLines: 1 }
+          }
+        }
+        Spacer { height: 24 }
+
+        Nav { tabName: "overview"; label: "Overview" }
+        Nav { tabName: "sessions"; label: "Sessions"; count: showCounts ? sessionsLabel : "" }
+        Nav { tabName: "projects"; label: "Projects"; count: showCounts ? str(len(projects)) : "" }
+        Nav { tabName: "agents"; label: "Agents"; count: showCounts ? str(len(agents)) : "" }
+        Nav { tabName: "plugins"; label: "Plugins"; count: showCounts ? str(len(plugins)) : "" }
+        Nav { tabName: "skills"; label: "Skills"; count: showCounts ? str(len(skills)) : "" }
+        Nav { tabName: "models"; label: "Models"; count: showCounts ? str(len(models)) : "" }
+        Nav { tabName: "files"; label: "Files"; count: showCounts ? str(len(configFiles)) : "" }
+
+        Spacer { weight: 1 }
+        Box { fill: width; height: 1; background: hair }
+        Spacer { height: 12 }
+        Row {
+          align: center
+          gap: 7
+          Box { width: 7; height: 7; radius: 4; background: serviceUp ? accent : faint }
+          Text { text: serviceUp ? "Service running" : "Service stopped"; font: sans; fontSize: 11; color: dim; maxLines: 1 }
+        }
+        Spacer { height: 4 }
+        Text { text: svc == "" ? "no service" : replace(svc, "http://", ""); font: mono; fontSize: 9; color: faint; maxLines: 1 ; onTap: { if serviceUp { copy(svc); haptic("light") } } }
+        Text { text: "v${ver == "" ? "—" : ver} · updated ${refreshed}"; font: mono; fontSize: 9; color: faint; maxLines: 2 }
+        Spacer { height: 10 }
+        Text {
+          text: "Cockpit"
+          font: sans
+          fontSize: 10
+          color: dim
+          padding: [8, 10]
+          radius: 7 * corners
+          background: chip
+          border: 1
+          borderColor: hair
+          maxLines: 1
+          onTap: {
+            cockpitOpen = true
+            haptic("light")
+          }
+        }
+        if cockpitOpen {
+          CockpitMenu { }
+        }
+        Spacer { height: screenInset }
+      }
+
+      Box { width: 1; fill: height; background: hair }
+
+      // The workspace itself.
+      Column {
+        weight: 1
+        fill: height
+        gap: 0
+        Row {
+          fill: width
+          align: center
+          gap: 12
+          padding: [26, 24, 26, 18]
+
+          Column {
+            weight: 1
+            gap: 3
+            Text { text: tabTitle; font: sans; fontSize: 24; fontWeight: 600; color: ink; letterSpacing: -0.4; maxLines: 1 }
+            Text { text: tabNote; font: sans; fontSize: 11; color: dim; maxLines: 1 }
+          }
+          Text {
+            text: "Continue last"
+            font: sans
+            fontSize: 11
+            color: accent
+            padding: [10, 12]
+            radius: 8 * corners
+            background: accentSoft
+            maxLines: 1
+            onTap: {
+              continueLast = true
+              chosen = ""
+              dir = lastDir
+              started = true
+              running = true
+              haptic("light")
+            }
+          }
+          if started {
+            Text {
+              text: "New session"
+              font: sans
+              fontSize: 11
+              fontWeight: 500
+              color: accent
+              padding: [10, 12]
+              radius: 8 * corners
+              background: accentSoft
+              maxLines: 1
+              onTap: {
+                chosen = ""
+                dir = ""
+                continueLast = false
+                running = true
+                haptic("light")
+              }
+            }
+          }
+          Text {
+            text: "Refresh"
+            font: sans
+            fontSize: 11
+            color: dim
+            padding: [10, 12]
+            radius: 8 * corners
+            background: chip
+            border: 1
+            borderColor: hair
+            maxLines: 1
+            onTap: {
+              refresh()
+              haptic("light")
+            }
+          }
+          SessionButton { }
+        }
+        Box { fill: width; height: 1; background: hair }
+        Column {
+          weight: 1
+          fill: width
+          padding: [26, 24, 26, 0]
+          if tab == "overview" {
+            Overview { }
+          } else if tab == "projects" {
+            ProjectsView { }
+          } else if tab == "sessions" {
+            SessionsView { }
+          } else if tab == "agents" {
+            AgentsView { }
+          } else if tab == "plugins" {
+            PluginsView { }
+          } else if tab == "skills" {
+            SkillsView { }
+          } else if tab == "models" {
+            ModelsView { }
+          } else {
+            FilesView { }
+          }
+        }
+        Spacer { height: screenInset }
+      }
+    }
+  } else {
+    Column {
+      fill: true
+      gap: 0
+
+      // The phone header: the mark, the wordmark, and the session one tap away.
+      Row {
+        fill: width
+        align: center
+        gap: 10
+        padding: [16, 16, 16, 14]
+        Column {
+          weight: 1
+          gap: 0
+          Row {
+            align: center
+            gap: 6
+            Text { text: "agent workspace"; font: sans; fontSize: 14; fontWeight: 600; color: ink; letterSpacing: -0.2; maxLines: 1 }
+            Box { width: 5; height: 11; radius: 1; background: accent }
+          }
+          Text { text: "opencode config"; font: sans; fontSize: 9; color: dim; maxLines: 1 }
+        }
+        Text {
+          text: "Last"
+          font: sans
+          fontSize: 10
+          fontWeight: 500
+          color: accent
+          padding: [8, 9]
+          radius: 7 * corners
+          background: accentSoft
+          maxLines: 1
+          onTap: {
+            continueLast = true
+            chosen = ""
+            dir = lastDir
+            started = true
+            running = true
+            haptic("light")
+          }
+        }
+        if started {
+          Text {
+            text: "New"
+            font: sans
+            fontSize: 11
+            fontWeight: 500
+            color: accent
+            padding: [9, 11]
+            radius: 7 * corners
+            background: accentSoft
+            maxLines: 1
+            onTap: {
+              chosen = ""
+              dir = ""
+              continueLast = false
+              running = true
+              haptic("light")
+            }
+          }
+        }
+        SessionButton { compact: true }
+      }
+
+      Row {
+        fill: width
+        scroll: true
+        gap: 6
+        padding: [16, 0, 16, 6]
+        Chip { tabName: "overview"; label: "Overview" }
+        Chip { tabName: "sessions"; label: "Sessions"; count: showCounts ? sessionsLabel : "" }
+        Chip { tabName: "projects"; label: "Projects"; count: showCounts ? str(len(projects)) : "" }
+        Chip { tabName: "agents"; label: "Agents"; count: showCounts ? str(len(agents)) : "" }
+        Chip { tabName: "plugins"; label: "Plugins"; count: showCounts ? str(len(plugins)) : "" }
+        Chip { tabName: "skills"; label: "Skills"; count: showCounts ? str(len(skills)) : "" }
+        Chip { tabName: "models"; label: "Models"; count: showCounts ? str(len(models)) : "" }
+        Chip { tabName: "files"; label: "Files"; count: showCounts ? str(len(configFiles)) : "" }
+      }
+
+      Row {
+        fill: width
+        align: bottom
+        gap: 10
+        padding: [16, 14, 16, 6]
+        Column {
+          weight: 1
+          gap: 2
+          Text { text: tabTitle; font: sans; fontSize: 20; fontWeight: 600; color: ink; letterSpacing: -0.3; maxLines: 1 }
+          Text { text: tabNote; font: sans; fontSize: 9; color: dim; maxLines: 2 }
+        }
+        Text {
+          text: "Cockpit"
+          font: sans
+          fontSize: 10
+          color: dim
+          padding: [8, 10]
+          radius: 7 * corners
+          background: chip
+          border: 1
+          borderColor: hair
+          maxLines: 1
+          onTap: {
+            cockpitOpen = true
+            haptic("light")
+          }
+        }
+        if cockpitOpen {
+          CockpitMenu { }
+        }
+        Text {
+          text: "Refresh"
+          font: sans
+          fontSize: 10
+          color: dim
+          padding: [8, 10]
+          radius: 7 * corners
+          background: chip
+          border: 1
+          borderColor: hair
+          maxLines: 1
+          onTap: {
+            refresh()
+            haptic("light")
+          }
+        }
+      }
+
+      Box { fill: width; height: 1; background: hair }
+      Column {
+        weight: 1
+        fill: width
+        padding: [16, 16, 16, 0]
+        if tab == "overview" {
+          Overview { }
+        } else if tab == "projects" {
+          ProjectsView { }
+        } else if tab == "sessions" {
+          SessionsView { }
+        } else if tab == "agents" {
+          AgentsView { }
+        } else if tab == "plugins" {
+          PluginsView { }
+        } else if tab == "skills" {
+          SkillsView { }
+        } else if tab == "models" {
+          ModelsView { }
+        } else {
+          FilesView { }
+        }
+      }
+      Spacer { height: screenInset }
+    }
+  }
+}

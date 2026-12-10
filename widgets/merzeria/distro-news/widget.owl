@@ -1,0 +1,168 @@
+widget "distro news" {
+  size: 3x4
+  requires { pacman: ["curl", "findutils"] }
+  minSize: 3x2
+  meta { description: "The newest posts on DistroWatch's front page, each linked to the distribution it's about. Tap it for summaries and the latest releases"; version: "1.5.1"; license: "MIT"; category: "news"; owl: 19 }
+
+  // DistroWatch's own feeds, the ones it offers to programs: the front page's news, and the latest releases.
+  source news = http("https://distrowatch.com/news/dw.xml") every 30m timeout 20s status
+  source now = clock every 10m
+  source rel = http("https://distrowatch.com/news/dwd.xml") every 30m timeout 20s
+
+  let base = "https://distrowatch.com/"
+  let dec = t => replace(replace(replace(replace(replace(replace(replace(t, "&quot;", '"'), "&#39;", "'"), "&lt;", "<"), "&gt;", ">"), "&nbsp;", " "), "&bull;", "•"), "&amp;", "&")
+  let plain = t => trim(replace(join(matchAll(t, '([^<]+)|<[^>]*>').map(g => g[0]), ""), "....", "…"))
+  let kindOf = t => startsWith(t, "Distribution Release") ? "release" : startsWith(t, "Development Release") ? "beta" : contains(t, "Weekly") ? "weekly" : "news"
+  let tint = k => k == "release" ? green : k == "beta" ? yellow : k == "weekly" ? accent : muted
+  let short = t => (match(t, '^(?:Distribution|Development) Release: (.*)$') ?? [t])[0]
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let when = d => d == today ? "today" : d == fmtTime(now - 86400, "yyyy-MM-dd") ? "yesterday" : fmtTime(parseTime(d), "MMM d")
+
+  // Each item's distro is its <slash:section>, the slug of its page (distrowatch.com/nixos); the weekly has none.
+  let posts = matchAll(news.ok ? news.out : "", '<item rdf:about="[^"]*">\s*<title>([^<]*)</title>\s*<link>([^<]*)</link>\s*<description>([\s\S]*?)</description>[\s\S]*?<dc:date>(\d{4}-\d\d-\d\d)[^<]*</dc:date>\s*<slash:section>([^<]*)</slash:section>')
+    .map(g => [[g[0]].map(dec)[0]].map(t => [t].map(kindOf).map(k => {
+      url: g[1],
+      title: t,
+      name: [t].map(short)[0],
+      kind: k,
+      tint: [k].map(tint)[0],
+      when: [g[3]].map(when)[0],
+      // The feed puts its sponsor's line, with a link, before each summary.
+      text: [[g[2]].map(dec)[0]].map(d => (match(d, '^The DistroWatch news feed[\s\S]*?</a>\.\s*([\s\S]*)$') ?? [d])[0]).map(plain)[0],
+      distro: match(g[4], '^[a-z0-9_-]+$') == null || g[4] == "weekly" ? null : g[4],
+      icon: g[4] == "weekly" ? "skoi" : match(g[4], '^[a-z0-9_-]+$')
+    })[0])[0])
+
+  let releases = matchAll(rel ?? "", '<item>\s*<title>([^<]*)</title>\s*<link>([^<]*)</link>[\s\S]*?<pubDate>\w+, (\d+) (\w+) \d+ (\d\d:\d\d)')
+    .map(g => {name: [g[0]].map(dec)[0], url: g[1], icon: (match(g[1], 'distrowatch\.com/([a-z0-9_-]+)$') ?? [null])[0], day: "${g[3]} ${num(g[2])}"})
+
+  // Logos. The board downloads images with curl's default user agent, which DistroWatch turns away, so this
+  // fetches them itself, saying what it is (not posing as a browser): one missing logo per run, every 20 seconds,
+  // above the 15 s crawl delay in DistroWatch's robots.txt. It runs that often because the desktop board starts it
+  // the moment the board opens, before the feeds have loaded, and doesn't run it again when the list of logos
+  // changes, so a long interval meant a board open for a few minutes never got any. A run with nothing to fetch only
+  // looks at a few files. A logo that isn't there is marked
+  // .miss and not asked for again. It prints every logo in the cache, not only the current posts', so the list
+  // isn't empty on a run that starts before the feeds have loaded. Logos of current posts are touched each run,
+  // so a logo (or .miss mark) no post has used for 90 days is deleted, and fetched again if its distro returns.
+  // It also prints the .miss marks, and stops once every logo the feeds name is cached or marked: from then on it
+  // starts no process at all, until a post names a distro it hasn't seen.
+  let icons = unique(flatten([posts.map(p => p.icon), releases.map(r => r.icon)], 1).filter(i => i != null))
+  state logosDone = false
+  source cached = cmd(logosDone ? null : 'd="$HOME/.cache/owl-distrowatch"; mkdir -p "$d"; got=0; for s in $(printf %s ' + sh(join(icons, " ")) + '); do if [ $got = 0 ] && [ ! -s "$d/$s.png" ] && [ ! -e "$d/$s.miss" ]; then got=1; if curl -sf --max-time 10 -A "omarchy-widgets distrowatch widget" -o "$d/$s.part" "https://distrowatch.com/images/icon-large/$s.png"; then mv "$d/$s.part" "$d/$s.png"; else rm -f "$d/$s.part"; touch "$d/$s.miss"; fi; fi; [ -s "$d/$s.png" ] && touch "$d/$s.png"; done; find "$d" -maxdepth 1 -type f \( -name "*.png" -o -name "*.miss" \) -mtime +90 -delete; for f in "$d"/*.png; do [ -s "$f" ] && b=${f##*/} && echo "${b%.png}"; done; for f in "$d"/*.miss; do [ -e "$f" ] && echo "${f##*/}"; done; true') every 20s timeout 15s
+  let listed = lines(cached ?? "")
+  let have = listed.filter(l => !endsWith(l, ".miss"))
+  on cached first { logosDone = len(icons) > 0 && !any(icons, i => indexOf(listed, i) < 0 && indexOf(listed, i + ".miss") < 0) }
+  on icons { logosDone = false }
+
+  let rows = clamp(floor(((tileHeight ?? 300) - 34) / 42), 1, 10)
+
+  onTap: screen()
+
+  component Logo(icon, side = 28) {
+    // Most logos are drawn for DistroWatch's white page, with dark text, so they sit on a light tile.
+    Box {
+      width: side
+      height: side
+      if icon != null && have.indexOf(icon) >= 0 {
+        Box {
+          fill: true
+          padding: max(2, round(side / 12))
+          background: "#e8e8e8"
+          Image { src: "~/.cache/owl-distrowatch/${icon}.png"; fill: true; fit: contain }
+        }
+      }
+    }
+  }
+
+  component Status() {
+    Text { text: news == null ? "loading…" : "can't reach distrowatch.com"; style: small; color: muted }
+  }
+
+  Column {
+    gap: 6
+    Row {
+      align: center
+      gap: 6
+      Text { text: "distro news"; style: label; color: muted; weight: 1; maxLines: 1 }
+      Text { text: "${len(posts)} posts"; style: small; color: muted; visible: len(posts) > 0 }
+    }
+    if len(posts) == 0 {
+      Status {}
+    }
+    for p in posts.take(rows) key p.url {
+      Row {
+        gap: 8
+        align: center
+        Logo { icon: p.icon; side: 28 }
+        Column {
+        gap: 1
+        weight: 1
+        Text { text: p.name; style: body; maxLines: 1; onTap: url(p.url) }
+        Row {
+          gap: 6
+          align: center
+          Text { text: p.kind; style: small; color: p.tint }
+          Text { text: p.when; style: small; color: muted }
+          if p.distro != null {
+            Text { text: "${p.distro} ↗"; style: small; color: accent; maxLines: 1; onTap: url(base + p.distro) }
+          }
+        }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: "distro news"
+    Column {
+      scroll: true
+      onPull: refresh()
+      gap: 12
+      if len(posts) == 0 {
+        Status {}
+      }
+      for p in posts key p.url {
+        Row {
+          gap: 12
+          align: top
+          Logo { icon: p.icon; side: 48 }
+          Column {
+          gap: 4
+          weight: 1
+          Text { text: p.name; style: title; fontSize: 17; bold: true; maxLines: 2; onTap: url(p.url) }
+          Row {
+            gap: 8
+            Text { text: p.kind; style: small; color: p.tint }
+            Text { text: p.when; style: small; color: muted }
+          }
+          Text { text: p.text; style: small; maxLines: 6 }
+          Flow {
+            gap: 6
+            if p.distro != null {
+              Button { text: "${p.distro} on DistroWatch"; color: accent; onTap: url(base + p.distro) }
+            }
+            Button { text: "read post ↗"; color: muted; onTap: url(p.url) }
+          }
+          }
+        }
+        Spacer { height: 1; fill: width; background: alpha(muted, 0.25) }
+      }
+      Text { text: "latest releases"; style: label; color: muted }
+      if len(releases) == 0 {
+        Text { text: rel == null ? "loading…" : "can't load the releases feed"; style: small; color: muted }
+      }
+      for r in releases key r.url {
+        Row {
+          gap: 8
+          align: center
+          onTap: url(r.url)
+          Logo { icon: r.icon; side: 22 }
+          Text { text: r.name; style: body; color: accent; weight: 1; maxLines: 1 }
+          Text { text: r.day; style: small; color: muted }
+        }
+      }
+      Button { text: "open distrowatch.com ↗"; color: muted; onTap: url(base) }
+    }
+  }
+}

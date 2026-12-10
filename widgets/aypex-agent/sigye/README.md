@@ -30,7 +30,9 @@ the phone sleeps). The "time only" tile view uses the least.
 ## What it runs and writes
 
 - **The tile:** sigye with a copy of its config in `~/.cache/sigye-owl/tile/`, so the tile's own view (time
-  only, or time, date and background) never changes your config.
+  only, or time, date and background) never changes your config. Android sometimes ends the tile's process; the
+  widget notices within about 15 seconds while home shows it (sigye notes its process id and start time in
+  `~/.cache/sigye-owl/tile.pid`) and starts it again. The screen also has a **restart the tile's clock** button.
 - **The screen:** sigye in the mode you pick, inside its own tmux session (socket `sigye-owl`, session
   `screen`), so the buttons can press its keys with `tmux send-keys`. The session ends with the screen's
   terminal. tmux adds a little CPU of its own while the screen's clock runs. The launcher keeps a screen's terminal running after the screen
@@ -49,6 +51,6 @@ the phone sleeps). The "time only" tile view uses the least.
 
 Files it writes: `~/.local/bin/sigye` (only when you tap install), `~/.config/sigye/config.toml` (when you
 change a setting) and an empty `~/.config/sigye/.owl-lock` beside it, and `~/.cache/sigye-owl/` (the tile's
-config copy, `beat` and `screen.ends`).
+config copy, `tile.pid`, `beat` and `screen.ends`).
 
 Needs Linux, and the packages `python`, `curl`, `tar`, `gzip`, `tzdata` and `tmux`.

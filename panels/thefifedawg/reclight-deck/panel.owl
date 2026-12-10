@@ -1,0 +1,250 @@
+panel "reclight deck" {
+  // Double tap for a cassette deck's window: a big reel that turns while something plays and slims as the tape runs,
+  // the track, a tape line, transport keys, a tape counter and four quick switches.
+  // Only theme color names are used, so it follows whichever theme is active; it's drawn for reclight.
+  meta { description: "Cassette deck window: turning reel, now playing, tape line, keys, switches"; version: "1.0"; license: "MIT"; category: "media"; owl: 30 }
+  fps: md.playing ? 40 : 1
+  opacity: 1
+
+  source md = android.media
+  source v = android.volume
+  source m = android.modes
+  source al = android.alarm
+  source now = clock every 30s
+
+  let sw = screenWidth ?? 400
+  let wide = sw > 560
+  let dur = num(md.duration, 0)
+  let pos = num(md.position, 0)
+  let frac = dur > 0 ? clamp(pos / dur, 0, 1) : 0
+  let reelW = wide ? (sw - 48) * 0.56 : sw - 32
+  let reelH = wide ? reelW : clamp((screenHeight ?? 600) - 425, 150, reelW * 0.75)
+  let counter = pad(floor(pos / 60), 2, "0") + pad(floor(pos % 60), 2, "0")
+  let keys = [{kind: "previous", label: "REW"}, {kind: "toggle", label: md.playing ? "PAUSE" : "PLAY"}, {kind: "next", label: "FF"}, {kind: "open", label: "OPEN"}]
+  let switches = [
+      {label: "TORCH", on: m.torch, note: m.torch ? "on" : "off", act: "torch"},
+      {label: "DND", on: m.dnd, note: m.dnd ? (m.dndAllows ?? "on") : "off", act: "dnd"},
+      {label: "SOUND", on: !v.muted, note: v.muted ? "muted" : "${v.level}%", act: "sound"},
+      {label: "LOCK", on: false, note: "screen", act: "lock"}
+    ]
+
+  component Rule(h) {
+    Box { fill: width; height: h; background: foreground }
+  }
+  component Label(t) {
+    Text { text: t; fontSize: 10; bold: true; letterSpacing: 1.2; color: muted }
+  }
+  component Digit(ch, w, h) {
+    Box {
+      width: w
+      height: h
+      background: foreground
+      align: center
+      Canvas { line(3, height / 2, width - 3, height / 2, stroke: alpha(background, 0.15), width: 1) }
+      Text { text: ch; fontSize: h * 0.62; bold: true; color: background; align: center }
+    }
+  }
+  component Key(kind, label) {
+    Column {
+      gap: 0
+      Column {
+        fill: width
+        height: 52
+        align: center
+        justify: center
+        gap: 4
+        background: kind == "toggle" ? accent : selection
+        border: 2
+        borderColor: foreground
+        radius: 0
+        onTap: media(kind)
+        Canvas {
+          width: 30
+          height: 18
+          let c = kind == "toggle" ? background : foreground
+          let cx = width / 2
+          let cy = height / 2
+          if kind == "toggle" {
+            if md.playing {
+              rect(cx - 7, cy - 8, 5, 16, fill: c)
+              rect(cx + 2, cy - 8, 5, 16, fill: c)
+            } else {
+              path([[cx - 6, cy - 8], [cx + 8, cy], [cx - 6, cy + 8]], closed: true, fill: c)
+            }
+          } else if kind == "open" {
+            path([[cx - 8, cy + 1], [cx, cy - 8], [cx + 8, cy + 1]], closed: true, fill: c)
+            rect(cx - 8, cy + 4, 16, 4, fill: c)
+          } else {
+            let d = kind == "next" ? 1 : -1
+            for o in [-9, -1] { path([[cx + o * d, cy - 8], [cx + (o + 10) * d, cy], [cx + o * d, cy + 8]], closed: true, fill: c) }
+          }
+        }
+        Text { text: label; fontSize: 9; bold: true; letterSpacing: 1; align: center; color: kind == "toggle" ? background : foreground }
+      }
+      Box { fill: width; height: 4; background: foreground }
+    }
+  }
+  component Switch(label, on, note, act) {
+    Column {
+      gap: 0
+      Row {
+        fill: width
+        height: 46
+        gap: 8
+        align: center
+        padding: [10, 0]
+        background: on ? selection : surface
+        border: 2
+        borderColor: foreground
+        radius: 0
+        onTap: {
+            if act == "torch" { torch("toggle") } else if act == "dnd" { dnd("toggle") } else if act == "lock" { launcher("lock") } else { volume("toggle") }
+        }
+        Box { size: 9; radius: 5; background: on ? accent : background; border: 1; borderColor: foreground }
+        Column {
+          gap: 0
+          Text { text: label; fontSize: 11; bold: true; letterSpacing: 1 }
+          Text { text: note; fontSize: 10; color: muted }
+        }
+      }
+      Box { fill: width; height: 4; background: foreground }
+    }
+  }
+  component Reel {
+    Box {
+      fill: width
+      height: reelH
+      border: 4
+      borderColor: foreground
+      Canvas {
+        fill: width
+        height: reelH
+        let cx = width / 2
+        let cy = height / 2
+        let R = min(width, height) / 2 - 16
+        for i in range(60) {
+          rotate(i * 6, cx, cy) { line(cx, cy - R - 5, cx, cy - R - (i % 5 == 0 ? 5 + R * 0.06 : 5 + R * 0.03), stroke: i % 5 == 0 ? foreground : border, width: i % 5 == 0 ? 1.6 : 1) }
+        }
+        circle(cx, cy, R, fill: selection, stroke: foreground, width: 4)
+        circle(cx, cy, R * (0.42 + 0.26 * (1 - frac)), fill: mix(foreground, background, 0.12))
+        circle(cx, cy, R * 0.36, fill: background, stroke: foreground, width: 3)
+        text(dur > 0 ? "${floor(pos / 60)}:${pad(floor(pos % 60), 2, "0")} / ${floor(dur / 60)}:${pad(floor(dur % 60), 2, "0")}" : "-:-- / -:--", 14, height - 14, size: 11, color: foreground, bold: true)
+      }
+      Canvas {
+        fill: width
+        height: reelH
+        let cx = width / 2
+        let cy = height / 2
+        let R = min(width, height) / 2 - 16
+        rotate(md.playing ? time * 140 : 18, cx, cy) {
+          for i in range(3) {
+            rotate(i * 120, cx, cy) { line(cx, cy - R * 0.12, cx, cy - R * 0.34, stroke: foreground, width: R * 0.06) }
+          }
+          for i in range(6) {
+            rotate(30 + i * 60, cx, cy) { line(cx, cy - R * 0.07, cx, cy - R * 0.115, stroke: foreground, width: 2) }
+          }
+          circle(cx, cy, R * 0.12, stroke: foreground, width: 2.5)
+        }
+        circle(cx, cy, R * 0.035, fill: accent)
+      }
+    }
+  }
+  component Track {
+    Column {
+      fill: width
+      gap: 2
+      onTap: media("open")
+      Label { t: "NOW PLAYING" }
+      Text { text: md.title ?? "nothing on the deck"; fontSize: 22; bold: true; maxLines: wide ? 2 : 1 }
+      Text { text: md.artist ?? " "; fontSize: 12; color: muted; maxLines: 1 }
+    }
+  }
+  component Tape {
+    Canvas {
+      fill: width
+      height: 34
+      line(0, 12, width, 12, stroke: foreground, width: 2)
+      for i in range(41) {
+        let x = width * i / 40
+        line(x, 12 - (i % 10 == 0 ? 7 : 3.5), x, 12, stroke: x <= width * frac ? foreground : border, width: 1.2)
+      }
+      rect(0, 10, width * frac, 4, fill: accent)
+      rect(width * frac - 3, 2, 6, 14, fill: foreground)
+      text(pos > 0 ? "${floor(pos / 60)}:${pad(floor(pos % 60), 2, "0")}" : "-:--", 0, 27, size: 11, color: muted)
+      text(dur > 0 ? "-${floor((dur - pos) / 60)}:${pad(floor((dur - pos) % 60), 2, "0")}" : "-:--", width, 27, size: 11, color: muted, align: end)
+    }
+  }
+  component Keys {
+    Grid {
+      columns: wide ? 2 : 4
+      gap: 8
+      for k in keys { Key { kind: k.kind; label: k.label } }
+    }
+  }
+  component Switches {
+    Grid {
+      columns: wide ? 2 : 4
+      gap: 8
+      for s in switches { Switch { label: s.label; on: s.on; note: s.note; act: s.act } }
+    }
+  }
+
+  Column {
+    fill: true
+    gap: 12
+    padding: 16
+    scroll: true
+
+    Row {
+      fill: width
+      align: center
+      gap: 8
+      Text { text: "DECK"; fontSize: 34; bold: true; weight: 1 }
+      Row { padding: [14, 3]; background: accent; Text { text: "A"; fontSize: 14; bold: true; color: background } }
+    }
+    Rule { h: 6 }
+
+    if wide {
+      Row {
+        fill: width
+        gap: 16
+        Column {
+          width: reelW
+          gap: 12
+          Reel { }
+          Label { t: "TAPE COUNTER" }
+          Row {
+            gap: 4
+            for i in range(4) { Digit { ch: sub(counter, i, i + 1); w: 56; h: 70 } }
+          }
+        }
+        Column {
+          weight: 1
+          gap: 12
+          Track { }
+          Tape { }
+          Rule { h: 3 }
+          Label { t: "KEYS" }
+          Keys { }
+          Rule { h: 3 }
+          Label { t: "SWITCHES" }
+          Switches { }
+        }
+      }
+    } else {
+      Reel { }
+      Track { }
+      Tape { }
+      Keys { }
+      Switches { }
+    }
+    Rule { h: 3 }
+    Row {
+      fill: width
+      align: center
+      Text { text: "NEXT ALARM"; fontSize: 10; bold: true; letterSpacing: 1.2; color: muted }
+      Text { text: al.set && al.time > now ? upper(fmtTime(al.time, "EEE HH:mm")) : "none"; fontSize: 13; bold: true; color: accent; padding: [10, 0]; weight: 1 }
+      Text { text: fmtTime(now, "HH:mm"); fontSize: 13; bold: true }
+    }
+  }
+}

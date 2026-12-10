@@ -1,0 +1,190 @@
+// Schumann resonance tracker: a colorful pixel graph with a short reading below it.
+// The Tomsk station (sosrff.tsu.ru) has published no data since September 2025 and there is no live Schumann API,
+// so the graph shows the geomagnetic activity (NOAA's planetary Kp index) that drives disturbances in the Schumann signal.
+widget "schumann" {
+  meta { owl: 19; description: "Geomagnetic activity (NOAA Kp) over 3 days as a colorful pixel graph, what it may mean for the Schumann resonance, and a note when Kp crosses 4 or 5"; version: "1.0.1"; license: "MIT"; category: "world" }
+  size: 8x6
+  minSize: 4x5
+  fps: modes.saver ? 10 : 20   // for the rightmost column's slow breathing
+  source modes = android.modes
+
+  // text: tr on a Turkish phone, en on any other
+  strings {
+    en {
+      st: i => i == 0 ? "calm" : i == 1 ? "unsettled" : i == 2 ? "active" : "storm"
+      title: i => i == 0 ? "Calm field" : i == 1 ? "Light ripples" : i == 2 ? "Active field" : "Geomagnetic storm"
+      graph: i => i == 0 ? "The 7.83 Hz base tone is clean and steady; little noise in the spectrum, harmonics (14, 20, 26 Hz) quiet."
+        : i == 1 ? "Solar wind is gently shaking the field; expect small swings in the Schumann signal's amplitude."
+        : i == 2 ? "The magnetosphere is stirring; flares in the upper harmonics and clear jumps in amplitude may show."
+        : "Strong storm: the spectrum breaks up, white bursts and sudden spikes are common."
+      mind: i => i == 0 ? "A good ground for deep focus and meditation; alpha-theta harmony, restful sleep and intuitive clarity."
+        : i == 1 ? "Mild scatter or a sweet burst of creativity; grounding, breathing and a walk in nature help."
+        : i == 2 ? "Restlessness, vivid dreams, trouble falling asleep and emotional waves may be felt."
+        : "Sensitive people may feel headaches, fatigue and intense emotions; slow down, drink water and rest."
+      rising: "↑ rising"
+      falling: "↓ easing"
+      steady: "→ steady"
+      loading: "loading…"
+      waiting: "Waiting for NOAA data."
+      graphHead: "WHAT THE GRAPH SAYS"
+      mindHead: "MIND & BODY"
+      note: "Mind effects are folk belief, evidence limited · tap: switch"
+      ago: "-3 days"
+      source: "geomagnetic activity · NOAA"
+      nowLabel: "now"
+      lineActive: "Kp 4 active"
+      lineStorm: "Kp 5 storm"
+      stormTitle: k => "⚡ Geomagnetic storm · Kp ${k}"
+      stormText: "The Kp 5 storm threshold was crossed. The Schumann signal may be disturbed; slowing down, water and rest help."
+      activeTitle: k => "Active field · Kp ${k}"
+      activeText: "The Kp 4 active threshold was crossed. Restlessness or vivid dreams may be felt."
+    }
+    tr {
+      st: i => i == 0 ? "sakin" : i == 1 ? "hareketli" : i == 2 ? "aktif" : "fırtına"
+      title: i => i == 0 ? "Sakin alan" : i == 1 ? "Hafif dalgalanma" : i == 2 ? "Aktif alan" : "Jeomanyetik fırtına"
+      graph: i => i == 0 ? "7.83 Hz temel tonu temiz ve kararlı; spektrumda parazit az, harmonikler (14, 20, 26 Hz) sakin."
+        : i == 1 ? "Güneş rüzgârı alanı hafifçe sarsıyor; Schumann sinyalinde küçük genlik oynamaları beklenir."
+        : i == 2 ? "Manyetosfer hareketli; üst harmoniklerde parlamalar ve genlikte belirgin artışlar görülebilir."
+        : "Güçlü fırtına: spektrum bozulur, beyaz patlamalar ve ani sıçramalar olağandır."
+      mind: i => i == 0 ? "Derin odak ve meditasyon için uygun bir zemin; alfa-teta uyumu, dingin uyku ve sezgisel berraklık."
+        : i == 1 ? "Hafif dağınıklık ya da tatlı bir yaratıcılık; topraklanmak, nefes ve doğada yürüyüş iyi gelir."
+        : i == 2 ? "Huzursuzluk, canlı rüyalar, uykuya dalmada güçlük ve duygusal dalgalanma hissedilebilir."
+        : "Hassas kişilerde baş ağrısı, yorgunluk ve yoğun duygular; yavaşlamak, su ve dinlenme önerilir."
+      rising: "↑ yükseliyor"
+      falling: "↓ yatışıyor"
+      steady: "→ dengeli"
+      loading: "yükleniyor…"
+      waiting: "NOAA verisi bekleniyor."
+      graphHead: "GRAFİK NE DİYOR"
+      mindHead: "BİLİNÇ & BEDEN"
+      note: "Bilinç etkileri halk inancı, kanıt sınırlı · dokun: değiştir"
+      ago: "-3 gün"
+      source: "jeomanyetik aktivite · NOAA"
+      nowLabel: "şimdi"
+      lineActive: "Kp 4 aktif"
+      lineStorm: "Kp 5 fırtına"
+      stormTitle: k => "⚡ Jeomanyetik fırtına · Kp ${k}"
+      stormText: "Kp 5 fırtına eşiği aşıldı. Schumann sinyali bozulabilir; yavaşlamak, su ve dinlenme iyi gelir."
+      activeTitle: k => "Alan aktif · Kp ${k}"
+      activeText: "Kp 4 aktif eşiği aşıldı. Huzursuzluk ya da canlı rüyalar hissedilebilir."
+    }
+  }
+
+  source kp3 = http("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json") every 30m json
+  source kp1 = http("https://services.swpc.noaa.gov/json/planetary_k_index_1m.json") every 5m json
+
+  state slide = 0
+  every 20s { slide = (slide + 1) % 2 }
+
+  let N = 24
+  let R = 24
+  let hist = kp3 == null ? [] : drop(kp3, max(0, len(kp3) - (N - 1))).map(k => num(k.Kp, 0))
+  let now = kp1 == null ? null : num(kp1[-1].estimated_kp, null)
+  let prev = kp3 == null ? null : num(kp3[-2].Kp, null)
+  let bars = now == null ? hist : hist + [now]
+  let pal = [#1a2bd6, #1f5cff, #1f9bff, #00d4ff, #00f0b0, #22e04a, #9cf000, #ffe600, #ffaa00, #ff5a00, #ff1f3d, #ff4fd8, #ffffff]
+  let top = 6   // the graph tops out at Kp 6 (G2 storm); higher shows as a full column
+  let lvl = now == null ? -1 : now < 2 ? 0 : now < 4 ? 1 : now < 5 ? 2 : 3
+  let trend = now == null || prev == null ? "" : now - prev > 0.6 ? str.rising : prev - now > 0.6 ? str.falling : str.steady
+
+  let tints = [blue, green, yellow, red]
+
+  // threshold notifications: once per threshold, re-armed when Kp falls 0.5 below it
+  state alerted = 0 persist   // the last threshold notified: 0, 4 or 5
+  on now first {
+    if value >= 5 && alerted < 5 {
+      notify(str.stormTitle(fixed(value, 1)), str.stormText)
+      alerted = 5
+    } else {
+      if value >= 4 && alerted < 4 {
+        notify(str.activeTitle(fixed(value, 1)), str.activeText)
+        alerted = 4
+      }
+    }
+    if alerted == 5 && value < 4.5 { alerted = 4 }
+    if alerted == 4 && value < 3.5 { alerted = 0 }
+  }
+
+  onTap: slide = (slide + 1) % 2
+
+  Column {
+    gap: 6
+    Row {
+      align: center
+      Text { text: "SCHUMANN"; font: mono; bold: true; letterSpacing: 2; color: accent }
+      Text { text: "7.83 Hz"; font: mono; color: muted; style: small }
+      Spacer { weight: 1 }
+      Text { text: lvl < 0 ? "…" : str.st(lvl); font: mono; bold: true; color: lvl < 0 ? muted : tints[lvl] }
+      Text { text: now == null ? "…" : "Kp ${fixed(now, 1)}"; font: mono; color: foreground }
+    }
+    Box {
+     fill: width
+     weight: 1
+     Canvas {
+      fill: true
+      let gap = 2
+      let cw = (width - gap * (N - 1)) / N
+      let ch = (height - gap * (R - 1)) / R
+      let off = N - len(bars)
+      for c in range(N) {
+        let v = c >= off ? bars[c - off] : 0
+        let lit = min(R, round(v / top * R))
+        let isNow = c == N - 1 && now != null
+        for r in range(R) {
+          let y = height - (r + 1) * ch - r * gap
+          if r < lit && !isNow {
+            rect(c * (cw + gap), y, cw, ch, color: pal[floor(r / R * len(pal))])
+          } else {
+            rect(c * (cw + gap), y, cw, ch, color: alpha(foreground, 0.05))
+          }
+        }
+      }
+      // threshold lines: Kp 4 active, Kp 5 storm (G1); they sit in the gap between cells
+      let dash = 8
+      for t in [{kp: 4, label: str.lineActive, col: alpha(yellow, 0.8), w: 1.5}, {kp: 5, label: str.lineStorm, col: red, w: 2}] {
+        let ty = height - round(t.kp / top * R) * (ch + gap) + gap / 2
+        for i in range(ceil(width / (dash * 2))) {
+          line(i * dash * 2, ty, min(width, i * dash * 2 + dash), ty, stroke: t.col, width: t.w)
+        }
+        rect(width - 84, ty - 16, 84, 13, color: alpha(background, 0.75), radius: 2)
+        text(t.label, width - 4, ty - 9.5, size: 10, align: end, color: t.col, bold: true)
+      }
+     }
+     // the rightmost "now" column breathes slowly, like a dimmer; only this layer redraws every frame
+     Canvas {
+      fill: true
+      let gap = 2
+      let cw = (width - gap * (N - 1)) / N
+      let ch = (height - gap * (R - 1)) / R
+      let lit = now == null ? 0 : min(R, round(now / top * R))
+      let glow = 0.3 + 0.7 * (0.5 + 0.5 * sin(time * 1.6))
+      for r in range(lit) {
+        rect((N - 1) * (cw + gap), height - (r + 1) * ch - r * gap, cw, ch, color: alpha(pal[floor(r / R * len(pal))], glow))
+      }
+     }
+    }
+    Row {
+      Text { text: str.ago; font: mono; style: small; color: muted }
+      Spacer { weight: 1 }
+      Text { text: str.source; font: mono; style: small; color: muted }
+      Spacer { weight: 1 }
+      Text { text: str.nowLabel; font: mono; style: small; color: muted }
+    }
+
+    Spacer { height: 4 }
+    Row {
+      align: center
+      Text { text: lvl < 0 ? str.loading : str.title(lvl); font: mono; bold: true; color: lvl < 0 ? muted : tints[lvl] }
+      Spacer { weight: 1 }
+      Text { text: trend; font: mono; style: small; color: muted }
+    }
+    Text { text: slide == 0 ? str.graphHead : str.mindHead; font: mono; style: label; color: accent; letterSpacing: 1 }
+    Text {
+      text: lvl < 0 ? str.waiting : slide == 0 ? str.graph(lvl) : str.mind(lvl)
+      color: foreground
+      minLines: 3
+      maxLines: 3
+    }
+    Text { text: str.note; style: small; color: muted; maxLines: 2 }
+  }
+}

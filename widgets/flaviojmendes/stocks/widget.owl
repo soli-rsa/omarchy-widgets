@@ -1,0 +1,204 @@
+widget "stocks" {
+  size: 6x4
+  minSize: 3x3
+
+  meta {
+    owl: 13
+    description: "Prices for the tickers you pick (stocks, ETFs, crypto as BTC-USD), as a list, a heatmap or one big chart."
+    version: "1.0.1"
+    license: "MIT"
+    category: "finance"
+  }
+
+  // What the user picked, kept across restarts.
+  state tickers = ["AAPL", "MSFT", "NVDA", "GOOGL", "BTC-USD"] persist
+  state mode = "list" persist        // list, heat, chart
+  state span = "1d" persist          // 1d, 5d, 1mo, 6mo, 1y
+  state focus = 0 persist            // the ticker the chart view shows
+  state note = ""
+
+  let iv = span == "1d" ? "5m" : span == "5d" ? "30m" : span == "1y" ? "1wk" : "1d"
+  // Yahoo's spark endpoint answers for every symbol in one request; unknown ones are left out.
+  source q = http(len(tickers) == 0 ? null : "https://query1.finance.yahoo.com/v8/finance/spark?symbols=${enc(join(tickers, ","))}&range=${enc(span)}&interval=${enc(iv)}", {"User-Agent": "stocks/1.0"}) every 2m json status
+  let data = q.ok ? q.out : {}
+  let fi = clamp(focus, 0, max(len(tickers) - 1, 0))
+  let narrow = (tileWidth ?? 400) < 260
+
+  onTap: screen()
+
+  component QuoteRow(t, d, compact = false) {
+    Row {
+      align: center
+      gap: 8
+      let pts = (d.close ?? []).filter(x => x != null)
+      let px = last(pts)
+      let base = d.chartPreviousClose ?? first(pts)
+      let pct = px != null && base ? (px - base) / base * 100 : null
+      let up = (pct ?? 0) >= 0
+      Text { text: t; bold: true; maxLines: 1; width: compact ? 64 : 78 }
+      if !compact {
+        Sparkline { values: pts; min: min(pts); max: max(pts); color: up ? green : red; thickness: 1.5; height: 22; weight: 1 }
+      } else {
+        Spacer { weight: 1 }
+      }
+      Column {
+        gap: 0
+        align: end
+        Text { text: px == null ? (d == null ? "not found" : "…") : px >= 10000 ? fmtNum(px) : fmtNum(px, 2); style: small; align: end }
+        Text { text: pct == null ? "" : "${fmtNum(pct, {digits: 2, sign: true})}%"; style: small; bold: true; color: up ? green : red; align: end }
+      }
+    }
+  }
+
+  component HeatCell(t, d) {
+    Box {
+      let pts = (d.close ?? []).filter(x => x != null)
+      let px = last(pts)
+      let base = d.chartPreviousClose ?? first(pts)
+      let pct = px != null && base ? (px - base) / base * 100 : null
+      let ink = abs(pct ?? 0) > 1.6 ? background : foreground
+      Column {
+        gap: 0
+        fill: width
+        padding: [6, 4]
+        radius: 6 * corners
+        background: pct == null ? surface : alpha(pct >= 0 ? green : red, clamp(abs(pct) / 4, 0.15, 0.7))
+        Text { text: t; bold: true; style: small; color: ink; maxLines: 1 }
+        Text { text: px == null ? (d == null ? "not found" : "…") : px >= 10000 ? fmtNum(px) : fmtNum(px, 2); style: small; color: ink; maxLines: 1 }
+        Text { text: pct == null ? "" : "${fmtNum(pct, {digits: 2, sign: true})}%"; style: small; bold: true; color: ink; maxLines: 1 }
+      }
+    }
+  }
+
+  Column {
+    gap: 6
+    fill: true
+
+    // header: name, range and the three views
+    Row {
+      align: center
+      gap: 4
+      Text { text: "stocks · ${span}"; style: muted; weight: 1; maxLines: 1 }
+      Text { text: narrow ? "≡" : "list"; style: small; color: (mode == "list") ? background : muted; background: (mode == "list") ? accent : transparent; padding: [6, 1]; radius: 3 * corners; onTap: mode = "list" }
+      Text { text: narrow ? "▦" : "heat"; style: small; color: (mode == "heat") ? background : muted; background: (mode == "heat") ? accent : transparent; padding: [6, 1]; radius: 3 * corners; onTap: mode = "heat" }
+      Text { text: narrow ? "∿" : "chart"; style: small; color: (mode == "chart") ? background : muted; background: (mode == "chart") ? accent : transparent; padding: [6, 1]; radius: 3 * corners; onTap: mode = "chart" }
+    }
+
+    if len(tickers) == 0 {
+      Text { text: "no tickers yet: tap to add some"; style: muted; weight: 1 }
+    } else if q != null && !q.ok && len(keys(data)) == 0 {
+      Text { text: "couldn't load prices (${q.code}); retrying"; style: muted; weight: 1 }
+    } else if mode == "list" {
+      Column {
+        gap: 6
+        weight: 1
+        scroll: true
+        for t in tickers key t {
+          QuoteRow { t: t; d: get(data, t, null); compact: narrow }
+        }
+      }
+    } else if mode == "heat" {
+      Column {
+        weight: 1
+        scroll: true
+        Grid {
+          columns: (tileWidth ?? 400) > 330 ? 3 : 2
+          gap: 4
+          for t in tickers key t {
+            HeatCell { t: t; d: get(data, t, null) }
+          }
+        }
+      }
+    } else {
+      // one big chart; ‹ › flip through the tickers
+      Column {
+        gap: 2
+        weight: 1
+        let t = tickers[fi]
+        let d = get(data, t, null)
+        let pts = (d.close ?? []).filter(x => x != null)
+        let px = last(pts)
+        let base = d.chartPreviousClose ?? first(pts)
+        let pct = px != null && base ? (px - base) / base * 100 : null
+        let up = (pct ?? 0) >= 0
+        Row {
+          align: center
+          gap: 6
+          Text { text: "‹"; style: title; color: muted; padding: [6, 0]; onTap: focus = (fi - 1 + len(tickers)) % len(tickers) }
+          Column {
+            gap: 0
+            weight: 1
+            Text { text: t; bold: true; maxLines: 1 }
+            Text { text: pct == null ? "" : narrow ? "${fmtNum(pct, {digits: 2, sign: true})}%" : "${fmtNum(px - base, {digits: 2, sign: true})}  ${fmtNum(pct, {digits: 2, sign: true})}%"; style: small; color: up ? green : red; maxLines: 1 }
+          }
+          Text { text: px == null ? (d == null ? "not found" : "…") : px >= 10000 ? fmtNum(px) : fmtNum(px, 2); style: title }
+          Text { text: "›"; style: title; color: muted; padding: [6, 0]; onTap: focus = (fi + 1) % len(tickers) }
+        }
+        Sparkline { values: pts; min: min(pts); max: max(pts); color: up ? green : red; area: true; thickness: 2; fill: width; weight: 1 }
+        Row {
+          Text { text: pts == [] ? "" : "lo ${fmtNum(min(pts), 2)}"; style: small; color: muted; weight: 1 }
+          Text { text: "${fi + 1}/${len(tickers)}"; style: small; color: muted }
+          Text { text: pts == [] ? "" : "hi ${fmtNum(max(pts), 2)}"; style: small; color: muted; weight: 1; align: end }
+        }
+      }
+    }
+  }
+
+  screen {
+    title: "stocks"
+    Column {
+      gap: 12
+      padding: 4
+      scroll: true
+
+      Text { text: "add a ticker (AAPL, VWCE.DE, BTC-USD, ^GSPC)"; style: muted }
+      Input {
+        placeholder: "ticker"
+        clear: true
+        onSubmit: {
+          let s = upper(trim(value))
+          if s == "" {
+            note = ""
+          } else if contains(tickers, s) {
+            note = "${s} is already in the list"
+          } else if len(tickers) >= 20 {
+            note = "20 tickers at most"
+          } else {
+            tickers = tickers + [s]
+            note = ""
+          }
+        }
+      }
+      if note != "" { Text { text: note; style: small; color: yellow } }
+
+      Text { text: "range"; style: label }
+      Row {
+        gap: 6
+        for r in ["1d", "5d", "1mo", "6mo", "1y"] {
+          Text { text: r; style: small; color: (span == r) ? background : muted; background: (span == r) ? accent : transparent; padding: [6, 1]; radius: 3 * corners; onTap: span = r }
+        }
+      }
+
+      Text { text: "view on the tile"; style: label }
+      Row {
+        gap: 6
+        for m in ["list", "heat", "chart"] {
+          Text { text: m; style: small; color: (mode == m) ? background : muted; background: (mode == m) ? accent : transparent; padding: [6, 1]; radius: 3 * corners; onTap: mode = m }
+        }
+      }
+
+      Text { text: "tickers"; style: label }
+      for t, i in tickers key t {
+        Row {
+          align: center
+          gap: 10
+          QuoteRow { t: t; d: get(data, t, null); weight: 1 }
+          Text { text: "↑"; color: i == 0 ? border : muted; onTap: if i > 0 { tickers = set(set(tickers, i, tickers[i - 1]), i - 1, t) } }
+          Text { text: "↓"; color: i == len(tickers) - 1 ? border : muted; onTap: if i < len(tickers) - 1 { tickers = set(set(tickers, i, tickers[i + 1]), i + 1, t) } }
+          Text { text: "✕"; color: red; onTap: tickers = remove(tickers, i) }
+        }
+      }
+      Text { text: "prices from Yahoo Finance, refreshed every 2 minutes; may be delayed"; style: small; color: muted }
+    }
+  }
+}

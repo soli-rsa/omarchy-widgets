@@ -1,0 +1,271 @@
+app "playtime tracker" {
+  meta { owl: 29; description: "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."; version: "1.1.0"; license: "MIT"; category: "games" }
+  requires { pacman: [] }
+  strings {
+    en {
+      home: "home"; library: "library"; search: "search"
+      connect: "Connect Steam"
+      connectHelp: "Reading your Steam library needs your SteamID64 and a Web API key. Enter them below. The key is stored encrypted on the phone."
+      idHint: "SteamID64 (17 digits)"
+      keyHint: "Steam Web API key"
+      keySaved: "key saved · remove"
+      badId: "Check the SteamID64: it has 17 digits"
+      openKeyPage: "Open the API key page"
+      publicNote: "Your profile and game details must be public. Your Steam password is never asked for here."
+      noProfile: "Profile unavailable. Check the SteamID64, the API key and that the profile is public."
+      loadingProfile: "Loading profile…"
+      level: v => "Level ${v}"
+      profile: "Profile ↗"
+      games: "games"
+      hours: h => "${h} h"
+      total: "total"
+      lastGame: n => "Last played · ${n}"
+      noRecent: "nothing played recently"
+      following: n => "Following · ${n}"
+      followHint: "Follow games from search or the library to see how your hours change."
+      trackedRow: (h, d) => "${h} h · since last update ${d} h"
+      refresh: "Refresh"
+      refreshing: "Updating from Steam"
+      myLibrary: n => "MY LIBRARY · ${n}"
+      byHours: "Hours ↓"; byName: "Name ↑"
+      noLibrary: "Steam didn't return the library. The profile or game details may be private."
+      neverPlayed: "never played"
+      findGame: "FIND A GAME ON STEAM"
+      gameName: "Game name"
+      pricesNote: "Prices are in your Steam store's currency."
+      noResults: "Nothing found, or the catalog is still loading."
+      noPrice: "Price unavailable"
+      openPage: "Open store page ↗"
+      follow: "Follow"
+      reset: "Reset profile"
+    }
+    ru {
+      home: "Главная"; library: "Библиотека"; search: "Поиск"
+      connect: "Подключи Steam"
+      connectHelp: "Для чтения библиотеки Steam требует SteamID64 и Web API key. Введи их ниже. Ключ хранится зашифрованно на устройстве."
+      idHint: "SteamID64 (17 цифр)"
+      keyHint: "Steam Web API key"
+      keySaved: "Ключ сохранён · удалить"
+      badId: "Проверь SteamID64: нужно 17 цифр"
+      openKeyPage: "Открыть страницу API key"
+      publicNote: "Профиль и сведения об играх должны быть открыты. Пароль Steam здесь не вводится."
+      noProfile: "Профиль недоступен. Проверь SteamID64, API key и открытость профиля."
+      loadingProfile: "Загружаю профиль…"
+      level: v => "Уровень ${v}"
+      profile: "Профиль ↗"
+      games: "игр"
+      hours: h => "${h} ч"
+      total: "всего"
+      lastGame: n => "Последняя игра · ${n}"
+      noRecent: "нет недавних запусков"
+      following: n => "Отслеживаются · ${n}"
+      followHint: "Добавляй игры через поиск, чтобы видеть изменение часов."
+      trackedRow: (h, d) => "${h} ч · обновление ${d} ч"
+      refresh: "Обновить данные"
+      refreshing: "Данные обновляются из Steam"
+      myLibrary: n => "МОЯ БИБЛИОТЕКА · ${n}"
+      byHours: "Часы ↓"; byName: "Название ↑"
+      noLibrary: "Steam не отдал библиотеку. Возможно, профиль или сведения об играх закрыты."
+      neverPlayed: "не запускалась"
+      findGame: "НАЙТИ ИГРУ В STEAM"
+      gameName: "Название игры"
+      pricesNote: "Цены показываются в валюте магазина Steam."
+      noResults: "Ничего не найдено или каталог ещё загружается."
+      noPrice: "Цена недоступна"
+      openPage: "Открыть описание ↗"
+      follow: "Отслеживать"
+      reset: "Сбросить профиль"
+    }
+  }
+  title: tab == "library" ? str.library : tab == "search" ? str.search : "playtime tracker"
+  back: tab != "home"
+  onBack: tab = "home"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1B2A40"/>
+    <path d="M65 87h126c20 0 34 14 39 35l13 54c4 18-17 30-31 17l-34-32H78l-34 32c-14 13-35 1-31-17l13-54c5-21 19-35 39-35Z" fill="#E0AF68"/>
+    <path d="M65 87h126c12 0 22 5 29 14-5 18-19 29-38 29H74c-19 0-33-11-38-29 7-9 17-14 29-14Z" fill="#F4D7A1"/>
+    <path d="M78 164h100l-9-9H87z" fill="#B87947"/>
+    <path d="M72 112h38v12H72zM85 99h12v38H85z" fill="#253955"/>
+    <circle cx="178" cy="111" r="9" fill="#F7768E"/>
+    <circle cx="198" cy="127" r="9" fill="#7AA2F7"/>
+    <circle cx="158" cy="127" r="9" fill="#9ECE6A"/>
+    <circle cx="178" cy="143" r="9" fill="#BB9AF7"/>
+    <circle cx="128" cy="119" r="20" fill="#253955"/>
+    <circle cx="128" cy="119" r="14" fill="#7AA2F7"/>
+    <path d="M128 107v13l9 6" fill="none" stroke="#1B2A40" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
+
+  state tab = "home"
+  state steamId = "" persist
+  state apiKey = null secret
+  state query = ""
+  state selected = 0
+  state tracked = [] persist
+  state sort = "hours"
+  state status = ""
+
+  source profile = http(steamId != "" && apiKey != null ? "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${enc(apiKey)}&steamids=${enc(steamId)}" : null) json every 10m
+  source games = http(steamId != "" && apiKey != null ? "https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${enc(apiKey)}&steamid=${enc(steamId)}&include_appinfo=true&include_played_free_games=true&format=json" : null) json every 10m
+  source level = http(steamId != "" && apiKey != null ? "https://api.steampowered.com/IPlayerService/GetSteamLevel/v1/?key=${enc(apiKey)}&steamid=${enc(steamId)}" : null) json every 30m
+  source search = http(query != "" ? "https://store.steampowered.com/api/storesearch/?term=${enc(query)}&l=${lang()}" : null) json
+  source details = http(selected > 0 ? "https://store.steampowered.com/api/appdetails?appids=${int(selected)}&l=${lang()}" : null) json
+
+  let player = profile.response.players[0]
+  let owned = games.response.games ?? []
+  let ordered = sort == "name" ? owned.sortBy(g => lower(g.name)) : owned.sortBy(g => -g.playtime_forever)
+  let trackedRows = tracked.map(t => merge(t, {game: owned.find(g => g.appid == t.id)}))
+  let resultRows = search.items ?? []
+  let lastGame = owned.filter(g => (g.rtime_last_played ?? 0) > 0).sortBy(g => -g.rtime_last_played).first()
+
+  on games {
+    if value.response.games != null {
+      tracked = tracked.map(t => merge(t, {
+        delta: t.ready && value.response.games.find(x => x.appid == t.id) != null ? round((value.response.games.find(x => x.appid == t.id).playtime_forever / 60 - t.hours) * 10) / 10 : 0,
+        hours: value.response.games.find(x => x.appid == t.id) != null ? round(value.response.games.find(x => x.appid == t.id).playtime_forever / 60 * 10) / 10 : t.hours,
+        ready: true
+      }))
+    }
+  }
+
+  Column {
+    gap: 10
+    padding: [14, 0]
+
+
+    if steamId == "" || apiKey == null {
+      Column {
+        gap: 9
+        padding: 14
+        radius: 12 * corners
+        background: alpha(surface, 0.88)
+        Text { text: str.connect; style: title }
+        Text { text: str.connectHelp; style: small; color: muted }
+        Input { text: steamId; placeholder: str.idHint; onSubmit: { let m = match(trim(value), "^7656[0-9]{13}$"); if m != null { steamId = trim(value); status = "" } else { status = str.badId } } }
+        if apiKey == null {
+          Input { placeholder: str.keyHint; password: true; onSubmit: { if trim(value) != "" { apiKey = trim(value); status = "" } } }
+        } else {
+          Text { text: str.keySaved; color: red; style: small; onTap: apiKey = null }
+        }
+        if status != "" { Text { text: status; color: red; style: small } }
+        Button { text: str.openKeyPage; color: accent; onTap: url("https://steamcommunity.com/dev/apikey") }
+        Text { text: str.publicNote; style: small; color: muted }
+      }
+    } else {
+      if player == null && profile != null {
+        Text { text: str.noProfile; color: yellow; style: small }
+      }
+
+      if tab == "home" {
+        Column {
+          gap: 10
+          padding: 14
+          radius: 12 * corners
+          background: alpha(surface, 0.88)
+          Row {
+            gap: 10
+            align: center
+            if player != null { Image { src: player.avatarfull; width: 58; height: 58; radius: 29 * corners } }
+            Column {
+              weight: 1
+              Text { text: player == null ? str.loadingProfile : player.personaname; style: title; maxLines: 1 }
+              if player != null { Text { text: str.level(level.response.player_level ?? "—"); style: small; color: muted } }
+            }
+            if player != null { Text { text: str.profile; style: small; color: accent; onTap: url(player.profileurl) } }
+          }
+          Row {
+            gap: 8
+            Column { weight: 1; Text { text: "${games.response.game_count ?? 0}"; style: title; color: accent }; Text { text: str.games; style: small; color: muted } }
+            Column { weight: 1; Text { text: str.hours(round(sum(owned.map(g => g.playtime_forever)) / 60)); style: title; color: accent }; Text { text: str.total; style: small; color: muted } }
+          }
+          Text { text: str.lastGame(lastGame.name ?? str.noRecent); style: label; maxLines: 1 }
+          Text { text: str.following(len(tracked)); style: label; color: muted }
+          if len(tracked) == 0 { Text { text: str.followHint; style: small; color: muted } }
+          for t in trackedRows {
+            Row {
+              gap: 8
+              align: center
+              Image { src: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${enc(str(t.id))}/header.jpg"; width: 84; height: 40; fit: cover; radius: 5 * corners }
+              Column {
+                weight: 1
+                Text { text: t.name; maxLines: 1; style: label }
+                Text { text: str.trackedRow(t.hours ?? 0, "${t.delta > 0 ? "+" : ""}${t.delta ?? 0}"); style: small; color: muted }
+              }
+              Text { text: "×"; color: red; onTap: tracked = tracked.filter(x => x.id != t.id) }
+            }
+          }
+          Button { text: str.refresh; color: accent; onTap: { refresh(); status = str.refreshing } }
+        }
+      }
+
+      if tab == "library" {
+        Row {
+          Text { text: str.myLibrary(games.response.game_count ?? 0); style: label; color: accent; weight: 1 }
+          Text { text: sort == "hours" ? str.byHours : str.byName; style: small; onTap: sort = sort == "hours" ? "name" : "hours" }
+        }
+        if games != null && games.response.game_count == null {
+          Text { text: str.noLibrary; color: yellow; style: small }
+        }
+        Column {
+          weight: 1
+          lazy: true
+          gap: 7
+          onPull: refresh()
+          for g in ordered key g.appid {
+            Row {
+              gap: 9
+              align: center
+              Image { src: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${enc(str(g.appid))}/header.jpg"; width: 100; height: 48; fit: cover; radius: 6 * corners }
+              Column {
+                weight: 1
+                Text { text: g.name; style: label; maxLines: 1 }
+                Text { text: "${str.hours(round(g.playtime_forever / 60 * 10) / 10)} · ${g.rtime_last_played > 0 ? fmtTime(g.rtime_last_played, "d MMM yyyy") : str.neverPlayed}"; style: small; color: muted }
+              }
+              Text { text: tracked.find(t => t.id == g.appid) != null ? "✓" : "＋"; color: accent; onTap: { if tracked.find(t => t.id == g.appid) != null { tracked = tracked.filter(t => t.id != g.appid) } else { tracked = tracked + [{id: g.appid, name: g.name, hours: round(g.playtime_forever / 60 * 10) / 10, delta: 0, ready: true}] } } }
+            }
+          }
+        }
+      }
+
+      if tab == "search" {
+        Text { text: str.findGame; style: label; color: accent }
+        Input { text: query; placeholder: str.gameName; onSubmit: query = trim(value) }
+        Text { text: str.pricesNote; style: small; color: muted }
+        Column {
+          weight: 1
+          scroll: true
+          gap: 8
+          onPull: refresh()
+          if query != "" && len(resultRows) == 0 && search != null { Text { text: str.noResults; style: small; color: muted } }
+          for g in resultRows key g.id {
+            Row {
+              gap: 9
+              align: center
+              Image { src: g.tiny_image; width: 74; height: 74; fit: cover; radius: 8 * corners }
+              Column {
+                weight: 1
+                Text { text: g.name; style: label; maxLines: 2; onTap: selected = g.id }
+                if selected == g.id && details[ str(g.id) ].data.short_description != null { Text { text: details[str(g.id)].data.short_description; style: small; color: muted; maxLines: 3 } }
+                Text { text: g.price != null ? g.price.final_formatted : str.noPrice; style: small; color: g.price != null ? accent : muted }
+                Text { text: str.openPage; style: small; color: muted; onTap: url("https://store.steampowered.com/app/${enc(str(g.id))}/") }
+              }
+              Text {
+                text: tracked.find(t => t.id == g.id) != null ? "✓" : str.follow
+                style: small
+                color: accent
+                onTap: { if tracked.find(t => t.id == g.id) != null { tracked = tracked.filter(t => t.id != g.id) } else { tracked = tracked + [{id: g.id, name: g.name, hours: 0, delta: 0, ready: false}] } }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    Row {
+      gap: 12
+      Text { text: str.home; style: small; color: tab == "home" ? accent : muted; onTap: tab = "home" }
+      Text { text: str.library; style: small; color: tab == "library" ? accent : muted; onTap: tab = "library" }
+      Text { text: str.search; style: small; color: tab == "search" ? accent : muted; onTap: tab = "search" }
+      Text { text: str.reset; style: small; color: red; onTap: { steamId = ""; tracked = []; tab = "home" } }
+    }
+  }
+}

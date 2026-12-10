@@ -1,0 +1,4 @@
+# The tile on a searched resort (Zermatt, deep snow up top), then the screen's week and the best day's detail.
+places = [{"id":2657928,"name":"Zermatt","lat":46.01998,"lon":7.74863,"elev":1608.0,"admin1":"Valais","country":"Switzerland","peak":false,"top":null,"base":null}]; pick = 0; useHere = false; dayOpen = ""
+screen = true
+dayOpen = "best"

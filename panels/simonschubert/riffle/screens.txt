@@ -1,0 +1,3 @@
+# The list with four apps starred, then a thumb on the letters at M (scripts/store-previews.sh).
+wait = 0; starred = ["a:com.fsck.k9/net.thunderbird.app.common.MainActivity", "a:app.organicmaps/.DownloadResourcesActivity", "a:org.videolan.vlc/.StartActivity", "a:org.mozilla.fennec_fdroid/.App"]
+fingers = [{"id": 0, "x": 17, "y": 178, "startX": 17, "startY": 178}]

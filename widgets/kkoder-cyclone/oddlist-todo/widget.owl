@@ -1,0 +1,76 @@
+widget "oddlist-todo" {
+  meta { owl: 29; description: "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."; version: "1.1.1"; license: "MIT"; category: "productivity" }
+  size: 3x4
+  minSize: 2x3
+
+  state items = [
+    { t: "попробовать тап по строке", done: false, sec: "старт" },
+    { t: "добавить свою задачу ниже", done: false, sec: "старт" },
+    { t: "крестик удаляет строку", done: false, sec: "старт" },
+  ] persist
+  state draft = ""
+  state sec = "все"
+
+  let secs = ["все"] + unique(items.map(i => i.sec))
+  let shown = items.filter(i => sec == "все" || i.sec == sec)
+  let open = count(items, i => !i.done)
+  let doneN = count(items, i => i.done)
+
+  Column {
+    gap: 6
+    padding: 0
+
+    Box {
+      padding: [8, 10]
+      radius: 8
+      background: #181615
+      Column {
+        gap: 6
+        Text { text: "ODDLIST TODO"; font: "/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf"; fontWeight: 900; fontSize: 13; letterSpacing: 2; color: #F45113; maxLines: 1 }
+        Text { text: "открыт ${open} · готово ${doneN}"; font: mono; fontSize: 10; color: alpha(#f7efe1, 0.5); maxLines: 1 }
+        Flow {
+          gap: 4
+          for s in secs key s {
+            Text { text: s == sec ? "[${s}]" : s; font: mono; fontSize: 10; color: s == sec ? cyan : alpha(#F45113, 0.7); padding: [2, 5]; onTap: sec = s }
+          }
+        }
+      }
+    }
+
+    Column {
+      scroll: true
+      weight: 1
+      lazy: true
+
+      for i in shown key "${i.t}${i.sec}" {
+        Box {
+          padding: [6, 9]
+          radius: 7
+          border: 1
+          borderColor: i.done ? alpha(#f7efe1, 0.15) : alpha(#F45113, 0.4)
+          background: #181615
+          onTap: items = items.map(x => x.t == i.t && x.sec == i.sec ? { t: x.t, done: !x.done, sec: x.sec } : x)
+          Row {
+            Text { text: i.done ? "✓" : "○"; font: mono; fontSize: 12; color: i.done ? alpha(#f7efe1, 0.4) : #F45113; width: 20 }
+            Text { text: i.t; font: mono; fontSize: 12; color: i.done ? alpha(#f7efe1, 0.4) : #f7efe1; weight: 1; maxLines: 2 }
+            Text { text: i.sec; font: mono; fontSize: 9; color: alpha(#F45113, 0.6); maxLines: 1 }
+            Text { text: "×"; font: mono; fontSize: 12; color: alpha(#f7efe1, 0.35); width: 16; align: end; onTap: items = items.filter(x => !(x.t == i.t && x.sec == i.sec)) }
+          }
+        }
+      }
+
+      if count(shown) == 0 {
+        Text { text: "пусто — добавь строку ниже"; font: mono; fontSize: 11; color: alpha(foreground, 0.5); padding: [8, 9] }
+      }
+    }
+
+    Box {
+      padding: [7, 9]
+      radius: 8
+      background: #181615
+      border: 1
+      borderColor: alpha(#F45113, 0.4)
+      Input { text: draft; placeholder: "новая строка…"; font: mono; fontSize: 12; color: #f7efe1; onChange: draft = value; onSubmit: { items = items + [{ t: value, done: false, sec: sec == "все" ? "задачи" : sec }]; draft = "" } }
+    }
+  }
+}

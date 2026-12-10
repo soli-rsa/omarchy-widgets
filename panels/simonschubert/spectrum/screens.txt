@@ -1,0 +1,3 @@
+# The rainbow from the top, then a thumb on the strip's blues (scripts/store-previews.sh).
+wait = 0
+fingers = [{"id": 0, "x": 18, "y": 135, "startX": 18, "startY": 135}]

@@ -1,7 +1,15 @@
 widget "Alphabet Menu" {
-  meta { owl: 24; description: "An alphabetical app menu with search, favorites, folders, and quick navigation from either edge"; version: "1.0.1"; license: "MIT"; category: "system" }
+  meta { owl: 24; description: "An alphabetical app menu with search, favorites, folders, and quick navigation from either edge"; version: "1.2.1"; license: "MIT"; category: "system" }
   size: 1x1
   minSize: 1x1
+
+  asset backdrop0 = base64"UklGRmAFAABXRUJQVlA4IFQFAAAQMQCdASrIAGgBPpVKn0qlpKMhp/3YOLASiWlu/GPYacu+qDI3uGl50ffN3X16C9SWSOYI/+0QL4F+yfrtoMeK+YFj54J///p/9P8e399C9xv7hs26IOamLX8ETHIa/rWSUqcQKK9L5ggkqGT6s25H6ZpQxL2rkuOWQl5tWSw3FSQ+HrqLkr0KYACtS3gBWpbwArUt4AVqW8AK1LeAFalu/9TaKH7OgUuGOhS/3V7TdHREo2fqrFy//aHIr7d0MoN4huZLrGFY4YnMtXVvZi3ggwF/gZ4Q1sOH6vLn5Q2PQsmPn9NWDyQYVWShMAioPsNmyiXmq93ZXYqvbvS9gwAbxyXZYtGuzRhS1UABWpbwArUt18cvXtR8g3mrUtVwWbK5//etyoB/b269E3/+1wTrdxTiqf/1UX6T48vkzTFAtmdLTmP6ji//3ou/Byf8SqUsoLJydbcbnPtXMC//R4f7Cz3TxH15XU8AtqZ5n/4N5fuZVf+8Lc4FlzO88nabsU4D+4dZrQpgAK1LeAFalu/7AAD+430d+z5PQQ8WmmcqXKsdxwD2/FOxi0Dl/VCrEjgHt+KdjFnxqnkOsGs1UwxYPOcozTCsCHfVK/tSjI8z8YE2pdEXriYAgn3etbM25X/Vf863pm/XdV4nrgd080I1NjUTdIhWhKIf056SuMHY1BtLUBe4weagBCYU5EuoCZpnKxOzupqvO6jlw44B7finYxZ8ap5DrBrNVMMWDznKM0wrLjQRiz41TyNQlkZDHEUCF3laltpcyFW0uDeaGc5B8gzkfxAAAAAAAAB4oXPcRuD41zFvaxiPFF62QQ178zmvQqDWsvfNuNvrvQySOvzQ4b1XCm0GhAvg2PgPnqfshLbak9WWk/4AL7M/kUT/Jd9hGj3DhEW8WFK+HF6gp3HANNFXbjvIrWbUcfqAHt0fQ+fKIlmrC0E/3Mjsbl/fxwF/PYq7XKOCleaQFiYnds/q3rXmS1kOGiP7h9BUyRGZvWiV6v6iIZRU8wURciOkMG47n7Uc75t7NJwEpm7xk5CCTLd6XijwBOjqHt3wTQXdkOtplmQcdd7N74Cat2Qr0vU7DcSN3lg1oLOiheJlP4+reP3jrUj8XCtJqnpz6b6tgciRaKsN1EP9gvRnwH3K6PxhoM8a27rGyUGWdn+zQsLquSICubJk3+d5PW/6+IdisDL8zOQzszTULKO2Kj5aYhUTe7KXLajv/1UPMgLQYsoNkV7i2Eeo0htCGhjHOTY2B3yklaQclfytRJWCmTA8NBT0Xpb6lU6t5s60u9hRGxUT5kESps4mnHcGPI9C80XytgAFDSDAA8URYF2qPB2wpGQt/jYtsxdm2kuHAnf92wcphBFnxRDr3CvMs0ArhKHVoB2LciPpYqjjX4WZj4WeBY7rta3dQHk5Ij1mCcLx9Z5tJpKLUKeYbOxG+2qjg2Nt82LWMtXAvyqTv4VAtkMlJdHlYjykFL/17svrfXcdgpxsEBLYNqYj+l7KR/3bByncv0Hr4hDNriHHiBUma0JmG4BbgEiaba2bcysSYcKaxAVkCLXJnVlqcbo56ajo2a2Lu/pRWXQ7yv46kK9ISwT8TK9pgMULWCKVy/yH5idklrAY7+Fd9NwYYfy4rPQo33ZZw1wjL9U709DNXpmdFdHsRi+ftL3/6GF/g9EYYr5p6b3zxahGcT36+nDD+z0VIndIUVew78p/3r/ZZYztzvs9cckqp8zqUL5fEVOejSXL84RoksdO3pyDYRZ5AuCa9TX5khHmDZn6csWNIFP+9f2M1xm2TG8uIqhHMqcAwQUAI7jgAAAAAA=="
+  asset backdrop4 = base64"UklGRkIEAABXRUJQVlA4IDYEAADwNQCdASrIAGgBPpVKn0orpK2hqLvYqbASiWlu8YA9ZWO8gBraSkz/qXb/yeSwf+/55/gu7Qf/7//aA//8L3NW3d3VC7zZoSJFRYuPBlaaJCrMxAnGBkaiNFU6DBKhMJyLJRWgAaiNJI8oV2SgHQgwo3Z822oFouiG926HaKwTClhxgczMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzLXPyma3boi/OVVKtbzvrIgvQSs7XbrMGldUzmpZSfsgu5RE6H1nWqdq2RbvifMMuT/+07fiDJh0Vujz6sjnd+8NW8pIue5PcuWuZW5I1XU3t72AddGrDXzxxS+3skTkIgb8/zOqkFyqpNNjevwSutIeUZpaIaemqqqqiIIAA4tqqqqqqqqqqqqqpIYGEL7YKVlVVUmaHIUHTlCnZxhLchnY99GW33JuxrVAAtLzqGqzG8kbw++esAV1eMYCJ7s6agdQkrkRmQ0eibI1n1R6c9ZMwzPpM8Y/B/zs4109gsOxI042fXs4vXDGwfu6E/GlWxp2KCnCJzZeBV8YIbtjrMzLdg8NvF/hSryqqqqqqqqqqqqqqqqqqqqpoAD+yFvyaE6B9FMlaMJUeaUJJF5L3Km8LpvSdBrVXntOsCPYs4VWbtHp0sxyHNjqpEZSNDoxyaDgt93pikztZU7qqUbdMN8IKVqf77BBxFLFn1ZaHoTmS/FKnEw7TvU3ekKvCEFLKU03qabv0ijLnAHdHkyrgbildTJwgtAAAABoiV7OwAIRtQADGjgA0/802B6AE6MMvJS4lb2vx/FOcHvFsnGaJ0QoEMA4I6YSXzqouRE36ASnpAaOUKJmr/B2qRcN+l/C9F1OwvWkde0Rz8LDvHi4AmA4YhFfcTqDTmIMTmqm0sEyzQkH/Meejdkp9F2V4YA+cC/6PcjUNIS4D1qujE8BwvWazp49jg/UA2JCKXZoBcLPTXKq86I3q7K+aUpNC/fw269F5aulq7lOCpbc2SzEcjvucQ+1ArBaykQ7Lwy9JONsbx1k+UVFwyC7iMJs2dTAaFaO1YohLUEAh9nkAyRPF0GQvI49EEAC5W5dh5xKa4VLoEACkYKVJcAVK9youwsHiBen31e2Dhf6wJqSCQq6DyrlU5hWLtUNbiJTMUYxCYI/iphoTvmWfAJ4nn0Jx0ha/5LK675g3ufokrZF/gvmElqj/CSXkfM8Jm1mBEyq/TyFDkzC0Ij5v48y0CjtlyqbxFBpwnMWyjBcwJ7PFswwaamzobqC6HeM3lxL8N5KjlhknNfavGVloVto7osnP/6Ahp8NWj0kJnCiVOED0k/18Dc5R0pQ3wGxwXdWa1YoEhuNdr3Rx7emSt0jTMpbZq2Cmie02eYD5l1dPUK46gWPQ52ZZfAy2n4sEXju+tbXAvK808+woBmz+XORsSQIQAAJSQAK6AAAAAAA"
+  asset backdrop8 = base64"UklGRkgEAABXRUJQVlA4IDwEAABQLACdASrIAGgBPpVGnUqrsqmhpvjZqlASiWlL/3v7//OD69EM2Q6YO6JUszevvD3g3gH9E9CzzAronqAeczmQf8OFAdZSC3/s9se4n/3X9lkbAEHdVfK2tRIi5k60mspgMIn+bscdNkv1d0JTHfOnoETDdOxt2nevnKHKHJ4kO0B8ISHBLENuuISNULwdJkSS9BSEiR9KPgBI+lHwAkfSj4AQBpiZ9KPfVhiJDUijlWKkfOyy1MSzHHj/uvpDnJM3a1oxjUrWjRsKzPW3bC6QmoqXaZrsk38u4P9jQP1qB9oRa7qgWQg+/AIJ3EGx9zdxOcP7HBuOmPdWFKaSAJH0o+BeOwVCmQ+8iQ6SJHzg35dBdiQaNJbfrZR76Ug7gQG9NiTyZvlAbF1mnNeICi1w3wXuH2vzajbLo8j/6jFyspKKEb52UcGYx6dxIaFZAJBV4AtBGsWtVJkSPpSFgEj6UfACR9KPgBI+kQAA/pkqfcL1Y2psFFuF79PwEZH5D55lsaeew/0Iac7BYClDwrLsYBmTinjk9t+RnBSmkoCvdmxXaQzTkFtieuyRO3MzG3hL/Zf56CvZOF2wYGtr85Y9Blyjto8hU6I6c/saZYAjdCvdYZvKnf7zx8ic4dzyuKKpRyfrI0z2VNnNZyTVIeLmeEkxHfgHvDh2a3fRMmujk6yBT6dWKC9MMEoABPHKa5AAALEQAAAAAHqCiV9oxYEoAJ42UmkeOBlB2XVbwbG2Vo9+qGvDo1owCd8qYgtfmISaEVa/nEWxbm3Ul7KSsakBjQPgUkKBYsJHIIuQE9Rxl8Jlt7woOy8ZASOdqzVfkUpz661kLnl9wWFql+NMXoa2zyM/d90q1oZRQFh/SXOPwiOTV3Obev+cRqBAX4HKQw3kUApU55nb8kGrP97PpOyGGUzj5XEJve6PswCVePVxfukPZm31Hs4iZJdqUftaCnDpAp2anqod9S/0crHm+H6BIaXV+/lOvDTFwO1PHSyDNjl4FWG5KqBt9CJhUEF4d5NOrDwIok0iz9+AIh6638sKdvD2/42xjOx8ifYH+fgAdKCi9wJImfrCkBVFyn+CJMTNqYHtkslpmVzjRFqZm7jjJaPGy3HNRwKHFmYwnP9Pd2YHcjCSLmxQAQh5wObZVjJuiiwfRSreaiq6+GxoUq+rf5/OGd82gaY+R0PfKUMpXWiNogBBvQKjHycdLw9pvStt2jzSANjFuk0phB+2tbpyZnb6TQyAL04/Gd1f6OKgcoIMshotQSz9w/hlhIaZkyJAbtyrXxraMwF5EurcL8b59HK7XnPi79EREchHY2Lds/Gz6FZrrAhKs3vDmHnuQqhUDXljg/N+UXh8XbtcNxO1c/byrCizV7HtQ3oCMBGyPWw2AETjkd67H+ufrEq1sxRb7Tol4c5GGbApFAAAidq/zKwAAABRCAAAAAAA"
+  asset backdrop12 = base64"UklGRnYDAABXRUJQVlA4IGoDAACQIgCdASrIAGgBPpVInUq7q6yhphgKq3ASiWlu3/g5q8G+uOnVekCPyL+7X/zl/4U/sXV3ZyhdM1WPQDSXBNUBuNtM+wFLrgpV/m9YjDM4KZIoVV87sPVy1ZBIzduQRl7f0pb62CFYuxO+SlvrTC7w2J3yUt9aYXfgUKiW+tNhSCh7MrLlMB6KvMgFV2sB2rO8yCXBmy5wHnTlquQ4oLVuFvmjcunFtlrgXhHnjEncb/KE0oPf6EJffJSmvCTRBnF078DCzC8TmKVO7g++tMQDu4EojWh+bbquig43I+acI3aIXqq4C6Lo6MyMoorI6AHgwv+wodmdvhmi8APtOLES/vp5WE1op5yFd8uVhxqhxdO8Nid8lLfWmF3haAAA/vMkcOTPKspbSOH4hRYb1gt3YUMjx9xhNytfnltyCgNhzFmPfW8MaeBJHhhRQWo3gQJJYxXWYIZw6YYGj529SQ0TCKikztb1XirnhYUUoHZCI9L/0el0xwsvqrMGHF4t6Te0yNHW89SSSfzjS5bm0hx/B2XwCn35vVMWA+IbyBuQ2f5mgAVoMxM+T6gAACpIAAvhAAkYRJtHZQqUpAFcT+jh4y2FWcRfeWt2CxpHlCF9CyW31NDfd0ZtuyzpDb4AIxUkNpE5Cto2b3wJPVFkIskMpMyi7g0cmjWOhDKtvwYtzIxWjZtKL3BOgSxojXnXBKtqsgpnlvz5v3wIMc3/4OAt4f5cT3ZRbsk40KGXWIsBOZuhRxy60kIJV6DrhXtp8pbmlLnxnXqw9qHMSMGYI5AvpISyZRdr+n5Xt65op8TO1JreDfstt6IeXmfy8utjUM74yiC3OXJogI0hlkiyRQLJyJiHkC1mAA7aXz4OdYJAxSWrXBBvLqBLv8u3m06WrngSZsofN4MI1OdSp2P7kTexV619RwkXVRv/DYQmDADjuCJaZ1XR96r1o5UBzLX985OLwuFmrEWMlHISBy8Wv+452k6WRKAUw8R7DelOAVY0xrB6wjriDm+maQuwBqxUhTsX8CuCdPiHfdV6Tne5i70WB1WTmDThw1kZI0F5XcrczDktRNihirvqh7RpD75+Uf8fyCPMEWqWjkJfHOyjuxdbC6VhkDrnf6v3t6v4BgoKf2ydjI2DXp8AAqeA9siNolSAAAKEAAAAAAAA"
+  asset backdrop16 = base64"UklGRjYDAABXRUJQVlA4ICoDAACwIACdASrIAGgBPpVGnkwltqaiJHBpktASiWlu4EeZ265L/1vkcV38XLxq++NMj/49f+dFWHJ9j3M+QBRDrQKRAslixYtX8RlOxk8Owurpyb2dcTZkGSxWfaOxEFBTITJVUD+K2GLUsrshcJxRpywZF6GBfJbFwnK0CkPg5F+BeTEZTsa7fBhDUOdnJPbI9csp2nbJJV+beC7SMknv+GZmft/TjrJkHILHPBkPej6jRm+xMwxTj87z3VNQs7TwBqchwvwL/u0CwKuPFpOqswbD5YPOhZFFBdH8R2vPFnZyTDnaTff+vtSYnSiYVa+08PnYtvqhAIrRZBk+yTCBJZImeQf+z111qRpEdMB68AAA/vMl5G87bFH4hO5Sb5tNBXexlz1Txppni8NczOTWdNgnO/yWWvtD/ZrZNmhKbFaCTPGQ/5OxUH0LJrWS2zkN7XrwiF3cXUOGpbq8Brq8Dc9ai9S73krUQgcVU+Jh+IVcl7hmbcr74GTFP2hpAAe7to249Te5kiLxAsLYEUik5c1KSPQ16lRJAAAbZrFcAAFo3uC/GmAafzp/uKiAKU+yTrgX1huGoALY1HRiZhp7a6ZxCvqgM0zY7UJV+cShlow4ng4FAMrHW47u9asIrMTvG+uhTospAQBrjF7Rb401XKpMTYC69yEiFckaKJp1fXq6+IkmyGDuiBMPjA2XMaD9W91WMcqTX2S3ZFE28ghzOYBNE6UgeEn4ohf75Hzu6y+KhHYyj5/oemZ8ov1DU3oj+LyzcZQr/vGFkuJhpGjSd9Hi5QWfqR7cc26bxzIngPk6AsS83ETRlABFiSCQ2plRx5hpX/WYbJFpFXM2owQ8pieIAadifFLPbqu6yvRrMX5n7Xw43DKBDBju+aAMCPcSixb1g7yDOd4I2gvd5csr+837QBrRFpuCWGdKE/Sogvi1SLpzGnFVuKDxxBm4vriqpTPoT20s8BWcpnxHabwgBOTT+wvtzzSTPWqmHJzsADSvX8z4nY6EZeNG0QozgAPL8kpNGiNas28z9gBtdCB3SNqly5QeloE3v5ye7y6KgIO85n0oAAHYAAAAAAA="
+  asset backdrop20 = base64"UklGRh4DAABXRUJQVlA4IBIDAACwHwCdASrIAGgBPpVCnkwlo6aiInDKYNASiWlu4FDJ27L8ImsbLIXwP9tC8z4nz+0o6XeAF4oWyE7hzi3+8nQi8l7JqZvrgTFe1TPYHXjBKMkJE2xRdK9kdNp7WtH16KGuRgmpTb672Ds+iniobffwPfoO+//nFzgEvh8/3lK01PULWHzTR9Xi6Y0BTQncOdC3SYaHAXA0NdxYmWAiG0Z04MLj97+UPjC7XqLvqGEV1yK+umV0qzNNV4a9tD92Y9+tR8nJ5/9fuMrQZGS+VGgE8ywMxTB1uwSk7rGH+8I6zZXO+i8C4+aaFAf9IhWUHzRaGK/UwcpxiX4STYCUyiyyGB1LGOsAAP7y7ocD8n6rJYPMs/bnrApF1RqiKawgmPAD13uxtAVj25yA1cK6i9sDYvgpf2NW5YgG7XQa86xEjGXxc2pz0ERajxt61MfMy21sTqFePF+ErgR8UnLOvYw4whQXYlQ506M/dDTgc0Sq02+oU6vPd/C4OPk2eoG7wj89vc6s6YeR0q8CJMaY8JapfuYg+ExsUeWkgQ6ucv6vBBAX7DWR2aLIO2yxF1cx+Kz17ezHTjdN/4ZJRInLzLEa297yVLo3th7CqAQxd1cZgdqWKFug/yd6K26JpqPBIoPLdO8UC+AV5iRv+JSFGqOZ5hRclzvF+6YG2oLkHsSYZWnu9OMVu2Kp3KyM6b/pIk5WJPimjY1P2RbzDRV55Wz7U3AB/tnNrhsIHao3Sskb90G7TuZLkBQRjywFPqkCFg5+ExgtPTxW9dF7UJYwZGGMvMvH9GSR6JfeHNconm93ITP80Zw4h16ciPcKk1HhCstLIq3vdqTy4XIByx+bYqmR7kbFxe/UmAjPahx2ZwGEWYirVOWUcNUipVx5rmiggCofNGVOrHxLnoP4xet1AIzGguv+KCogXTJ4mc7emwIAJDgjkHJErHETeR6XkUtnHBKKgr7/GBDDLpeOJdco0MaeDL995T6nK7JWvOSCO+Myc2yrAVwJS0UrF4qhOembiGQFDLXh1yt1aACWfoAAAAAAAAA="
+  asset backdrop24 = base64"UklGRsoCAABXRUJQVlA4IL4CAAAQHwCdASrIAGgBPpVKnkylpCKiICqgsBKJaW7gQXpjn//z7GLfriej/bRfO8LcENJWl50+wBbpznrUNFd9998CfP04f5eeeefEigGQqZDjjyeOM/qSDWLnOc5vSIvPtky8+dU/yKxFkR2S+DIiI75zTTTgvMQECGiu+/DAGJffffffagt+vvyPtgJRJ2sz6YmsE8h34xXZLDG9eFcYovzBGm62oin4wBt77k28DWslixJqSrE6siLVjHidadextQBhd9ybM7UQfGLNRVAchArO9vgzfl1h033338r1SxIE+eeeeeACKAwQsKA/9p6j0tdzCJR922vc+Zn73hIgE3lxoAD+8nDb5UxLkHp91yp8fymKmGJOv1Q9npk27xOdQ3FA/RajKBfxlo1CYsekRdLG/TMfgyVhMDk3MVk5U6W2VjfMkVW+70k78ZBqcFvTvEXTy4xA1NlMYMj75kgzN/YaaLtQ0TFPdP5Tpu7WauHhmRziksnnz88dyh040GzaH7pAYPSAQn7rBBq9pcBg70CDmcm+KhF26eG7HPUPICaphcyLMBAO8bw9cpD1JF3ec8OX/1vJjnt2mWtadL5ine+VUcP1JEIiEojXBKO3oo8PAfaWSl9gho8ZCwsiYlWkMvu4+p5QX1gBnMxJj6dr/nDCkUA3lBxhNwKxibw5szvY5CW1U++nsKYLrupVboZMTB4Ujp1nIDO2P2qcUlOZoG2U7ZzvOSQjlxoqG48aqitSA5dAbdgdnEVXzBDbb3J+VQBrvoG5fSVHjNrGa/tHf5qwxZ40istrMtz7saLIWNlTKhct09fe6cf/wyfefvUQJHIco1fOfowyBs4WoFRxfyysqbBqewiggHcF3bdNHIiKXIBH4UzRBUsNE2R/372DpPvJmsUYJTov+Vpkw1nHSDFcF/y4RYX/nrAQxYAAAAA="
 
   source drawer = android.drawer
 
@@ -28,6 +36,21 @@ widget "Alphabet Menu" {
       appInfo: "Permissions and notifications"
       uninstall: "Uninstall app"
       remove: "Remove from menu"
+      settings: "Settings"
+      startTab: "Open on"
+      icons: "App icons"
+      colorIcons: "Launcher style"
+      monoIcons: "Monochrome"
+      backdrop: "Background"
+      theme: "Theme"
+      builtIn: "Built-in backdrop"
+      launch: "Open Alphabet Menu"
+      photoBlur: "Blur is available for the built-in backdrop."
+      customImage: "Custom image"
+      imageUrl: "Direct HTTPS image URL"
+      applyPhoto: "Apply image URL"
+      invalidPhoto: "Enter a direct HTTPS image URL."
+      blur: "Background blur"
     }
     ru {
       all: "Все"
@@ -51,6 +74,21 @@ widget "Alphabet Menu" {
       appInfo: "Разрешения и уведомления"
       uninstall: "Удалить приложение"
       remove: "Удалить из меню"
+      settings: "Настройки"
+      startTab: "Открывать на вкладке"
+      icons: "Значки приложений"
+      colorIcons: "Как в лаунчере"
+      monoIcons: "Монохромные"
+      backdrop: "Фон"
+      theme: "Тема"
+      builtIn: "Встроенный фон"
+      launch: "Открыть Alphabet Menu"
+      photoBlur: "Размытие доступно для встроенного фона."
+      customImage: "Своё изображение"
+      imageUrl: "Прямая HTTPS-ссылка на изображение"
+      applyPhoto: "Применить ссылку"
+      invalidPhoto: "Нужна прямая HTTPS-ссылка."
+      blur: "Размытие фона"
     }
   }
   state search = ""
@@ -58,7 +96,20 @@ widget "Alphabet Menu" {
   state menuKey = ""
   state favorites = [] persist
   state folders = {} persist
-  state tab = "all"
+  state startTab = "all" persist
+  state activeTab = ""
+  let tab = activeTab == "" ? startTab : activeTab
+  state settingsOpen = false
+  state monochromeIcons = false persist
+  state backgroundMode = "theme" persist
+  state backgroundBlur = 12 persist
+  state backgroundUrl = "" persist
+  state backgroundDraft = ""
+  state backgroundUrlError = false
+  let backdrops = [backdrop0, backdrop4, backdrop8, backdrop12, backdrop16, backdrop20, backdrop24]
+  let backgroundSrc = backgroundMode == "wallpaper" ? backdrops[clamp(floor(backgroundBlur / 4), 0, 6)]
+    : backgroundMode == "photo" && backgroundUrl != "" ? backgroundUrl : null
+  let tabs = [{id: "all", label: str.all}, {id: "favorites", label: str.favorites}, {id: "folders", label: str.folders}]
   state folder = ""
   state folderName = ""
   state newFolder = false
@@ -70,7 +121,7 @@ widget "Alphabet Menu" {
   let letters = unique(apps.map(a => upper(take(trim(a.name), 1)))).filter(c => c != "")
   state activeEdge = ""
   state edgeY = 0
-  let expanded = cols >= 5 && rows >= 6
+  let expanded = (tileWidth ?? 0) >= 340 && (tileHeight ?? 0) >= 480
   let term = trim(search)
   let choosingFolder = assigning != "" || (tab == "folders" && folder == "")
   let indexEnabled = tab == "all" && term == "" && !choosingFolder
@@ -84,7 +135,8 @@ widget "Alphabet Menu" {
       assigning = ""
       newFolder = false
       folder = ""
-      tab = "all"
+      activeTab = ""
+      settingsOpen = false
       search = ""
       letter = ""
       screen()
@@ -92,8 +144,8 @@ widget "Alphabet Menu" {
   }
 
   if expanded {
-    AppMenu { embedded: true; indexHeight: max(1, (tileHeight ?? 400) - 136) }
-  } else if cols < 4 {
+    MenuView { embedded: true; indexHeight: max(1, (tileHeight ?? 400) - 136) }
+  } else if (tileWidth ?? 0) < 280 {
     Box {
       fill: true
       align: center
@@ -106,14 +158,14 @@ widget "Alphabet Menu" {
       padding: [14, 0]
       gap: 10
       Text { text: "α"; color: accent; fontSize: 22 }
-      Text { text: "Alphabet Menu"; weight: 1; fontSize: 16; maxLines: 1 }
+      Text { text: str.launch; weight: 1; fontSize: 16; maxLines: 2 }
       Text { text: "›"; color: muted; fontSize: 22 }
     }
   }
 
   screen {
     title: "Alphabet Menu"
-    AppMenu { embedded: false; indexHeight: max(1, (screenHeight ?? 400) - 160) }
+    MenuView { embedded: false; indexHeight: max(1, (screenHeight ?? 400) - 160) }
   }
 
   component Edge(side, indexHeight) {
@@ -182,7 +234,7 @@ widget "Alphabet Menu" {
         visible: assigning == ""
         fill: width
         gap: 4
-        for item in [{id: "all", label: str.all}, {id: "favorites", label: str.favorites}, {id: "folders", label: str.folders}] {
+        for item in tabs key item.id {
           Text {
             text: item.label
             weight: 1
@@ -191,12 +243,27 @@ widget "Alphabet Menu" {
             background: tab == item.id ? surface : transparent
             padding: [0, 10]
             onTap: {
-              tab = item.id
+              activeTab = item.id
               folder = ""
               letter = ""
               search = ""
               newFolder = false
             }
+          }
+        }
+        Text {
+          text: "⚙"
+          width: 44
+          align: center
+          font: sans
+          fontSize: 20
+          color: accent
+          padding: [0, 8]
+          onTap: {
+            menuKey = ""
+            backgroundDraft = backgroundUrl
+            backgroundUrlError = false
+            settingsOpen = true
           }
         }
       }
@@ -333,7 +400,12 @@ widget "Alphabet Menu" {
                     background: surface
                     align: center
                     if app.hasIcon {
-                      Image { src: app.icon; size: 27; label: app.label }
+                      Image {
+                        src: monochromeIcons ? (app.mask ?? app.icon) : app.icon
+                        tint: monochromeIcons ? foreground : null
+                        size: 27
+                        label: app.label
+                      }
                     } else {
                       Text { text: app.initials; color: accent; fontSize: 13 }
                     }
@@ -419,4 +491,78 @@ widget "Alphabet Menu" {
     }
   }
 
+  component MenuSettings() {
+    Column {
+      fill: true
+      scroll: true
+      padding: [16, 12]
+      gap: 10
+      Row {
+        align: center
+        gap: 8
+        Button { text: str.back; onTap: settingsOpen = false }
+        Text { text: str.settings; style: title }
+      }
+      Text { text: str.startTab; style: title }
+      Flow {
+        gap: 8
+        for item in tabs key item.id {
+          Button {
+            text: (startTab == item.id ? "✓ " : "") + item.label
+            onTap: { startTab = item.id; activeTab = ""; folder = ""; search = ""; letter = "" }
+          }
+        }
+      }
+      Spacer { height: 8 }
+      Text { text: str.icons; style: title }
+      Flow {
+        gap: 8
+        Button { text: (monochromeIcons ? "" : "✓ ") + str.colorIcons; onTap: monochromeIcons = false }
+        Button { text: (monochromeIcons ? "✓ " : "") + str.monoIcons; onTap: monochromeIcons = true }
+      }
+      Spacer { height: 8 }
+      Text { text: str.backdrop; style: title }
+      Flow {
+        gap: 8
+        Button { text: (backgroundMode == "theme" ? "✓ " : "") + str.theme; onTap: backgroundMode = "theme" }
+        Button { text: (backgroundMode == "wallpaper" ? "✓ " : "") + str.builtIn; onTap: backgroundMode = "wallpaper" }
+      }
+      if backgroundUrl != "" {
+        Button { text: (backgroundMode == "photo" ? "✓ " : "") + str.customImage; onTap: backgroundMode = "photo" }
+      }
+      Input { text: backgroundDraft; placeholder: str.imageUrl; onChange: backgroundDraft = value }
+      Button {
+        text: str.applyPhoto
+        onTap: {
+          let link = trim(backgroundDraft)
+          if startsWith(link, "https://") && len(link) <= 2048 {
+            backgroundUrl = link
+            backgroundMode = "photo"
+            backgroundUrlError = false
+          } else { backgroundUrlError = true }
+        }
+      }
+      if backgroundUrlError { Text { text: str.invalidPhoto; color: accent } }
+      if backgroundMode == "wallpaper" {
+        Text { text: str.blur + " · " + str(int(backgroundBlur)); style: body }
+        Slider { value: backgroundBlur; min: 0; max: 24; step: 4; onChange: backgroundBlur = int(value) }
+      }
+      if backgroundMode == "photo" { Text { text: str.photoBlur; color: muted; maxLines: 2 } }
+    }
+  }
+
+  component MenuView(embedded, indexHeight) {
+    Box {
+      fill: true
+      if backgroundSrc != null {
+        Image { fill: true; src: backgroundSrc; fit: cover }
+        Box { fill: true; background: alpha(background, 0.76) }
+      }
+      if settingsOpen {
+        MenuSettings { }
+      } else {
+        AppMenu { embedded: embedded; indexHeight: indexHeight }
+      }
+    }
+  }
 }

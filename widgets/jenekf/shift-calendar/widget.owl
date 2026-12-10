@@ -1,0 +1,263 @@
+widget "shift calendar" {
+  size: 6x4
+  minSize: 4x3
+  padding: 10
+
+  meta {
+    owl: 18
+    version: "1.0.1"
+    license: "MIT"
+    category: "productivity"
+    description: "A month calendar of repeating work shifts: set the cycle, mark the working days and the shift's hours"
+  }
+
+  source now = clock every 1m
+
+  // Цикл смен: true — рабочая смена, false — выходной. Повторяется с даты anchor.
+  state pattern = [true, true, false, false] persist
+  state anchor = "" persist
+  state shift = "08:00–20:00" persist
+  state monthOffset = 0
+
+  // Первый запуск: цикл начинается сегодня, дальше дата не меняется.
+  on now first {
+    if anchor == "" { anchor = fmtTime(now, "yyyy-MM-dd") }
+  }
+
+  let weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+  let n = max(len(pattern), 1)
+  let todayKey = fmtTime(now, "yyyy-MM-dd")
+  let anchorDate = parseTime(anchor) ?? parseTime(todayKey)
+  let todayIdx = ((round((parseTime(todayKey) - anchorDate) / 86400) % n) + n) % n
+  let todayWorking = pattern[todayIdx] ?? false
+
+  // Месяц, который показываем: текущий плюс monthOffset.
+  let tm = int(fmtTime(now, "yyyy")) * 12 + int(fmtTime(now, "MM")) - 1 + monthOffset
+  let mYear = floor(tm / 12)
+  let mMonth = tm % 12 + 1
+  let monthStart = parseTime(pad(mYear, 4, "0") + "-" + pad(mMonth, 2, "0") + "-01")
+  let nextStart = parseTime(pad(floor((tm + 1) / 12), 4, "0") + "-" + pad((tm + 1) % 12 + 1, 2, "0") + "-01")
+  let daysInMonth = round((nextStart - monthStart) / 86400)
+  // Monday-first weekday, whatever the phone's language (in English the week starts on Sunday)
+  let lead = int(fmtTime(monthStart, "e", null, "ru")) - 1
+  let weekRows = ceil((lead + daysInMonth) / 7)
+  let monthLabel = capitalize(fmtTime(monthStart, "LLLL yyyy"))
+  let monthPrefix = fmtTime(monthStart, "yyyy-MM") + "-"
+
+  let days = range(1, daysInMonth + 1).map(d => {
+    key: monthPrefix + pad(d, 2, "0"),
+    day: d,
+    working: pattern[((round((parseTime(monthPrefix + pad(d, 2, "0")) - anchorDate) / 86400) % n) + n) % n] ?? false
+  })
+  let workCount = count(days, x => x.working)
+
+  onTap: screen()
+
+  Column {
+    fill: true
+    gap: 4
+
+    Row {
+      align: center
+      Text { text: "‹"; fontSize: 18; color: muted; width: 22; align: center; onTap: monthOffset = monthOffset - 1 }
+      Text { text: monthLabel; fontSize: 12; bold: true; color: foreground; weight: 1; align: center; maxLines: 1 }
+      Text { text: "›"; fontSize: 18; color: muted; width: 22; align: center; onTap: monthOffset = monthOffset + 1 }
+    }
+
+    Canvas {
+      fill: width
+      height: max((tileHeight ?? 300) - 62, 70)
+      let cw = width / 7
+      let ch = height / (weekRows + 1)
+      let daySize = clamp(cw * 0.38, 8, 14)
+      for i in range(7) {
+        text(weekdays[i], cw * i + cw / 2, ch / 2, size: clamp(cw * 0.26, 7, 10), align: center, color: muted)
+      }
+      for item, i in days {
+        let pos = i + lead
+        let x = (pos % 7) * cw
+        let y = (floor(pos / 7) + 1) * ch
+        if item.working {
+          rect(x + 1, y + 1, cw - 2, ch - 2, radius: 4, color: mix(background, accent, 0.3))
+        }
+        if item.key == todayKey {
+          rect(x + 1, y + 1, cw - 2, ch - 2, radius: 4, stroke: accent, width: 1.2)
+        }
+        text("${item.day}", x + cw / 2, y + ch / 2, size: daySize, align: center, bold: item.working, color: foreground)
+      }
+    }
+
+    Text {
+      text: todayWorking ? "сегодня: смена ${shift}" : "сегодня: выходной"
+      style: small
+      color: todayWorking ? accent : muted
+      maxLines: 1
+    }
+  }
+
+  screen {
+    title: "график работы"
+
+    Column {
+      fill: true
+      gap: 12
+      padding: 12
+      scroll: true
+
+      Row {
+        align: center
+        Text { text: "‹"; fontSize: 24; color: muted; width: 36; align: center; onTap: monthOffset = monthOffset - 1 }
+        Column {
+          weight: 1
+          gap: 0
+          Text { text: monthLabel; style: title; align: center; maxLines: 1 }
+          Text { text: "рабочих ${workCount} · выходных ${daysInMonth - workCount}"; style: small; color: muted; align: center }
+        }
+        Text { text: "›"; fontSize: 24; color: muted; width: 36; align: center; onTap: monthOffset = monthOffset + 1 }
+      }
+
+      Row {
+        gap: 10
+        align: center
+        padding: 10
+        background: todayWorking ? mix(background, accent, 0.18) : surface
+        radius: 10 * corners
+        Text { text: todayWorking ? "●" : "○"; fontSize: 16; color: todayWorking ? accent : muted }
+        Column {
+          weight: 1
+          gap: 0
+          Text { text: todayWorking ? "Сегодня смена ${shift}" : "Сегодня выходной"; bold: true; color: foreground; maxLines: 1 }
+          Text { text: capitalize(fmtTime(now, "EEEE, d MMMM")); style: small; color: muted; maxLines: 1 }
+        }
+      }
+
+      Canvas {
+        fill: width
+        height: (weekRows + 1) * 44
+        let cw = width / 7
+        let ch = 44
+        for i in range(7) {
+          text(weekdays[i], cw * i + cw / 2, ch / 2, size: 10, align: center, color: muted)
+        }
+        for item, i in days {
+          let pos = i + lead
+          let x = (pos % 7) * cw
+          let y = (floor(pos / 7) + 1) * ch
+          if item.working {
+            rect(x + 2, y + 2, cw - 4, ch - 4, radius: 6, color: mix(background, accent, 0.3))
+          }
+          if item.key == todayKey {
+            rect(x + 2, y + 2, cw - 4, ch - 4, radius: 6, stroke: accent, width: 1.5)
+          }
+          text("${item.day}", x + cw / 2, y + ch / 2, size: 14, align: center, bold: item.working, color: foreground)
+        }
+      }
+
+      Row {
+        gap: 14
+        align: center
+        Row {
+          gap: 5
+          align: center
+          Box { width: 12; height: 12; radius: 3; background: mix(background, accent, 0.35) }
+          Text { text: "смена"; style: small; color: muted }
+        }
+        Row {
+          gap: 5
+          align: center
+          Box { width: 12; height: 12; radius: 3; border: 1; borderColor: accent }
+          Text { text: "сегодня"; style: small; color: muted }
+        }
+        Spacer { weight: 1 }
+        Text { text: "${workCount} смен"; style: small; color: muted }
+      }
+
+      Column {
+        gap: 10
+        padding: 12
+        background: surface
+        radius: 12 * corners
+
+        Row {
+          Text { text: "Повтор смен"; style: muted; weight: 1 }
+          Text { text: "цикл ${n} дн."; style: small; color: muted }
+        }
+
+        Row {
+          gap: 8
+          align: center
+          Text { text: "Длина цикла"; weight: 1 }
+          Button { text: "−"; onTap: if len(pattern) > 1 { pattern = pattern.take(len(pattern) - 1) } }
+          Button { text: "+"; onTap: if len(pattern) < 28 { pattern = pattern + [false] } }
+        }
+
+        Text { text: "Нажмите дни цикла: закрашенные — рабочие смены"; style: small; color: muted; maxLines: 2 }
+
+        Flow {
+          gap: 6
+          for p, i in pattern {
+            Box {
+              width: 34
+              height: 34
+              radius: 8
+              align: center
+              background: p ? mix(background, accent, 0.35) : background
+              border: 1
+              borderColor: p ? accent : border
+              onTap: pattern = pattern.map((v, j) => j == i ? !v : v)
+              Text { text: "${i + 1}"; fontSize: 12; bold: p; color: p ? foreground : muted }
+            }
+          }
+        }
+
+        Flow {
+          gap: 6
+          Text { text: "Готовые циклы:"; style: small; color: muted }
+          Button { text: "2/2"; onTap: pattern = [true, true, false, false] }
+          Button { text: "3/3"; onTap: pattern = [true, true, true, false, false, false] }
+          Button { text: "5/2"; onTap: pattern = [true, true, true, true, true, false, false] }
+          Button { text: "1/3"; onTap: pattern = [true, false, false, false] }
+          Button { text: "4/4"; onTap: pattern = [true, true, true, true, false, false, false, false] }
+        }
+
+        Row {
+          gap: 8
+          align: center
+          Text { text: "Смена"; weight: 1 }
+          Input {
+            text: shift
+            width: 150
+            fontSize: 13
+            underline: false
+            background: background
+            padding: [8, 6]
+            radius: 6
+            onSubmit: shift = trim(value) == "" ? shift : trim(value)
+          }
+        }
+
+        Row {
+          gap: 8
+          align: center
+          Text { text: "Начало цикла"; weight: 1; maxLines: 1 }
+          Button { text: "сегодня"; onTap: anchor = todayKey }
+          Button { text: "Пн"; onTap: if todayKey != null { anchor = fmtTime(parseTime(todayKey) - (int(fmtTime(now, "e", null, "ru")) - 1) * 86400, "yyyy-MM-dd") } }
+        }
+
+        Input {
+          text: anchor
+          placeholder: "дата начала, гггг-мм-дд"
+          fontSize: 13
+          underline: false
+          background: background
+          padding: [8, 6]
+          radius: 6
+          onSubmit: {
+            let p = parseTime(value) ?? parseTime(value, "dd.MM.yyyy")
+            if p != null { anchor = fmtTime(p, "yyyy-MM-dd") }
+          }
+        }
+      }
+    }
+  }
+}

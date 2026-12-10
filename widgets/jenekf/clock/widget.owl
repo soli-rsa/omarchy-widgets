@@ -1,0 +1,179 @@
+widget "pixel clock" {
+  size: 3x2
+  minSize: 2x2
+
+  // Пиксельный вид + настройки: цвет надписей, секунды, дата. Часы по центру.
+  meta { owl: 16; description: "Pixel-style clock: HH:mm with optional seconds, a date line, and a text-color choice"; version: "1.0.1"; license: "MIT"; category: "time" }
+
+  // Никаких shell-команд: встроенный источник clock, внешних пакетов не нужно.
+  // Пиксельный шрифт (Press Start 2P, OFL) качается один раз по https; до загрузки показывается обычный шрифт.
+  requires { pacman: [] }
+
+  // Текст на языке телефона; en — для всех остальных языков (docs/declarations.md → Text in more languages).
+  strings {
+    en {
+      settings: "settings"
+      seconds: "seconds"
+      date: "date"
+      on: "on"
+      off: "off"
+      textColor: "text color"
+      colorAccent: "accent"
+      colorForeground: "normal"
+      colorWhite: "white"
+      colorBlack: "black"
+      colorRed: "red"
+      colorOrange: "orange"
+      colorYellow: "yellow"
+      colorGreen: "green"
+      colorCyan: "cyan"
+      colorBlue: "blue"
+      colorMagenta: "violet"
+      colorPurple: "purple"
+    }
+    ru {
+      settings: "настройки"
+      seconds: "секунды"
+      date: "дата"
+      on: "вкл"
+      off: "выкл"
+      textColor: "цвет надписей"
+      colorAccent: "акцент"
+      colorForeground: "обычный"
+      colorWhite: "белый"
+      colorBlack: "чёрный"
+      colorRed: "красный"
+      colorOrange: "оранжевый"
+      colorYellow: "жёлтый"
+      colorGreen: "зелёный"
+      colorCyan: "бирюзовый"
+      colorBlue: "синий"
+      colorMagenta: "фиолетовый"
+      colorPurple: "пурпурный"
+    }
+  }
+
+  source now = clock every 1s
+
+  // Пиксельный шрифт: TTF по https-ссылке (docs/nodes.md → Fonts).
+  let pixelFont = "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+
+  // Настройки, запоминаются между перезапусками; меняются тапом по плитке на экране «настройки».
+  state colorKey = "accent" persist      // цвет надписей
+  state showSeconds = false persist      // показывать секунды
+  state showDate = true persist          // показывать дату
+
+  // Палитра цветов надписей: ключ → название + настоящее значение цвета OWL.
+  let PALETTE = [
+    {key: "accent", name: str.colorAccent, value: accent},
+    {key: "foreground", name: str.colorForeground, value: foreground},
+    {key: "white", name: str.colorWhite, value: white},
+    {key: "black", name: str.colorBlack, value: black},
+    {key: "red", name: str.colorRed, value: red},
+    {key: "orange", name: str.colorOrange, value: orange},
+    {key: "yellow", name: str.colorYellow, value: yellow},
+    {key: "green", name: str.colorGreen, value: green},
+    {key: "cyan", name: str.colorCyan, value: cyan},
+    {key: "blue", name: str.colorBlue, value: blue},
+    {key: "magenta", name: str.colorMagenta, value: magenta},
+    {key: "purple", name: str.colorPurple, value: purple}
+  ]
+  let textColor = (PALETTE.find(c => c.key == colorKey) ?? {}).value ?? accent
+
+  let timeText = fmtTime(now, showSeconds ? "HH:mm:ss" : "HH:mm")
+  let date = fmtTime(now, "EEEE, d MMMM")
+
+  // — Чтобы всё помещалось внутри плитки, размер пиксельного шрифта подбирается под ширину и высоту. —
+  // Press Start 2P: моноширинный, каждый глиф занимает ровно 1em, высота строки = fontSize.
+  // Ширина текста = len(text) * fontSize; держим запас `pad` и `fit`.
+  let pad = 16
+  let gapV = 4
+  let maxSize = 128
+  let fit = 0.94
+
+  let availW = max((tileWidth ?? 100) - pad, 1)
+  let availH = max((tileHeight ?? 100) - pad, 1)
+
+  let timeLen = max(len(timeText), 1)
+  let dateLen = max(len(date), 1)
+
+  // ограничение по ширине для каждой строки
+  let timeSizeW = availW / timeLen
+  let dateSizeW = availW / dateLen
+
+  // ограничение по высоте: время в 2 раза крупнее даты; сумма + отступ внутри бюджета
+  let budgetH = showDate ? max(availH - gapV, 1) : availH
+  let timeSizeH = budgetH / (showDate ? 1.5 : 1)
+
+  let timeSize = max(1, floor(min(timeSizeW, min(timeSizeH, maxSize)) * fit))
+  let dateSize = showDate ? max(1, floor(min(timeSize * 0.5, dateSizeW) * 0.98)) : timeSize
+
+  // Тап по плитке открывает экран настроек.
+  onTap: screen()
+
+  // Часы по центру, ничего не вылезает за край (clip), строки не переносятся (maxLines).
+  Column {
+    fill: true
+    align: center
+    justify: center
+    clip: true
+    gap: gapV
+    Text { text: timeText; font: pixelFont; fontSize: timeSize; color: textColor; align: center; maxLines: 1 }
+    if showDate {
+      Text { text: date; font: pixelFont; fontSize: dateSize; color: textColor; align: center; maxLines: 1 }
+    }
+  }
+
+  screen {
+    title: str.settings
+    Column {
+      scroll: true
+      gap: 12
+
+      // — Секунды —
+      Row {
+        onTap: showSeconds = !showSeconds
+        padding: 6
+        radius: 8
+        border: 1
+        borderColor: border
+        background: surface
+        Text { text: str.seconds; font: pixelFont; fontSize: 12; color: foreground; weight: 1 }
+        Text { text: showSeconds ? str.on : str.off; font: pixelFont; fontSize: 12; color: showSeconds ? textColor : muted }
+      }
+
+      // — Дата —
+      Row {
+        onTap: showDate = !showDate
+        padding: 6
+        radius: 8
+        border: 1
+        borderColor: border
+        background: surface
+        Text { text: str.date; font: pixelFont; fontSize: 12; color: foreground; weight: 1 }
+        Text { text: showDate ? str.on : str.off; font: pixelFont; fontSize: 12; color: showDate ? textColor : muted }
+      }
+
+      // — Цвет надписей —
+      Text { text: str.textColor; font: pixelFont; style: small; color: muted }
+      Flow {
+        gap: 8
+        for c in PALETTE key c.key {
+          Box {
+            onTap: colorKey = c.key
+            padding: 6
+            radius: 8
+            border: 2
+            borderColor: c.key == colorKey ? textColor : transparent
+            background: surface
+            Row {
+              gap: 8
+              Box { width: 24; height: 24; radius: 4; background: c.value; border: 1; borderColor: border }
+              Text { text: c.name; font: pixelFont; fontSize: 12; color: foreground }
+            }
+          }
+        }
+      }
+    }
+  }
+}

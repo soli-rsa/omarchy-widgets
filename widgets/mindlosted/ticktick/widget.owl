@@ -1,46 +1,158 @@
 widget "ticktick" {
   meta {
-    owl: 17
-    description: "TickTick tasks on your home screen: grouped by date, filter chips, quick add, complete with a tap, and open any task in the TickTick app."
-    version: "2.2"
+    owl: 24
+    description: "TickTick tasks on your home screen: list & date filters, calendar view, live search, swipe-to-complete with undo, checklists, inline editing, and quick add."
+    version: "3.1.1"
     license: "MIT"
     category: "productivity"
   }
   size: 6x12
   minSize: 3x4
+  padding: 0
 
   // The token is a secret: the launcher keeps it encrypted on this phone.
   // It only ever goes to api.ticktick.com in the Authorization header.
   state token = null secret
   state selectedFilter = "all" persist
+  state selectedProject = "all" persist
+  state completedTodayDay = "" persist
+  state completedTodayCount = 0 persist
+
   state completed = []
+  state deletedIds = []
   state adding = false
   state newTaskText = ""
+  state newTaskDue = "none"
+  state newTaskPrio = 0
+  state newTaskProj = ""
+  state showProjMenu = false
+  state searching = false
+  state searchQuery = ""
+  state calOffset = 0
+  state selectedDay = ""
   state demo = false
+
   // Rolling sweep over the project list: TickTick's open API has no
-  // "all tasks" endpoint, so each project's data is fetched in turn.
+  // "all tasks" endpoint, so each project's data is fetched into sweepTasks
+  // and swapped atomically into projTasks once the sweep completes.
   state projIndex = -1
   state lastSweep = 0
   state projTasks = []
+  state sweepTasks = []
+
+  // Optimistic local state, swipe tracking & undo window for API mutations.
+  state localAdded = []
+  state localPatched = {}
+  state pendingComplete = null
+  state undoAt = 0
+  state lastCompletedId = ""
+  state lastUpdatedId = ""
+  state lastDeletedId = ""
+  state draggingId = ""
+  state dragX = 0
+
+  // Task detail sheet & inline editor state.
+  state selectedTaskId = null
+  state confirmDelete = false
+  state editingTask = false
+  state editTitle = ""
+  state editContent = ""
+
   state addResult = null
   state doneResult = null
+  state updateResult = null
+  state deleteResult = null
 
   source now = clock every 1m
+  source sec = clock every 1s
   source projects = http(token == null ? null : "https://api.ticktick.com/open/v1/project", {Authorization: "Bearer ${token}"}) every 10m timeout 15s json status
   source inbox = http(token == null ? null : "https://api.ticktick.com/open/v1/project/inbox/data", {Authorization: "Bearer ${token}"}) every 10m timeout 15s json status
   source projData = http(token == null || projIndex < 0 || projIndex >= len(projects.out ?? []) ? null : "https://api.ticktick.com/open/v1/project/${enc(projects.out[projIndex].id)}/data", {Authorization: "Bearer ${token}"}) every 1h timeout 15s json status
 
-  // Step through the projects every 2 s while a sweep is running, and
-  // start a new sweep every 15 minutes. Tasks are matched to their project
-  // by projectId, so a slow answer still lands in the right list.
+  strings {
+    en {
+      appTitle: "TickTick"
+      screenTitle: "TickTick Reminders"
+      close: "Close"
+      connectTitle: "Connect TickTick Account"
+      connectHint: "To show your tasks on this widget, generate a Personal API Token from your TickTick account."
+      openSettings: "1. Open TickTick Account Settings"
+      tokenHelp: "In Settings → Account → API Token (or Developer), click Generate Token and paste it below:"
+      tokenPlaceholder: "Paste Personal API Token here…"
+      demoBtn: "Preview with sample data"
+      taskPlaceholder: "Task title…"
+      searchPlaceholder: "Search tasks, lists, notes…"
+      add: "Add"
+      inApp: "In App"
+      inbox: "Inbox"
+      fallbackList: "List"
+      allLists: "All Lists"
+      listPrefix: name => "List: ${name} ▾"
+      all: "All"
+      today: "Today"
+      upcoming: "Upcoming"
+      calendarTab: "Calendar"
+      overdue: "Overdue"
+      tomorrow: "Tomorrow"
+      noDueDate: "No Due Date"
+      none: "None"
+      noDate: "No Date"
+      nextWeek: "+1 Week"
+      noDayTasks: "No tasks due on this day."
+      addForDay: "＋ Add"
+      prioNone: "None"
+      prioLow: "Low"
+      prioMed: "Med"
+      prioHigh: "High"
+      dueLabel: "Due"
+      prioLabel: "Priority"
+      rescheduleLabel: "Reschedule"
+      subtasksLabel: (done, total) => "Checklist (${done}/${total})"
+      titleLabel: "Title"
+      notesLabel: "Notes"
+      notesPlaceholder: "Add notes…"
+      edit: "Edit"
+      save: "Save"
+      cancel: "Cancel"
+      completeBtn: "Complete"
+      openAppBtn: "Open in App"
+      deleteBtn: "Delete"
+      confirmDeleteBtn: "Confirm Delete"
+      undo: "Undo"
+      completedBanner: title => "Completed \"${title}\""
+      overdueCount: n => "${n} overdue"
+      todayLeft: n => "${n} today"
+      todayDoneCount: n => "${n} done today"
+      allClear: "All clear!"
+      noPending: "No pending reminders or tasks."
+      noMatches: "No matching tasks."
+      todayCaughtUp: "All caught up for today."
+      upcomingEmpty: "Nothing upcoming."
+      loading: "Connecting…"
+      synced: "Synced with TickTick"
+      offline: "Offline (cached)"
+      demoBadge: "Demo · sample data"
+      exitDemo: "Exit demo"
+      signOut: "Sign Out"
+      badToken: "Token rejected — sign out and enter it again."
+      addFailed: code => "Couldn't add the task (${code}). Check TickTick before retrying."
+      completeFailed: code => "Couldn't complete the task (${code}). Check TickTick before retrying."
+      updateFailed: code => "Couldn't update the task (${code}). Reverted local change."
+      deleteFailed: code => "Couldn't delete the task (${code}). Restored task."
+    }
+  }
+
+  // Step through projects every 2 s into sweepTasks, swapping atomically at the end.
   every 2s {
     if token != null && !demo {
       if projIndex < 0 {
         if projects.ok == true && now - lastSweep >= 900 {
-          projTasks = []
+          sweepTasks = []
           projIndex = 0
         }
       } else if projIndex >= len(projects.out ?? []) {
+        projTasks = sweepTasks
+        sweepTasks = []
         projIndex = -1
         lastSweep = now
       } else {
@@ -51,76 +163,160 @@ widget "ticktick" {
 
   on projData first {
     if value.ok == true && value.out != null {
-      let fresh = (value.out.tasks ?? []).filter(t => !contains(map(projTasks, p => p.id), t.id))
-      projTasks = projTasks + fresh
+      let fresh = (value.out.tasks ?? []).filter(t => !contains(map(sweepTasks, p => p.id), t.id))
+      sweepTasks = sweepTasks + fresh
+      if len(projTasks) == 0 {
+        projTasks = sweepTasks
+      }
+    }
+  }
+
+  // Delayed complete: commits once the 4-second undo window expires.
+  at undoAt {
+    if pendingComplete != null {
+      let target = pendingComplete
+      pendingComplete = null
+      undoAt = 0
+      if !demo {
+        lastCompletedId = target.id
+        doneResult = post("https://api.ticktick.com/open/v1/project/${enc(target.projectId)}/task/${enc(target.id)}/complete", null, {Authorization: "Bearer ${token}"})
+      }
+    }
+  }
+
+  on addResult {
+    if value != null && value.ok == true && value.out != null && value.out.id != null {
+      if !contains(map(localAdded, a => a.id), value.out.id) {
+        localAdded = localAdded + [value.out]
+      }
+    }
+  }
+
+  on doneResult {
+    if value != null && value.ok == false && lastCompletedId != "" {
+      completed = completed.filter(id => id != lastCompletedId)
+    }
+  }
+
+  on updateResult {
+    if value != null && value.ok == false && lastUpdatedId != "" {
+      localPatched = remove(localPatched, lastUpdatedId)
+    }
+  }
+
+  on deleteResult {
+    if value != null && value.ok == false && lastDeletedId != "" {
+      deletedIds = deletedIds.filter(id => id != lastDeletedId)
     }
   }
 
   let projectList = projects.out ?? []
-  let inboxTasks = (inbox.out.tasks ?? []).map(t => merge(t, {listName: "Inbox"}))
-  let customTasks = projTasks.map(t => merge(t, {listName: (find(projectList, p => p.id == t.projectId) ?? {}).name ?? "List"}))
+  let inboxTasks = (inbox.out.tasks ?? []).map(t => merge(t, {listName: str.inbox, listKey: "inbox"}))
+  let customTasks = projTasks.map(t => merge(t, {
+    listName: (find(projectList, p => p.id == t.projectId) ?? {}).name ?? str.fallbackList,
+    listKey: t.projectId ?? "inbox"
+  }))
+  let localWithList = localAdded.map(t => merge(t, {
+    matchedProj: t.projectId == null || t.projectId == "" ? null : find(projectList, p => p.id == t.projectId)
+  })).map(t => merge(t, {
+    listName: t.matchedProj != null ? t.matchedProj.name : str.inbox,
+    listKey: t.matchedProj != null ? t.matchedProj.id : "inbox"
+  }))
 
   // Sample data for the store preview and a first look without an account.
   let demoTasks = [
-    {id: "d1", title: "Pay electricity bill", listName: "Personal", priority: 5, status: 0, ts: now - 2 * 86400},
-    {id: "d2", title: "Call the dentist", listName: "Inbox", priority: 3, status: 0, ts: now + 3600},
-    {id: "d3", title: "Buy groceries for the week", listName: "Shopping", priority: 1, status: 0, ts: now + 2 * 3600},
-    {id: "d4", title: "Renew gym membership", listName: "Personal", priority: 0, status: 0, ts: now + 86400},
-    {id: "d5", title: "Plan the weekend trip", listName: "Inbox", priority: 3, status: 0, ts: now + 4 * 86400},
-    {id: "d6", title: "Read 20 pages", listName: "Inbox", priority: 0, status: 0, ts: null}
+    {id: "d1", title: "Pay electricity bill", listName: "Personal", listKey: "demo-personal", content: "Account #4821 — auto-pay disabled this month", priority: 5, status: 0, ts: now - 2 * 86400},
+    {id: "d2", title: "Call the dentist", listName: str.inbox, listKey: "inbox", priority: 3, status: 0, ts: now + 3600},
+    {id: "d3", title: "Buy groceries for the week", listName: "Shopping", listKey: "demo-shopping", content: "Weekend meal prep", priority: 1, status: 0, ts: now + 2 * 3600, items: [
+      {id: "i1", title: "Milk & eggs", status: 0},
+      {id: "i2", title: "Sourdough", status: 1},
+      {id: "i3", title: "Coffee beans", status: 0}
+    ]},
+    {id: "d4", title: "Renew gym membership", listName: "Personal", listKey: "demo-personal", priority: 0, status: 0, ts: now + 86400},
+    {id: "d5", title: "Plan the weekend trip", listName: str.inbox, listKey: "inbox", priority: 3, status: 0, ts: now + 4 * 86400},
+    {id: "d6", title: "Read 20 pages", listName: str.inbox, listKey: "inbox", priority: 0, status: 0, ts: null}
   ]
 
   let today = fmtTime(now, "yyyy-MM-dd")
   let tomorrow = fmtTime(now + 86400, "yyyy-MM-dd")
-  let allTasks = demo ? demoTasks : inboxTasks + customTasks
-  let enriched = allTasks.map(t => merge(t, {
-    ts: t.ts ?? parseTime(t.dueDate ?? ""),
-    prio: t.priority ?? 0
+  let nextWeek = fmtTime(now + 7 * 86400, "yyyy-MM-dd")
+  let thisYear = fmtTime(now, "yyyy")
+  let tzOffset = fmtTime(now, "Z")
+
+  let serverTasks = demo ? demoTasks : inboxTasks + customTasks
+  let serverIds = map(serverTasks, t => t.id)
+  let mergedTasks = serverTasks + localWithList.filter(t => !contains(serverIds, t.id))
+  let patchedTasks = mergedTasks.map(t => localPatched[t.id] != null ? merge(t, localPatched[t.id]) : t)
+
+  let enriched = patchedTasks.map(t => merge(t, {
+    ts: t.ts ?? (t.dueDate == null || t.dueDate == "" ? null : parseTime(t.dueDate)),
+    prio: t.priority ?? 0,
+    subItems: t.items ?? []
   })).map(t => merge(t, {
     day: t.ts == null ? "" : fmtTime(t.ts, "yyyy-MM-dd"),
+    yearStr: t.ts == null ? "" : fmtTime(t.ts, "yyyy"),
     timeStr: t.ts == null || t.isAllDay == true || fmtTime(t.ts, "HH:mm") == "00:00" ? "" : fmtTime(t.ts, "HH:mm"),
-    prioColor: t.prio == 5 ? "red" : (t.prio == 3 ? "yellow" : (t.prio == 1 ? "blue" : "muted"))
+    prioColor: t.prio == 5 ? "red" : (t.prio == 3 ? "yellow" : (t.prio == 1 ? "blue" : "muted")),
+    subTotal: len(t.subItems),
+    subDone: count(t.subItems, item => (item.status ?? 0) != 0)
   })).map(t => merge(t, {
-    group: t.day == "" ? "No Due Date" : (t.day < today ? "Overdue" : (t.day == today ? "Today" : (t.day == tomorrow ? "Tomorrow" : fmtTime(t.ts, "EEE, MMM d")))),
+    groupKey: t.day == "" ? "nodate" : (t.day < today ? "overdue" : (t.day == today ? "today" : (t.day == tomorrow ? "tomorrow" : t.day))),
+    groupLabel: t.day == "" ? str.noDueDate : (t.day < today ? str.overdue : (t.day == today ? str.today : (t.day == tomorrow ? str.tomorrow : (t.yearStr == thisYear ? fmtTime(t.ts, "EEE, MMM d") : fmtTime(t.ts, "EEE, MMM d, yyyy"))))),
     groupOrder: t.day == "" ? 99999999 : (t.day < today ? 0 : (t.day == today ? 1 : (t.day == tomorrow ? 2 : num(replace(t.day, "-", ""), 0))))
   }))
 
-  let activeTasks = enriched.filter(t => (t.status ?? 0) == 0 && !contains(completed, t.id))
+  let activeTasks = enriched.filter(t => (t.status ?? 0) == 0 && !contains(completed, t.id) && !contains(deletedIds, t.id))
   let totalTasks = len(activeTasks)
-  let filteredTasks = selectedFilter == "today" ? activeTasks.filter(t => t.group == "Today" || t.group == "Overdue") : (selectedFilter == "upcoming" ? activeTasks.filter(t => t.group != "Today" && t.group != "Overdue") : activeTasks)
-  let sortedTasks = filteredTasks.sortBy(t => t.title).sortBy(t => -t.prio).sortBy(t => t.groupOrder)
-  let groupList = unique(sortedTasks.map(t => t.group))
+  let overdueCount = count(activeTasks, t => t.groupKey == "overdue")
+  let todayCount = count(activeTasks, t => t.groupKey == "today")
+  let todayDone = completedTodayDay == today ? completedTodayCount : 0
 
-  strings {
-    en {
-      connectTitle: "Connect TickTick Account"
-      connectHint: "To show your tasks on this widget, generate a Personal API Token from your TickTick account."
-      openSettings: "1. Open TickTick Account Settings"
-      tokenHelp: "In Settings → Account → API Token (or Developer), click Generate Token and paste it below:"
-      tokenPlaceholder: "Paste Personal API Token here…"
-      demoBtn: "Preview with sample data"
-      taskPlaceholder: "Task title…"
-      add: "Add"
-      inApp: "In App"
-      all: "All"
-      today: "Today"
-      upcoming: "Upcoming"
-      allClear: "All clear!"
-      noPending: "No pending reminders or tasks."
-      loading: "Connecting…"
-      synced: "Synced with TickTick"
-      offline: "Offline (cached)"
-      demoBadge: "Demo · sample data"
-      exitDemo: "Exit demo"
-      signOut: "Sign Out"
-      badToken: "Token rejected — sign out and enter it again."
-      addFailed: code => "Couldn't add the task (${code}). Check TickTick before retrying."
-      completeFailed: code => "Couldn't complete the task (${code}). Check TickTick before retrying."
-      screenTitle: "TickTick Reminders"
-      allTasks: k => "All Tasks (${k})"
-      close: "Close"
-    }
-  }
+  let listChips = [{id: "inbox", name: str.inbox}] + (demo ? [{id: "demo-personal", name: "Personal"}, {id: "demo-shopping", name: "Shopping"}] : map(projectList, p => {id: p.id, name: p.name}))
+  let byList = selectedProject == "all" ? activeTasks : activeTasks.filter(t => t.listKey == selectedProject)
+  let q = trim(lower(searchQuery))
+  let bySearch = q == "" ? byList : byList.filter(t => contains(lower(t.title ?? ""), q) || contains(lower(t.content ?? ""), q) || contains(lower(t.listName ?? ""), q))
+
+  let filteredTasks = selectedFilter == "today" ? bySearch.filter(t => t.groupKey == "today" || t.groupKey == "overdue") : (selectedFilter == "upcoming" ? bySearch.filter(t => t.groupKey != "today" && t.groupKey != "overdue") : bySearch)
+  let sortedTasks = filteredTasks.sortBy(t => t.title).sortBy(t => -t.prio).sortBy(t => t.groupOrder)
+  let groupKeys = unique(sortedTasks.map(t => t.groupKey))
+
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let leftTasks = sortedTasks.filter(t => t.groupKey == "overdue" || t.groupKey == "today")
+  let rightTasks = sortedTasks.filter(t => t.groupKey != "overdue" && t.groupKey != "today")
+  let leftGroupKeys = unique(leftTasks.map(t => t.groupKey))
+  let rightGroupKeys = unique(rightTasks.map(t => t.groupKey))
+
+  // Calendar grid math (uses noon timestamps so DST shifts never skip or double a day).
+  let curYear = num(fmtTime(now, "yyyy", null, "en"), 2026)
+  let curMonth = num(fmtTime(now, "M", null, "en"), 1)
+  let totalMonths = curYear * 12 + (curMonth - 1) + calOffset
+  let calYear = floor(totalMonths / 12)
+  let calMonth = totalMonths % 12 + 1
+  let calMonthStr = pad(calMonth, 2, "0")
+  let monthStartTs = parseTime("${calYear}-${calMonthStr}-01")
+  let monthNoonTs = monthStartTs + 43200
+  let monthLabel = fmtTime(monthNoonTs, "MMMM yyyy")
+  let startDow = indexOf(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], fmtTime(monthNoonTs, "EEE", null, "en"))
+  let activeCalDay = selectedDay != "" ? selectedDay : today
+  let activeCalDayTs = parseTime(activeCalDay) + 43200
+  let activeCalDayLabel = activeCalDay == today ? str.today : (activeCalDay == tomorrow ? str.tomorrow : fmtTime(activeCalDayTs, "EEEE, MMM d"))
+  let selectedDayShort = fmtTime(activeCalDayTs, "MMM d")
+
+  let calCells = range(42).map(i => {
+    ts: monthNoonTs + (i - startDow) * 86400
+  }).map(c => merge(c, {
+    day: fmtTime(c.ts, "yyyy-MM-dd", null, "en"),
+    num: fmtTime(c.ts, "d", null, "en"),
+    inMonth: num(fmtTime(c.ts, "M", null, "en"), 0) == calMonth
+  })).map(c => merge(c, {
+    isToday: c.day == today,
+    isSelected: c.day == activeCalDay,
+    dots: take(bySearch.filter(t => t.day == c.day).sortBy(t => -t.prio), 3).map(t => t.groupKey == "overdue" ? "red" : t.prioColor)
+  }))
+  let selectedDayTasks = bySearch.filter(t => t.day == activeCalDay).sortBy(t => t.title).sortBy(t => -t.prio)
+
+  let selectedProjName = newTaskProj == "" ? str.inbox : ((find(projectList, p => p.id == newTaskProj) ?? {}).name ?? str.inbox)
+  let activeSelectedTask = selectedTaskId == null ? null : find(activeTasks, t => t.id == selectedTaskId)
 
   component PriorityBar(colorName) {
     Box {
@@ -156,15 +352,76 @@ widget "ticktick" {
     }
   }
 
-  component TaskRow(t, full) {
-    let isOverdue = t.group == "Overdue"
-    let isToday = t.group == "Today"
+  component ListChip(id, label, count) {
+    let isActive = selectedProject == id
+    Row {
+      gap: 4
+      align: center
+      padding: [9, 5]
+      radius: 10 * corners
+      background: isActive ? alpha(accent, 0.22) : alpha(surface, 0.35)
+      border: isActive ? 1 : 0
+      borderColor: accent
+      onTap: selectedProject = id
+      Text {
+        text: label
+        style: small
+        bold: isActive
+        color: isActive ? accent : muted
+        maxLines: 1
+      }
+      if count > 0 {
+        Text {
+          text: "${count}"
+          style: small
+          color: isActive ? accent : muted
+        }
+      }
+    }
+  }
+
+  component TaskRow(t) {
+    let isOverdue = t.groupKey == "overdue"
+    let isToday = t.groupKey == "today"
+    let isDragging = draggingId == t.id
     Row {
       gap: 8
       align: center
-      padding: full ? [12, 10] : [10, 8]
-      background: alpha(surface, full ? 0.5 : 0.4)
+      padding: [10, 8]
+      background: alpha(surface, 0.45)
       radius: 8 * corners
+      offset: [isDragging ? dragX : 0, 0]
+      animate offset: spring(0.8, 400)
+      opacity: isDragging ? max(0.25, 1 - dragX / 300) : 1
+      drag: horizontal
+      onDrag: {
+        if dx > 0 || draggingId == t.id {
+          draggingId = t.id
+          dragX = max(0, dragX + dx)
+        }
+      }
+      onDragEnd: {
+        if draggingId == t.id && (dragX > 100 || (vx > 900 && dragX > 36)) {
+          haptic("light")
+          if pendingComplete != null && !demo {
+            lastCompletedId = pendingComplete.id
+            doneResult = post("https://api.ticktick.com/open/v1/project/${enc(pendingComplete.projectId)}/task/${enc(pendingComplete.id)}/complete", null, {Authorization: "Bearer ${token}"})
+          }
+          completed = completed + [t.id]
+          if isToday || isOverdue {
+            if completedTodayDay != today {
+              completedTodayDay = today
+              completedTodayCount = 1
+            } else {
+              completedTodayCount = completedTodayCount + 1
+            }
+          }
+          pendingComplete = {id: t.id, projectId: t.projectId, title: t.title, isToday: isToday || isOverdue}
+          undoAt = sec + 4
+        }
+        draggingId = ""
+        dragX = 0
+      }
 
       PriorityBar { colorName: t.prioColor }
 
@@ -172,18 +429,38 @@ widget "ticktick" {
         text: "☐"
         fontSize: 20
         color: isOverdue ? red : muted
+        padding: [4, 2]
         onTap: {
-          completed = completed + [t.id]
-          if !demo {
-            doneResult = post("https://api.ticktick.com/open/v1/project/${enc(t.projectId)}/task/${enc(t.id)}/complete", null, {Authorization: "Bearer ${token}"})
+          haptic("light")
+          if pendingComplete != null && !demo {
+            lastCompletedId = pendingComplete.id
+            doneResult = post("https://api.ticktick.com/open/v1/project/${enc(pendingComplete.projectId)}/task/${enc(pendingComplete.id)}/complete", null, {Authorization: "Bearer ${token}"})
           }
+          completed = completed + [t.id]
+          if isToday || isOverdue {
+            if completedTodayDay != today {
+              completedTodayDay = today
+              completedTodayCount = 1
+            } else {
+              completedTodayCount = completedTodayCount + 1
+            }
+          }
+          pendingComplete = {id: t.id, projectId: t.projectId, title: t.title, isToday: isToday || isOverdue}
+          undoAt = sec + 4
         }
       }
 
       Column {
         weight: 1
         gap: 2
-        onTap: androidApp("com.ticktick.task")
+        onTap: {
+          haptic("light")
+          selectedTaskId = t.id
+          confirmDelete = false
+          editingTask = false
+          editTitle = t.title ?? ""
+          editContent = t.content ?? ""
+        }
         Text {
           text: t.title
           style: body
@@ -193,6 +470,7 @@ widget "ticktick" {
         }
         Row {
           gap: 6
+          align: center
           if t.listName != "" {
             Text { text: t.listName; style: small; color: muted }
           }
@@ -201,6 +479,13 @@ widget "ticktick" {
               text: "·  ${t.timeStr}"
               style: small
               color: isOverdue ? red : (isToday ? accent : muted)
+            }
+          }
+          if t.subTotal > 0 {
+            Text {
+              text: "·  ☑ ${t.subDone}/${t.subTotal}"
+              style: small
+              color: t.subDone == t.subTotal ? green : muted
             }
           }
         }
@@ -216,282 +501,1299 @@ widget "ticktick" {
     }
   }
 
-  Column {
-    fill: true
-    gap: 10
-    padding: 12
-
-    // TOP HEADER
-    Row {
-      align: center
-      gap: 8
+  component GroupSection(gKey, tasks) {
+    let isOverdue = gKey == "overdue"
+    let isToday = gKey == "today"
+    let gLabel = len(tasks) > 0 ? tasks[0].groupLabel : gKey
+    Column {
+      gap: 6
       Row {
-        gap: 6
         align: center
-        weight: 1
-        Text { text: "✓"; style: title; color: accent; bold: true }
-        Text { text: "TickTick"; style: title; bold: true }
-        if totalTasks > 0 {
-          Text {
-            text: "${totalTasks}"
-            style: small
-            bold: true
-            color: accent
-            padding: [6, 2]
-            background: alpha(accent, 0.15)
-            radius: 8 * corners
-          }
-        }
-      }
-      Row {
-        gap: 12
-        align: center
-        Text {
-          text: adding ? "✕" : "＋"
-          fontSize: 20
-          bold: true
-          color: accent
-          onTap: adding = !adding
-        }
-        Text {
-          text: "↗"
-          fontSize: 18
-          color: muted
-          onTap: androidApp("com.ticktick.task")
-        }
-        Text {
-          text: "↻"
-          fontSize: 18
-          color: muted
-          onTap: {
-            projIndex = -1
-            lastSweep = 0
-            refresh()
-          }
-        }
-        Text {
-          text: "⛶"
-          fontSize: 16
-          color: muted
-          onTap: screen()
-        }
-      }
-    }
-
-    // SETUP VIEW (no token yet)
-    if token == null && !demo {
-      Column {
-        weight: 1
-        justify: center
-        align: center
-        gap: 12
-        padding: 16
-        background: alpha(surface, 0.4)
-        radius: 12 * corners
-
-        Text { text: str.connectTitle; style: title; bold: true; align: center }
-        Text { text: str.connectHint; style: body; color: muted; align: center }
-        Button {
-          text: str.openSettings
-          color: accent
-          onTap: url("https://ticktick.com/webapp/#settings/account")
-        }
-        Text { text: str.tokenHelp; style: small; color: muted; align: center }
-        Input {
-          placeholder: str.tokenPlaceholder
-          password: true
-          clear: true
-          underline: false
-          background: surface
-          padding: 10
-          radius: 8 * corners
-          onSubmit: token = trim(value)
-        }
-        Button {
-          text: str.demoBtn
-          color: muted
-          onTap: demo = true
-        }
-      }
-    } else {
-      // QUICK ADD TASK INPUT
-      if adding {
-        Row {
-          gap: 6
-          align: center
-          Input {
-            weight: 1
-            placeholder: str.taskPlaceholder
-            clear: true
-            onChange: newTaskText = value
-            onSubmit: {
-              if trim(value) != "" {
-                if !demo {
-                  addResult = post("https://api.ticktick.com/open/v1/task", {title: trim(value)}, {Authorization: "Bearer ${token}"})
-                }
-                adding = false
-                newTaskText = ""
-              }
-            }
-          }
-          Button {
-            text: str.add
-            color: accent
-            onTap: {
-              if trim(newTaskText) != "" {
-                if !demo {
-                  addResult = post("https://api.ticktick.com/open/v1/task", {title: trim(newTaskText)}, {Authorization: "Bearer ${token}"})
-                }
-                adding = false
-                newTaskText = ""
-              }
-            }
-          }
-          Button {
-            text: str.inApp
-            color: surface
-            onTap: {
-              androidApp("com.ticktick.task")
-              adding = false
-            }
-          }
-        }
-      }
-
-      if addResult != null && addResult.ok == false {
-        Text { text: str.addFailed(addResult.code); style: small; color: red }
-      }
-      if doneResult != null && doneResult.ok == false {
-        Text { text: str.completeFailed(doneResult.code); style: small; color: red }
-      }
-
-      // FILTER TABS
-      Row {
         gap: 8
-        FilterChip { id: "all"; label: str.all; count: totalTasks }
-        FilterChip { id: "today"; label: str.today; count: len(activeTasks.filter(t => t.group == "Today" || t.group == "Overdue")) }
-        FilterChip { id: "upcoming"; label: str.upcoming; count: len(activeTasks.filter(t => t.group != "Today" && t.group != "Overdue")) }
-      }
-
-      // TASK LIST
-      Column {
-        weight: 1
-        scroll: true
-        onPull: { projIndex = -1; lastSweep = 0; refresh() }
-        gap: 12
-
-        if totalTasks == 0 {
-          Column {
-            weight: 1
-            justify: center
-            align: center
-            gap: 8
-            padding: 32
-            Text { text: "🎉"; fontSize: 36 }
-            Text { text: str.allClear; style: title; bold: true }
-            Text { text: str.noPending; style: muted }
-          }
-        }
-
-        for g in groupList {
-          let groupTasks = sortedTasks.filter(t => t.group == g)
-          let isOverdue = g == "Overdue"
-          let isToday = g == "Today"
-          Column {
-            gap: 6
-            Row {
-              align: center
-              gap: 8
-              padding: [4, 2]
-              Text {
-                text: g
-                style: body
-                bold: true
-                color: isOverdue ? red : (isToday ? accent : foreground)
-                weight: 1
-              }
-              Text {
-                text: "${len(groupTasks)}"
-                style: small
-                color: isOverdue ? red : muted
-              }
-            }
-            for t in groupTasks key t.id {
-              TaskRow { t: t; full: false }
-            }
-          }
-        }
-      }
-
-      // FOOTER BAR
-      Row {
-        align: center
+        padding: [4, 2]
         Text {
-          text: demo ? str.demoBadge : (inbox.ok == true ? str.synced : (inbox.out != null ? str.offline : str.loading))
-          style: small
-          color: muted
+          text: gLabel
+          style: body
+          bold: true
+          color: isOverdue ? red : (isToday ? accent : foreground)
           weight: 1
         }
-        if demo {
-          Text {
-            text: str.exitDemo
-            style: small
-            color: accent
-            onTap: {
-              demo = false
-              completed = []
-            }
-          }
-        } else {
-          Text {
-            text: str.signOut
-            style: small
-            color: red
-            onTap: {
-              token = null
-              completed = []
-              projTasks = []
-              projIndex = -1
-              lastSweep = 0
-              addResult = null
-              doneResult = null
-            }
-          }
+        Text {
+          text: "${len(tasks)}"
+          style: small
+          color: isOverdue ? red : muted
         }
       }
-      if !demo && inbox.ok == false && inbox.code == 401 {
-        Text { text: str.badToken; style: small; color: red }
+      for t in tasks key t.id {
+        TaskRow { t: t }
       }
     }
   }
 
-  // FULL SCREEN VIEW
-  screen {
-    title: str.screenTitle
+  component CalendarGrid() {
     Column {
-      weight: 1
-      scroll: true
-      gap: 12
-      padding: 16
+      gap: 8
+      padding: 10
+      background: alpha(surface, 0.45)
+      radius: 12 * corners
+
+      // Month navigation header
       Row {
         align: center
-        Text { text: str.allTasks(totalTasks); style: title; bold: true; weight: 1 }
-        Button { text: str.close; onTap: close() }
-      }
-      for g in groupList {
-        Column {
-          gap: 6
-          Text {
-            text: g
-            style: body
-            bold: true
-            color: g == "Overdue" ? red : (g == "Today" ? accent : foreground)
+        gap: 8
+        Text {
+          text: "◀"
+          style: body
+          color: muted
+          padding: [10, 4]
+          onTap: {
+            haptic("light")
+            calOffset = calOffset - 1
           }
-          for t in sortedTasks.filter(t => t.group == g) key t.id {
-            TaskRow { t: t; full: true }
+        }
+        Text {
+          text: monthLabel
+          style: body
+          bold: true
+          align: center
+          weight: 1
+          onTap: {
+            haptic("light")
+            calOffset = 0
+            selectedDay = today
+          }
+        }
+        if calOffset != 0 || activeCalDay != today {
+          Text {
+            text: str.today
+            style: small
+            bold: true
+            color: accent
+            padding: [8, 4]
+            background: alpha(accent, 0.14)
+            radius: 8 * corners
+            onTap: {
+              haptic("light")
+              calOffset = 0
+              selectedDay = today
+            }
+          }
+        }
+        Text {
+          text: "▶"
+          style: body
+          color: muted
+          padding: [10, 4]
+          onTap: {
+            haptic("light")
+            calOffset = calOffset + 1
+          }
+        }
+      }
+
+      // Weekday headers
+      Grid {
+        columns: 7
+        gap: 4
+        for wd in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] {
+          Text { text: wd; style: small; color: muted; align: center }
+        }
+      }
+
+      // 6-week calendar day grid
+      Grid {
+        columns: 7
+        gap: 4
+        for c in calCells key c.day {
+          Column {
+            align: center
+            justify: center
+            gap: 3
+            padding: [2, 5]
+            radius: 8 * corners
+            background: c.isSelected ? accent : (c.isToday ? alpha(accent, 0.18) : (c.inMonth ? alpha(surface, 0.35) : transparent))
+            border: c.isToday && !c.isSelected ? 1 : 0
+            borderColor: accent
+            onTap: {
+              haptic("light")
+              selectedDay = c.day
+              if !c.inMonth {
+                calOffset = calOffset + (c.day < "${calYear}-${calMonthStr}-01" ? -1 : 1)
+              }
+            }
+            Text {
+              text: c.num
+              style: small
+              bold: c.isSelected || c.isToday
+              color: c.isSelected ? background : (c.isToday ? accent : (c.inMonth ? foreground : alpha(muted, 0.45)))
+              align: center
+            }
+            Row {
+              gap: 2
+              height: 5
+              align: center
+              for dotColor in c.dots {
+                Box {
+                  size: 4
+                  radius: 2
+                  background: c.isSelected ? background : (dotColor == "red" ? red : (dotColor == "yellow" ? yellow : (dotColor == "blue" ? blue : accent)))
+                }
+              }
+            }
           }
         }
       }
     }
+  }
+
+  component DayAgenda() {
+    Column {
+      weight: 1
+      fill: height
+      gap: 8
+      Row {
+        align: center
+        gap: 8
+        padding: [4, 2]
+        Text {
+          text: activeCalDayLabel
+          style: body
+          bold: true
+          color: activeCalDay == today ? accent : foreground
+          weight: 1
+        }
+        Text {
+          text: "${len(selectedDayTasks)}"
+          style: small
+          color: muted
+        }
+        Text {
+          text: str.addForDay
+          style: small
+          bold: true
+          color: accent
+          padding: [8, 4]
+          background: alpha(accent, 0.14)
+          radius: 8 * corners
+          onTap: {
+            adding = true
+            newTaskDue = activeCalDay == today ? "today" : (activeCalDay == tomorrow ? "tomorrow" : "selected")
+            showProjMenu = false
+          }
+        }
+      }
+      Column {
+        weight: 1
+        scroll: true
+        onPull: {
+          localAdded = []
+          localPatched = {}
+          sweepTasks = []
+          projIndex = -1
+          lastSweep = 0
+          refresh()
+        }
+        gap: 8
+        if len(selectedDayTasks) == 0 {
+          Column {
+            weight: 1
+            justify: center
+            align: center
+            padding: 24
+            Text { text: str.noDayTasks; style: small; color: muted }
+          }
+        }
+        for t in selectedDayTasks key t.id {
+          TaskRow { t: t }
+        }
+      }
+    }
+  }
+
+  component TickTickView(inScreen) {
+    Box {
+      fill: true
+
+      Column {
+        fill: true
+        gap: 10
+        padding: inScreen ? 16 : 12
+
+        // TOP HEADER
+        Row {
+          align: center
+          gap: 8
+          Row {
+            gap: 6
+            align: center
+            weight: 1
+            Text { text: "✓"; style: title; color: accent; bold: true }
+            Text { text: str.appTitle; style: title; bold: true }
+            if totalTasks > 0 {
+              Text {
+                text: "${totalTasks}"
+                style: small
+                bold: true
+                color: accent
+                padding: [6, 2]
+                background: alpha(accent, 0.15)
+                radius: 8 * corners
+              }
+            }
+          }
+          Row {
+            gap: 12
+            align: center
+            Text {
+              text: searching ? "✕" : "⌕"
+              fontSize: 20
+              color: searching ? accent : muted
+              onTap: {
+                searching = !searching
+                if !searching {
+                  searchQuery = ""
+                }
+              }
+            }
+            Text {
+              text: adding ? "✕" : "＋"
+              fontSize: 20
+              bold: true
+              color: accent
+              onTap: {
+                adding = !adding
+                if adding && selectedFilter == "calendar" {
+                  newTaskDue = activeCalDay == today ? "today" : (activeCalDay == tomorrow ? "tomorrow" : "selected")
+                }
+                showProjMenu = false
+              }
+            }
+            Text {
+              text: "↗"
+              fontSize: 18
+              color: muted
+              onTap: androidApp("com.ticktick.task")
+            }
+            Text {
+              text: "↻"
+              fontSize: 18
+              color: muted
+              onTap: {
+                localAdded = []
+                localPatched = {}
+                sweepTasks = []
+                projIndex = -1
+                lastSweep = 0
+                refresh()
+              }
+            }
+            if inScreen {
+              Button { text: str.close; onTap: close() }
+            } else {
+              Text {
+                text: "⛶"
+                fontSize: 16
+                color: muted
+                onTap: screen()
+              }
+            }
+          }
+        }
+
+        // SETUP VIEW (no token yet)
+        if token == null && !demo {
+          Column {
+            weight: 1
+            justify: center
+            align: center
+            gap: 12
+            padding: 16
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+
+            Text { text: str.connectTitle; style: title; bold: true; align: center }
+            Text { text: str.connectHint; style: body; color: muted; align: center }
+            Button {
+              text: str.openSettings
+              color: accent
+              onTap: url("https://ticktick.com/webapp/#settings/account")
+            }
+            Text { text: str.tokenHelp; style: small; color: muted; align: center }
+            Input {
+              placeholder: str.tokenPlaceholder
+              password: true
+              clear: true
+              underline: false
+              background: surface
+              padding: 10
+              radius: 8 * corners
+              onSubmit: token = trim(value)
+            }
+            Button {
+              text: str.demoBtn
+              color: muted
+              onTap: demo = true
+            }
+          }
+        } else {
+          // COMPACT TODAY / OVERDUE SUMMARY BAR
+          if overdueCount > 0 || todayCount > 0 || todayDone > 0 {
+            Column {
+              gap: 6
+              padding: [10, 8]
+              background: alpha(surface, 0.4)
+              radius: 10 * corners
+              Row {
+                gap: 10
+                align: center
+                if overdueCount > 0 {
+                  Text {
+                    text: str.overdueCount(overdueCount)
+                    style: small
+                    bold: true
+                    color: red
+                    onTap: selectedFilter = "today"
+                  }
+                }
+                if todayCount > 0 {
+                  Text {
+                    text: str.todayLeft(todayCount)
+                    style: small
+                    bold: true
+                    color: accent
+                    onTap: selectedFilter = "today"
+                  }
+                }
+                Spacer { weight: 1 }
+                if todayDone > 0 {
+                  Text {
+                    text: str.todayDoneCount(todayDone)
+                    style: small
+                    color: green
+                  }
+                }
+              }
+              if todayDone > 0 || todayCount > 0 || overdueCount > 0 {
+                Progress {
+                  fill: width
+                  height: 4
+                  value: todayDone
+                  max: max(1, todayDone + todayCount + overdueCount)
+                  color: accent
+                  track: alpha(foreground, 0.14)
+                }
+              }
+            }
+          }
+
+          // SEARCH BAR
+          if searching {
+            Row {
+              gap: 8
+              align: center
+              padding: [10, 6]
+              background: alpha(surface, 0.6)
+              radius: 10 * corners
+              Input {
+                weight: 1
+                text: searchQuery
+                placeholder: str.searchPlaceholder
+                underline: false
+                onChange: searchQuery = value
+              }
+              if searchQuery != "" {
+                Text {
+                  text: "✕"
+                  style: small
+                  color: muted
+                  padding: [6, 4]
+                  onTap: searchQuery = ""
+                }
+              }
+            }
+          }
+
+          // RICH QUICK ADD PANEL
+          if adding {
+            Column {
+              gap: 10
+              padding: 12
+              background: alpha(surface, 0.65)
+              radius: 12 * corners
+
+              Row {
+                gap: 6
+                align: center
+                Input {
+                  weight: 1
+                  placeholder: str.taskPlaceholder
+                  clear: true
+                  onChange: newTaskText = value
+                  onSubmit: {
+                    let clean = trim(value)
+                    if clean != "" {
+                      haptic("light")
+                      let dueIso = newTaskDue == "today" ? "${today}T00:00:00${tzOffset}" : (newTaskDue == "tomorrow" ? "${tomorrow}T00:00:00${tzOffset}" : (newTaskDue == "selected" ? "${activeCalDay}T00:00:00${tzOffset}" : null))
+                      let baseBody = {title: clean, priority: newTaskPrio}
+                      let withProj = newTaskProj != "" ? merge(baseBody, {projectId: newTaskProj}) : baseBody
+                      let body = dueIso != null ? merge(withProj, {dueDate: dueIso, isAllDay: true}) : withProj
+                      if demo {
+                        let fakeTs = dueIso != null ? parseTime(dueIso) : null
+                        localAdded = localAdded + [{id: "demo-${sec}", title: clean, projectId: newTaskProj, priority: newTaskPrio, status: 0, ts: fakeTs, isAllDay: true}]
+                      } else {
+                        addResult = post("https://api.ticktick.com/open/v1/task", body, {Authorization: "Bearer ${token}"})
+                      }
+                      adding = false
+                      newTaskText = ""
+                      newTaskDue = "none"
+                      newTaskPrio = 0
+                      newTaskProj = ""
+                      showProjMenu = false
+                    }
+                  }
+                }
+                Button {
+                  text: str.add
+                  color: accent
+                  onTap: {
+                    let clean = trim(newTaskText)
+                    if clean != "" {
+                      haptic("light")
+                      let dueIso = newTaskDue == "today" ? "${today}T00:00:00${tzOffset}" : (newTaskDue == "tomorrow" ? "${tomorrow}T00:00:00${tzOffset}" : (newTaskDue == "selected" ? "${activeCalDay}T00:00:00${tzOffset}" : null))
+                      let baseBody = {title: clean, priority: newTaskPrio}
+                      let withProj = newTaskProj != "" ? merge(baseBody, {projectId: newTaskProj}) : baseBody
+                      let body = dueIso != null ? merge(withProj, {dueDate: dueIso, isAllDay: true}) : withProj
+                      if demo {
+                        let fakeTs = dueIso != null ? parseTime(dueIso) : null
+                        localAdded = localAdded + [{id: "demo-${sec}", title: clean, projectId: newTaskProj, priority: newTaskPrio, status: 0, ts: fakeTs, isAllDay: true}]
+                      } else {
+                        addResult = post("https://api.ticktick.com/open/v1/task", body, {Authorization: "Bearer ${token}"})
+                      }
+                      adding = false
+                      newTaskText = ""
+                      newTaskDue = "none"
+                      newTaskPrio = 0
+                      newTaskProj = ""
+                      showProjMenu = false
+                    }
+                  }
+                }
+              }
+
+              // Due date chips
+              Row {
+                gap: 6
+                align: center
+                Text { text: str.dueLabel; style: small; color: muted; width: 68; maxLines: 1 }
+                Text {
+                  text: str.none
+                  style: small
+                  bold: newTaskDue == "none"
+                  color: newTaskDue == "none" ? background : foreground
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskDue == "none" ? accent : alpha(surface, 0.6)
+                  onTap: newTaskDue = "none"
+                }
+                Text {
+                  text: str.today
+                  style: small
+                  bold: newTaskDue == "today"
+                  color: newTaskDue == "today" ? background : foreground
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskDue == "today" ? accent : alpha(surface, 0.6)
+                  onTap: newTaskDue = "today"
+                }
+                Text {
+                  text: str.tomorrow
+                  style: small
+                  bold: newTaskDue == "tomorrow"
+                  color: newTaskDue == "tomorrow" ? background : foreground
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskDue == "tomorrow" ? accent : alpha(surface, 0.6)
+                  onTap: newTaskDue = "tomorrow"
+                }
+                if selectedFilter == "calendar" && activeCalDay != today && activeCalDay != tomorrow {
+                  Text {
+                    text: selectedDayShort
+                    style: small
+                    bold: newTaskDue == "selected"
+                    color: newTaskDue == "selected" ? background : foreground
+                    padding: [8, 4]
+                    radius: 8 * corners
+                    background: newTaskDue == "selected" ? accent : alpha(surface, 0.6)
+                    onTap: newTaskDue = "selected"
+                  }
+                }
+              }
+
+              // Priority chips
+              Row {
+                gap: 6
+                align: center
+                Text { text: str.prioLabel; style: small; color: muted; width: 68; maxLines: 1 }
+                Text {
+                  text: str.prioNone
+                  style: small
+                  bold: newTaskPrio == 0
+                  color: newTaskPrio == 0 ? background : foreground
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskPrio == 0 ? muted : alpha(surface, 0.6)
+                  onTap: newTaskPrio = 0
+                }
+                Text {
+                  text: str.prioLow
+                  style: small
+                  bold: newTaskPrio == 1
+                  color: newTaskPrio == 1 ? background : blue
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskPrio == 1 ? blue : alpha(surface, 0.6)
+                  onTap: newTaskPrio = 1
+                }
+                Text {
+                  text: str.prioMed
+                  style: small
+                  bold: newTaskPrio == 3
+                  color: newTaskPrio == 3 ? background : yellow
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskPrio == 3 ? yellow : alpha(surface, 0.6)
+                  onTap: newTaskPrio = 3
+                }
+                Text {
+                  text: str.prioHigh
+                  style: small
+                  bold: newTaskPrio == 5
+                  color: newTaskPrio == 5 ? background : red
+                  padding: [8, 4]
+                  radius: 8 * corners
+                  background: newTaskPrio == 5 ? red : alpha(surface, 0.6)
+                  onTap: newTaskPrio = 5
+                }
+              }
+
+              // List picker & In-App shortcut
+              Row {
+                gap: 8
+                align: center
+                Box {
+                  weight: 1
+                  Row {
+                    gap: 6
+                    align: center
+                    padding: [10, 6]
+                    radius: 8 * corners
+                    background: alpha(surface, 0.6)
+                    onTap: showProjMenu = !showProjMenu
+                    Text { text: str.listPrefix(selectedProjName); style: small; color: foreground; maxLines: 1 }
+                  }
+                  Popup {
+                    visible: showProjMenu
+                    position: below
+                    onDismiss: showProjMenu = false
+                    width: 220
+                    gap: 2
+                    Row {
+                      fill: width
+                      padding: [10, 8]
+                      onTap: { newTaskProj = ""; showProjMenu = false }
+                      Text { text: str.inbox; style: body; color: newTaskProj == "" ? accent : foreground; bold: newTaskProj == "" }
+                    }
+                    for p in projectList key p.id {
+                      Row {
+                        fill: width
+                        padding: [10, 8]
+                        onTap: { newTaskProj = p.id; showProjMenu = false }
+                        Text { text: p.name; style: body; color: newTaskProj == p.id ? accent : foreground; bold: newTaskProj == p.id; maxLines: 1 }
+                      }
+                    }
+                  }
+                }
+                Text {
+                  text: "${str.inApp} ↗"
+                  style: small
+                  color: accent
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: alpha(surface, 0.4)
+                  onTap: {
+                    androidApp("com.ticktick.task")
+                    adding = false
+                  }
+                }
+              }
+            }
+          }
+
+          if addResult != null && addResult.ok == false {
+            Text { text: str.addFailed(addResult.code); style: small; color: red }
+          }
+          if doneResult != null && doneResult.ok == false {
+            Text { text: str.completeFailed(doneResult.code); style: small; color: red }
+          }
+          if updateResult != null && updateResult.ok == false {
+            Text { text: str.updateFailed(updateResult.code); style: small; color: red }
+          }
+          if deleteResult != null && deleteResult.ok == false {
+            Text { text: str.deleteFailed(deleteResult.code); style: small; color: red }
+          }
+
+          // DATE FILTER TABS
+          Row {
+            gap: 8
+            FilterChip { id: "all"; label: str.all; count: len(bySearch) }
+            FilterChip { id: "today"; label: str.today; count: count(bySearch, t => t.groupKey == "today" || t.groupKey == "overdue") }
+            FilterChip { id: "upcoming"; label: str.upcoming; count: count(bySearch, t => t.groupKey != "today" && t.groupKey != "overdue") }
+            FilterChip { id: "calendar"; label: str.calendarTab; count: 0 }
+          }
+
+          // SCROLLABLE LIST / PROJECT FILTER BAR
+          Row {
+            scroll: true
+            gap: 6
+            ListChip { id: "all"; label: str.allLists; count: totalTasks }
+            for c in listChips key c.id {
+              let cnt = count(activeTasks, t => t.listKey == c.id)
+              if cnt > 0 || selectedProject == c.id {
+                ListChip { id: c.id; label: c.name; count: cnt }
+              }
+            }
+          }
+
+          // CALENDAR VIEW OR TASK LIST AREA
+          if selectedFilter == "calendar" {
+            if wide || inScreen && (screenWidth ?? 0) > (screenHeight ?? 1) {
+              Row {
+                weight: 1
+                gap: 14
+                Column {
+                  weight: 1
+                  CalendarGrid { }
+                }
+                DayAgenda { }
+              }
+            } else {
+              Column {
+                weight: 1
+                gap: 10
+                CalendarGrid { }
+                DayAgenda { }
+              }
+            }
+          } else if wide && selectedFilter == "all" && q == "" {
+            Row {
+              weight: 1
+              gap: 14
+              Column {
+                weight: 1
+                fill: height
+                scroll: true
+                onPull: {
+                  localAdded = []
+                  localPatched = {}
+                  sweepTasks = []
+                  projIndex = -1
+                  lastSweep = 0
+                  refresh()
+                }
+                gap: 12
+                if len(leftTasks) == 0 {
+                  Column {
+                    weight: 1
+                    justify: center
+                    align: center
+                    padding: 24
+                    Text { text: str.todayCaughtUp; style: small; color: muted }
+                  }
+                }
+                for gk in leftGroupKeys key gk {
+                  GroupSection { gKey: gk; tasks: leftTasks.filter(t => t.groupKey == gk) }
+                }
+              }
+              Column {
+                weight: 1
+                fill: height
+                scroll: true
+                onPull: {
+                  localAdded = []
+                  localPatched = {}
+                  sweepTasks = []
+                  projIndex = -1
+                  lastSweep = 0
+                  refresh()
+                }
+                gap: 12
+                if len(rightTasks) == 0 {
+                  Column {
+                    weight: 1
+                    justify: center
+                    align: center
+                    padding: 24
+                    Text { text: str.upcomingEmpty; style: small; color: muted }
+                  }
+                }
+                for gk in rightGroupKeys key gk {
+                  GroupSection { gKey: gk; tasks: rightTasks.filter(t => t.groupKey == gk) }
+                }
+              }
+            }
+          } else {
+            Column {
+              weight: 1
+              scroll: true
+              onPull: {
+                localAdded = []
+                localPatched = {}
+                sweepTasks = []
+                projIndex = -1
+                lastSweep = 0
+                refresh()
+              }
+              gap: 12
+
+              if len(sortedTasks) == 0 {
+                Column {
+                  weight: 1
+                  justify: center
+                  align: center
+                  gap: 8
+                  padding: 32
+                  Text { text: totalTasks == 0 ? "🎉" : "⌕"; fontSize: 36 }
+                  Text { text: totalTasks == 0 ? str.allClear : str.noMatches; style: title; bold: true }
+                  if totalTasks == 0 {
+                    Text { text: str.noPending; style: muted }
+                  }
+                }
+              }
+
+              for gk in groupKeys key gk {
+                GroupSection { gKey: gk; tasks: sortedTasks.filter(t => t.groupKey == gk) }
+              }
+            }
+          }
+
+          // UNDO BANNER
+          if pendingComplete != null {
+            Row {
+              gap: 10
+              align: center
+              padding: [12, 10]
+              background: alpha(surface, 0.85)
+              border: 1
+              borderColor: alpha(accent, 0.5)
+              radius: 10 * corners
+              Text {
+                text: str.completedBanner(pendingComplete.title)
+                style: small
+                color: foreground
+                weight: 1
+                maxLines: 1
+              }
+              Text {
+                text: str.undo
+                style: small
+                bold: true
+                color: accent
+                padding: [8, 4]
+                onTap: {
+                  haptic("light")
+                  let undoId = pendingComplete.id
+                  completed = completed.filter(id => id != undoId)
+                  if pendingComplete.isToday == true && completedTodayDay == today {
+                    completedTodayCount = max(0, completedTodayCount - 1)
+                  }
+                  pendingComplete = null
+                  undoAt = 0
+                }
+              }
+            }
+          }
+
+          // FOOTER BAR
+          Row {
+            align: center
+            Text {
+              text: demo ? str.demoBadge : (inbox.ok == true ? str.synced : (inbox.out != null ? str.offline : str.loading))
+              style: small
+              color: muted
+              weight: 1
+            }
+            if demo {
+              Text {
+                text: str.exitDemo
+                style: small
+                color: accent
+                onTap: {
+                  demo = false
+                  completed = []
+                  deletedIds = []
+                  localAdded = []
+                  localPatched = {}
+                  pendingComplete = null
+                  undoAt = 0
+                  selectedTaskId = null
+                  selectedProject = "all"
+                  searchQuery = ""
+                  searching = false
+                  calOffset = 0
+                  selectedDay = ""
+                }
+              }
+            } else {
+              Text {
+                text: str.signOut
+                style: small
+                color: red
+                onTap: {
+                  token = null
+                  completed = []
+                  deletedIds = []
+                  localAdded = []
+                  localPatched = {}
+                  pendingComplete = null
+                  undoAt = 0
+                  lastCompletedId = ""
+                  lastUpdatedId = ""
+                  lastDeletedId = ""
+                  selectedTaskId = null
+                  selectedProject = "all"
+                  searchQuery = ""
+                  searching = false
+                  calOffset = 0
+                  selectedDay = ""
+                  projTasks = []
+                  sweepTasks = []
+                  projIndex = -1
+                  lastSweep = 0
+                  addResult = null
+                  doneResult = null
+                  updateResult = null
+                  deleteResult = null
+                }
+              }
+            }
+          }
+          if !demo && inbox.ok == false && inbox.code == 401 {
+            Text { text: str.badToken; style: small; color: red }
+          }
+        }
+      }
+
+      // TASK DETAIL & QUICK ACTIONS SHEET
+      if activeSelectedTask != null {
+        let st = activeSelectedTask
+        Column {
+          fill: true
+          background: alpha(black, 0.55)
+
+          Box {
+            weight: 1
+            fill: width
+            onTap: {
+              selectedTaskId = null
+              confirmDelete = false
+              editingTask = false
+            }
+          }
+
+          Column {
+            fill: width
+            gap: 12
+            padding: 16
+            background: background
+            border: 1
+            borderColor: alpha(border, 0.5)
+            radius: 16 * corners
+
+            // Header
+            Row {
+              gap: 10
+              align: top
+              PriorityBar { colorName: st.prioColor }
+              Column {
+                weight: 1
+                gap: 4
+                Text { text: st.title; style: title; bold: true; maxLines: 3 }
+                Text {
+                  text: st.timeStr != "" ? "${st.listName} · ${st.groupLabel} · ${st.timeStr}" : "${st.listName} · ${st.groupLabel}"
+                  style: small
+                  color: st.groupKey == "overdue" ? red : muted
+                }
+              }
+              Text {
+                text: editingTask ? str.cancel : str.edit
+                style: small
+                bold: true
+                color: accent
+                padding: [8, 6]
+                onTap: {
+                  editingTask = !editingTask
+                  if editingTask {
+                    editTitle = st.title ?? ""
+                    editContent = st.content ?? ""
+                  }
+                }
+              }
+              Text {
+                text: "✕"
+                fontSize: 18
+                color: muted
+                padding: [6, 4]
+                onTap: {
+                  selectedTaskId = null
+                  confirmDelete = false
+                  editingTask = false
+                }
+              }
+            }
+
+            // Inline Title & Notes editor
+            if editingTask {
+              Column {
+                fill: width
+                gap: 8
+                padding: 10
+                background: alpha(surface, 0.6)
+                radius: 10 * corners
+                Text { text: str.titleLabel; style: small; color: muted }
+                Input {
+                  text: editTitle
+                  placeholder: str.taskPlaceholder
+                  underline: false
+                  background: alpha(background, 0.5)
+                  padding: 8
+                  radius: 6 * corners
+                  onChange: editTitle = value
+                }
+                Text { text: str.notesLabel; style: small; color: muted }
+                Input {
+                  text: editContent
+                  placeholder: str.notesPlaceholder
+                  lines: 4
+                  underline: false
+                  background: alpha(background, 0.5)
+                  padding: 8
+                  radius: 6 * corners
+                  onChange: editContent = value
+                }
+                Row {
+                  justify: end
+                  Button {
+                    text: str.save
+                    color: accent
+                    onTap: {
+                      let cleanTitle = trim(editTitle)
+                      if cleanTitle != "" {
+                        haptic("light")
+                        let patch = {title: cleanTitle, content: editContent}
+                        localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, patch))
+                        if !demo {
+                          lastUpdatedId = st.id
+                          let base = {id: st.id, projectId: st.projectId, title: cleanTitle, content: editContent, priority: st.prio, items: st.subItems}
+                          let fullBody = st.dueDate != null ? merge(base, {dueDate: st.dueDate, isAllDay: st.isAllDay == true}) : base
+                          updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", fullBody, {Authorization: "Bearer ${token}"})
+                        }
+                        editingTask = false
+                      }
+                    }
+                  }
+                }
+              }
+            } else {
+              if st.content != null && trim(st.content) != "" {
+                Column {
+                  fill: width
+                  padding: 10
+                  background: alpha(surface, 0.5)
+                  radius: 8 * corners
+                  Text { text: st.content; style: body; color: foreground; maxLines: 5 }
+                }
+              }
+            }
+
+            // Interactive Checklist / Subtasks
+            if st.subTotal > 0 {
+              Column {
+                fill: width
+                gap: 6
+                Text { text: str.subtasksLabel(st.subDone, st.subTotal); style: small; color: muted }
+                Column {
+                  fill: width
+                  gap: 4
+                  padding: 8
+                  background: alpha(surface, 0.45)
+                  radius: 8 * corners
+                  for item in st.subItems key item.id {
+                    let itemDone = (item.status ?? 0) != 0
+                    Row {
+                      fill: width
+                      gap: 8
+                      align: center
+                      padding: [6, 4]
+                      onTap: {
+                        haptic("light")
+                        let nextStatus = itemDone ? 0 : 1
+                        let nextItems = st.subItems.map(it => it.id == item.id ? merge(it, {status: nextStatus}) : it)
+                        localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, {items: nextItems}))
+                        if !demo {
+                          lastUpdatedId = st.id
+                          let base = {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: st.prio, items: nextItems}
+                          let fullBody = st.dueDate != null ? merge(base, {dueDate: st.dueDate, isAllDay: st.isAllDay == true}) : base
+                          updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", fullBody, {Authorization: "Bearer ${token}"})
+                        }
+                      }
+                      Text { text: itemDone ? "☑" : "☐"; fontSize: 16; color: itemDone ? green : muted }
+                      Text { text: item.title ?? ""; style: body; color: itemDone ? muted : foreground; weight: 1; maxLines: 2 }
+                    }
+                  }
+                }
+              }
+            }
+
+            // Reschedule chips (including Clear / No Date)
+            Column {
+              gap: 6
+              Text { text: str.rescheduleLabel; style: small; color: muted }
+              Row {
+                gap: 8
+                Text {
+                  text: str.today
+                  style: small
+                  bold: st.groupKey == "today"
+                  color: st.groupKey == "today" ? background : foreground
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.groupKey == "today" ? accent : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    let dueIso = "${today}T00:00:00${tzOffset}"
+                    let patch = {dueDate: dueIso, isAllDay: true, ts: parseTime(dueIso)}
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, patch))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: st.prio, items: st.subItems, dueDate: dueIso, isAllDay: true}, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+                Text {
+                  text: str.tomorrow
+                  style: small
+                  bold: st.groupKey == "tomorrow"
+                  color: st.groupKey == "tomorrow" ? background : foreground
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.groupKey == "tomorrow" ? accent : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    let dueIso = "${tomorrow}T00:00:00${tzOffset}"
+                    let patch = {dueDate: dueIso, isAllDay: true, ts: parseTime(dueIso)}
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, patch))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: st.prio, items: st.subItems, dueDate: dueIso, isAllDay: true}, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+                Text {
+                  text: str.nextWeek
+                  style: small
+                  bold: st.day == nextWeek
+                  color: st.day == nextWeek ? background : foreground
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.day == nextWeek ? accent : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    let dueIso = "${nextWeek}T00:00:00${tzOffset}"
+                    let patch = {dueDate: dueIso, isAllDay: true, ts: parseTime(dueIso)}
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, patch))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: st.prio, items: st.subItems, dueDate: dueIso, isAllDay: true}, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+                Text {
+                  text: str.noDate
+                  style: small
+                  bold: st.groupKey == "nodate"
+                  color: st.groupKey == "nodate" ? background : foreground
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.groupKey == "nodate" ? accent : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    let patch = {dueDate: "", isAllDay: false, ts: null}
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, patch))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: st.prio, items: st.subItems, dueDate: null}, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+              }
+            }
+
+            // Priority chips
+            Column {
+              gap: 6
+              Text { text: str.prioLabel; style: small; color: muted }
+              Row {
+                gap: 8
+                Text {
+                  text: str.prioNone
+                  style: small
+                  bold: st.prio == 0
+                  color: st.prio == 0 ? background : foreground
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.prio == 0 ? muted : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, {priority: 0}))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      let base = {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: 0, items: st.subItems}
+                      let fullBody = st.dueDate != null ? merge(base, {dueDate: st.dueDate, isAllDay: st.isAllDay == true}) : base
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", fullBody, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+                Text {
+                  text: str.prioLow
+                  style: small
+                  bold: st.prio == 1
+                  color: st.prio == 1 ? background : blue
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.prio == 1 ? blue : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, {priority: 1}))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      let base = {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: 1, items: st.subItems}
+                      let fullBody = st.dueDate != null ? merge(base, {dueDate: st.dueDate, isAllDay: st.isAllDay == true}) : base
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", fullBody, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+                Text {
+                  text: str.prioMed
+                  style: small
+                  bold: st.prio == 3
+                  color: st.prio == 3 ? background : yellow
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.prio == 3 ? yellow : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, {priority: 3}))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      let base = {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: 3, items: st.subItems}
+                      let fullBody = st.dueDate != null ? merge(base, {dueDate: st.dueDate, isAllDay: st.isAllDay == true}) : base
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", fullBody, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+                Text {
+                  text: str.prioHigh
+                  style: small
+                  bold: st.prio == 5
+                  color: st.prio == 5 ? background : red
+                  padding: [10, 6]
+                  radius: 8 * corners
+                  background: st.prio == 5 ? red : alpha(surface, 0.6)
+                  onTap: {
+                    haptic("light")
+                    localPatched = set(localPatched, st.id, merge(localPatched[st.id] ?? {}, {priority: 5}))
+                    if !demo {
+                      lastUpdatedId = st.id
+                      let base = {id: st.id, projectId: st.projectId, title: st.title, content: st.content ?? "", priority: 5, items: st.subItems}
+                      let fullBody = st.dueDate != null ? merge(base, {dueDate: st.dueDate, isAllDay: st.isAllDay == true}) : base
+                      updateResult = post("https://api.ticktick.com/open/v1/task/${enc(st.id)}", fullBody, {Authorization: "Bearer ${token}"})
+                    }
+                  }
+                }
+              }
+            }
+
+            // Action buttons
+            Row {
+              gap: 8
+              Button {
+                text: str.completeBtn
+                color: accent
+                weight: 1
+                onTap: {
+                  haptic("light")
+                  let isTod = st.groupKey == "today" || st.groupKey == "overdue"
+                  if pendingComplete != null && !demo {
+                    lastCompletedId = pendingComplete.id
+                    doneResult = post("https://api.ticktick.com/open/v1/project/${enc(pendingComplete.projectId)}/task/${enc(pendingComplete.id)}/complete", null, {Authorization: "Bearer ${token}"})
+                  }
+                  completed = completed + [st.id]
+                  if isTod {
+                    if completedTodayDay != today {
+                      completedTodayDay = today
+                      completedTodayCount = 1
+                    } else {
+                      completedTodayCount = completedTodayCount + 1
+                    }
+                  }
+                  pendingComplete = {id: st.id, projectId: st.projectId, title: st.title, isToday: isTod}
+                  undoAt = sec + 4
+                  selectedTaskId = null
+                  confirmDelete = false
+                  editingTask = false
+                }
+              }
+              Button {
+                text: str.openAppBtn
+                color: foreground
+                onTap: {
+                  androidApp("com.ticktick.task")
+                  selectedTaskId = null
+                  confirmDelete = false
+                  editingTask = false
+                }
+              }
+              Button {
+                text: confirmDelete ? str.confirmDeleteBtn : str.deleteBtn
+                color: red
+                onTap: {
+                  if !confirmDelete {
+                    haptic("light")
+                    confirmDelete = true
+                  } else {
+                    haptic("medium")
+                    deletedIds = deletedIds + [st.id]
+                    if !demo {
+                      lastDeletedId = st.id
+                      deleteResult = post("https://api.ticktick.com/open/v1/project/${enc(st.projectId)}/task/${enc(st.id)}", null, {Authorization: "Bearer ${token}"}, method: "DELETE")
+                    }
+                    selectedTaskId = null
+                    confirmDelete = false
+                    editingTask = false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  TickTickView { inScreen: false }
+
+  screen {
+    title: str.screenTitle
+    TickTickView { inScreen: true }
   }
 }
